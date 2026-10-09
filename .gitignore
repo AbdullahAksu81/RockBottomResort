@@ -1,0 +1,57 @@
+# Unity — Rock Bottom Resort: Paradise, Below
+
+# Unity'nin otomatik ürettiği klasörler
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Asset store / paket dosyaları
+*.unitypackage
+*.unitypackage.meta
+
+# IDE ve editör dosyaları
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Derleme çıktıları
+*.apk
+*.aab
+*.app
+*.exe
+crashlytics-build.properties
+
+# Unity'nin ürettiği diğer dosyalar
+sysinfo.txt
+*.stackdump
+
+# Blender yedekleri
+*.blend1
+*.blend2
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude yerel ayarları
+.claude/settings.local.json
