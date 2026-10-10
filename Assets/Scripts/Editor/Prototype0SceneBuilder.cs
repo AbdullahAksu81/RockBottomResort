@@ -1,6 +1,8 @@
 #if UNITY_EDITOR
 using RockBottom.Core;
 using RockBottom.Player;
+using RockBottom.UI;
+using RockBottom.World;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEditor;
@@ -11,7 +13,8 @@ namespace RockBottom.EditorTools
 {
     /// <summary>
     /// Menu: Rock Bottom > Build Prototype 0 Bootstrap.
-    /// Creates the Player prefab and the Bootstrap scene (NetworkManager + test room).
+    /// Creates the Player prefab and the Bootstrap scene (NetworkManager, day clock, test room, samples).
+    /// Re-running rebuilds both from scratch.
     /// </summary>
     public static class Prototype0SceneBuilder
     {
@@ -21,13 +24,36 @@ namespace RockBottom.EditorTools
         [MenuItem("Rock Bottom/Build Prototype 0 Bootstrap")]
         public static void Build()
         {
-            if (!AssetDatabase.IsValidFolder("Assets/Prefabs")) AssetDatabase.CreateFolder("Assets", "Prefabs");
+            EnsureFolder("Assets/Prefabs");
+            EnsureFolder("Assets/Materials");
 
             var playerPrefab = BuildPlayerPrefab();
             BuildScene(playerPrefab);
 
             AssetDatabase.SaveAssets();
             Debug.Log("Rock Bottom: Bootstrap scene and Player prefab created. Press Play.");
+        }
+
+        static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            int slash = path.LastIndexOf('/');
+            AssetDatabase.CreateFolder(path.Substring(0, slash), path.Substring(slash + 1));
+        }
+
+        static Material GetMaterial(string name, Color color)
+        {
+            string path = $"Assets/Materials/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.SetColor("_BaseColor", color);
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         static GameObject BuildPlayerPrefab()
@@ -40,6 +66,8 @@ namespace RockBottom.EditorTools
 
             root.AddComponent<NetworkObject>();
             root.AddComponent<ClientNetworkTransform>();
+            root.AddComponent<PlayerInventory>();
+            root.AddComponent<PlayerInteractor>();
             var fp = root.AddComponent<FirstPersonPlayer>();
 
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
@@ -93,6 +121,21 @@ namespace RockBottom.EditorTools
                 box.transform.localScale = new Vector3(1.5f, 1f + i, 1.5f);
             }
 
+            // Samples (in-scene network objects; the host owns them). Fixed seed for repeatable layout.
+            var mossMat = GetMaterial("Moss", new Color(0.35f, 0.85f, 0.3f));
+            var crystalMat = GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f));
+            var rng = new System.Random(12345);
+            var samples = new GameObject("Samples");
+            for (int i = 0; i < 10; i++) SpawnSample(samples.transform, rng, ItemType.Moss, mossMat, i);
+            for (int i = 0; i < 4; i++) SpawnSample(samples.transform, rng, ItemType.Crystal, crystalMat, i);
+
+            // Day clock (in-scene network object).
+            var clockGo = new GameObject("DayClock");
+            RefreshNetworkObject(clockGo.AddComponent<NetworkObject>());
+            clockGo.AddComponent<DayClock>();
+
+            new GameObject("HUD").AddComponent<HudBasic>();
+
             var nmGo = new GameObject("NetworkManager");
             var nm = nmGo.AddComponent<NetworkManager>();
             var utp = nmGo.AddComponent<UnityTransport>();
@@ -105,7 +148,44 @@ namespace RockBottom.EditorTools
             nmGo.AddComponent<GameBootstrap>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
+
+            // Scene-object hashes need an asset-backed scene, so refresh them after the first save, then save again.
+            foreach (var no in Object.FindObjectsByType<NetworkObject>(FindObjectsSortMode.None)) RefreshNetworkObject(no);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        }
+
+        /// <summary>
+        /// NetworkObjects added from script have no GlobalObjectIdHash / in-scene flag until the
+        /// component's editor validation runs; without it the host never spawns them.
+        /// </summary>
+        static void RefreshNetworkObject(NetworkObject no)
+        {
+            var validate = typeof(NetworkObject).GetMethod("OnValidate",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            validate?.Invoke(no, null);
+            EditorUtility.SetDirty(no);
+        }
+
+        static void SpawnSample(Transform parent, System.Random rng, ItemType type, Material mat, int index)
+        {
+            var go = GameObject.CreatePrimitive(type == ItemType.Moss ? PrimitiveType.Sphere : PrimitiveType.Cube);
+            go.name = $"{type} {index}";
+            go.transform.SetParent(parent, false);
+            float x, z;
+            do
+            {
+                x = (float)(rng.NextDouble() * 30 - 15);
+                z = (float)(rng.NextDouble() * 30 - 15);
+            } while (x * x + z * z < 16f); // keep clear of the spawn area
+            go.transform.position = new Vector3(x, type == ItemType.Moss ? 0.2f : 0.3f, z);
+            go.transform.localScale = type == ItemType.Moss ? Vector3.one * 0.4f : new Vector3(0.4f, 0.6f, 0.4f);
+            if (type == ItemType.Crystal) go.transform.rotation = Quaternion.Euler(0f, rng.Next(0, 90), 0f);
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+            go.GetComponent<Collider>().isTrigger = true; // walk through; still hit by the interact raycast
+            RefreshNetworkObject(go.AddComponent<NetworkObject>());
+            go.AddComponent<Pickup>().type = type;
         }
     }
 }
