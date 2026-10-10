@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.10 (değiştirici/protokol sistemi ayrıntılandı: 3.19; v0.9: mantar yiyecek oldu, yosun numunesi listeye girdi, halüsinasyon sistemi eklendi; v0.8: kat anahtarı kaldırıldı; asansör uzatma ilerlemesi ve mekanik parçalar, başarılı oyuncuyu ödüllendirme ve yeni görsel karakter (PEAK / RV There Yet? tarzı) eklendi; v0.7: mağara ağı, deney hikâyesi, sipariş listesi, takas, protokoller, takviyeler, yönetmen) · **Tarih:** 10 Ekim 2026 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi
+**Sürüm:** 0.11 (kampanya yapısı, hedef kuralı, final ve oyuncu sayısı kesinleşti; mağarada savunma tasarımı eklendi: 3.20; v0.10: değiştirici/protokol sistemi ayrıntılandı: 3.19; v0.9: mantar yiyecek oldu, yosun numunesi listeye girdi, halüsinasyon sistemi eklendi; v0.8: kat anahtarı kaldırıldı; asansör uzatma ilerlemesi ve mekanik parçalar, başarılı oyuncuyu ödüllendirme ve yeni görsel karakter (PEAK / RV There Yet? tarzı) eklendi; v0.7: mağara ağı, deney hikâyesi, sipariş listesi, takas, protokoller, takviyeler, yönetmen) · **Tarih:** 10 Ekim 2026 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi
 
 ---
 
@@ -37,6 +37,14 @@
 ### v0.10 Değişiklikleri \[Karar\]
 
 - **Günlük değiştirici (modifier) sistemi ayrıntılandı** (bkz. 3.19): 12 değiştiricilik katalog, seçim kuralları, zorluk puanı, Deney Bonusu ve reveal sonrası Subject Report'a göre uyarlama. 3.13'teki 5 maddelik liste bu kataloğun başlangıç alt kümesidir.
+
+
+### v0.11 Değişiklikleri \[Karar\]
+
+- **Kampanya:** 5 katman, yaklaşık 15-20 gün (katman başına 3-4 gün).
+- **Günün ana hedefini Buck belirler, bonus hedefi oyuncular seçer;** asansör uzatma çubuğu **birikimlidir** (azalmaz).
+- **Maksimum 4 oyuncu.** **Tek ana son: kaçış;** sonucun rengini bireysel **Employee Evaluation** belirler (bkz. 3.17).
+- **Kazma mağarada kalır.** Oyuncular yalnızca kaçmak zorunda kalmaz; kendilerini savunabilirler (bkz. 3.20). Savunma **caydırma ve sersemletme** ağırlıklıdır, öldürmek ana yöntem değildir.
 
 ---
 
@@ -101,6 +109,8 @@
 - Ekipmanlara sağlık/dayanıklılık eklenebilir **\[Karar\].**
 
 ### 3.4 Silahlar
+
+> **\[v0.11\]** Mağara savunması için geçerli tasarım **3.20**'dedir. Aşağıdaki kılıç/tabanca/tüfek satırları mine dönemine aittir; mağarada kılıç yok, ateşli silahların kalıp kalmayacağı **\[Açık\]** (öneri: kalmaz).
 
 - Kılıç, tabanca, tüfek, bomba **\[Karar\].**
 - Tabanca ve tüfek mermisi az ve pahalıdır **\[Karar\].**
@@ -491,6 +501,36 @@ Böylece gizli dinamik zorluk hikâyeye bağlanır ("deney grubun zayıf yönün
 
 **Prototip 0 notu:** Gürültü, lamba ve taşıma sistemleri çarpanları baştan dışarıdan okuyacak şekilde yazılır; değiştirici sonra eklenmesi kolay bir veri işi olur.
 
+
+### 3.20 Savunma ve Direnç \[Karar: kazma kalır, savunma olacak; ayrıntılar Öneri\]
+
+**İlke:** Yalnızca kaçmak "ne yapsam kaybederim" hissini ve gerilimi zayıflatır. Oyuncu kendini savunabilmeli, ama **canavarlar avlanacak hedef değil, yönetilecek tehdit** olmalı. Savunma çoğunlukla **caydırır, sersemletir, yön değiştirir ve zaman kazandırır;** her biri bedel ister (ses, enerji, tek kullanımlık, ortak çalışma).
+
+**Kazma \[Karar\]**
+- Hem kristal çıkarma aleti hem yakın dövüş silahıdır.
+- Canavara vurmak onu **sersemletir ve geri iter,** nadiren öldürür. Her savuruş **gürültü** ve **enerji** harcar.
+- Küçük canavarlara (örümcek yavruları) etkilidir; büyüklere karşı yalnızca kaçış için zaman kazandırır.
+
+**Yan ekipman: "Safety Amenities" \[Öneri\]** Otelin "güvenlik hizmeti" olarak sattığı, tek kullanımlık veya şarjlı komik ekipmanlar (resepsiyondan alınır, parayla):
+
+| Ekipman | Etki | Bedeli / Riski |
+| --- | --- | --- |
+| Glow Stick | Atılır, ışık alanı yaratır; ışıktan kaçan canavarları geri iter | Kısa süre; ışık başka şeyleri çekebilir |
+| Complimentary Air Horn | Yakındaki canavarı şaşırtır ve yönünü değiştirir | **Çok gürültülü;** uzaktaki canavarları çeker |
+| Pest Control Spray | Bulut bırakır; örümceklere ve böceklere etkilidir | Kısa süre, dar alan, az sayıda doz |
+| Rock Throw (taş) | Gürültüyle canavarı bir noktaya çeker | Bedava, ama yönetmeni de besler |
+| Luggage Cart (kaçış bagaj arabası) | Dar geçide itilerek yolu geçici kapatır | İki oyuncu gerekir, sonra kullanılamaz |
+
+**Takım savunması \[Öneri\]:** Çift kişilik eylemler (örnek: biri ışık tutar, öteki kazmayla iter; ikisi arabayı iter). Yaralı oyuncuyu savunmak için yem olma ve yön çevirme davranışları ödüllendirilir (Günün Çalışanı'nda yardım olarak sayılır, 3.17).
+
+**Dengeleme kuralları \[Öneri\]**
+- Canavarların her birinin **okunabilir bir zayıflığı** vardır (ışık, ses, alan); oyuncu denemeyle öğrenir.
+- Öldürme nadir ve ödülsüzdür (eşya düşmez); amaç numune toplamaya devam etmektir.
+- Derin katmanlarda savunma etkisi azalır, kaçış ve gizlenme ağırlık kazanır; derin korku "güçsüzlük" hissini geri getirir.
+- Savunma araçları **gürültü üretir;** bu, yönetmen (3.15) ve Acoustic Wellness / Silent Retreat (3.19) ile birlikte çalışır.
+
+**Prototip 0 \[Öneri\]:** Kazma (vur-sersemlet) + Glow Stick + taş atma.
+
 ---
 
 ## 4. Dünya ve İlerleme
@@ -733,7 +773,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Günün orta kısmı (olay listesi, sıklık, yerleşim) | Detaylandırılacak (bkz. 3.10) |
 | Parça ağırlıkları, boyut sınıfları ve taşıma kuralları (3.16) | Prototipte test edilecek |
 | Kat yenilenmesi | Büyük ihtimalle yenilenmez |
-| Maksimum oyuncu sayısı | 4 (öneri) veya 6 |
+| Maksimum oyuncu sayısı | **Kesinleşti: 4** |
 | Bekleme süresinin uzatılması ve canavar baskısı artışı | Önerildi |
 | Tüfeğin açılma saati (17:00) | Alarm değişikliğiyle gözden geçirilecek |
 | Finalde bireysel paranın karşılığı | Öneri: Employee Evaluation ve Hall of Fame (bkz. 3.17) |
@@ -744,15 +784,15 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Oyuncu gelişimi (yükseltmeler, mağaza, atölye) | Konuşulacak |
 | Çok oyunculu ve teknik altyapı | Sıradaki konu |
 | Oyunun ticari adı | Seçildi: Rock Bottom Resort: Paradise, Below; Steam ve marka kontrolü yapılacak |
-| Mağara katman ve kat sayısı, kampanya uzunluğu (öneri: 5 katman, yaklaşık 15-20 gün) | Belirlenecek |
-| Asansör uzatma çubuğu: birikimli mi, eşikli mi (öneri: birikimli) | Belirlenecek |
+| Mağara katman ve kat sayısı, kampanya uzunluğu | **Kesinleşti:** 5 katman, yaklaşık 15-20 gün |
+| Asansör uzatma çubuğu: birikimli mi, eşikli mi | **Kesinleşti:** birikimli |
 | Mantar çeşitleri, enerji/can değerleri, halüsinasyon şansı ve süresi (3.18) | Prototipte test edilecek |
 | Ödül seti: Günün Çalışanı + terfi + para yatırımı (ilk prototipte yalnızca Günün Çalışanı) | Öneri |
 | Görsel yön için referans panosu (PEAK ve RV There Yet? ekran görüntüleri) | Toplanacak |
 | Reveal sonrası final ikilemi (Buck'ın asansörü mü, kaçış aracı mı) | Fikir |
-| Ana hedefi kim belirler (öneri: Buck, bonus hedefi oyuncular) | Belirlenecek |
-| Final: kaçış, tesisi ortaya çıkarma ya da birden fazla son | Belirlenecek |
-| Kazma ve kılıç mağarada kalır mı (kristal çıkarma, savunma) | Belirlenecek |
+| Ana hedefi kim belirler | **Kesinleşti:** Buck ana hedef, bonusu oyuncular seçer |
+| Final | **Kesinleşti:** tek ana son (kaçış) + Employee Evaluation sonucu; ek sonlar sonra düşünülür |
+| Kazma ve kılıç mağarada kalır mı | **Kazma kalır, kılıç yok;** savunma için 3.20 (Safety Amenities, sayılar Öneri); ateşli silahlar Açık (öneri: yok) |
 | Takas tekliflerine para eklenmesi | Öneri: evet |
 | Wellness takviyeleri ayrı spa tezgâhı mı, mağazada mı | Öneri: ayrı tezgâh |
 | Plasebo, birikimli doz ve mutasyonlar | İleride düşünülecek |
@@ -770,7 +810,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 1. NGO altyapısı: host tek başına çalışır; saat, para, enerji ve canavar yapay zekâsı host'ta yürür; yerel testler aynı bilgisayarda iki kopyayla yapılır
 2. Birinci şahıs hareket ve kamera
 3. Tek kat mağara (basit, yer tutucu kutularla); seed ile üretilir, toplanan ve kırılan nesneler liste olarak senkronlanır
-4. Toplanabilir numuneler (yosun, kristal; kristal kırılgan) ve kademeli kırılan kristal kümeleri; **okunabilir ipucu** (ses/görüntü) korunur \[Açık: kazma kalacak mı\]
+4. Toplanabilir numuneler (yosun, kristal; kristal kırılgan) ve kademeli kırılan kristal kümeleri; kazma (vur-sersemlet), Glow Stick ve taş atma (3.20); **okunabilir ipucu** (ses/görüntü) korunur \[Açık: kazma kalacak mı\]
 5. Enerji ve lamba; yenilebilir mantar (enerji ve can; halüsinasyon sonra); gürültü/lamba/taşıma çarpanları dışarıdan okunur (değiştirici altyapısı, 3.19)
 6. Bir canavar türü (örümcek) ve **yönetmen Kademe 1** (zaman eğrisi ve bütçe); gürültü sistemi
 7. Gerçek zamanlı saat (15-20 dakikalık gün), 16:00'dan itibaren alarmlar

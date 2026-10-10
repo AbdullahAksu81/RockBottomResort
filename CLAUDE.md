@@ -2,7 +2,7 @@
 
 3D birinci şahıs co-op crafting-survival korku oyunu. Oyuncular "bedava ada tatili" kazanır, otel lobisine varır ve adanın altındaki mağara ağında çalıştırılır. Çalışmanın aslında bir deney olduğu oyunun ortasında ortaya çıkar. Patron Mr. Buck Vale, imza cümlesi: "Enjoy your stay. Indefinitely." Oyun dili İngilizce (uluslararası hedef); geliştirici iletişimi Türkçe.
 
-Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.10). Çelişki olursa GDD geçerlidir. GDD'nin 0. bölümü v0.7 yön değişikliğini, terim eşlemesini (maden → mağara katmanı) ve v0.8 değişikliklerini açıklar.
+Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.11). Çelişki olursa GDD geçerlidir. GDD'nin 0. bölümü v0.7 yön değişikliğini, terim eşlemesini (maden → mağara katmanı) ve v0.8 değişikliklerini açıklar.
 
 ## Çekirdek döngü (özet)
 - Her sabah her oyuncuya **kişisel sipariş listesi** verilir (yosun, kristal, fosil, yumurta, mekanik parça...). Liste tamamlanınca günlük kira karşılanır; eksik kalan açık borca eklenir. Kira kişiseldir.
@@ -14,6 +14,8 @@ Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.10). Çelişki olursa G
 - Gün gerçek zamanlıdır (15-20 dk); 16:00'dan sonra alarmlar, 18:00'de asansör. Asansörde olmayan geç check-out ücreti öder; ölmek asla geride kalmaktan avantajlı olmamalı.
 - Her gün bir **değiştirici/protokol** (GDD 3.19): `ModifierDefinition` SO, 12'lik katalog (Candlelight, Acoustic Wellness, Detox, Cardio, Float Therapy, Team Building, Buddy System, Flash Sale, Happy Hour, Water Feature, Mushroom Festival, Silent Retreat), zorluk puanı ortalaması ~0, ilk 2-3 gün yok, tekrar yok, listeyi imkânsız yapmaz, zor günlerde Deney Bonusu (+%10-20 fiyat). Host seed+gün ile seçer, kimliği NetworkVariable ile senkronlar. Reveal sonrası seçim Subject Report zayıflıklarına göre. Gürültü/lamba/taşıma sistemleri çarpanları dışarıdan okur.
 - Wellness takviyeleri: fayda + yan etki.
+- Kampanya: 5 katman, ~15-20 gün, en fazla 4 oyuncu, tek ana son (kaçış) + Employee Evaluation. Günün ana hedefi Buck'ın, bonusu oyuncuların; asansör çubuğu birikimli.
+- Savunma (GDD 3.20): kazma kalır (vur-sersemlet, gürültülü), kılıç yok; "Safety Amenities" (Glow Stick, Air Horn, Pest Control Spray, taş atma, bagaj arabası). Caydırma/sersemletme ağırlıklı, öldürmek ana yöntem değil; her canavarın okunabilir zayıflığı var.
 - Gizli yönetmen (director): stres değeri HUD'da görünmez, host'ta çalışır; Sakin → Birikim → Tepe → Rahatlama.
 
 ## Teknik
@@ -36,5 +38,5 @@ Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.10). Çelişki olursa G
 - **Görsel karakter: PEAK ve RV There Yet? çizgisi.** Stilize low poly: parlak, sade, kalın hatlı hacimler, abartılı oranlı karakterler, fizik komedisi, vertex color + küçük palet dokusu, URP'de basit stilize gölgeleme. Korku görsel karanlıktan değil ışık, ses ve katmanlar arası palet çözülmesinden gelir (broşür paleti → tek renk).
 
 ## Prototip 0 kapsamı
-Seed'li tek kat mağara, toplanabilir numuneler (yosun, kristal) ve kırılabilir kristal kümeleri (okunabilir ipucu), enerji/lamba, yenilebilir mantar, örümcek, gürültü, yönetmen Kademe 1, gerçek zamanlı saat ve alarmlar, 18:00 asansör, kişisel sipariş listesi + elden takas, gün sonu sayım ve kira ekranı.
+Seed'li tek kat mağara, toplanabilir numuneler (yosun, kristal) ve kırılabilir kristal kümeleri (okunabilir ipucu), enerji/lamba, yenilebilir mantar, kazma + Glow Stick + taş atma, örümcek, gürültü, yönetmen Kademe 1, gerçek zamanlı saat ve alarmlar, 18:00 asansör, kişisel sipariş listesi + elden takas, gün sonu sayım ve kira ekranı.
 Sonraya: mekanik parçalar ve asansör uzatma çubuğu, Günün Çalışanı, takas paneli, istek çarkı, kiosk, takviyeler, değiştiriciler, reveal, Steam lobi, ses.
