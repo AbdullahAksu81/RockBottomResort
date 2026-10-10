@@ -1,4 +1,6 @@
+using System;
 using RockBottom.Core;
+using RockBottom.Monsters;
 using RockBottom.World;
 using Unity.Netcode;
 using UnityEngine;
@@ -8,15 +10,18 @@ namespace RockBottom.Player
 {
     /// <summary>
     /// Pickaxe: left click swings. The owner finds the target, the host validates (cooldown, reach),
-    /// applies the hit and emits noise (GDD 3.15 / 3.20). Prototype 0: crystal clusters only.
+    /// applies the hit and emits noise (GDD 3.15 / 3.20).
+    /// Crystal clusters take hits; spiders are stunned and knocked back (stagger, not a kill).
     /// </summary>
     public class PlayerPickaxe : NetworkBehaviour
     {
         [SerializeField] float reach = 2.8f;
         [SerializeField] float swingCooldown = 0.45f;
         [SerializeField] float noiseRadius = 12f;
+        [SerializeField] float spiderStunSeconds = 1.8f;
 
         Camera cam;
+        PlayerHealth health;
         Transform pickaxeVisual;
         float lastLocalSwing = -99f;
         float lastServerSwing = -99f;
@@ -25,6 +30,7 @@ namespace RockBottom.Player
         void Awake()
         {
             cam = GetComponentInChildren<Camera>(true);
+            health = GetComponent<PlayerHealth>();
             pickaxeVisual = transform.Find("CameraPivot/Pickaxe");
         }
 
@@ -43,6 +49,7 @@ namespace RockBottom.Player
                 pickaxeVisual.localRotation = Quaternion.Euler(-70f * s, 0f, 0f);
             }
 
+            if (health != null && health.IsDown) return;
             var mouse = Mouse.current;
             if (mouse == null || Cursor.lockState != CursorLockMode.Locked) return;
             if (!mouse.leftButton.wasPressedThisFrame) return;
@@ -50,15 +57,26 @@ namespace RockBottom.Player
             lastLocalSwing = Time.time;
             swingTime = 0f;
 
-            var ray = new Ray(cam.transform.position, cam.transform.forward);
-            if (Physics.Raycast(ray, out var hit, reach, ~0, QueryTriggerInteraction.Ignore))
+            // First thing in reach that matters: solid things block the swing, trigger volumes only count if they are a spider hit box.
+            var hits = Physics.RaycastAll(new Ray(cam.transform.position, cam.transform.forward), reach, ~0, QueryTriggerInteraction.Collide);
+            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var hit in hits)
             {
+                var spider = hit.collider.GetComponentInParent<SpiderAI>();
+                if (spider != null && spider.IsSpawned)
+                {
+                    SwingSpiderRpc(new NetworkObjectReference(spider.NetworkObject));
+                    return;
+                }
+                if (hit.collider.isTrigger) continue; // pickups etc.
+
                 var cluster = hit.collider.GetComponentInParent<CrystalCluster>();
                 if (cluster != null && cluster.IsSpawned)
                 {
                     SwingHitRpc(new NetworkObjectReference(cluster.NetworkObject));
                     return;
                 }
+                break; // a wall or other solid thing
             }
             SwingMissRpc();
         }
@@ -76,6 +94,18 @@ namespace RockBottom.Player
         }
 
         [Rpc(SendTo.Server)]
+        void SwingSpiderRpc(NetworkObjectReference target)
+        {
+            if (!AcceptSwing()) return;
+            if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
+            if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
+            var spider = no.GetComponent<SpiderAI>();
+            if (spider == null) return;
+            NoiseEvents.Emit(transform.position, noiseRadius);
+            spider.ServerStun(spiderStunSeconds, no.transform.position - transform.position);
+        }
+
+        [Rpc(SendTo.Server)]
         void SwingMissRpc()
         {
             if (!AcceptSwing()) return;
@@ -84,6 +114,7 @@ namespace RockBottom.Player
 
         bool AcceptSwing()
         {
+            if (health != null && health.IsDown) return false;
             if (Time.time - lastServerSwing < swingCooldown * 0.8f) return false;
             lastServerSwing = Time.time;
             return true;

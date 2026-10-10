@@ -54,6 +54,7 @@ namespace RockBottom.Core
             {
                 dayStarted = true;
                 spawner.SpawnDay(day, moss, crystal);
+                spawner.SpawnSpiders(GameRules.SpiderCount(day, 1));
             }
             else
             {
@@ -118,9 +119,11 @@ namespace RockBottom.Core
                 if (client.PlayerObject == null) continue;
                 players++;
                 client.PlayerObject.GetComponent<PlayerInventory>().ServerNewDay(moss, crystal);
+                client.PlayerObject.GetComponent<PlayerHealth>().ServerReset();
                 client.PlayerObject.GetComponent<FirstPersonPlayer>().TeleportToSpawnRpc(GameRules.SpawnPosition(client.ClientId));
             }
             spawner.SpawnDay(day, moss * Mathf.Max(1, players), crystal * Mathf.Max(1, players));
+            spawner.SpawnSpiders(GameRules.SpiderCount(day, players));
         }
     }
 }

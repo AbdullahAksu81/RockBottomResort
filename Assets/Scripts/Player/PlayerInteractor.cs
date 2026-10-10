@@ -13,6 +13,7 @@ namespace RockBottom.Player
 
         PlayerInventory inventory;
         Camera cam;
+        PlayerHealth health;
         InputAction interact;
 
         public string PromptText { get; private set; } = "";
@@ -20,6 +21,7 @@ namespace RockBottom.Player
         void Awake()
         {
             inventory = GetComponent<PlayerInventory>();
+            health = GetComponent<PlayerHealth>();
             cam = GetComponentInChildren<Camera>(true);
         }
 
@@ -35,7 +37,7 @@ namespace RockBottom.Player
         void Update()
         {
             PromptText = "";
-            if (cam == null) return;
+            if (cam == null || (health != null && health.IsDown)) return;
 
             var ray = new Ray(cam.transform.position, cam.transform.forward);
             if (Physics.Raycast(ray, out var hit, reach, ~0, QueryTriggerInteraction.Collide))

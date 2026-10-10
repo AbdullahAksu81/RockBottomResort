@@ -15,6 +15,8 @@ namespace RockBottom.Core
         public static int OrderMoss(int day) => 3 + (day - 1) / 2;
         public static int OrderCrystal(int day) => 1 + (day - 1) / 3;
 
+        public static int SpiderCount(int day, int players) => 1 + (day - 1) / 3 + (players >= 3 ? 1 : 0);
+
         public static Vector3 SpawnPosition(ulong clientId) => new Vector3(clientId * 2f, 0.1f, 0f);
     }
 }

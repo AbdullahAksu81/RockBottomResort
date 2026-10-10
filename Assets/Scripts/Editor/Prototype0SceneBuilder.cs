@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using RockBottom.Core;
+using RockBottom.Monsters;
 using RockBottom.Player;
 using RockBottom.UI;
 using RockBottom.World;
@@ -68,6 +69,7 @@ namespace RockBottom.EditorTools
             root.AddComponent<ClientNetworkTransform>();
             root.AddComponent<PlayerInventory>();
             root.AddComponent<PlayerLedger>();
+            root.AddComponent<PlayerHealth>();
             root.AddComponent<PlayerInteractor>();
             root.AddComponent<PlayerPickaxe>();
             var fp = root.AddComponent<FirstPersonPlayer>();
@@ -157,6 +159,7 @@ namespace RockBottom.EditorTools
             // Sample prefabs (spawned by the host at runtime) + day clock/manager (in-scene network object).
             var mossPrefab = BuildSamplePrefab(ItemType.Moss, GetMaterial("Moss", new Color(0.35f, 0.85f, 0.3f)));
             var crystalPrefab = BuildSamplePrefab(ItemType.Crystal, GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f)));
+            var spiderPrefab = BuildSpiderPrefab();
             var clusterPrefab = BuildClusterPrefab(crystalPrefab, GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f)));
 
             var clockGo = new GameObject("DayClock");
@@ -167,6 +170,7 @@ namespace RockBottom.EditorTools
             var spawnerSo = new SerializedObject(spawner);
             spawnerSo.FindProperty("mossPrefab").objectReferenceValue = mossPrefab;
             spawnerSo.FindProperty("crystalClusterPrefab").objectReferenceValue = clusterPrefab;
+            spawnerSo.FindProperty("spiderPrefab").objectReferenceValue = spiderPrefab;
             spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
             new GameObject("HUD").AddComponent<HudBasic>();
@@ -180,7 +184,7 @@ namespace RockBottom.EditorTools
             var defaults = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset");
             if (defaults != null)
             {
-                foreach (var prefab in new[] { mossPrefab, crystalPrefab, clusterPrefab })
+                foreach (var prefab in new[] { mossPrefab, crystalPrefab, clusterPrefab, spiderPrefab })
                 {
                     if (!defaults.Contains(prefab)) defaults.Add(new NetworkPrefab { Prefab = prefab });
                 }
@@ -209,6 +213,65 @@ namespace RockBottom.EditorTools
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
             validate?.Invoke(no, null);
             EditorUtility.SetDirty(no);
+        }
+
+        static GameObject BuildSpiderPrefab()
+        {
+            var root = new GameObject("Spider");
+            var cc = root.AddComponent<CharacterController>();
+            cc.height = 0.9f;
+            cc.radius = 0.4f;
+            cc.center = new Vector3(0f, 0.45f, 0f);
+            cc.stepOffset = 0.1f;
+            root.AddComponent<NetworkObject>();
+            root.AddComponent<Unity.Netcode.Components.NetworkTransform>(); // host-authoritative by default
+            root.AddComponent<SpiderAI>();
+
+            var bodyMat = GetMaterial("SpiderBody", new Color(0.35f, 0.2f, 0.45f));
+            var eyeMat = GetMaterial("SpiderEye", new Color(1f, 0.15f, 0.15f));
+
+            var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            body.name = "Body";
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.transform.SetParent(root.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.45f, 0f);
+            body.transform.localScale = new Vector3(0.9f, 0.5f, 1.1f);
+            body.GetComponent<Renderer>().sharedMaterial = bodyMat;
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var eye = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                eye.name = "Eye";
+                Object.DestroyImmediate(eye.GetComponent<Collider>());
+                eye.transform.SetParent(root.transform, false);
+                eye.transform.localPosition = new Vector3(0.17f * side, 0.58f, 0.48f);
+                eye.transform.localScale = Vector3.one * 0.14f;
+                eye.GetComponent<Renderer>().sharedMaterial = eyeMat;
+
+                for (int i = 0; i < 4; i++)
+                {
+                    var leg = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    leg.name = "Leg";
+                    Object.DestroyImmediate(leg.GetComponent<Collider>());
+                    leg.transform.SetParent(root.transform, false);
+                    leg.transform.localPosition = new Vector3(0.55f * side, 0.3f, -0.4f + i * 0.28f);
+                    leg.transform.localRotation = Quaternion.Euler(0f, 0f, -28f * side);
+                    leg.transform.localScale = new Vector3(0.7f, 0.06f, 0.06f);
+                    leg.GetComponent<Renderer>().sharedMaterial = bodyMat;
+                }
+            }
+
+            // Hit box for pickaxe swings (a trigger, so it never blocks anyone; the host uses the CharacterController).
+            var hitBox = new GameObject("HitBox");
+            hitBox.transform.SetParent(root.transform, false);
+            var box = hitBox.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.center = new Vector3(0f, 0.4f, 0f);
+            box.size = new Vector3(1.4f, 0.8f, 1.5f);
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/Spider.prefab");
+            Object.DestroyImmediate(root);
+            return prefab;
         }
 
         static GameObject BuildClusterPrefab(GameObject crystalPickupPrefab, Material mat)

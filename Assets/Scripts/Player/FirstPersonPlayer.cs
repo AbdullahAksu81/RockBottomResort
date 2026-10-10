@@ -29,6 +29,7 @@ namespace RockBottom.Player
         [SerializeField] float maxPitch = 85f;
 
         CharacterController controller;
+        PlayerHealth health;
         InputAction moveAction, lookAction, jumpAction, sprintAction;
         float pitch;
         float verticalVelocity;
@@ -36,6 +37,7 @@ namespace RockBottom.Player
         void Awake()
         {
             controller = GetComponent<CharacterController>();
+            health = GetComponent<PlayerHealth>();
         }
 
         public override void OnNetworkSpawn()
@@ -91,6 +93,8 @@ namespace RockBottom.Player
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) SetCursorLocked(false);
             if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
                 SetCursorLocked(true);
+
+            if (health != null && health.IsDown) return; // down: no movement or looking
 
             if (Cursor.lockState == CursorLockMode.Locked)
             {

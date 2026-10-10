@@ -12,6 +12,7 @@ namespace RockBottom.World
     {
         [SerializeField] GameObject mossPrefab;
         [SerializeField] GameObject crystalClusterPrefab;
+        [SerializeField] GameObject spiderPrefab;
         [SerializeField] float areaHalfSize = 15f;
         [SerializeField] float spawnClearRadius = 4f;
 
@@ -43,6 +44,20 @@ namespace RockBottom.World
             if (rng == null) rng = new System.Random(99);
             SpawnMany(mossPrefab, orderMoss * 2);
             SpawnMany(crystalClusterPrefab, Mathf.CeilToInt(orderCrystal * 3 / 2f));
+        }
+
+        public void SpawnSpiders(int count)
+        {
+            if (!IsServer || spiderPrefab == null || CaveGenerator.Instance == null || !CaveGenerator.Instance.IsGenerated) return;
+            if (rng == null) rng = new System.Random(77);
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 pos = CaveGenerator.Instance.RandomSamplePoint(rng, 14f); // keep them away from the lobby
+                var go = Instantiate(spiderPrefab, pos, Quaternion.Euler(0f, rng.Next(0, 360), 0f));
+                var no = go.GetComponent<NetworkObject>();
+                no.Spawn(true);
+                spawned.Add(no);
+            }
         }
 
         public void ClearAll()

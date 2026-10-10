@@ -11,6 +11,8 @@ namespace RockBottom.UI
     public class HudBasic : MonoBehaviour
     {
         GUIStyle style, big, centered;
+        int lastHealth = PlayerHealth.MaxHealth;
+        float flash;
 
         void Update()
         {
@@ -33,6 +35,7 @@ namespace RockBottom.UI
             var inv = player.GetComponent<PlayerInventory>();
             var led = player.GetComponent<PlayerLedger>();
             var interactor = player.GetComponent<PlayerInteractor>();
+            var health = player.GetComponent<PlayerHealth>();
 
             if (style == null)
             {
@@ -40,6 +43,20 @@ namespace RockBottom.UI
                 style.normal.textColor = Color.white;
                 big = new GUIStyle(style) { fontSize = 32, alignment = TextAnchor.UpperCenter };
                 centered = new GUIStyle(style) { alignment = TextAnchor.UpperCenter };
+            }
+
+            if (health != null)
+            {
+                if (health.Health.Value < lastHealth) flash = 0.45f;
+                lastHealth = health.Health.Value;
+                if (flash > 0f)
+                {
+                    var prev = GUI.color;
+                    GUI.color = new Color(0.8f, 0f, 0f, flash);
+                    GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+                    GUI.color = prev;
+                    flash -= Time.deltaTime;
+                }
             }
 
             var cave = CaveGenerator.Instance;
@@ -54,8 +71,11 @@ namespace RockBottom.UI
                           $"Moss sample   {inv.Moss.Value}/{inv.OrderMoss.Value}\n" +
                           $"Crystal       {inv.Crystal.Value}/{inv.OrderCrystal.Value}" +
                           (inv.OrderComplete ? "\nComplete" : "") +
-                          $"\n\nMoney ${led.Money.Value}   Debt ${led.Debt.Value}";
+                          $"\n\nHealth {(health != null ? health.Health.Value : 0)}   Money ${led.Money.Value}   Debt ${led.Debt.Value}";
             GUI.Label(new Rect(10, 40, 360, 160), list, style);
+
+            if (health != null && health.IsDown && !(clock != null && clock.DayOver.Value))
+                GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, 60), "YOU ARE DOWN - wait for your team or the next day", big);
 
             if (clock != null && clock.DayOver.Value)
             {

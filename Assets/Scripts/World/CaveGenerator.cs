@@ -41,6 +41,7 @@ namespace RockBottom.World
         readonly List<Vector2Int> rooms = new List<Vector2Int>();
         readonly Dictionary<Vector2Int, int> roomIndex = new Dictionary<Vector2Int, int>();
         readonly HashSet<int> links = new HashSet<int>();
+        readonly List<List<int>> adjacency = new List<List<int>>();
         readonly List<Vector4> obstacles = new List<Vector4>(); // x,z,radius in w? (x, y=unused, z, w=radius)
         Transform root;
         int serverSeed;
@@ -82,7 +83,7 @@ namespace RockBottom.World
         }
 
         /// <summary>A random floor point in a random room other than the lobby (room 0), clear of pillars.</summary>
-        public Vector3 RandomSamplePoint(System.Random rng)
+        public Vector3 RandomSamplePoint(System.Random rng, float minDistanceFromLobby = 0f)
         {
             Vector3 p = Vector3.zero;
             for (int attempt = 0; attempt < 12; attempt++)
@@ -91,12 +92,59 @@ namespace RockBottom.World
                 Vector3 c = RoomCenter(rooms[Mathf.Min(r, rooms.Count - 1)]);
                 float half = cellSize / 2f - 2.5f;
                 p = c + new Vector3((float)(rng.NextDouble() * 2 - 1) * half, 0f, (float)(rng.NextDouble() * 2 - 1) * half);
-                bool clear = true;
+                bool clear = new Vector2(p.x, p.z).magnitude >= minDistanceFromLobby;
                 foreach (var o in obstacles)
                     if ((new Vector2(p.x, p.z) - new Vector2(o.x, o.z)).sqrMagnitude < (o.w + 0.8f) * (o.w + 0.8f)) { clear = false; break; }
                 if (clear) return p;
             }
             return p;
+        }
+
+        public Vector3 RoomCenterByIndex(int index) => RoomCenter(rooms[index]);
+
+        /// <summary>Room index containing a world position, or -1 outside the cave.</summary>
+        public int RoomIndexAt(Vector3 position)
+        {
+            var start = rooms[0];
+            var cell = new Vector2Int(start.x + Mathf.RoundToInt(position.x / cellSize), start.y + Mathf.RoundToInt(position.z / cellSize));
+            return roomIndex.TryGetValue(cell, out int i) ? i : -1;
+        }
+
+        /// <summary>Next point to walk towards on the way to <paramref name="goal"/>: the doorway into the next room, or the goal itself.</summary>
+        public Vector3 NextWaypoint(Vector3 from, Vector3 goal)
+        {
+            if (!IsGenerated) return goal;
+            int a = RoomIndexAt(from), b = RoomIndexAt(goal);
+            if (a < 0 || b < 0 || a == b) return goal;
+            int next = NextRoomOnPath(a, b);
+            if (next < 0) return goal;
+            Vector3 ca = RoomCenterByIndex(a), cn = RoomCenterByIndex(next);
+            // Doorways are at the wall centres; aim a little past the door so the walker actually crosses into the next room.
+            return (ca + cn) * 0.5f + (cn - ca).normalized * 1.5f;
+        }
+
+        int NextRoomOnPath(int from, int to)
+        {
+            var parent = new int[rooms.Count];
+            for (int i = 0; i < parent.Length; i++) parent[i] = -2;
+            var queue = new Queue<int>();
+            queue.Enqueue(from);
+            parent[from] = -1;
+            while (queue.Count > 0)
+            {
+                int cur = queue.Dequeue();
+                if (cur == to) break;
+                foreach (var n in adjacency[cur])
+                {
+                    if (parent[n] != -2) continue;
+                    parent[n] = cur;
+                    queue.Enqueue(n);
+                }
+            }
+            if (parent[to] == -2) return -1;
+            int step = to;
+            while (parent[step] != from && parent[step] >= 0) step = parent[step];
+            return step;
         }
 
         Vector3 RoomCenter(Vector2Int cell)
@@ -138,6 +186,10 @@ namespace RockBottom.World
                     if (roomIndex.TryGetValue(rooms[i] + Dirs[k], out int j) && rng.NextDouble() < extraLoopChance)
                         links.Add(LinkKey(i, j));
                 }
+
+            adjacency.Clear();
+            for (int i = 0; i < rooms.Count; i++) adjacency.Add(new List<int>());
+            foreach (var k in links) { int a = k / 1000, b = k % 1000; adjacency[a].Add(b); adjacency[b].Add(a); }
 
             // 3. Geometry.
             for (int i = 0; i < rooms.Count; i++) BuildRoom(i, rng);
