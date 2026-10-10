@@ -72,6 +72,7 @@ namespace RockBottom.EditorTools
             root.AddComponent<PlayerHealth>();
             root.AddComponent<PlayerInteractor>();
             root.AddComponent<PlayerPickaxe>();
+            root.AddComponent<PlayerEnergy>();
             var thrower = root.AddComponent<PlayerThrower>();
             var fp = root.AddComponent<FirstPersonPlayer>();
 
@@ -138,6 +139,27 @@ namespace RockBottom.EditorTools
             return prefab;
         }
 
+        static GameObject BuildMushroomPrefab()
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = "Mushroom";
+            go.transform.position = new Vector3(0f, 0.12f, 0f);
+            go.transform.localScale = new Vector3(0.35f, 0.22f, 0.35f);
+            go.GetComponent<Renderer>().sharedMaterial = GetMaterial("MushroomCap", Color.white);
+            go.GetComponent<Collider>().isTrigger = true;
+            go.AddComponent<NetworkObject>();
+            go.AddComponent<Mushroom>();
+            var lg = new GameObject("GlowLight");
+            lg.transform.SetParent(go.transform, false);
+            lg.transform.localPosition = new Vector3(0f, 1.5f, 0f);
+            var l = lg.AddComponent<Light>();
+            l.type = LightType.Point; l.range = 6f; l.intensity = 1.5f; l.color = new Color(0.4f, 0.7f, 1f);
+            l.shadows = LightShadows.None; l.enabled = false;
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, "Assets/Prefabs/Mushroom.prefab");
+            Object.DestroyImmediate(go);
+            return prefab;
+        }
+
         static GameObject BuildThrowablePrefab(ThrowKind kind)
         {
             bool rock = kind == ThrowKind.Rock;
@@ -200,6 +222,7 @@ namespace RockBottom.EditorTools
             var mossPrefab = BuildSamplePrefab(ItemType.Moss, GetMaterial("Moss", new Color(0.35f, 0.85f, 0.3f)));
             var crystalPrefab = BuildSamplePrefab(ItemType.Crystal, GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f)));
             var spiderPrefab = BuildSpiderPrefab();
+            var mushroomPrefab = BuildMushroomPrefab();
             var clusterPrefab = BuildClusterPrefab(crystalPrefab, GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f)));
 
             var clockGo = new GameObject("DayClock");
@@ -229,6 +252,7 @@ namespace RockBottom.EditorTools
             spawnerSo.FindProperty("mossPrefab").objectReferenceValue = mossPrefab;
             spawnerSo.FindProperty("crystalClusterPrefab").objectReferenceValue = clusterPrefab;
             spawnerSo.FindProperty("spiderPrefab").objectReferenceValue = spiderPrefab;
+            spawnerSo.FindProperty("mushroomPrefab").objectReferenceValue = mushroomPrefab;
             spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
             new GameObject("HUD").AddComponent<HudBasic>();
@@ -242,7 +266,7 @@ namespace RockBottom.EditorTools
             var defaults = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset");
             if (defaults != null)
             {
-                foreach (var prefab in new[] { mossPrefab, crystalPrefab, clusterPrefab, spiderPrefab })
+                foreach (var prefab in new[] { mossPrefab, crystalPrefab, clusterPrefab, spiderPrefab, mushroomPrefab })
                 {
                     if (!defaults.Contains(prefab)) defaults.Add(new NetworkPrefab { Prefab = prefab });
                 }

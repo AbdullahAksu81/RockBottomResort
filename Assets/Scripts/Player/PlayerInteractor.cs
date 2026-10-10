@@ -48,6 +48,13 @@ namespace RockBottom.Player
                     PromptText = $"[LMB] Mine crystal cluster ({cluster.HitsRemaining} hits left) - keep a steady rhythm";
                     return;
                 }
+                var mushroom = hit.collider.GetComponentInParent<Mushroom>();
+                if (mushroom != null && mushroom.IsSpawned)
+                {
+                    PromptText = $"[E] Eat {mushroom.DisplayName}";
+                    if (interact.WasPressedThisFrame()) EatRpc(new NetworkObjectReference(mushroom.NetworkObject));
+                    return;
+                }
                 var pickup = hit.collider.GetComponentInParent<Pickup>();
                 if (pickup != null && pickup.IsSpawned)
                 {
@@ -55,6 +62,16 @@ namespace RockBottom.Player
                     if (interact.WasPressedThisFrame()) RequestPickup(pickup);
                 }
             }
+        }
+
+        [Rpc(SendTo.Server)]
+        void EatRpc(NetworkObjectReference target)
+        {
+            if (health != null && health.IsDown) return;
+            if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
+            var m = no.GetComponent<Mushroom>();
+            if (m == null || Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
+            m.ServerEat(GetComponent<PlayerEnergy>(), health);
         }
 
         public void RequestPickup(Pickup pickup)

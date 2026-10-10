@@ -22,6 +22,7 @@ namespace RockBottom.Player
 
         Camera cam;
         PlayerHealth health;
+        PlayerEnergy energy;
         Transform pickaxeVisual;
         float lastLocalSwing = -99f;
         float lastServerSwing = -99f;
@@ -31,6 +32,7 @@ namespace RockBottom.Player
         {
             cam = GetComponentInChildren<Camera>(true);
             health = GetComponent<PlayerHealth>();
+            energy = GetComponent<PlayerEnergy>();
             pickaxeVisual = transform.Find("CameraPivot/Pickaxe");
         }
 
@@ -50,6 +52,7 @@ namespace RockBottom.Player
             }
 
             if (health != null && health.IsDown) return;
+            if (energy != null && energy.Exhausted) return; // no energy, no swinging
             var mouse = Mouse.current;
             if (mouse == null || Cursor.lockState != CursorLockMode.Locked) return;
             if (!mouse.leftButton.wasPressedThisFrame) return;
@@ -115,8 +118,10 @@ namespace RockBottom.Player
         bool AcceptSwing()
         {
             if (health != null && health.IsDown) return false;
+            if (energy != null && energy.Exhausted) return false;
             if (Time.time - lastServerSwing < swingCooldown * 0.8f) return false;
             lastServerSwing = Time.time;
+            if (energy != null) energy.ServerSpend(PlayerEnergy.SwingCost);
             return true;
         }
     }

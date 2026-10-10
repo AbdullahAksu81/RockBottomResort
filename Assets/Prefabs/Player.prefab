@@ -266,6 +266,7 @@ GameObject:
   - component: {fileID: 5285832501627819414}
   - component: {fileID: 4148780059722522833}
   - component: {fileID: 8155707157426030153}
+  - component: {fileID: 5302917704420437013}
   - component: {fileID: 3181809513498854547}
   - component: {fileID: 3242871355136404615}
   m_Layer: 0
@@ -329,7 +330,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1554208146
+  GlobalObjectIdHash: 1073221871
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -471,6 +472,16 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  LeftBehind:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  LostSamples:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
 --- !u!114 &5285832501627819414
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -520,6 +531,31 @@ MonoBehaviour:
   swingCooldown: 0.45
   noiseRadius: 12
   spiderStunSeconds: 1.8
+--- !u!114 &5302917704420437013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3046835715457134949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e740a603b055ad4a9d7ced3fd103167, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Player.PlayerEnergy
+  ShowTopMostFoldoutHeaderGroup: 1
+  passiveDrainPerSecond: 0.06
+  lampDrainPerSecond: 0.1
+  Energy:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 100
+  Lamp:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 100
 --- !u!114 &3181809513498854547
 MonoBehaviour:
   m_ObjectHideFlags: 0

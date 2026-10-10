@@ -122,6 +122,8 @@ namespace RockBottom.Core
                 client.PlayerObject.GetComponent<PlayerHealth>().ServerReset();
                 var thrower = client.PlayerObject.GetComponent<PlayerThrower>();
                 if (thrower != null) thrower.ServerReset();
+                var energy = client.PlayerObject.GetComponent<PlayerEnergy>();
+                if (energy != null) energy.ServerReset();
                 client.PlayerObject.GetComponent<FirstPersonPlayer>().TeleportToSpawnRpc(GameRules.SpawnPosition(client.ClientId));
             }
             spawner.SpawnDay(day, moss * Mathf.Max(1, players), crystal * Mathf.Max(1, players));

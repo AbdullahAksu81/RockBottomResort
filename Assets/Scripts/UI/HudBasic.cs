@@ -43,6 +43,7 @@ namespace RockBottom.UI
             var interactor = player.GetComponent<PlayerInteractor>();
             var health = player.GetComponent<PlayerHealth>();
             var thrower = player.GetComponent<PlayerThrower>();
+            var energy = player.GetComponent<PlayerEnergy>();
 
             if (style == null)
             {
@@ -77,6 +78,17 @@ namespace RockBottom.UI
             if (showDirector && nm.IsServer && Director.Instance != null)
                 GUI.Label(new Rect(10, Screen.height - 60, 700, 24), Director.Instance.DebugText, style);
 
+            // Low energy: the edges of the screen darken, and the HUD says why the pickaxe stopped.
+            if (energy != null && energy.Energy.Value < 25)
+            {
+                var prev = GUI.color;
+                GUI.color = new Color(0f, 0f, 0f, (1f - energy.Energy.Value / 25f) * 0.55f);
+                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+                GUI.color = prev;
+                if (energy.Exhausted)
+                    GUI.Label(new Rect(0, Screen.height * 0.3f, Screen.width, 40), "EXHAUSTED - eat a mushroom to mine or fight again", centered);
+            }
+
             var cave = CaveGenerator.Instance;
             if (cave != null && cave.IsGenerated)
                 GUI.Label(new Rect(10, Screen.height - 30, 600, 24), $"Cave seed {cave.CurrentSeed}  rooms {cave.RoomTotal}  check {cave.Checksum}", style);
@@ -90,8 +102,9 @@ namespace RockBottom.UI
                           $"Crystal       {inv.Crystal.Value}/{inv.OrderCrystal.Value}" +
                           (inv.OrderComplete ? "\nComplete" : "") +
                           $"\n\nHealth {(health != null ? health.Health.Value : 0)}   Money ${led.Money.Value}   Debt ${led.Debt.Value}" +
+                          $"\nEnergy {(energy != null ? energy.Energy.Value : 0)}   Lamp {(energy != null ? energy.Lamp.Value : 0)}%" +
                           $"\nGlow Sticks {(thrower != null ? thrower.GlowSticks.Value : 0)} (Q)   Rock: right click";
-            GUI.Label(new Rect(10, 40, 360, 160), list, style);
+            GUI.Label(new Rect(10, 40, 420, 220), list, style);
 
             if (health != null && health.IsDown && !(clock != null && clock.DayOver.Value))
                 GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, 60), "YOU ARE DOWN - wait for your team or the next day", big);

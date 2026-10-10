@@ -14,6 +14,7 @@ namespace RockBottom.World
         [SerializeField] GameObject mossPrefab;
         [SerializeField] GameObject crystalClusterPrefab;
         [SerializeField] GameObject spiderPrefab;
+        [SerializeField] GameObject mushroomPrefab;
         [SerializeField] float areaHalfSize = 15f;
         [SerializeField] float spawnClearRadius = 4f;
 
@@ -35,6 +36,7 @@ namespace RockBottom.World
             rng = new System.Random(day * 7919 + 1234);
             SpawnMany(mossPrefab, totalOrderMoss * 2 + 4);
             SpawnMany(crystalClusterPrefab, Mathf.CeilToInt((totalOrderCrystal * 3 + 1) / 2f)); // each cluster yields 1-2 crystals
+            SpawnMushrooms(2 + Mathf.CeilToInt(totalOrderMoss / 2f));
         }
 
         /// <summary>Extra supply when a player joins mid-day.</summary>
@@ -45,6 +47,7 @@ namespace RockBottom.World
             if (rng == null) rng = new System.Random(99);
             SpawnMany(mossPrefab, orderMoss * 2);
             SpawnMany(crystalClusterPrefab, Mathf.CeilToInt(orderCrystal * 3 / 2f));
+            SpawnMushrooms(1 + orderMoss / 2);
         }
 
         /// <summary>Host only: spawn one spider at an exact point (used by the director).</summary>
@@ -109,6 +112,22 @@ namespace RockBottom.World
             foreach (var no in spawned)
                 if (no != null && no.IsSpawned) no.Despawn(true);
             spawned.Clear();
+        }
+
+        void SpawnMushrooms(int count)
+        {
+            if (mushroomPrefab == null) return;
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 pos = CaveGenerator.Instance != null && CaveGenerator.Instance.IsGenerated
+                    ? CaveGenerator.Instance.RandomSamplePoint(rng) : new Vector3(5f + i, 0f, 5f);
+                var go = Instantiate(mushroomPrefab, new Vector3(pos.x, mushroomPrefab.transform.position.y, pos.z), Quaternion.identity);
+                var no = go.GetComponent<NetworkObject>();
+                no.Spawn(true);
+                int roll = rng.Next(100); // mostly white, some red, a few blue
+                go.GetComponent<Mushroom>().Kind.Value = (byte)(roll < 55 ? MushroomKind.White : roll < 85 ? MushroomKind.Red : MushroomKind.Blue);
+                spawned.Add(no);
+            }
         }
 
         void SpawnMany(GameObject prefab, int count)

@@ -11,6 +11,6 @@ namespace RockBottom.Core
     {
         public static event Action<Vector3, float> Emitted;
 
-        public static void Emit(Vector3 position, float radius) => Emitted?.Invoke(position, radius);
+        public static void Emit(Vector3 position, float radius) => Emitted?.Invoke(position, radius * RunModifiers.NoiseRadius);
     }
 }
