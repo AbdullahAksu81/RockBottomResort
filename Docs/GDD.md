@@ -1,6 +1,38 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.6 (çekirdek döngü, anahtar sistemi, dinamik zorluk ve geç check-out ücreti eklendi) · **Tarih:** 7 Ekim 2026 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi
+**Sürüm:** 0.9 (mantar yiyecek oldu, yosun numunesi listeye girdi, halüsinasyon sistemi eklendi; v0.8: kat anahtarı kaldırıldı; asansör uzatma ilerlemesi ve mekanik parçalar, başarılı oyuncuyu ödüllendirme ve yeni görsel karakter (PEAK / RV There Yet? tarzı) eklendi; v0.7: mağara ağı, deney hikâyesi, sipariş listesi, takas, protokoller, takviyeler, yönetmen) · **Tarih:** 10 Ekim 2026 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi
+
+---
+
+## 0. v0.7 Yön Değişikliği \[Karar\]
+
+**Ne değişti:** Çekirdek döngü "katlı altın madeninde taş kazmak" olmaktan çıktı. Yeni döngü: adanın altındaki **mağara ağında**, her oyuncuya verilen **kişisel sipariş listesini** toplamak, eksikleri **pazarlıkla takas etmek**, fazlalığı satmak ve her gün Buck'ın duyurduğu **protokole** (değiştiriciye) uyum sağlamak. Oyunun ortasında çalışmanın aslında bir **deney** olduğu ortaya çıkar (bkz. 3.13 ve 8.5).
+
+**Neden:** Maden kazısı fazla tanıdık bir döngüydü. Yeni yapı hicvi (sahte tatil, deney) oynanışın içine taşıyor, oyuncular arasında doğal iletişim, pazarlık ve ihanet yaratıyor ve mağara yapısı (koridor, karanlık, modüler üretim) tek geliştirici için daha uygulanabilir.
+
+**Terim eşlemesi**
+
+| Eski | Yeni |
+| --- | --- |
+| Maden | Mağara katmanı ("The Below") |
+| Altın / değerli taş | Sipariş listesindeki numune, eşya ve mekanik parçalar (yosun, kristal, fosil, yumurta, eski eşya, parça) |
+| Taş kırma | Kristal kümesi gibi kaynak noktalarını kademeli kırma; rolü küçüldü |
+| Kira ödemesi | Kişisel liste tamamlanınca kira karşılanır |
+
+**Kuralı:** 3.1-3.10, 5 ve 6 numaralı bölümlerin metni yeni yönle çelişmediği yerde geçerlidir. Çelişki olursa **3.11 ve sonrası** geçerlidir. Revizyon bekleyen bölümler: 3.1 (Kazı), 3.4 (Silahlar), 5 (Madenler).
+
+**Yedek yönler:** Ada Keşfi ve Otel İçi Döngü kaldırılmadı, Ek A'da yedek olarak duruyor.
+
+### v0.8 Değişiklikleri \[Karar\]
+
+- **Kat anahtarı kaldırıldı.** Alt katlar, ekibin sipariş listelerindeki **tamamlanma oranına** göre açılır; listelere eşya ve numunenin yanında **mekanik parçalar** da eklenir ve asansör bu parçalarla uzatılır (bkz. 3.16). Anahtara bağlı kurallar (taşıyıcı, gardiyan noktası, VIP bileklik) geçersizdir; taşıma ve kayıp-çanta gerilimi büyük parçalara devredildi.
+- **Başarılı oyuncuyu ödüllendirme** tasarımı eklendi: Günün Çalışanı, terfi ve para yatırımı (bkz. 3.17). Para bireysel kaldığı için zayıf oyuncuyu ezmeyen, **güçten çok seçenek ve statü** veren ödüller öncelikli.
+- **Görsel karakter değişti:** Lethal Company / Machine Party çizgisinden **PEAK ve RV There Yet?** çizgisine geçildi (parlak, sadeleştirilmiş, kalın hatlı, fizik komedisi güçlü). Korku, görsel karanlıktan çok ışık, ses ve katmanlar arası çözülmeden gelir (bkz. 8.4 ve Bölüm 9).
+
+### v0.9 Değişiklikleri \[Karar\]
+
+- **Mantar listeden çıktı, yiyecek oldu:** Mağarada bulunur, yenince **enerji ve can** verir ama belli bir olasılıkla **halüsinasyona** yol açar (bkz. 3.18). Mantar ertesi güne kalmaz (bozulur); düşük fiyata satılabilir.
+- **Yosun numunesi** listedeki mantarın yerini aldı (bol, düşük değerli eşya).
 
 ---
 
@@ -11,30 +43,30 @@
 | **Oyun adı** | Rock Bottom Resort: Paradise, Below (önceki çalışma adı: Altın Madeni Simulator). Steam ve marka kayıtlarında çakışma kontrolü yapılacak \[Açık\] |
 | **Tür** | Crafting-survival horror aksiyon |
 | **Bakış açısı** | 3D birinci şahıs |
-| **Görsel stil** | Low poly, Lethal Company ve Machine Party tarzı (karanlık, endüstriyel) |
+| **Görsel stil** | PEAK ve RV There Yet? çizgisinde stilize low poly: parlak, sade, kalın hatlı, fizik komedisi; derinleştikçe renk ve ışıkla çözülen "broşür dünyası" (bkz. 8.4) |
 | **Modlar** | Co-op (davet/lobi tabanlı) ve single player (ikincil mod) |
 | **Oyuncu sayısı** | Maksimum 4 veya 6 **\[Açık\]**; ilk sürüm için 4 önerilir, kod değişkenle yazılır |
 | **Platform** | PC (Steam) |
 | **Geliştirme** | Tek kişi; Unity, Blender, Claude (MCP) · Windows · haftada 15-20 saat |
 | **Hedef** | Ticari proje |
 
-**Özet:** Gizemli bir tur şirketinden ücretsiz tatil kazanan sıradan insanlar, geldikleri adada köle olarak altın madeninde çalışmaya zorlanır. Katlı madende kazı yapıp canavarlardan, gazdan ve lavdan kaçarak günlük "konaklama bedelini" öder; tüm madenleri bitirerek eve dönmeye çalışır.
+**Özet:** Gizemli bir tur şirketinden ücretsiz ada tatili kazanan sıradan insanlar, geldikleri otelde "yeni bir deneyim" adı altında adanın altındaki mağara ağında çalıştırılır. Her gün kişisel bir sipariş listesindeki numuneleri toplayıp gerektiğinde birbirleriyle pazarlıkla takas ederek günlük "konaklama bedelini" öder; karanlıkta canavarlardan, çevre tehlikelerinden ve patronun günlük "protokollerinden" kurtulmaya çalışır. Oyun ilerledikçe işin aslında bir **deney** olduğu, "misafirlerin" denek olduğu ortaya çıkar. Nihai amaç eve dönmektir.
 
-**Tema:** Sosyal adaletsizlik (kölelik, borç, sömürü) ile madenin altındaki doğaüstü gizemin karışımı.
+**Tema:** Kara mizahlı kurumsal hiciv (sahte tatil, borç, sömürü) ile derinlere indikçe gerçeğe dönüşen korku; sonunda "misafirlerin" aslında denek olduğunun ortaya çıkması.
 
 ---
 
 ## 2. Amaç ve Ana Döngü
 
-**Nihai amaç \[Karar\]:** Eve dönmek. Eve dönmek, bütün madenleri bitirmektir: oyuncular bütün madenlerin en alt katındaki hedeflere ulaşırlar. Dönüş için bir ödeme yapılmaz.
+**Nihai amaç \[Karar\]:** Eve dönmek. Bunun nasıl olacağı (mağara ağının en alt katmanına ulaşmak, kaçış, tesisi ortaya çıkarmak ya da birden fazla son) **\[Açık\]**. Dönüş için bir ödeme yapılmaz.
 
-**Günlük döngü**
+**Günlük döngü \[Karar, ayrıntılar 3.11-3.14\]**
 
-1. Sabah: Oyuncular topluca asansöre biner ve birlikte karar verdikleri kata iner.
-2. Gün içi: Labirent katta taş kazar, altın ve eşya toplar; canavarlar ve tehlikelerle uğraşır; kat çıkışını arar.
-3. 16:00'dan itibaren alarmlar çalar; 18:00'de asansör kalkar.
-4. Gün sonu: Asansör oyuncuları otel lobisine çıkarır. Her oyuncu kendi parasından günlük kirayı (konaklama bedeli) öder.
-5. Kalan para lobide harcanır: resepsiyondan (mağaza) ekipman ve mermi, minibardan yemek alınır; ihtiyaç halinde borç alınır ya da verilir. Gün odada dinlenerek kapanır.
+1. **Sabah (lobi):** Buck'ın anonsu günün protokolünü (ve varsa değiştiricisini) duyurur. Her oyuncuya **kendi sipariş listesi** verilir. İsteyen spa tezgâhından takviye alır, resepsiyondan ekipman satın alır.
+2. Oyuncular topluca asansöre biner ve birlikte karar verdikleri kata iner.
+3. **Gün içi:** Liste için numune ve eşya toplanır, gerekirse takım arkadaşlarıyla **pazarlıkla takas** edilir; canavarlar ve tehlikelerle uğraşılır; listedeki **mekanik parçalar** bulunup asansöre taşınır.
+4. 16:00'dan itibaren alarmlar çalar; 18:00'de asansör kalkar.
+5. **Gün sonu:** Her oyuncunun listesi sayılır. **Liste tamamlandıysa günlük kira karşılanmış sayılır; eksik kalan açık borca eklenir.** Liste dışı fazlalık satılır, para takviye, ekipman ve yemeğe harcanır. Gün "Subject Report" ekranı ve odada dinlenmeyle kapanır.
 
 **Para bireyseldir \[Karar\].** Ilerleme (madenleri bitirmek) ortaktır, ekonomi (kira, borç, kurtarma ücreti) bireyseldir. Bu, "takım olarak kurtul ama kendi cebini koru" gerilimini kurar.
 
@@ -56,6 +88,7 @@
 - Kazdıkça enerji azalır; yemekle kazanılır **\[Karar\].**
 - Enerji bitince oyuncu kazamaz ve savaşamaz **\[Karar\].**
 - Yemek hem satın alınır hem bulunur; ucuz/az enerjili ve pahalı/çok enerjili çeşitler vardır, bazı yemekler bozulabilir **\[Karar\].**
+- **\[v0.9\]** Mağarada bulunan yiyecek **mantardır**: enerji ve can verir, halüsinasyon riski taşır (bkz. 3.18) **\[Karar\].**
 - Enerji azalırken kademeli uyarılar (ekran kararması, nefes sesi) **\[Öneri\].**
 
 ### 3.3 Işık ve Ekipman
@@ -76,6 +109,7 @@
 - Oyuncular birbirine **altın, yemek ve borç** verebilir **\[Karar\].**
 - Parası yetmeyen oyuncu borç isteyebilir; single player'da borç tefeciden yüksek faizle alınır **\[Karar\].**
 - Borç bulunamazsa oyuncu hapse düşer **\[Karar\].**
+- **\[v0.7\]** Kira kişiseldir; kişisel sipariş listesi tamamlanınca kira karşılanır, eksik kalan açık borca eklenir (bkz. 3.11) **\[Karar\].**
 
 ### 3.6 Gün, Saat ve Asansör
 
@@ -89,13 +123,11 @@
 - Bekleme süresi her olumsuz oyda uzatılabilir mi, canavar baskısı her turda artar mı? **\[Açık/Öneri: artsın\]**
 - Labirent boyutu: en uzak noktadan asansöre dönüş süresi yaklaşık 2-2,5 gerçek dakikayı geçmemeli **\[Öneri\].**
 
-### 3.7 Kat Seçimi ve Kat Çıkışı
+### 3.7 Kat Seçimi ve Asansör Uzatma \[Karar\]
 
-- Herkes aynı katta kazar; sabah topluca asansöre binip **ortak karar verdikleri kata** inerler **\[Karar\].**
-- Bir alt kata inebilmek için katın labirentinde **kat anahtarı bulunmalıdır \[Karar\]** (ayrıntılar: Bölüm 3.10).
-- Anahtarı bir gardiyan canavar korusun **\[Öneri\].**
-- Anahtar bulunup asansörle yukarı çıkarılırsa alt kat **ertesi gün** seçilebilir olur **\[Karar\].**
-- Aynı kata dönüldüğünde labirent aynı kalmalı (tohum/seed ve konum kaydı) **\[Öneri\].**
+- Herkes aynı katta çalışır; sabah topluca asansöre binip **ortak karar verdikleri kata** inerler **\[Karar\].**
+- **Kat anahtarı kaldırıldı (v0.8).** Alt kata inebilmek için asansör uzatılır; ilerleme listelerin tamamlanma oranına ve mekanik parçaların tesliminden gelir (bkz. 3.16) **\[Karar\].**
+- Açılan bir kata dönüldüğünde mağara aynı kalmalı (seed ve konum kaydı) **\[Öneri\].**
 
 ### 3.8 Ölüm ve Canlandırma
 
@@ -125,19 +157,12 @@
 | Katman | Döngü |
 | --- | --- |
 | **Dakikalık (kazı)** | Kaz → taştan altın, değerli taş, eşya, yemek ya da örümcek çıkar → enerji azalır → savaş ya da yemek ye → kazmaya devam et |
-| **Günlük (15-20 dk)** | Sabah asansörle oyla ve kat seç → kaz, anahtarı ara → 16:00'dan sonra alarmlar → 18:00 asansör → lobide kira (konaklama bedeli) → resepsiyon ve minibar → oda |
-| **İlerleme** | Kira 3 günde bir artar → daha çok kazanmak gerekir → anahtarla alt katlara ve yeni madenlere inilir → daha tehlikeli ama daha kazançlı |
+| **Günlük (15-20 dk)** | Sabah asansörle oyla ve kat seç → listeyi topla, parçaları bul ve takas et → 16:00'dan sonra alarmlar → 18:00 asansör → lobide kira (konaklama bedeli) → resepsiyon ve minibar → oda |
+| **İlerleme** | Kira 3 günde bir artar → daha çok kazanmak gerekir → liste tamamlanma oranı asansör uzatma çubuğunu doldurur, alt katlara inilir → daha tehlikeli ama daha kazançlı |
 
-**Kat anahtarı \[Karar\]**
+**Kat anahtarı kaldırıldı \[Karar, v0.8\]**
 
-- Alt kata inmek için bir **anahtar** bulunur; **anahtarı bulan oyuncu taşır.** Anahtar asansörle yukarı çıkarılırsa alt kat ertesi gün seçilebilir olur.
-- Taşıyıcı ölürse anahtar **kayıp çantaya** düşer. Yukarı çıkarılamazsa kat açılmaz.
-- **Anahtar kaybolursa** (taşıyıcı ölür, hapse düşer ya da asansörü kaçırırsa) ertesi gün **orijinal yerine geri gelir** (kalıcı kilitlenme olmaz) **\[Karar\].**
-- Anahtarın orijinal noktası gardiyan bölgesidir; geri geldiğinde gardiyan yeniden başındadır **\[Öneri\].**
-- Aynı gün başka bir oyuncu anahtarı çantadan alıp asansöre yetiştirirse kat o gün açılır **\[Öneri\].**
-- Anahtar başka bir oyuncuya devredilebilir **\[Öneri\].**
-- Taşımanın bir bedeli olur: taşıyan yavaşlar ya da eli meşgul olur (kazma veya silahtan birini bırakır) **\[Öneri\].**
-- Bu yapı işbirliği ve ihanet için alan açar: anahtarı kimin taşıyacağı, taşıyıcının 18:00'de asansörde olup olmayacağı günün asıl gerilimidir.
+Alt kata inmek için anahtar bulunmaz; asansör, listelerdeki **mekanik parçalarla** uzatılır ve çubuk **tamamlanma oranıyla** dolar (bkz. 3.16). Anahtarın verdiği taşıma, kayıp çanta ve "kim taşıyacak, asansöre yetişecek mi" gerilimi büyük mekanik parçalara devredildi.
 
 **Gizli dinamik zorluk \[Karar\]**
 
@@ -156,7 +181,7 @@
 
 **Günün orta kısmı \[Öneri\]** (taslak, detaylandırılacak)
 
-- **Anahtar arayışı:** Günün asıl yönlendiricisi; "biraz daha kazayım mı, anahtarı mı arayayım?" kararı.
+- **Parça arayışı:** Günün asıl yönlendiricisi; "kendi listeme mi bakayım, ekibin asansör çubuğu için parça mı arayayım?" kararı.
 - **Zengin damarlar:** Çok altın verir, ama gürültülü kazıldığı için canavar çeker.
 - **Gardiyan bölgeleri:** Ödül ve risk yüksek.
 - **Çevre tehlikeleri:** Zehirli gaz, lav, yer altı suyu.
@@ -165,9 +190,245 @@
 - **Kazı ödül çeşitliliği \[Karar\]:** Taşların boyutu, kırılma süresi ve sesli ipuçları (bazı taşlar belli bir ses çıkarır) risk ve ödülü oyuncuya okutur.
 - **\[Açık\]:** Orta kısım için olay listesi, sıklıkları ve günün hangi anına yerleşecekleri.
 
+
+### 3.11 Mağara Ağı ve Günlük Liste \[Karar: yön; ayrıntılar Öneri\]
+
+**Mekân: "The Below".** Mağara ağı beş katmandan oluşur. Katman derinleştikçe sahte broşür dünyası çöker (ton kararı, 8.4).
+
+| Katman | Görünüm | Karakter |
+| --- | --- | --- |
+| 1. Lagoon Caves | Süslü ışıklar, "scenic cave tour" tabelaları | Öğretici, tehlike az |
+| 2. Crystal Grotto | Parlayan kristaller, yankı | Işık ve ses oyunu başlar |
+| 3. Flooded Galleries | Su altı geçitleri, çökmeler | Yol bulma, su baskını |
+| 4. Research Annex | Terk edilmiş laboratuvar, önceki grupların izleri | Hikâye katmanı |
+| 5. The Below | Adanın altındaki gerçek tesis | Final |
+
+- Katman ve kat sayısı ile kampanya uzunluğu **\[Açık\]** (bkz. Bölüm 4 ve 10). Katların açılması asansör uzatma çubuğuna bağlıdır (3.16) **\[Karar\]**.
+- Mağara seed'li, modüler odalardan üretilir (giriş, geçit, büyük oda, su altı geçidi, dikey şaft, yuva, eski kamp, hedef odası); seed host'ta üretilir ve senkronlanır **\[Öneri\]**.
+- Çevre tehlikeleri: karanlık, su baskını, çökme, zehirli gaz cepleri, dar geçit (büyük eşya taşınamaz), yankı **\[Öneri\]**.
+
+**Sipariş listesi \[Karar\]**
+
+- Her sabah **her oyuncuya farklı, kişisel bir liste** verilir (örnek: 2 kristal, 3 yosun numunesi, 1 fosil). Başkasının listesi görünmez; ne gerektiğini sormak gerekir.
+- **Liste tamamlanınca kira karşılanır; eksik kalan açık borca eklenir** (anında ceza yok).
+- **Eşyaların sahibi yoktur:** eşya teslim eden oyuncunun listesine yazılır.
+- **Tek oyunculu modda liste basit tutulur.**
+- Listedeki öğeler Buck'ın siparişi olarak sabit fiyattan sayılır.
+
+**Liste dışı fazlalık \[Karar\]:** Listede olmayan değerli eşyalar gün sonunda **piyasa fiyatıyla satılır**; kazanılan para oyuncunun cebine girir ve takviye, ekipman ve yemek gibi geliştirmelere harcanır.
+
+**Denge kuralları \[Öneri\]**
+
+- **Arz yeterli olur:** Mağara, tüm listelerin toplamının en az yaklaşık %20 fazlasını üretir; imkânsız liste çıkmaz.
+- Listenin yaklaşık yarısı tek başına tamamlanabilir olur; takas kalan kısmı tamamlamanın ve kâr etmenin yoludur.
+- Gizli dinamik zorluk (3.10) listenin sertliğini ve nadir eşya şansını ayarlar.
+- Günün piyasa fiyatları lobide ve asansörde görünür ("Buck's market"); pazarlık bu fiyatların etrafında şekillenir.
+- Altın, broşürdeki "altın madeni deneyimi" yalanı olarak dekorda ve esprilerde kalabilir; oyunun para birimi değildir.
+
+**Toplanan eşyalar \[Öneri\]**
+
+| Eşya | Nerede | Özellik |
+| --- | --- | --- |
+| **Yosun numunesi** | Nemli odalar | Bol, düşük değer; ışıkta ve zamanla bozulur **\[Karar\]** |
+| Kristal / elmas | Derin odalar | Az, yüksek değer, kırılgan |
+| Fosil | Duvar içi | Orta değer, ağır |
+| Yumurta | Yuvalar | Yüksek değer, canavarın dikkatini çeker |
+| Eski eşya | Önceki grupların kampı | Hikâye ve bonus |
+| **Mekanik parça** | Eski laboratuvar kalıntıları, terk edilmiş asansör yedekleri, önceki grupların kampları | Ağır ve çok değerli; ilerleme çubuğunu doldurur (bkz. 3.16) |
+
+**Yiyecek listede yer almaz:** Mantar günlük listede bulunmaz, yenilebilir kaynaktır (bkz. 3.18).
+
+**Tehditler \[Öneri\]:** Örümcekler ve "Welcome Crab" gibi zararsız görünenler üst katmanlarda; sese göre avlanan kör "Listener" 3. katmanda; 4-5. katmanlarda Buck'ın "başarısız projeleri". Hepsi gürültü ve ışık sistemine bağlanır.
+
+**Buck's Exchange kiosku \[Öneri\]:** Mağarada eşyaları kötü bir kurla değiştiren bir kiosk; tek oyuncuyu ve takım arkadaşı yanında olmayan oyuncuyu kilitlenmekten korur.
+
+### 3.12 Takas ve Pazarlık \[Karar: oyuncu fiyatı belirler\]
+
+- Oyuncular birbirleriyle **kendi belirledikleri fiyattan** takas eder. Örnek: "1 elmasa karşılık 2 yosun" ya da "2 yosun ve 1 yumurta". Mantar da takas edilebilir (örneğin yaralı bir arkadaşa).
+- **Listeler gizli olduğu için bir eşyanın değeri herkese göre farklıdır.** Listesinde elmas olan oyuncu için elmas piyasa fiyatından değerlidir. Bu blöfe ve pazarlığa alan açar **\[Öneri\]**.
+
+**Kademeli uygulama \[Öneri\]**
+
+1. **İlk sürüm:** Eşyayı elden vermek (bırak, al); pazarlık sesli yapılır, panel yok.
+2. **Sonra:** Teklif paneli. Yakındaki bir oyuncuyla etkileşince iki taraflı panel açılır; her iki taraf eşya (ve isteğe bağlı para) koyar. Biri paneli değiştirirse onaylar sıfırlanır. Panel oyunu durdurmaz, mağarada canavar gelebilir.
+3. **Son:** İstek çarkı. "İhtiyacım var: elmas" ve "Bende fazla: yosun" simgeleri takım arkadaşlarında görünür; sesli iletişimin kısıtlı olduğu **Sessiz gün** değiştiricisinde takasın yürümesini sağlar.
+
+**Teknik \[Öneri\]:** Takas host'ta tek bir işlem (atomik) olarak doğrulanır; eşyalar kopyalanmaz ya da kaybolmaz. Parayı teklife eklemek (3.5'te onaylanan birbirine para verme kuralıyla uyumlu) **\[Açık\]**: önerilir.
+
+### 3.13 Deneyler ve Günlük Protokoller \[Karar: yön; ayrıntılar Öneri\]
+
+**Hikâye fazları \[Karar: reveal ortada\]**
+
+| Faz | Oyuncu ne yaşar |
+| --- | --- |
+| 0. Karşılama | Normal "tatil iş yeri"; gün sonu "memnuniyet anketi" |
+| 1. Gözlem | Oyun hâlâ "iş" gibi oynanır, ipuçları birikir (8.5) |
+| **Reveal** | Oyuncular çalışmanın bir deney olduğunu öğrenir |
+| 2. Protokol | Aynı görevler yeni isimlerle gelir; bileklerde denek numarası; Buck "veri" konuşur |
+
+- Reveal zamana değil **ilerlemeye** bağlanır (öneri: 2. kat açıldıktan sonraki ilk gün) **\[Öneri\]**, böylece her grup hikâyeyi aynı noktada yaşar.
+
+**Günlük değiştiriciler (modifier) \[Karar: mantık beğenildi; ayrıntılar Öneri\]**
+
+Aynı mağara üretimi, her gün farklı bir koşulla farklı hissettirir. Reveal öncesi "aktivite günü", sonrası "test koşulu" olarak sunulur; içerik aynı, çerçeve farklıdır.
+
+| Değiştirici | Etki | Reveal öncesi adı |
+| --- | --- | --- |
+| Sessiz gün | Konuşmak ceza (ses gürültü üretir) | Silent Retreat |
+| Zincirli gün | Oyuncular çiftler halinde bağlı | Team Building |
+| Karanlık gün | Lamba sınırlı | Candlelight Experience |
+| Yankı günü | Sesler iki kat uzağa gider | Acoustic Wellness |
+| Ağır gün | Taşıma kapasitesi düşer | Detox Program |
+
+- Günde en fazla bir değiştirici; ilk günlerde yok; art arda aynısı gelmez **\[Öneri\]**. Ayrıntılı tasarım sıradaki konu **\[Açık\]**.
+
+**Subject Report \[Öneri\]:** Gün sonunda hız, gürültü, takım çalışması gibi ölçümlerle komik bir özet ekranı. Reveal sonrası **Buck'ın ertesi günün koşulunu bu rapora göre seçtiği** hissi verilir; böylece gizli dinamik zorluk "Buck deneyi grubun zayıf yönlerine göre uyarlıyor" şeklinde hikâyeye bağlanır.
+
+**Günlük hedef \[Öneri\]:** Ana hedefi (protokolü) Buck belirler; bonus hedefi oyuncular seçer **\[Açık\]**.
+
+### 3.14 Wellness Takviyeleri \[Karar: kavram; ayrıntılar Öneri\]
+
+- Lobideki **spa tezgâhında** satılan tek günlük, tüketilebilir takviyeler. Lamba, ip, fişek gibi ekipmanlar mağazada kalır **\[Öneri\]**.
+- Her takviyenin bir **faydası** ve mevcut bir sisteme dokunan bir **yan etkisi** vardır.
+- Sabah içilir, 18:00'de biter; oyuncu başına 1 slot (ilerledikçe 2); kiraya ek masraftır **\[Öneri\]**.
+- Etiketteki "ince yazı" okunarak yan etki öğrenilir (kurumsal dille gizlenmiş) **\[Öneri\]**.
+
+| Takviye | Fayda | Yan etki | Sistem |
+| --- | --- | --- | --- |
+| Vitality Shot | Koşu dayanıklılığı uzar | Adımlar iki kat gürültülü | Gürültü |
+| Night Sight Drops | Karanlıkta uzağı görürsün | Lamba ışığı gözünü bulanıklaştırır | Işık |
+| Calm Blend | Panik efektleri bastırılır | Tehdit uyarı sesleri kısılır | Ses |
+| Strongman Smoothie | Taşıma kapasitesi artar | Taşırken yavaşlarsın | Taşıma |
+| Glow Gel | Takım arkadaşları seni karanlıkta görür | Canavarlar da görür | Işık |
+| Second Wind Capsule | Ölümcül hasarda bir kez 1 can kalır | Ertesi gün zayıf başlarsın | Enerji |
+
+- İki takviye birlikte alınabilir; ince yazıda "etkileşim uyarısı" olur, bazı çiftler birbirini güçlendirir, bazıları komik bir yan reaksiyon yaratır **\[Öneri\]**.
+- **Reveal sonrası:** Menü "Experimental Series" olur (daha güçlü, daha riskli, "Compound X-14" gibi adlar); sabahları rastgele bir oyuncuya "ücretsiz" zorunlu doz verilebilir (test grubu / kontrol grubu) **\[Öneri\]**.
+- **İleride düşünülebilir \[Açık\]:** Plasebo (bazı oyuncular etkisiz takviye alır, gün sonu raporuyla ortaya çıkar), birikimli doz ve kozmetik mutasyonlar.
+- Teknik: her takviye bir `ScriptableObject` (`SupplementDefinition`); etkiler host'ta ya da sahip oyuncuda NetworkVariable ile uygulanır; ilk prototip için 3 takviye yeter (Vitality, Night Sight, Glow Gel). Yönetmen takviyelerin toplam gücünü bütçeye hafifçe yansıtır **\[Öneri\]**.
+
+### 3.15 Yönetmen (Director) ve Okunabilir İpuçları \[Karar\]
+
+**Yönetmen** gün boyu canavar yoğunluğunu ve gerilimin ritmini yönetir.
+
+- **Stres değeri gizlidir**, host'ta çalışır ve oyuncunun HUD'ında görünen bir bar **değildir \[Karar\].**
+- Dört durum: **Sakin → Birikim → Tepe → Rahatlama**; süreleri rastgele **\[Karar\].**
+- **Yanlış alarm** yaklaşık %25, **pusu** yaklaşık %15 **\[Karar\].**
+- **Yuvalardaki** kazıntı ipuçları gerçektir; yuva sesi duyan oyuncu yanılmaz **\[Karar\].**
+- **Tehdit bütçesi** günün saatine (16:00'dan sonra artar), oyuncu sayısına ve stres değerine göre ölçeklenir **\[Karar\].**
+- **Adalet kuralları \[Karar\]:** lamba görüşünde canavar doğmaz; oyuncu başına yaklaşık 45 sn bekleme; eşzamanlı canavar sınırı; merhametli ölçekleme.
+- Üç kademede uygulanır **\[Karar\]:** (1) zaman eğrisi ve bütçe, (2) dört durumlu döngü, (3) stres girdileri. Stres girdileri için örnekler: ışıksız geçen süre, gürültü, oyuncuların dağınıklığı, düşük can ve enerji **\[Öneri\].**
+- Ayarlar bir `ScriptableObject` (`DirectorProfile`) ile tutulur; geliştirme sırasında hata ayıklama HUD'ı (gizli stresi geliştirici için gösterir) bulunur **\[Karar\].**
+
+**Okunabilir ipuçları ve gürültü \[Karar: mantık; ayrıntılar Öneri\]**
+
+- Mağara sesleri ve görüntüler içindekine dair ipucu verir: kazıntı sesi yuva, damlama sesi su, yankı büyük oda anlamına gelir; **sessiz** kaynak noktalarının ipucu yoktur. Sürpriz haksız hissettirmemeli.
+- Eylemler **gürültü** üretir (kırma, koşma, eşya düşürme, **Yankı günü** gibi değiştiriciler); gürültü canavarları çeker. Büyük odalarda yankı etkisi yarıçapı artırır.
+
+
+### 3.16 Asansör Uzatma ve Mekanik Parçalar \[Karar: yön; ayrıntılar Öneri\]
+
+Alt katlara inmenin tek yolu asansörün uzatılmasıdır. Uzatma, ekibin **teslim ettiği liste değerinin** toplam liste değerine oranıyla ilerler.
+
+**Listelerde mekanik parçalar \[Karar\]**
+
+- Sipariş listelerine yosun ve kristalin yanında **mekanik parçalar** da eklenir: kablo makarası, dişli, motor bobini, fren, ray, kontrol kartı.
+- **Parça teslim edilince iki şey olur:** oyuncunun kendi listesi tamamlanır (kira) ve ekibin **asansör uzatma çubuğu** dolar.
+- Parçalar eski laboratuvar kalıntılarında, terk edilmiş asansör yedeklerinde ve önceki grupların kamplarında bulunur **\[Öneri\].**
+
+**Tamamlanma oranı ve çubuk \[Karar: oran; birikim Öneri\]**
+
+- Günün toplam liste değeri 100 sayılır; öğeler **ağırlıklıdır** (öneri: yosun 1, kristal 2, mekanik parça 4).
+- Gün sonunda ekibin teslim ettiği değerin toplama oranı çubuğa eklenir; çubuk dolunca alt kat **ertesi gün** açılır.
+- **Çubuk günler arası birikir ve hiç azalmaz** (kötü bir gün boşa gitmez, kira sarmalını beslemez). Eşikli model (ör. %80 altı kat açılmaz) alternatif olarak değerlendirilebilir **\[Açık\].**
+- Hedef tempo: mükemmel gün bir katı tek günde açar, ortalama gün 1-2 gün sürer **\[Öneri\].**
+- Derindeki katlar daha yüksek fiyatlı eşya ve daha ağır parça içerir; kira artışı (3 günde bir) ilerleme baskısını korur **\[Öneri\].**
+
+**Boyut sınıfları ve taşıma \[Öneri\]**
+
+| Boyut | Taşıma |
+| --- | --- |
+| Küçük | Cepte taşınır |
+| Orta | Tek elle taşınır, koşamazsınız |
+| Büyük | **İki oyuncu birlikte** taşır (R.E.P.O. ve Chained Together hissi) |
+
+- Taşıyan ölürse parça **kayıp çantaya** düşer (3.8). Gün sonuna kadar kurtarılmazsa **ertesi gün orijinal yerine geri gelir.** Büyük parçaları gardiyan canavar koruyabilir.
+- Herkes herhangi bir parçayı teslim edebilir; teslim eden oyuncunun listesine yazılır (3.11). Böylece parça biriktirerek ekibi bekletmek mümkün olmaz.
+- Mağara, tüm parça taleplerinin üzerinde parça üretir (3.11'deki %20 arz kuralı geçerli) **\[Öneri\].**
+
+**Hikâye bağı \[Öneri\]:** Buck "Asansör genişletme projemize katkınız için teşekkürler!" der. Reveal'dan sonra asıl amaç ortaya çıkar: parçalar oyuncuların kurtulması için değil, **Buck'ın The Below'a inmesi** içindir (bkz. 8.5).
+
+### 3.17 Başarılı Oyuncuyu Ödüllendirme \[Öneri\]
+
+Para bireysel olduğu için başarılı oyuncunun hem kendini hem de takımın ilerleyişini ödüllendiren bir yapıya ihtiyaç var. İlke: ödüller **güçten çok seçenek ve statü** vermeli; zayıf oyuncuyu ezmemeli, parayı harcanacak yere de sahip kılmalı.
+
+**1. Günün Çalışanı (kısa vadeli)**
+
+- Gün sonu Subject Report'ta öne çıkan oyuncu seçilir. Ölçüt yalnızca kendi listesi değildir; **yardım da sayılır** (adil takas, başkasına eşya devri, parça teslimi, kurtarma).
+- Ödül: küçük para bonusu ve ertesi sabah **iki listeden birini seçme hakkı.** Lobide "Employee of the Day" panosuna adı asılır.
+
+**2. Terfi (orta vadeli)**
+
+- Kümülatif performansa göre rütbe: Intern → Associate → Senior → Manager.
+- Rütbe **yatay ayrıcalıklar** açar: ek takviye slotu, kişisel dolap, mağazada indirim, isim etiketi.
+- Hiciv fırsatı: terfi teklifi kabul edilirse **liste de uzar** ("Congratulations on your promotion!"). Terfi hem ödül hem yüktür; oyuncu kabul edip etmemeyi seçer.
+
+**3. Para yatırımı (uzun vadeli)**
+
+- Daha pahalı, kademeli üst düzey geliştirmeler (sınırsız ölçeklenmez).
+- **Borç verip faiz almak** (3.5'teki borç kuralına dayanır): zengin oyuncu "banka" olur.
+- Hapisteki ya da borçlu takım arkadaşını kurtarmak.
+
+**4. Final \[Açık: "Finalde bireysel paranın karşılığı"\]:** Dönüş ücretsiz kalır; final ekranında bireysel **"Employee Evaluation"** (toplam kazanç, yardım, sadakat) gösterilir. Hall of Fame panosu ve Steam başarımlarıyla bağlanabilir.
+
+**Kapsam \[Öneri\]:** İlk prototipte yalnızca Günün Çalışanı olur; terfi ve para yatırımı sonra eklenir.
+
+
+### 3.18 Mantar ve Halüsinasyon \[Karar: kavram; sayılar Öneri\]
+
+**Rol:** Mantar mağarada bulunan **yiyecektir.** Günlük listede yer almaz. Yenince **enerji ve can** verir, ama belli bir olasılıkla **halüsinasyona** yol açar. Bedava iyileşme, mağazadaki yemeğe bağımlılığı azaltır ve parası biten oyuncuya çıkış sağlar (kira sarmalına karşı bir valf); halüsinasyon riski bunu bedelsiz bırakmaz.
+
+**Kurallar \[Karar\]**
+
+- **Ertesi güne kalmaz:** Mantar gün sonunda bozulur, biriktirilemez.
+- **Satılabilir, ama çok düşük fiyata:** Ana kullanım yemektir.
+- Mantar takas edilebilir (3.12).
+
+**Çeşitler \[Öneri\]** (sayılar prototipte test edilecek)
+
+| Çeşit | Enerji / can | Halüsinasyon şansı | Görünüm ipucu |
+| --- | --- | --- | --- |
+| Beyaz mantar | Küçük enerji | Düşük (~%10) | Düz, sade |
+| Kırmızı benekli | Yüksek enerji ve can | Yüksek (~%35) | Benek sayısı |
+| Parlayan mavi | Ağırlıklı can | Orta (~%20), kısa | Karanlıkta parlar |
+
+**Halüsinasyon neler yapar? \[Öneri\]** Hepsi yalnızca o oyuncuya özeldir (ağ senkronu gerekmez), zararsız ama yanıltıcıdır:
+
+- Renk kayması ve psychedelic ışıklar (stile uyar).
+- Köşede görünen sahte siluetler, sahte adım ve fısıltı sesleri.
+- Listesindeki bir eşya gibi görünen hayalet nesneler (alınmaya çalışılınca kaybolur; zaman ve gürültü harcatır).
+
+**Adalet kuralları \[Öneri\]**
+
+- Halüsinasyon gerçek hasar vermez ve gerçek canavar doğurmaz.
+- Kısa sürer (yaklaşık 30-60 sn).
+- Çok ince bir ipucu bırakılır (ekran kenarında hafif renk titremesi); deneyimli oyuncular ayırt etmeyi öğrenir.
+- Yönetmenin yanlış alarmlarıyla üst üste binmesin diye halüsinasyon sırasında yanlış alarm şansı düşürülür (3.15).
+
+**Takım dinamiği \[Öneri\]:** Diğer oyuncular halüsinasyonu görmez; "Orada canavar var!" ile "Yok, mantar yedin" tartışması proximity voice ile komedi ve güven problemi yaratır.
+
+**Yanlış rehber \[Öneri\]:** Lobide dağıtılan "Mushroom Field Guide" broşürü kısmen yanlış bilgi verir (yanlış broşür haritası esprisiyle aynı çizgi). Oyuncu denemeyle öğrenir.
+
+**Deney bağlantısı \[Öneri\]**
+
+- Reveal sonrası Subject Report'a **"Perception Score"** eklenir; Buck'ın asıl ilgisi halüsinasyonlardır.
+- Derin katmanlarda (Research Annex, The Below) halüsinasyon bazen **gerçeği gösterir:** gizli mesajlar, önceki grupların silüetleri. Mantar hem risk hem hikâye anahtarı olur.
+
 ---
 
 ## 4. Dünya ve İlerleme
+
+> **v0.7:** "Maden" kavramı mağara katmanlarına (3.11) dönüştü. Aşağıdaki "5 maden × 5 kat" yapısı eski taslaktır; katman ve kat sayısı ile kampanya uzunluğu **\[Açık\]** (öneri: 5 katman, katman başına 3-4 gün, toplam yaklaşık 15-20 gün). **v0.8:** Yeni bir kat, asansör uzatma çubuğu dolunca açılır (3.16).
 
 - Final sürümde **5 maden, her madende 5 kat** vardır (toplam 25 kat) **\[Karar, sayılar tartışılabilir\].**
 - Yeni maden, bir önceki madenin **en alt kattaki hedefine ulaşılınca** açılır **\[Karar\].**
@@ -178,6 +439,8 @@
 ---
 
 ## 5. Madenler (Taslak)
+
+> **v0.7:** Bu tablo eski maden fikrinin taslağıdır. Tehlike temaları (gaz, su, lav, kadim kent) mağara katmanlarına (3.11) uyarlanabilir **\[Öneri\]**.
 
 | # | Maden | Tema | Ana tehlikeler | Ödül |
 | --- | --- | --- | --- | --- |
@@ -196,7 +459,7 @@ Her maden belirli bir ekipman türünü anlamlı kılabilir (gaz maskesi, pompa,
 | Tür | Davranış | Not |
 | --- | --- | --- |
 | **Örümcekler** | Taşlardan çıkar, basit ve zayıf, sürü halinde | Prototipte ilk canavar **\[Öneri\]** |
-| **Gardiyanlar** | Belli bir bölgeyi korur | Kat çıkışının bekçisi olabilir **\[Öneri\]** |
+| **Gardiyanlar** | Belli bir bölgeyi korur | Büyük mekanik parçaların bekçisi olabilir **\[Öneri\]** |
 | **Gezici iskeletler** | Oyunculara saldırır; ses/ışığa gelir | 16:00 sonrası artar, 18:00 sonrası saldırı dalgasını oluşturur **\[Öneri\]**; eski kaçırılmış madenciler olabilir |
 
 Canavar çeşitliliği ve her madene özgü yaratıklar sonraki aşamada tasarlanacak.
@@ -250,7 +513,7 @@ Canavar çeşitliliği ve her madene özgü yaratıklar sonraki aşamada tasarla
 
 **Anlatı araçları \[Öneri\]:** Madenlerde bulunan notlar, önceki tatilcilerin izleri, tefeci/gardiyan/tamirci NPC'leri, gün sonu olayları ve hoparlör duyuruları.
 
-**Görsel kimlik notu \[Öneri\]:** Tatil broşürü estetiği (parlak renkler, plastik çiçekler, hoş geldin tabelaları) ile karanlık, endüstriyel maden arasındaki zıtlık kimliği güçlendirir. Asansör girişinde "Tatil Köyü Maden Turu" gibi tabelalar ucuz ve etkili bir ayrıntıdır.
+**Görsel kimlik notu \[Öneri\]:** Tatil broşürü estetiği (parlak renkler, plastik çiçekler, hoş geldin tabelaları) ile derinleştikçe solan, bakımsız mağara arasındaki zıtlık kimliği güçlendirir. Asansör girişinde "Cave Tour Experience" gibi tabelalar ucuz ve etkili bir ayrıntıdır.
 
 ### 8.1 Mekân: Tekne ve Otel Lobisi \[Karar\]
 
@@ -306,30 +569,45 @@ Not: Bu liste ilk taslaktır; anons sayısı, seviyelendirme (hangi gün aralı�
 
 **Tür ve ton \[Karar\]:** Kara komedi ve hiciv yüklü co-op hayatta kalma korku oyunu. Referans çizgisi Portal 2'deki Cave Johnson ve Aperture Science'tır: şirketin parlak vaatleri ile tesisin derinliklerindeki karanlık, korku ve gerilim arasındaki çelişki oyunun ana motoru olur.
 
-**Hiciv ve korku dağılımı \[Karar\]**
+**Hiciv ve korku dağılımı \[Karar: lobi; Öneri: mağara\]**
 
 - **Tekne ve otel lobisi hiciv yüklüdür:** Kurumsal dil, euphemism'ler, kalem kalem fatura, tabelalar ve Buck Vale'in anonsları burada yoğunlaşır. Oyuncu burada güler, rahatlar, hatta Buck'ı sever.
-- **Madenlerde sahte dünyanın arkası görülür:** Korku, karanlık ve gerilim ciddi kalır; canavarların kendisi komik değildir. Mizah madene yalnızca anonslar, tabelalar ve dekor yoluyla sızar.
+- **Mağarada sahte dünyanın arkası kademeli görülür:** Üst katmanlar (Lagoon Caves) hâlâ renkli, komik ve gerilimlidir; derinleştikçe korku ciddileşir. Canavarların kendisi komik değildir; mizah anonslar, tabelalar ve fizik komedisiyle sızar.
+- **Korku görsel karanlıktan değil, kontrasttan gelir:** Sevimli ve parlak görünüm korkuyu bastırmaz; ışığın kesilmesi, sesin kesilmesi ve tanıdık şeylerin yanlış görünmesi korkutur (sevimli ama tehlikeli).
+
+**Görsel dil: PEAK ve RV There Yet? çizgisi \[Karar: referans; ayrıntılar Öneri\]**
+
+> Not: Bu iki oyunun görsel stilini tarif eden kaynaklar sınırlıydı; aşağıdaki özellikler oyunların genel izlenimine dayanır. Gerçek ekran görüntülerinden bir **referans panosu** toplanacak **\[Açık\].**
+
+| Öğe | Yön \[Öneri\] |
+| --- | --- |
+| **Şekil dili** | Sade, kalın ve yuvarlatılmış hacimler; düşük poligon; küçük detay yok; siluet ilk bakışta okunur |
+| **Karakterler** | Abartılı oranlar, basit ve ifadeli yüzler, tatil kıyafetleri (hawai gömleği, şapka, çanta); yumuşak/yaylanan animasyon |
+| **Fizik komedisi** | Eşyalar, parçalar ve karakterler fiziğe tepki verir; kazalar ve yuvarlanma mizah kaynağıdır |
+| **Renk** | Doygun ve sıcak; her katman kendi paletine sahip (biyom hissi) |
+| **Işık** | Yumuşak, renkli ışık; mağarada lamba konisi ve parlayan mantar/kristal ışıkları; siyah kuyu yerine mor/mavi derinlik |
+| **Doku ve gölgeleme** | Düz renk / vertex color ve çok az doku; basit stilize (toon ya da rampa) gölgeleme; sis |
 
 **İki görsel dünya \[Öneri\]**
 
-| | Broşür dünyası (tekne, lobi) | Gerçek dünya (maden) |
+| | Broşür dünyası (tekne, lobi) | Gerçek dünya (mağara, derinlere doğru) |
 | --- | --- | --- |
-| **Renk ve ışık** | Parlak, doygun, plastik görünümlü; pastel turkuaz, sarı ve mercan tonları | Soluk, kirli, paslı; tek ışık konisi ve derin gölgeler |
-| **Estetik** | 60'lar-70'ler tatil afişi havası, plastik çiçekler, güneşli hoş geldin panoları | Lethal Company ve Machine Party'ye yakın karanlık, endüstriyel low poly |
+| **Renk ve ışık** | Parlak, doygun, plastik görünümlü; pastel turkuaz, sarı ve mercan tonları | Katmandan katmana solan palet, yerel renkli ışıklar, derinlerde tek renk |
+| **Estetik** | 60'lar-70'ler tatil afişi havası, plastik çiçekler, güneşli hoş geldin panoları | Aynı sade şekil dili, ama lekeli, paslı, bakımsız |
 | **Ses** | Neşeli lift müziği, tatil jingle'ları | Müzik yok; ortam sesi, uzak yankılar, damlayan su |
 | **Hissi** | Fazla temiz, fazla parlak, fazla düzenli | Terk edilmiş, bakımsız, tehlikeli |
 
-Asıl etki iki dünya birbirine karıştığında doğar: madenin içinde solmuş bir "Welcome!" tabelası, paslı duvarda gülümseyen bir maskot, tatil gömleği giymiş iskeletler.
+Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde solmuş bir "Welcome!" tabelası, paslı duvarda gülümseyen bir maskot, tatil gömleği giymiş iskeletler.
 
-**Broşür dünyası maden derinleştikçe çözülür \[Öneri\]**
+**Broşür dünyası katman katman çözülür \[Öneri\]**
 
-| Maden | Broşür dünyasının durumu |
+| Katman | Palet ve broşür dünyasının durumu |
 | --- | --- |
-| **Yüzey Ocağı** | Hâlâ yarı bakımlı: "Maden Turu" tabelaları düzgün, fenerler yeni, şirket görünür. |
-| **Zehirli Galeriler, Sulu Mağaralar** | Tabelalar solmuş, boyalar soyuluyor; eski misafirlerin eşyaları görünmeye başlar. |
-| **Kızıl Derinlik** | Broşür estetiği neredeyse yok; tatil gömlekli iskeletler, yarım kalmış "Hoş geldiniz" panoları. |
-| **Eski Kent** | Şirketin asıl sırrı: logo binlerce yıllık taşlarda da vardır; şirket yeni değil, bu işi çok eski zamandan beri yapıyor. |
+| **1. Lagoon Caves** | Turkuaz, mercan, sıcak sarı; sahte renkli turistik spotlar; "scenic cave tour" tabelaları düzgün |
+| **2. Crystal Grotto** | Mor, camgöbeği, parlayan kristaller; tabelalar solmaya başlar, eski misafirlerin eşyaları görünür |
+| **3. Flooded Galleries** | Koyu mavi-yeşil, ıslak parlaklık, sis; boyalar soyulur, broşür estetiği çökmüş |
+| **4. Research Annex** | Soğuk beyaz-yeşil floresan, solmuş turuncu uyarı işaretleri; steril ve ürkütücü laboratuvar |
+| **5. The Below** | Neredeyse tek renk, kırmızı/amber ışık; broşür paleti tamamen kaybolmuş, logo çok eski taşlarda bile görünür |
 
 **Anlatı araçları \[Öneri\]:** Önceki misafirlerin yarım kalmış günlükleri, otel defterine yazılmış yorumlar, kullanılmamış kuponlar ve Buck Vale'in çok daha eski, daha acemi ve daha içten eski anons kayıtları. Hikâye oyuncuya anlatılmaz, bulduklarıyla çözdürülür.
 
@@ -343,17 +621,36 @@ Asıl etki iki dünya birbirine karıştığında doğar: madenin içinde solmu�
 **Buck Vale'in madendeki anonsları \[Karar\]**
 
 - Buck Vale madende de bazen duyulur, ancak lobiye kıyasla çok daha az anons yapılır.
-- Anonslar olaylara bağlanır \[Öneri\]: 16:00 ve 17:30 alarmları, 18:00 asansör çağrısı, bir oyuncunun ölümü, katın bitmesi, yeni madenin açılması. Rastgele anonslar çok nadirdir (günde en fazla bir iki).
+- Anonslar olaylara bağlanır \[Öneri\]: 16:00 ve 17:30 alarmları, 18:00 asansör çağrısı, bir oyuncunun ölümü, asansörün uzatılması, yeni katın açılması. Rastgele anonslar çok nadirdir (günde en fazla bir iki).
 - Ses kalitesi derine indikçe düşer \[Öneri\]: ilk katlarda net, sonra cızırtılı ve kesik, çok derinlerde yarım kalan anonslar ya da eski kayıtlar. Zaman zaman hoparlör tamamen susar ve sessizlik fark edilir.
 - Madendeki anonsların tonu lobiye göre daha uzak, kısa ve soğuktur. Mizah canavardan değil, anonsun yerinden doğar (ör. canavar saldırısı sırasında gelen kibar bir "Please remain calm" anonsu).
 
-**Görsel üretim ilkesi \[Öneri\]:** Low poly Blender ile tek kişilik ekip için en uygun yöntemdir. Düşük çözünürlüklü dokular ve sis ile kimlik kazanılır. İlk aylarda gri kutularla çalışılır; görsel kimlik mekanik eğlenceli olduktan sonra uygulanır (bkz. Bölüm 9).
+**Görsel üretim ilkesi \[Öneri\]:** Stilize low poly Blender ile tek kişilik ekip için en uygun yöntemdir: modüler mağara parçaları, vertex color ve tek bir küçük gradyan/palet dokusu, URP'de basit stilize gölgeleme (Shader Graph), sis ve 1-2 gerçek zamanlı ışık. Sade şekil ve renk paleti ile kimlik kazanılır. İlk aylarda gri kutularla çalışılır; görsel kimlik mekanik eğlenceli olduktan sonra uygulanır (bkz. Bölüm 9).
+
+
+### 8.5 Deney Gerçeği ve Reveal \[Karar: reveal ortada; ipuçları Öneri\]
+
+**Gerçek:** "Ücretsiz tatilin" misafirleri Buck'ın adadaki deneyleri için getirilen **deneklerdir.** İş, kira ve borç denekleri kontrol altında tutan ve veri üreten araçlardır.
+
+**Reveal öncesi ipuçları \[Öneri\]**
+
+- Takviye etiketlerinin ince yazısında "Cohort", "Subject ID", "Trial Phase" gibi kelimeler.
+- Mağarada zaten kurulu sensörler.
+- Buck'ın ağzından kaçanlar ("our data, I mean, your satisfaction").
+- Geri dönmeyen eski misafirler; Research Annex'te önceki grupların izleri.
+- Dikkatli oyuncular reveal'dan önce şüphelenebilir.
+
+**Reveal sonrası:** Aynı raporlar ve anketler ürkütücüleşir; Buck hâlâ nazik ama artık "veri" konuşur.
+
+**Mekanik parçaların gerçek amacı \[Öneri\]:** Reveal'dan sonra oyuncular asansör uzatma parçalarının Buck'ın The Below'a inmesi için toplandığını anlar. Final için ikilem açılır: aynı parçalarla ya Buck'ın asansörünü bitirmek ya da bir kaçış aracı kurmak **\[Açık\].**
+
+**Dikkat:** Deney ve komik patron figürü Portal'daki Aperture/Cave Johnson'a yaklaşmamalı. Test odası bulmacası, yapay zekâ ve portal yok; çerçeve her zaman "turizm ve konaklama" (aktivite, wellness programı, memnuniyet anketi) kalır.
 
 ---
 
 ## 9. Görsel ve Ses
 
-- Low poly, karanlık, endüstriyel atmosfer; sınırlı ışık ve ses odaklı korku **\[Karar\].**
+- **PEAK ve RV There Yet? çizgisinde stilize low poly:** parlak, sade, kalın hatlı, fizik komedisi; korku ışık, ses ve katmanlar arası çözülmeden gelir **\[Karar: referans; ayrıntılar Öneri\]** (bkz. 8.4).
 - İlk aylarda gri kutular ve yer tutucu varlıklarla çalışılır; sanat mekanik eğlenceli olduktan sonra yapılır **\[Öneri\].**
 - Alarmlar, asansör sesleri, kazma vuruşları ve canavar sesleri gerilimin ana taşıyıcıları olacak.
 - Hazır varlık kullanılırsa ticari lisansları kaydedilmelidir.
@@ -367,12 +664,12 @@ Asıl etki iki dünya birbirine karıştığında doğar: madenin içinde solmu�
 | Ertesi gün kayıp çantayı kim alır | Sahibi (öneri) |
 | Ölüm ve geride kalma dengesi (17:55 ölme açığı) | Geç check-out ücretiyle çözülecek (bkz. 3.10); sayılar prototipte dengelenecek |
 | Günün orta kısmı (olay listesi, sıklık, yerleşim) | Detaylandırılacak (bkz. 3.10) |
-| Anahtar sisteminin ince ayarları (ağırlık, devir, gardiyan) | Prototipte test edilecek |
+| Parça ağırlıkları, boyut sınıfları ve taşıma kuralları (3.16) | Prototipte test edilecek |
 | Kat yenilenmesi | Büyük ihtimalle yenilenmez |
 | Maksimum oyuncu sayısı | 4 (öneri) veya 6 |
 | Bekleme süresinin uzatılması ve canavar baskısı artışı | Önerildi |
 | Tüfeğin açılma saati (17:00) | Alarm değişikliğiyle gözden geçirilecek |
-| Finalde bireysel paranın karşılığı | Belirlenecek |
+| Finalde bireysel paranın karşılığı | Öneri: Employee Evaluation ve Hall of Fame (bkz. 3.17) |
 | Hapis mini oyunu ve kurtarma ücreti | Belirlenecek |
 | Kira eğrisi, mermi/yemek fiyatları, envanter | Prototipte test edilecek |
 | Karakter sayısı ve listesi | Prototip aşamasında |
@@ -380,6 +677,20 @@ Asıl etki iki dünya birbirine karıştığında doğar: madenin içinde solmu�
 | Oyuncu gelişimi (yükseltmeler, mağaza, atölye) | Konuşulacak |
 | Çok oyunculu ve teknik altyapı | Sıradaki konu |
 | Oyunun ticari adı | Seçildi: Rock Bottom Resort: Paradise, Below; Steam ve marka kontrolü yapılacak |
+| Mağara katman ve kat sayısı, kampanya uzunluğu (öneri: 5 katman, yaklaşık 15-20 gün) | Belirlenecek |
+| Asansör uzatma çubuğu: birikimli mi, eşikli mi (öneri: birikimli) | Belirlenecek |
+| Mantar çeşitleri, enerji/can değerleri, halüsinasyon şansı ve süresi (3.18) | Prototipte test edilecek |
+| Ödül seti: Günün Çalışanı + terfi + para yatırımı (ilk prototipte yalnızca Günün Çalışanı) | Öneri |
+| Görsel yön için referans panosu (PEAK ve RV There Yet? ekran görüntüleri) | Toplanacak |
+| Reveal sonrası final ikilemi (Buck'ın asansörü mü, kaçış aracı mı) | Fikir |
+| Ana hedefi kim belirler (öneri: Buck, bonus hedefi oyuncular) | Belirlenecek |
+| Final: kaçış, tesisi ortaya çıkarma ya da birden fazla son | Belirlenecek |
+| Kazma ve kılıç mağarada kalır mı (kristal çıkarma, savunma) | Belirlenecek |
+| Takas tekliflerine para eklenmesi | Öneri: evet |
+| Wellness takviyeleri ayrı spa tezgâhı mı, mağazada mı | Öneri: ayrı tezgâh |
+| Plasebo, birikimli doz ve mutasyonlar | İleride düşünülecek |
+| Ada Keşfi ve Otel İçi Döngü (yedek yönler) | Ek A |
+| Değiştirici (modifier) sisteminin ayrıntısı | Sıradaki konu |
 
 ---
 
@@ -391,15 +702,15 @@ Asıl etki iki dünya birbirine karıştığında doğar: madenin içinde solmu�
 
 1. NGO altyapısı: host tek başına çalışır; saat, para, enerji ve canavar yapay zekâsı host'ta yürür; yerel testler aynı bilgisayarda iki kopyayla yapılır
 2. Birinci şahıs hareket ve kamera
-3. Tek kat labirent (basit, yer tutucu kutularla); labirent tohumla (seed) üretilir, kırılan taşlar liste olarak senkronlanır
-4. Kırılabilir taşlar, altın toplama, taş içeriği (altın / örümcek)
-5. Enerji ve lamba
-6. Bir canavar türü (örümcek)
+3. Tek kat mağara (basit, yer tutucu kutularla); seed ile üretilir, toplanan ve kırılan nesneler liste olarak senkronlanır
+4. Toplanabilir numuneler (yosun, kristal; kristal kırılgan) ve kademeli kırılan kristal kümeleri; **okunabilir ipucu** (ses/görüntü) korunur \[Açık: kazma kalacak mı\]
+5. Enerji ve lamba; yenilebilir mantar (enerji ve can; halüsinasyon sonra)
+6. Bir canavar türü (örümcek) ve **yönetmen Kademe 1** (zaman eğrisi ve bütçe); gürültü sistemi
 7. Gerçek zamanlı saat (15-20 dakikalık gün), 16:00'dan itibaren alarmlar
 8. 18:00 asansör sekansı (host tek başına; oylama arayüzü altyapıya hazır)
-9. Gün sonu kira ekranı (basit; fatura kalemleri ve ilk patron anonsu yer tutucu metinle test edilebilir)
+9. **Kişisel sipariş listesi** (basit/yer tutucu), **elden verme ile takas** (1. kademe), gün sonu sayım ve kira ekranı (liste tamamlanması kirayı karşılar, eksik açık borca eklenir, fazlalık satışı)
 
-**Kapsam dışı (sonraya)** Steam lobi/davet ve Facepunch transport (Prototip 0'dan sonra eklenir), yakınlık sesi (dikey dilimde; o zamana kadar Discord), tekne ve otel lobisi sahneleri, hapis ve borç, canlandırma ve kayıp çanta, karakterler, ikinci maden, kat çıkışı, gardiyan ve iskelet, hikâye, sanat ve ses cilası.
+**Kapsam dışı (sonraya)** Takas paneli, istek çarkı, Buck's Exchange kiosku, wellness takviyeleri, günlük değiştiriciler ve Subject Report, reveal ve deney hikâyesi, Steam lobi/davet ve Facepunch transport (Prototip 0'dan sonra eklenir), yakınlık sesi (dikey dilimde; o zamana kadar Discord), tekne ve otel lobisi sahneleri, hapis ve borç, canlandırma ve kayıp çanta, karakterler, ikinci katman ve asansör uzatma (mekanik parçalar, ilerleme çubuğu), gardiyan ve iskelet, Günün Çalışanı, hikâye, sanat ve ses cilası.
 
 **Bitti ölçütü:** 15-20 dakikalık bir günü baştan sona oynamak mümkün; 18:00'e doğru gerçek bir gerginlik hissediliyor; aynı bilgisayarda iki kopyayla bağlanıp temel döngü çalışıyor; arkadaşlarla yapılacak ilk testte tekrar oynama isteği oluşuyor.
 
@@ -417,3 +728,32 @@ Asıl etki iki dünya birbirine karıştığında doğar: madenin içinde solmu�
 | **Toplam** | **\~12-18 ay (üzerine tampon eklenmeli)** |
 
 Not: Süreler tahmindir; çok oyunculu ve sanat/ses işleri en büyük belirsizliklerdir.
+
+---
+
+## Ek A. Yedek Yönler ve Fikir Havuzu \[Kapsam Dışı\]
+
+### A.1 Ada Keşfi \[Yedek\]
+
+Mağaranın yerine ya da yanına, adanın açık bölgelerine "ekskürsiyon" çıkılır. Lethal Company'ye yakın olduğu için ayrışma katmanları gerekir.
+
+- **Günün akışı:** Sabah lobide "Activity Desk"te yalan etiketli broşür (Relaxing, Family Friendly, Adventurous) → servisle bölgeye → Buck'ın günlük alışveriş listesini toplama → 18:00 son servis (geç check-out kuralı aynen).
+- **Bölgeler:** Sunset Beach (gelgit, eşya çalan martılar), Jungle Trail (dar patikalar, "Welcome Crab"), Lagoon & Caves (mevcut labirent çalışması), Old Resort Wing (adanın eski, çürümüş otel kanadı), The Below (final).
+- **Ayırıcı mekanikler:** kasten **yanlış broşür haritası** (oyuncular haritayı düzeltir), **gelgit** (yollar gün içinde kapanır), dalga gürültüsünün oyuncu gürültüsünü bastırması, hava durumu (yönetmen girdisi), bölge geçişi için mekanik parça (3.16).
+- **Riskler:** açık alan maliyeti (büyük arazi, NavMesh, görsel yük). Çözüm: küçük bölgeler (3-5 dk), sis ve gece, seed'li modüler üretim.
+
+### A.2 Otel İçi Döngü \[Yedek\]
+
+Housekeeping Vardiyası (odaları temizle; her oda küçük korku bulmacası) + Saçma İyileştirme İnşaatı (Buck'ın "yenilik" duyurularını fizik tabanlı inşaat görevlerine dönüştürme). Tek bir ortam üretildiği için dekor yükü düşük; kira, servis/asansör, yönetmen ve anahtar kuralları aynen taşınır.
+
+### A.3 Fikir havuzu
+
+| Fikir | Özet | Not |
+| --- | --- | --- |
+| Broşür Çekimi | Madende/mağarada tehlikeli yerlerde sahte tatil fotoğrafları çekilir; Buck puanlar, iyi fotoğraf konaklama bedelinden indirim getirir | Düşük maliyet, paylaşılabilir anlar |
+| Kaçış Planı | Gizli bir kaçış aracı için parça toplama; Buck'ın habersiz "housekeeping inspection"ında saklama | Finale bağlanabilir, orta maliyet |
+| Ön Büro Vardiyası | Yeni gelen "talihlileri" karşılama, Overcooked benzeri servis | Yüksek maliyet |
+| Ayın Çalışanı | Buck bir oyuncuya gizli sabotaj/ihbar teklifi yapar, karşılığında kira silinir | Lobi ayarıyla kapatılabilir olmalı |
+| Zorunlu Eğlence Geceleri | Barda karaoke, blöf kart oyunu; kaybeden ertesi gün ekstra ücret öder | Mini oyun başına orta maliyet |
+| Kırılgan Altın | Taşırken hasar alan "antika" heykelcikler | Düşük-orta, fizik tabanlı |
+| Gösteri Ekibi | Maskot kıyafetleriyle animasyon; kostümden çıkamama | Tek başına oyun değil, bölüm olarak |
