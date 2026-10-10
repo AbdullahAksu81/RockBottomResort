@@ -47,6 +47,16 @@ namespace RockBottom.World
             SpawnMany(crystalClusterPrefab, Mathf.CeilToInt(orderCrystal * 3 / 2f));
         }
 
+        /// <summary>Host only: spawn one spider at an exact point (used by the director).</summary>
+        public void SpawnSpiderAt(Vector3 pos)
+        {
+            if (!IsServer || spiderPrefab == null) return;
+            var go = Instantiate(spiderPrefab, pos, Quaternion.Euler(0f, Random.Range(0, 360), 0f));
+            var no = go.GetComponent<NetworkObject>();
+            no.Spawn(true);
+            spawned.Add(no);
+        }
+
         public void SpawnSpiders(int count)
         {
             if (!IsServer || spiderPrefab == null || CaveGenerator.Instance == null || !CaveGenerator.Instance.IsGenerated) return;

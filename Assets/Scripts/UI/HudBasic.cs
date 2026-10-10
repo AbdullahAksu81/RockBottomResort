@@ -13,6 +13,7 @@ namespace RockBottom.UI
         GUIStyle style, big, centered;
         int lastHealth = PlayerHealth.MaxHealth;
         float flash;
+        bool showDirector;
 
         void Update()
         {
@@ -59,6 +60,18 @@ namespace RockBottom.UI
                     flash -= Time.deltaTime;
                 }
             }
+
+            // Alarm announcement banner (Buck's PA), visible for 8 s.
+            if (Time.time - Director.LastAnnouncementTime < 8f && !string.IsNullOrEmpty(Director.LastAnnouncement))
+            {
+                var wrap = new GUIStyle(centered) { wordWrap = true, fontSize = 20 };
+                wrap.normal.textColor = new Color(1f, 0.85f, 0.4f);
+                GUI.Label(new Rect(Screen.width * 0.2f, 70, Screen.width * 0.6f, 120), "\"" + Director.LastAnnouncement + "\"", wrap);
+            }
+            // Host debug: F3 shows the hidden director state (GDD 3.15).
+            if (nm.IsServer && Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame) showDirector = !showDirector;
+            if (showDirector && nm.IsServer && Director.Instance != null)
+                GUI.Label(new Rect(10, Screen.height - 60, 700, 24), Director.Instance.DebugText, style);
 
             var cave = CaveGenerator.Instance;
             if (cave != null && cave.IsGenerated)

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c7399264c48af34eba223b231841780, type: 3}
+  m_Name: DirectorProfile
+  m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Core.DirectorProfile
+  baseCapPerTwoPlayers: 1
+  lateMultiplierAtEnd: 2.5
+  hardCap: 8
+  checkInterval: 6
+  perPlayerCooldown: 45
+  minSpawnDistance: 28
+  requireNoLineOfSight: 1
+  alarmStartMinutes: 960
+  alarmIntervalMinutes: 30
+  surgeSeconds: 60

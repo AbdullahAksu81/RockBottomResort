@@ -207,6 +207,17 @@ namespace RockBottom.EditorTools
             clockGo.AddComponent<DayClock>();
             var spawner = clockGo.AddComponent<SampleSpawner>();
             clockGo.AddComponent<DayManager>();
+            var director = clockGo.AddComponent<Director>();
+            EnsureFolder("Assets/Settings");
+            var dirProfile = AssetDatabase.LoadAssetAtPath<DirectorProfile>("Assets/Settings/DirectorProfile.asset");
+            if (dirProfile == null)
+            {
+                dirProfile = ScriptableObject.CreateInstance<DirectorProfile>();
+                AssetDatabase.CreateAsset(dirProfile, "Assets/Settings/DirectorProfile.asset");
+            }
+            var directorSo = new SerializedObject(director);
+            directorSo.FindProperty("profile").objectReferenceValue = dirProfile;
+            directorSo.ApplyModifiedPropertiesWithoutUndo();
             var spawnerSo = new SerializedObject(spawner);
             spawnerSo.FindProperty("mossPrefab").objectReferenceValue = mossPrefab;
             spawnerSo.FindProperty("crystalClusterPrefab").objectReferenceValue = clusterPrefab;

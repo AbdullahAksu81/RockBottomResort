@@ -15,6 +15,28 @@ namespace RockBottom.World
             AudioSource.PlayClipAtPoint(clip, position, 1f);
         }
 
+        static AudioClip alarm;
+
+        /// <summary>Two-tone hotel bell/siren for the 16:00+ alarms (placeholder).</summary>
+        public static void PlayAlarm(Vector3 position)
+        {
+            if (alarm == null)
+            {
+                const int rate = 44100;
+                int count = rate * 2;
+                var data = new float[count];
+                for (int i = 0; i < count; i++)
+                {
+                    float t = i / (float)rate;
+                    float f = (Mathf.FloorToInt(t * 3f) % 2 == 0) ? 740f : 554f;
+                    data[i] = Mathf.Sin(2f * Mathf.PI * f * t) * 0.35f * Mathf.Clamp01((2f - t) / 0.4f);
+                }
+                alarm = AudioClip.Create("alarm", count, 1, rate, false);
+                alarm.SetData(data, 0);
+            }
+            AudioSource.PlayClipAtPoint(alarm, position, 1f);
+        }
+
         static void Ensure()
         {
             if (clean != null) return;
