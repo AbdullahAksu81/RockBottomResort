@@ -1,3 +1,4 @@
+using RockBottom.Core;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -60,9 +61,41 @@ namespace RockBottom.World
             }
         }
 
+        int epoch; // bumped on ClearAll so pending respawns from a previous day are dropped
+
+        /// <summary>Host only: a spider died; a new one wanders in after the delay.</summary>
+        public void ScheduleSpiderRespawn(float delay)
+        {
+            if (!IsServer) return;
+            StartCoroutine(RespawnSpider(delay, epoch));
+        }
+
+        System.Collections.IEnumerator RespawnSpider(float delay, int myEpoch)
+        {
+            yield return new WaitForSeconds(delay);
+            if (myEpoch != epoch || spiderPrefab == null) yield break;
+            if (DayClock.Instance != null && DayClock.Instance.DayOver.Value) yield break;
+            if (CaveGenerator.Instance == null || !CaveGenerator.Instance.IsGenerated) yield break;
+            if (rng == null) rng = new System.Random(55);
+            Vector3 pos = Vector3.zero;
+            for (int i = 0; i < 12; i++) // prefer a spot away from every player
+            {
+                pos = CaveGenerator.Instance.RandomSamplePoint(rng, 14f);
+                bool far = true;
+                foreach (var c in NetworkManager.Singleton.ConnectedClientsList)
+                    if (c.PlayerObject != null && (c.PlayerObject.transform.position - pos).magnitude < 25f) { far = false; break; }
+                if (far) break;
+            }
+            var go = Instantiate(spiderPrefab, pos, Quaternion.Euler(0f, rng.Next(0, 360), 0f));
+            var no = go.GetComponent<NetworkObject>();
+            no.Spawn(true);
+            spawned.Add(no);
+        }
+
         public void ClearAll()
         {
             if (!IsServer) return;
+            epoch++;
             foreach (var no in spawned)
                 if (no != null && no.IsSpawned) no.Despawn(true);
             spawned.Clear();

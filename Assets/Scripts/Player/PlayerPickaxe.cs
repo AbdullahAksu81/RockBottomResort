@@ -102,7 +102,7 @@ namespace RockBottom.Player
             var spider = no.GetComponent<SpiderAI>();
             if (spider == null) return;
             NoiseEvents.Emit(transform.position, noiseRadius);
-            spider.ServerStun(spiderStunSeconds, no.transform.position - transform.position);
+            spider.ServerStun(spiderStunSeconds, no.transform.position - transform.position, 1);
         }
 
         [Rpc(SendTo.Server)]

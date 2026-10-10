@@ -27,6 +27,9 @@ namespace RockBottom.Monsters
         [SerializeField] float attackRange = 1.5f;
         [SerializeField] float attackInterval = 1.0f;
         [SerializeField] int biteDamage = 15;
+        [SerializeField] int maxHealth = 6;            // pickaxe does 1 per hit: killable, but a real fight
+        [SerializeField] float respawnDelay = 60f;
+        int health;
 
         CharacterController cc;
         State state = State.Wander;
@@ -46,6 +49,7 @@ namespace RockBottom.Monsters
                 return;
             }
             rng = new System.Random(GetInstanceID());
+            health = maxHealth;
             NoiseEvents.Emitted += OnNoise;
             lastPos = transform.position;
             PickWanderGoal();
@@ -64,9 +68,16 @@ namespace RockBottom.Monsters
         }
 
         /// <summary>Host only: pickaxe hit.</summary>
-        public void ServerStun(float seconds, Vector3 knockDirection)
+        public void ServerStun(float seconds, Vector3 knockDirection, int damage = 1)
         {
-            if (!IsServer) return;
+            if (!IsServer || !IsSpawned) return;
+            health -= damage;
+            if (health <= 0)
+            {
+                if (SampleSpawner.Instance != null) SampleSpawner.Instance.ScheduleSpiderRespawn(respawnDelay);
+                NetworkObject.Despawn(true);
+                return;
+            }
             state = State.Stunned;
             stateTimer = seconds;
             knock = new Vector3(knockDirection.x, 0f, knockDirection.z).normalized * 6f;
