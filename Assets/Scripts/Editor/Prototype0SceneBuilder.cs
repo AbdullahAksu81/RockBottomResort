@@ -86,6 +86,17 @@ namespace RockBottom.EditorTools
             camGo.transform.SetParent(pivot.transform, false);
             var cam = camGo.AddComponent<Camera>();
             cam.nearClipPlane = 0.05f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.55f, 0.5f, 0.6f);
+            var lampGo = new GameObject("Lamp");
+            lampGo.transform.SetParent(pivot.transform, false);
+            lampGo.transform.localPosition = new Vector3(0f, 0.1f, 0.2f);
+            var lamp = lampGo.AddComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.range = 14f;
+            lamp.intensity = 3f;
+            lamp.color = new Color(1f, 0.9f, 0.7f);
+            lamp.shadows = LightShadows.None;
             var listener = camGo.AddComponent<AudioListener>();
 
             var so = new SerializedObject(fp);
@@ -104,23 +115,25 @@ namespace RockBottom.EditorTools
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var lightGo = new GameObject("Directional Light");
-            var light = lightGo.AddComponent<Light>();
-            light.type = LightType.Directional;
-            lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            // Layer 1 look: bright brochure pastels, soft fog, dim ambient (GDD 8.4); lamps do the local lighting.
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.45f, 0.42f, 0.5f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = new Color(0.55f, 0.5f, 0.6f);
+            RenderSettings.fogDensity = 0.022f;
 
-            // Test room: floor + a few boxes to move around.
-            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            floor.name = "Floor";
-            floor.transform.position = new Vector3(0f, -0.5f, 0f);
-            floor.transform.localScale = new Vector3(40f, 1f, 40f);
-            for (int i = 0; i < 5; i++)
-            {
-                var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                box.name = $"Box {i}";
-                box.transform.position = new Vector3(4f + i * 2f, 0.5f + i * 0.5f, 6f);
-                box.transform.localScale = new Vector3(1.5f, 1f + i, 1.5f);
-            }
+            // Seeded cave (in-scene network object; geometry is generated at runtime from the synced seed).
+            var caveGo = new GameObject("Cave");
+            RefreshNetworkObject(caveGo.AddComponent<NetworkObject>());
+            var cave = caveGo.AddComponent<CaveGenerator>();
+            var caveSo = new SerializedObject(cave);
+            caveSo.FindProperty("floorMaterialA").objectReferenceValue = GetMaterial("CaveFloorA", new Color(0.86f, 0.78f, 0.88f));
+            caveSo.FindProperty("floorMaterialB").objectReferenceValue = GetMaterial("CaveFloorB", new Color(0.74f, 0.7f, 0.86f));
+            caveSo.FindProperty("wallMaterial").objectReferenceValue = GetMaterial("CaveWall", new Color(0.62f, 0.82f, 0.82f));
+            caveSo.FindProperty("ceilingMaterial").objectReferenceValue = GetMaterial("CaveCeiling", new Color(0.52f, 0.58f, 0.72f));
+            caveSo.FindProperty("pillarMaterial").objectReferenceValue = GetMaterial("CavePillar", new Color(0.96f, 0.76f, 0.66f));
+            caveSo.ApplyModifiedPropertiesWithoutUndo();
 
             // Sample prefabs (spawned by the host at runtime) + day clock/manager (in-scene network object).
             var mossPrefab = BuildSamplePrefab(ItemType.Moss, GetMaterial("Moss", new Color(0.35f, 0.85f, 0.3f)));

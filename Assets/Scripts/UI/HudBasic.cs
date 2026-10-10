@@ -1,5 +1,6 @@
 using RockBottom.Core;
 using RockBottom.Player;
+using RockBottom.World;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -40,6 +41,10 @@ namespace RockBottom.UI
                 big = new GUIStyle(style) { fontSize = 32, alignment = TextAnchor.UpperCenter };
                 centered = new GUIStyle(style) { alignment = TextAnchor.UpperCenter };
             }
+
+            var cave = CaveGenerator.Instance;
+            if (cave != null && cave.IsGenerated)
+                GUI.Label(new Rect(10, Screen.height - 30, 600, 24), $"Cave seed {cave.CurrentSeed}  rooms {cave.RoomTotal}  check {cave.Checksum}", style);
 
             var clock = DayClock.Instance;
             if (clock != null)

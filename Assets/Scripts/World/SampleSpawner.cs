@@ -22,6 +22,7 @@ namespace RockBottom.World
         public void SpawnDay(int day, int totalOrderMoss, int totalOrderCrystal)
         {
             if (!IsServer) return;
+            if (CaveGenerator.Instance != null) CaveGenerator.Instance.ServerEnsureGenerated();
             rng = new System.Random(day * 7919 + 1234);
             SpawnMany(mossPrefab, totalOrderMoss * 2 + 4);
             SpawnMany(crystalPrefab, totalOrderCrystal * 3 + 1);
@@ -31,6 +32,7 @@ namespace RockBottom.World
         public void AddSupply(int orderMoss, int orderCrystal)
         {
             if (!IsServer) return;
+            if (CaveGenerator.Instance != null) CaveGenerator.Instance.ServerEnsureGenerated();
             if (rng == null) rng = new System.Random(99);
             SpawnMany(mossPrefab, orderMoss * 2);
             SpawnMany(crystalPrefab, orderCrystal * 3);
@@ -48,14 +50,23 @@ namespace RockBottom.World
         {
             for (int i = 0; i < count; i++)
             {
-                float x, z;
-                do
+                Vector3 pos;
+                if (CaveGenerator.Instance != null && CaveGenerator.Instance.IsGenerated)
                 {
-                    x = (float)(rng.NextDouble() * areaHalfSize * 2 - areaHalfSize);
-                    z = (float)(rng.NextDouble() * areaHalfSize * 2 - areaHalfSize);
-                } while (x * x + z * z < spawnClearRadius * spawnClearRadius);
+                    pos = CaveGenerator.Instance.RandomSamplePoint(rng);
+                }
+                else
+                {
+                    float x, z;
+                    do
+                    {
+                        x = (float)(rng.NextDouble() * areaHalfSize * 2 - areaHalfSize);
+                        z = (float)(rng.NextDouble() * areaHalfSize * 2 - areaHalfSize);
+                    } while (x * x + z * z < spawnClearRadius * spawnClearRadius);
+                    pos = new Vector3(x, 0f, z);
+                }
 
-                var go = Instantiate(prefab, new Vector3(x, prefab.transform.position.y, z),
+                var go = Instantiate(prefab, new Vector3(pos.x, prefab.transform.position.y, pos.z),
                     Quaternion.Euler(0f, rng.Next(0, 90), 0f));
                 var no = go.GetComponent<NetworkObject>();
                 no.Spawn(true);
