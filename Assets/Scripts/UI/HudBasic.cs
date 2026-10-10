@@ -20,6 +20,10 @@ namespace RockBottom.UI
             if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame) showDirector = !showDirector; // Update, not OnGUI (OnGUI runs several times per frame)
             var nm = NetworkManager.Singleton;
             var clock = DayClock.Instance;
+            // [N] hold / release the elevator (any player aboard; majority holds it until the timer ends).
+            if (clock != null && clock.ElevatorOpen.Value && !clock.DayOver.Value && Elevator.Instance != null
+                && Keyboard.current != null && Keyboard.current.nKey.wasPressedThisFrame)
+                Elevator.Instance.ToggleHoldRpc();
             if (nm == null || clock == null || !nm.IsServer) return;
             // Host-only for now; later replaced by the elevator vote.
             if (clock.DayOver.Value && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
@@ -92,6 +96,9 @@ namespace RockBottom.UI
             if (health != null && health.IsDown && !(clock != null && clock.DayOver.Value))
                 GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, 60), "YOU ARE DOWN - wait for your team or the next day", big);
 
+            if (clock != null && clock.ElevatorOpen.Value && !clock.DayOver.Value && Elevator.Instance != null)
+                DrawElevator(Elevator.Instance, player.transform.position, nm.IsServer);
+
             if (clock != null && clock.DayOver.Value)
             {
                 DrawSettlement(clock, led, nm.IsServer);
@@ -103,6 +110,17 @@ namespace RockBottom.UI
                 GUI.Label(new Rect(0, Screen.height / 2f + 20, Screen.width, 30), interactor.PromptText, centered);
         }
 
+        void DrawElevator(Elevator el, Vector3 playerPos, bool isHost)
+        {
+            bool aboard = Elevator.IsOnPad(playerPos);
+            var red = new GUIStyle(big) { fontSize = 26 };
+            red.normal.textColor = aboard ? new Color(0.5f, 1f, 0.5f) : new Color(1f, 0.45f, 0.35f);
+            string head = $"ELEVATOR DEPARTS IN {Mathf.CeilToInt(el.SecondsLeft.Value)} s";
+            string sub = aboard ? "You are aboard." : "GET TO THE LOBBY PAD or you are left behind (samples lost)!";
+            GUI.Label(new Rect(0, 60, Screen.width, 40), head, red);
+            GUI.Label(new Rect(0, 100, Screen.width, 30), $"{sub}   Aboard {el.Aboard.Value}/{el.Alive.Value}   Hold votes {el.HoldVotes.Value}   [N] hold/release", centered);
+        }
+
         void DrawSettlement(DayClock clock, PlayerLedger led, bool isHost)
         {
             GUI.Box(new Rect(Screen.width / 2f - 260, Screen.height / 2f - 170, 520, 340), GUIContent.none);
@@ -111,6 +129,7 @@ namespace RockBottom.UI
                 (led.LastComplete.Value
                     ? $"Order list complete: rent ${led.LastRent.Value} covered.\n"
                     : $"Order list incomplete: ${led.LastDebtAdded.Value} added to debt.\n") +
+                (led.LeftBehind.Value ? $"LEFT BEHIND: you missed the elevator and lost {led.LostSamples.Value} samples.\n" : "") +
                 $"Surplus sold:  +${led.LastSold.Value}\n" +
                 $"Debt paid:     -${led.LastDebtPaid.Value}\n\n" +
                 $"Money ${led.Money.Value}     Debt ${led.Debt.Value}\n\n" +

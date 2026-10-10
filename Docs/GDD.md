@@ -147,6 +147,7 @@
 - 18:00'den sonra asansörde olmayan canlı oyuncu hapse düşer **\[Karar\].**
 - Asansörde büyük bir **makineli tüfek** vardır; aşırı ısınma süresi vardır, 17:00'den sonra erişilebilir **\[Karar\]** (alarm saatleri değiştiği için bu saat gözden geçirilecek).
 - Bekleme süresi her olumsuz oyda uzatılabilir mi, canavar baskısı her turda artar mı? **\[Açık/Öneri: artsın\]**
+- **Prototip 0 asansörü \[Öneri\]:** 18:00'de 45 sn'lik bir pencere açılır, saat durur. Tüm yaşayan oyuncular lobi platformundaysa (ve çoğunluk "bekle" demiyorsa; eşitlik çıkar) asansör erkenden kalkar, değilse süre dolunca kalkar. Platformda olmayanlar geride kalır ve taşıdıkları numuneleri kaybeder (hapis, 3.21 gelene kadar yerine geçer). Asansör beklerken canavarlar çalışmaya devam eder.
 - Labirent boyutu: en uzak noktadan asansöre dönüş süresi yaklaşık 2-2,5 gerçek dakikayı geçmemeli **\[Öneri\].**
 
 ### 3.7 Kat Seçimi ve Asansör Uzatma \[Karar\]

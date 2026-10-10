@@ -21,6 +21,8 @@ namespace RockBottom.Core
         public NetworkVariable<float> Minutes = new NetworkVariable<float>(StartMinutes);
         public NetworkVariable<bool> DayOver = new NetworkVariable<bool>(false);
         public NetworkVariable<int> Day = new NetworkVariable<int>(1);
+        /// <summary>18:00 reached: the elevator window is open (see Elevator). DayOver comes when it departs.</summary>
+        public NetworkVariable<bool> ElevatorOpen = new NetworkVariable<bool>(false);
 
         float serverMinutes = StartMinutes;
         float syncTimer;
@@ -40,7 +42,7 @@ namespace RockBottom.Core
 
         void Update()
         {
-            if (!IsServer || DayOver.Value) return;
+            if (!IsServer || DayOver.Value || ElevatorOpen.Value) return;
 
             float inGamePerRealSecond = (EndMinutes - StartMinutes) / (realMinutesPerDay * 60f);
             serverMinutes = Mathf.Min(EndMinutes, serverMinutes + Time.deltaTime * inGamePerRealSecond * speedMultiplier);
@@ -51,7 +53,7 @@ namespace RockBottom.Core
                 syncTimer = 0f;
                 Minutes.Value = serverMinutes;
             }
-            if (serverMinutes >= EndMinutes) DayOver.Value = true;
+            if (serverMinutes >= EndMinutes) ElevatorOpen.Value = true;
         }
 
         /// <summary>Host only: jump the clock to the end of the day (debug / tests).</summary>
@@ -60,6 +62,13 @@ namespace RockBottom.Core
             if (!IsServer) return;
             serverMinutes = EndMinutes;
             Minutes.Value = EndMinutes;
+            ElevatorOpen.Value = true;
+        }
+
+        /// <summary>Host only: the elevator left; the day is over and the count begins.</summary>
+        public void ServerFinishDay()
+        {
+            if (!IsServer) return;
             DayOver.Value = true;
         }
 
@@ -70,6 +79,7 @@ namespace RockBottom.Core
             Minutes.Value = StartMinutes;
             Day.Value += 1;
             DayOver.Value = false;
+            ElevatorOpen.Value = false;
         }
 
         public static string Format(float minutes)

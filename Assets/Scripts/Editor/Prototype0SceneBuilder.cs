@@ -208,6 +208,13 @@ namespace RockBottom.EditorTools
             var spawner = clockGo.AddComponent<SampleSpawner>();
             clockGo.AddComponent<DayManager>();
             var director = clockGo.AddComponent<Director>();
+            clockGo.AddComponent<Elevator>();
+            var pad = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pad.name = "ElevatorPad";
+            Object.DestroyImmediate(pad.GetComponent<Collider>());
+            pad.transform.position = new Vector3(0f, 0.02f, 0f);
+            pad.transform.localScale = new Vector3(Elevator.PadRadius * 2f, 0.02f, Elevator.PadRadius * 2f);
+            pad.GetComponent<Renderer>().sharedMaterial = GetMaterial("ElevatorPadMat", new Color(0.9f, 0.75f, 0.2f));
             EnsureFolder("Assets/Settings");
             var dirProfile = AssetDatabase.LoadAssetAtPath<DirectorProfile>("Assets/Settings/DirectorProfile.asset");
             if (dirProfile == null)

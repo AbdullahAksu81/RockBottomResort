@@ -35,6 +35,15 @@ namespace RockBottom.Player
             OrderCrystal.Value = orderCrystal;
         }
 
+        /// <summary>Host only: took the samples away (missed the elevator); returns how many were lost.</summary>
+        public int ServerConfiscate()
+        {
+            if (!IsServer) return 0;
+            int lost = Moss.Value + Crystal.Value;
+            Moss.Value = 0; Crystal.Value = 0;
+            return lost;
+        }
+
         public bool OrderComplete => Moss.Value >= OrderMoss.Value && Crystal.Value >= OrderCrystal.Value;
     }
 }
