@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.12 (hapis "Quiet Wing" tasarımı: 3.21; takasa para, ayrı spa tezgâhı, ateşli silahlar şimdilik kalır; v0.11: kampanya yapısı, hedef kuralı, final ve oyuncu sayısı kesinleşti; mağarada savunma tasarımı eklendi: 3.20; v0.10: değiştirici/protokol sistemi ayrıntılandı: 3.19; v0.9: mantar yiyecek oldu, yosun numunesi listeye girdi, halüsinasyon sistemi eklendi; v0.8: kat anahtarı kaldırıldı; asansör uzatma ilerlemesi ve mekanik parçalar, başarılı oyuncuyu ödüllendirme ve yeni görsel karakter (PEAK / RV There Yet? tarzı) eklendi; v0.7: mağara ağı, deney hikâyesi, sipariş listesi, takas, protokoller, takviyeler, yönetmen) · **Tarih:** 10 Ekim 2026 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi
+**Sürüm:** 0.13 (kazmayla canavar öldürme eklendi, örümcekler zor ama öldürülebilir ve yeniden doğar: 3.20; v0.12: hapis "Quiet Wing" tasarımı: 3.21; takasa para, ayrı spa tezgâhı, ateşli silahlar şimdilik kalır; v0.11: kampanya yapısı, hedef kuralı, final ve oyuncu sayısı kesinleşti; mağarada savunma tasarımı eklendi: 3.20; v0.10: değiştirici/protokol sistemi ayrıntılandı: 3.19; v0.9: mantar yiyecek oldu, yosun numunesi listeye girdi, halüsinasyon sistemi eklendi; v0.8: kat anahtarı kaldırıldı; asansör uzatma ilerlemesi ve mekanik parçalar, başarılı oyuncuyu ödüllendirme ve yeni görsel karakter (PEAK / RV There Yet? tarzı) eklendi; v0.7: mağara ağı, deney hikâyesi, sipariş listesi, takas, protokoller, takviyeler, yönetmen) · **Tarih:** 10 Ekim 2026 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi
 
 ---
 
@@ -44,8 +44,12 @@
 - **Kampanya:** 5 katman, yaklaşık 15-20 gün (katman başına 3-4 gün).
 - **Günün ana hedefini Buck belirler, bonus hedefi oyuncular seçer;** asansör uzatma çubuğu **birikimlidir** (azalmaz).
 - **Maksimum 4 oyuncu.** **Tek ana son: kaçış;** sonucun rengini bireysel **Employee Evaluation** belirler (bkz. 3.17).
-- **Kazma mağarada kalır.** Oyuncular yalnızca kaçmak zorunda kalmaz; kendilerini savunabilirler (bkz. 3.20). Savunma **caydırma ve sersemletme** ağırlıklıdır, öldürmek ana yöntem değildir.
+- **Kazma mağarada kalır.** Oyuncular yalnızca kaçmak zorunda kalmaz; kendilerini savunabilirler (bkz. 3.20). Savunma **caydırma ve sersemletme** ağırlıklıdır; küçük canavarlar kazmayla **öldürülebilir ama zordur** ve bir süre sonra yeniden doğarlar (v0.13).
 
+
+### v0.13 Değişiklikleri \[Karar\]
+
+- **Canavarlar kazmayla öldürülebilir** (oyuncu isteği: yalnızca sersemletme "tahmin hissini" zayıflatıyordu). Örümcek 6 isabetli vuruşla ölür; her vuruş yine sersemletir ve geri iter. Öldükten **60 sn sonra** yeni bir örümcek, oyunculardan uzak bir noktada doğar. Ayrıntı ve sayılar 3.20'de.
 
 ### v0.12 Değişiklikleri \[Karar\]
 
@@ -516,8 +520,9 @@ Böylece gizli dinamik zorluk hikâyeye bağlanır ("deney grubun zayıf yönün
 
 **Kazma \[Karar\]**
 - Hem kristal çıkarma aleti hem yakın dövüş silahıdır.
-- Canavara vurmak onu **sersemletir ve geri iter,** nadiren öldürür. Her savuruş **gürültü** ve **enerji** harcar.
-- Küçük canavarlara (örümcek yavruları) etkilidir; büyüklere karşı yalnızca kaçış için zaman kazandırır.
+- Canavara vurmak onu **sersemletir ve geri iter;** yeterince vuruşla **öldürür \[Karar, v0.13\].** Her savuruş **gürültü** ve **enerji** harcar.
+- **Örümcek \[Karar; sayılar prototipte ayarlanır\]:** 6 can, kazma vuruşu 1 can alır. Öldürmek mümkündür ama zordur: vururken ısırılma riski vardır, bu yüzden taş (yönlendirme) ve Glow Stick (ışık kenarından vurma) ile birlikte kullanmak ödüllüdür. Ölen örümceğin yerine **60 sn sonra** yenisi doğar (oyunculara en az 25 m uzak, lobiye yakın değil); gün bitince bekleyen doğuşlar iptal olur.
+- Büyük canavarlara karşı kazma yalnızca kaçış için zaman kazandırır; onlar öldürülebilir değildir ya da çok daha zordur \[Öneri\].
 
 **Yan ekipman: "Safety Amenities" \[Öneri\]** Otelin "güvenlik hizmeti" olarak sattığı, tek kullanımlık veya şarjlı komik ekipmanlar (resepsiyondan alınır, parayla):
 
@@ -533,11 +538,11 @@ Böylece gizli dinamik zorluk hikâyeye bağlanır ("deney grubun zayıf yönün
 
 **Dengeleme kuralları \[Öneri\]**
 - Canavarların her birinin **okunabilir bir zayıflığı** vardır (ışık, ses, alan); oyuncu denemeyle öğrenir.
-- Öldürme nadir ve ödülsüzdür (eşya düşmez); amaç numune toplamaya devam etmektir.
+- Öldürme **zor, geçicidir ve ödülsüzdür** (eşya düşmez, yeniden doğar); amaç numune toplamaya devam etmektir \[v0.13\].
 - Derin katmanlarda savunma etkisi azalır, kaçış ve gizlenme ağırlık kazanır; derin korku "güçsüzlük" hissini geri getirir.
 - Savunma araçları **gürültü üretir;** bu, yönetmen (3.15) ve Acoustic Wellness / Silent Retreat (3.19) ile birlikte çalışır.
 
-**Prototip 0 \[Öneri\]:** Kazma (vur-sersemlet) + Glow Stick + taş atma.
+**Prototip 0 \[Karar\]:** Kazma (vur-sersemlet-öldür) + Glow Stick (Q, günde 2 adet, 30 sn, 5,5 m itme) + taş atma (sağ tık, bedava, 22 m gürültü). Uygulandı ve test edildi.
 
 
 ### 3.21 Hapis: Quiet Wing \[Karar: yön; ayrıntılar Öneri\]
