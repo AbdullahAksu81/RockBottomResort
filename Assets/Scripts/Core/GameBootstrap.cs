@@ -13,6 +13,12 @@ namespace RockBottom.Core
     {
         [SerializeField] bool autoStart = true;
 
+        void Awake()
+        {
+            // Two local copies: the unfocused one must keep running or it will time out.
+            Application.runInBackground = true;
+        }
+
         void Start()
         {
             var nm = NetworkManager.Singleton;
