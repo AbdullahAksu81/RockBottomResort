@@ -55,3 +55,7 @@ desktop.ini
 
 # Claude yerel ayarları
 .claude/settings.local.json
+
+# MCP screenshots
+/Assets/Screenshots/
+/Assets/Screenshots.meta

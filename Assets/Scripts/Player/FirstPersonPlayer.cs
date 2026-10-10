@@ -1,0 +1,120 @@
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace RockBottom.Player
+{
+    /// <summary>
+    /// First-person movement + look for the owning player only.
+    /// Non-owners get their camera, listener and controller switched off.
+    /// </summary>
+    [RequireComponent(typeof(CharacterController))]
+    public class FirstPersonPlayer : NetworkBehaviour
+    {
+        [Header("References")]
+        [SerializeField] Transform cameraPivot;
+        [SerializeField] Camera playerCamera;
+        [SerializeField] AudioListener audioListener;
+        [SerializeField] Renderer bodyRenderer;
+
+        [Header("Movement")]
+        [SerializeField] float walkSpeed = 4f;
+        [SerializeField] float sprintSpeed = 6.5f;
+        [SerializeField] float jumpHeight = 1.1f;
+        [SerializeField] float gravity = -20f;
+
+        [Header("Look")]
+        [SerializeField] float lookSensitivity = 0.1f;
+        [SerializeField] float maxPitch = 85f;
+
+        CharacterController controller;
+        InputAction moveAction, lookAction, jumpAction, sprintAction;
+        float pitch;
+        float verticalVelocity;
+
+        void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            if (!IsOwner)
+            {
+                controller.enabled = false;
+                if (playerCamera != null) playerCamera.enabled = false;
+                if (audioListener != null) audioListener.enabled = false;
+                enabled = false;
+                return;
+            }
+
+            // Spread players out at spawn so they do not overlap.
+            controller.enabled = false;
+            transform.position = new Vector3(OwnerClientId * 2f, 0.1f, 0f);
+            controller.enabled = true;
+
+            if (bodyRenderer != null) bodyRenderer.enabled = false; // own body hidden in first person
+
+            moveAction = new InputAction("Move", InputActionType.Value);
+            moveAction.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
+            lookAction = new InputAction("Look", InputActionType.Value, "<Mouse>/delta");
+            jumpAction = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
+            sprintAction = new InputAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
+            moveAction.Enable();
+            lookAction.Enable();
+            jumpAction.Enable();
+            sprintAction.Enable();
+
+            SetCursorLocked(true);
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            moveAction?.Dispose();
+            lookAction?.Dispose();
+            jumpAction?.Dispose();
+            sprintAction?.Dispose();
+            if (IsOwner) SetCursorLocked(false);
+        }
+
+        void Update()
+        {
+            if (!IsOwner) return;
+
+            var keyboard = Keyboard.current;
+            var mouse = Mouse.current;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) SetCursorLocked(false);
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
+                SetCursorLocked(true);
+
+            if (Cursor.lockState == CursorLockMode.Locked)
+            {
+                Vector2 look = lookAction.ReadValue<Vector2>() * lookSensitivity;
+                transform.Rotate(0f, look.x, 0f);
+                pitch = Mathf.Clamp(pitch - look.y, -maxPitch, maxPitch);
+                cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            }
+
+            Vector2 input = moveAction.ReadValue<Vector2>();
+            Vector3 dir = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
+            float speed = sprintAction.IsPressed() ? sprintSpeed : walkSpeed;
+
+            if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+            if (jumpAction.WasPressedThisFrame() && controller.isGrounded)
+                verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            verticalVelocity += gravity * Time.deltaTime;
+
+            controller.Move((dir * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+        }
+
+        static void SetCursorLocked(bool locked)
+        {
+            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !locked;
+        }
+    }
+}
