@@ -1,0 +1,80 @@
+using RockBottom.World;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace RockBottom.Player
+{
+    /// <summary>
+    /// Self-defense kit (GDD 3.20): right click = throw a rock (free, noisy lure), Q = throw a Glow Stick
+    /// (limited per day, repels spiders from its light). Owner asks, host validates and spawns.
+    /// </summary>
+    public class PlayerThrower : NetworkBehaviour
+    {
+        public const int GlowSticksPerDay = 2;
+
+        [SerializeField] GameObject rockPrefab;
+        [SerializeField] GameObject glowPrefab;
+        [SerializeField] float rockCooldown = 0.8f;
+        [SerializeField] float throwSpeed = 13f;
+
+        public NetworkVariable<int> GlowSticks = new NetworkVariable<int>(GlowSticksPerDay);
+
+        Camera cam;
+        PlayerHealth health;
+        float lastLocal = -99f, lastServerRock = -99f, lastServerGlow = -99f;
+
+        void Awake()
+        {
+            cam = GetComponentInChildren<Camera>(true);
+            health = GetComponent<PlayerHealth>();
+        }
+
+        public override void OnNetworkSpawn() { if (!IsOwner) enabled = false; }
+
+        public void ServerReset() { if (IsServer) GlowSticks.Value = GlowSticksPerDay; }
+
+        void Update()
+        {
+            if (health != null && health.IsDown) return;
+            if (Cursor.lockState != CursorLockMode.Locked) return;
+            var mouse = Mouse.current; var kb = Keyboard.current;
+            if (mouse != null && mouse.rightButton.wasPressedThisFrame && Time.time - lastLocal > rockCooldown)
+            {
+                lastLocal = Time.time;
+                ThrowRpc(cam.transform.position + cam.transform.forward * 0.6f, cam.transform.forward, false);
+            }
+            if (kb != null && kb.qKey.wasPressedThisFrame && Time.time - lastLocal > 0.5f && GlowSticks.Value > 0)
+            {
+                lastLocal = Time.time;
+                ThrowRpc(cam.transform.position + cam.transform.forward * 0.6f, cam.transform.forward, true);
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        void ThrowRpc(Vector3 origin, Vector3 direction, bool glow)
+        {
+            if (health != null && health.IsDown) return;
+            if (Vector3.Distance(origin, transform.position) > 3f) return; // anti-cheat: must start at the thrower
+            direction = direction.normalized;
+            if (glow)
+            {
+                if (GlowSticks.Value <= 0 || Time.time - lastServerGlow < 0.4f) return;
+                lastServerGlow = Time.time;
+                GlowSticks.Value--;
+            }
+            else
+            {
+                if (Time.time - lastServerRock < rockCooldown * 0.8f) return;
+                lastServerRock = Time.time;
+            }
+            var prefab = glow ? glowPrefab : rockPrefab;
+            if (prefab == null) return;
+            var go = Instantiate(prefab, origin, Quaternion.identity);
+            var no = go.GetComponent<NetworkObject>();
+            no.Spawn(true);
+            go.GetComponent<Throwable>().ServerLaunch(direction * throwSpeed + Vector3.up * 2.5f, GetComponent<CharacterController>());
+            if (SampleSpawner.Instance != null) SampleSpawner.Instance.Track(no);
+        }
+    }
+}

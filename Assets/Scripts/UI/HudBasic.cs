@@ -36,6 +36,7 @@ namespace RockBottom.UI
             var led = player.GetComponent<PlayerLedger>();
             var interactor = player.GetComponent<PlayerInteractor>();
             var health = player.GetComponent<PlayerHealth>();
+            var thrower = player.GetComponent<PlayerThrower>();
 
             if (style == null)
             {
@@ -71,7 +72,8 @@ namespace RockBottom.UI
                           $"Moss sample   {inv.Moss.Value}/{inv.OrderMoss.Value}\n" +
                           $"Crystal       {inv.Crystal.Value}/{inv.OrderCrystal.Value}" +
                           (inv.OrderComplete ? "\nComplete" : "") +
-                          $"\n\nHealth {(health != null ? health.Health.Value : 0)}   Money ${led.Money.Value}   Debt ${led.Debt.Value}";
+                          $"\n\nHealth {(health != null ? health.Health.Value : 0)}   Money ${led.Money.Value}   Debt ${led.Debt.Value}" +
+                          $"\nGlow Sticks {(thrower != null ? thrower.GlowSticks.Value : 0)} (Q)   Rock: right click";
             GUI.Label(new Rect(10, 40, 360, 160), list, style);
 
             if (health != null && health.IsDown && !(clock != null && clock.DayOver.Value))

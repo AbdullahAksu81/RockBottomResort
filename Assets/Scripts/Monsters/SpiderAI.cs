@@ -90,6 +90,19 @@ namespace RockBottom.Monsters
                 return;
             }
 
+            // Glow Stick light repels it: back away from the stick until out of the light.
+            var glow = Throwable.LitBy(transform.position, 0.5f);
+            if (glow != null)
+            {
+                Vector3 away = Flat(transform.position - glow.transform.position);
+                away = away.sqrMagnitude > 0.01f ? away.normalized : transform.forward;
+                verticalVel = cc.isGrounded ? -1f : verticalVel - 20f * dt;
+                cc.Move((away * chaseSpeed + Vector3.up * verticalVel) * dt);
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(-away), 10f * dt);
+                if (state == State.Chase) { state = State.Wander; PickWanderGoal(); idleTimer = 1.5f; }
+                return;
+            }
+
             PlayerHealth nearest = FindNearestAlivePlayer(out float dist);
             bool sees = nearest != null && ((dist < detectRange && HasLineOfSight(nearest)) || dist < closeSenseRange);
 
@@ -107,6 +120,7 @@ namespace RockBottom.Monsters
             switch (state)
             {
                 case State.Chase:
+                    if (Throwable.LitBy(nearest.transform.position, 1f) != null) { Settle(dt); break; } // target is standing in the light: hold at the edge
                     Move(nearest.transform.position, chaseSpeed, dt);
                     if (dist <= attackRange && attackTimer <= 0f)
                     {

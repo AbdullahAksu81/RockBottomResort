@@ -266,6 +266,7 @@ GameObject:
   - component: {fileID: 5285832501627819414}
   - component: {fileID: 4148780059722522833}
   - component: {fileID: 8155707157426030153}
+  - component: {fileID: 3181809513498854547}
   - component: {fileID: 3242871355136404615}
   m_Layer: 0
   m_Name: Player
@@ -328,7 +329,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1428579005
+  GlobalObjectIdHash: 1554208146
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -519,6 +520,28 @@ MonoBehaviour:
   swingCooldown: 0.45
   noiseRadius: 12
   spiderStunSeconds: 1.8
+--- !u!114 &3181809513498854547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3046835715457134949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33368afa77c432345803fb0f942f5b68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Player.PlayerThrower
+  ShowTopMostFoldoutHeaderGroup: 1
+  rockPrefab: {fileID: 7596175615040071755, guid: 44b0288ceb0c15a42becab18694c89b6, type: 3}
+  glowPrefab: {fileID: 9137909792711236796, guid: 62de11cab2aa0184bb021089a2c16f20, type: 3}
+  rockCooldown: 0.8
+  throwSpeed: 13
+  GlowSticks:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 2
 --- !u!114 &3242871355136404615
 MonoBehaviour:
   m_ObjectHideFlags: 0

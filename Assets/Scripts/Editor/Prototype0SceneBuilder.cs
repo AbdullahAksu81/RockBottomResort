@@ -72,6 +72,7 @@ namespace RockBottom.EditorTools
             root.AddComponent<PlayerHealth>();
             root.AddComponent<PlayerInteractor>();
             root.AddComponent<PlayerPickaxe>();
+            var thrower = root.AddComponent<PlayerThrower>();
             var fp = root.AddComponent<FirstPersonPlayer>();
 
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
@@ -127,8 +128,47 @@ namespace RockBottom.EditorTools
             so.FindProperty("bodyRenderer").objectReferenceValue = body.GetComponent<Renderer>();
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            var throwerSo = new SerializedObject(thrower);
+            throwerSo.FindProperty("rockPrefab").objectReferenceValue = BuildThrowablePrefab(ThrowKind.Rock);
+            throwerSo.FindProperty("glowPrefab").objectReferenceValue = BuildThrowablePrefab(ThrowKind.GlowStick);
+            throwerSo.ApplyModifiedPropertiesWithoutUndo();
+
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
             Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        static GameObject BuildThrowablePrefab(ThrowKind kind)
+        {
+            bool rock = kind == ThrowKind.Rock;
+            var go = GameObject.CreatePrimitive(rock ? PrimitiveType.Sphere : PrimitiveType.Cylinder);
+            go.name = rock ? "Rock" : "GlowStick";
+            go.transform.localScale = rock ? Vector3.one * 0.22f : new Vector3(0.06f, 0.18f, 0.06f);
+            go.GetComponent<Renderer>().sharedMaterial = rock
+                ? GetMaterial("RockThrown", new Color(0.35f, 0.33f, 0.36f))
+                : GetMaterial("GlowStickMat", new Color(0.4f, 1f, 0.5f));
+            var rb = go.AddComponent<Rigidbody>();
+            rb.mass = rock ? 0.8f : 0.2f;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            go.AddComponent<NetworkObject>();
+            go.AddComponent<Unity.Netcode.Components.NetworkTransform>(); // host-authoritative
+            var t = go.AddComponent<Throwable>();
+            t.kind = kind;
+            if (!rock)
+            {
+                var lg = new GameObject("GlowLight");
+                lg.transform.SetParent(go.transform, false);
+                lg.transform.localPosition = new Vector3(0f, 0.3f, 0f);
+                var l = lg.AddComponent<Light>();
+                l.type = LightType.Point; l.range = 9f; l.intensity = 4f; l.color = new Color(0.4f, 1f, 0.55f);
+                l.shadows = LightShadows.None;
+            }
+            string path = $"Assets/Prefabs/{go.name}.prefab";
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
+            Object.DestroyImmediate(go);
+            // registered with the default network prefab list so clients can spawn it
+            var defaults = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset");
+            if (defaults != null && !defaults.Contains(prefab)) { defaults.Add(new NetworkPrefab { Prefab = prefab }); EditorUtility.SetDirty(defaults); }
             return prefab;
         }
 
