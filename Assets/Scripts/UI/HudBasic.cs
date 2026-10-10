@@ -17,6 +17,7 @@ namespace RockBottom.UI
 
         void Update()
         {
+            if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame) showDirector = !showDirector; // Update, not OnGUI (OnGUI runs several times per frame)
             var nm = NetworkManager.Singleton;
             var clock = DayClock.Instance;
             if (nm == null || clock == null || !nm.IsServer) return;
@@ -69,7 +70,6 @@ namespace RockBottom.UI
                 GUI.Label(new Rect(Screen.width * 0.2f, 70, Screen.width * 0.6f, 120), "\"" + Director.LastAnnouncement + "\"", wrap);
             }
             // Host debug: F3 shows the hidden director state (GDD 3.15).
-            if (nm.IsServer && Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame) showDirector = !showDirector;
             if (showDirector && nm.IsServer && Director.Instance != null)
                 GUI.Label(new Rect(10, Screen.height - 60, 700, 24), Director.Instance.DebugText, style);
 
