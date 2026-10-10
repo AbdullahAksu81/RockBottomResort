@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.11 (kampanya yapısı, hedef kuralı, final ve oyuncu sayısı kesinleşti; mağarada savunma tasarımı eklendi: 3.20; v0.10: değiştirici/protokol sistemi ayrıntılandı: 3.19; v0.9: mantar yiyecek oldu, yosun numunesi listeye girdi, halüsinasyon sistemi eklendi; v0.8: kat anahtarı kaldırıldı; asansör uzatma ilerlemesi ve mekanik parçalar, başarılı oyuncuyu ödüllendirme ve yeni görsel karakter (PEAK / RV There Yet? tarzı) eklendi; v0.7: mağara ağı, deney hikâyesi, sipariş listesi, takas, protokoller, takviyeler, yönetmen) · **Tarih:** 10 Ekim 2026 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi
+**Sürüm:** 0.12 (hapis "Quiet Wing" tasarımı: 3.21; takasa para, ayrı spa tezgâhı, ateşli silahlar şimdilik kalır; v0.11: kampanya yapısı, hedef kuralı, final ve oyuncu sayısı kesinleşti; mağarada savunma tasarımı eklendi: 3.20; v0.10: değiştirici/protokol sistemi ayrıntılandı: 3.19; v0.9: mantar yiyecek oldu, yosun numunesi listeye girdi, halüsinasyon sistemi eklendi; v0.8: kat anahtarı kaldırıldı; asansör uzatma ilerlemesi ve mekanik parçalar, başarılı oyuncuyu ödüllendirme ve yeni görsel karakter (PEAK / RV There Yet? tarzı) eklendi; v0.7: mağara ağı, deney hikâyesi, sipariş listesi, takas, protokoller, takviyeler, yönetmen) · **Tarih:** 10 Ekim 2026 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi
 
 ---
 
@@ -45,6 +45,14 @@
 - **Günün ana hedefini Buck belirler, bonus hedefi oyuncular seçer;** asansör uzatma çubuğu **birikimlidir** (azalmaz).
 - **Maksimum 4 oyuncu.** **Tek ana son: kaçış;** sonucun rengini bireysel **Employee Evaluation** belirler (bkz. 3.17).
 - **Kazma mağarada kalır.** Oyuncular yalnızca kaçmak zorunda kalmaz; kendilerini savunabilirler (bkz. 3.20). Savunma **caydırma ve sersemletme** ağırlıklıdır, öldürmek ana yöntem değildir.
+
+
+### v0.12 Değişiklikleri \[Karar\]
+
+- **Hapis tasarlandı: "Quiet Wing"** (bkz. 3.21): Kanat işleri (kişisel mini oyun) ve isteğe bağlı telsiz görevi (kamera ile takıma destek). Ölü oyuncu aynı sistemi kullanır.
+- **Takas tekliflerine para eklenebilir** (3.12).
+- **Wellness takviyeleri ayrı bir spa tezgâhında satılır** (3.14), mağazadan ayrıdır.
+- **Ateşli silahlar şimdilik kalır** (3.4); sonra çıkarılabilir.
 
 ---
 
@@ -110,7 +118,7 @@
 
 ### 3.4 Silahlar
 
-> **\[v0.11\]** Mağara savunması için geçerli tasarım **3.20**'dedir. Aşağıdaki kılıç/tabanca/tüfek satırları mine dönemine aittir; mağarada kılıç yok, ateşli silahların kalıp kalmayacağı **\[Açık\]** (öneri: kalmaz).
+> **\[v0.11\]** Mağara savunması için geçerli tasarım **3.20**'dedir. Aşağıdaki kılıç/tabanca/tüfek satırları mine dönemine aittir; mağarada kılıç yok; ateşli silahlar **şimdilik kalır \[Karar\],** sonra çıkarılabilir (savunmayı canavar avına çevirme riski izlenecek).
 
 - Kılıç, tabanca, tüfek, bomba **\[Karar\].**
 - Tabanca ve tüfek mermisi az ve pahalıdır **\[Karar\].**
@@ -161,7 +169,7 @@
 - Hapse düşen oyuncu **1 gün oyun dışı** kalır; parası yetse bile **\[Karar\].**
 - Diğer oyuncular ertesi gün ücret ödeyerek kurtarabilir; yoksa hapis sürer **\[Karar\].**
 - Hapisteki oyuncunun yükü kalanlara biner; bu bilinçli bir teşviktir: daha çok oyuncu daha çok kazanç demektir **\[Karar\].**
-- Hapisteki oyuncu için bir görev veya mini oyun tasarlanabilir; ölü oyuncu da aynı sistemi kullanabilir **\[Öneri\].**
+- **\[v0.12\]** Hapisteki (ve ölü) oyuncunun yapacağı şeyler **3.21 Quiet Wing**'de tasarlandı **\[Karar\].**
 - Denge kuralı: kurtarma ücreti, hapistekinin beklenen günlük kazancından ve oluşan ek kira yükünden düşük olmalı **\[Öneri\].**
 
 ### 3.10 Çekirdek Döngü ve Denge
@@ -267,7 +275,7 @@ Alt kata inmek için anahtar bulunmaz; asansör, listelerdeki **mekanik parçala
 2. **Sonra:** Teklif paneli. Yakındaki bir oyuncuyla etkileşince iki taraflı panel açılır; her iki taraf eşya (ve isteğe bağlı para) koyar. Biri paneli değiştirirse onaylar sıfırlanır. Panel oyunu durdurmaz, mağarada canavar gelebilir.
 3. **Son:** İstek çarkı. "İhtiyacım var: elmas" ve "Bende fazla: yosun" simgeleri takım arkadaşlarında görünür; sesli iletişimin kısıtlı olduğu **Sessiz gün** değiştiricisinde takasın yürümesini sağlar.
 
-**Teknik \[Öneri\]:** Takas host'ta tek bir işlem (atomik) olarak doğrulanır; eşyalar kopyalanmaz ya da kaybolmaz. Parayı teklife eklemek (3.5'te onaylanan birbirine para verme kuralıyla uyumlu) **\[Açık\]**: önerilir.
+**Teknik \[Öneri\]:** Takas host'ta tek bir işlem (atomik) olarak doğrulanır; eşyalar kopyalanmaz ya da kaybolmaz. Teklife **para eklenebilir** (3.5'te onaylanan birbirine para verme kuralıyla uyumlu) **\[Karar\].**
 
 ### 3.13 Deneyler ve Günlük Protokoller \[Karar: yön; ayrıntılar Öneri\]
 
@@ -531,6 +539,31 @@ Böylece gizli dinamik zorluk hikâyeye bağlanır ("deney grubun zayıf yönün
 
 **Prototip 0 \[Öneri\]:** Kazma (vur-sersemlet) + Glow Stick + taş atma.
 
+
+### 3.21 Hapis: Quiet Wing \[Karar: yön; ayrıntılar Öneri\]
+
+**Amaç:** Hapse düşen (ya da ölen) oyuncu boş ekrana bakmasın, takımın parçası kalsın; ama hapiste olmak asla cazip olmasın. Sunum olarak hapis "ceza" değil otelin **"dinlenme kanadı"dır** ("One of our guests has chosen to extend their rest").
+
+**Kim girer \[Karar\]:** Borcunu kapatamayan oyuncu (3.5, 3.9). Ölü oyuncu da aynı sistemi kullanır.
+
+**Hapistekinin yapabileceği iki iş (ikisi de isteğe bağlı)**
+
+1. **Kanat işleri \[Öneri\]:** Çamaşır sıralama, form damgalama, anahtar eşleştirme gibi 2-3 dakikalık kısa mini oyun turları. Kazanç küçüktür, **günlük tavanı vardır;** borcu azaltır ama mağarada çalışmaktan her zaman daha kötüdür.
+2. **Telsiz görevi \[Karar\]:** Mağaranın birkaç noktasının (giriş, asansör, ana geçitler) **bozuk kamera görüntüsü** hapistekine verilir.
+   - Gördüğü tehlikeyi **Hotel Notice** simgeleriyle takıma işaretler; takım arkadaşları ona sesle ya da simgeyle soru sorabilir.
+   - Görüntüler **gecikmeli, kısmi ve bazen yanlıştır;** bir "duvar hilesi" olmaz, yönetmenin okunabilir ipuçlarıyla çakışmaz (3.15).
+   - Telsizle yardım **Günün Çalışanı'nda yardım olarak sayılır** (3.17); hapisteyken de katkıyla ödül kazanılabilir.
+
+**Kurtarma \[Karar: kural 3.9; sayılar Öneri\]:** Takım arkadaşı resepsiyonda "rest fee" öder ya da hapistekinin Kanat işlerinden biriktirdiği miktar ücreti tamamlar. Ücret, hapistekinin beklenen günlük kazancından ve ek kira yükünden düşüktür.
+
+**Tek oyunculu mod \[Karar\]:** Hapis yalnızca Kanat işlerinden oluşur ve **ertesi sabah otomatik biter;** telsiz görevi yoktur.
+
+**Kaçış denemesi \[Açık\]:** Şimdilik yok. İleride "tünel kazma" gibi riskli ek mini oyun olarak düşünülebilir.
+
+**Reveal sonrası:** Kanat **Observation Ward** olur; işler test turlarına, telsiz görevi gözlemci rolüne dönüşür ("your data is very valuable").
+
+**Prototip 0 dışında:** Hapis dikey dilimde gelir.
+
 ---
 
 ## 4. Dünya ve İlerleme
@@ -777,7 +810,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Bekleme süresinin uzatılması ve canavar baskısı artışı | Önerildi |
 | Tüfeğin açılma saati (17:00) | Alarm değişikliğiyle gözden geçirilecek |
 | Finalde bireysel paranın karşılığı | Öneri: Employee Evaluation ve Hall of Fame (bkz. 3.17) |
-| Hapis mini oyunu ve kurtarma ücreti | Belirlenecek |
+| Hapis mini oyunu | **Tasarlandı:** Quiet Wing (3.21); Kanat işlerinin türleri ve kurtarma ücretinin sayıları prototipte test edilecek |
 | Kira eğrisi, mermi/yemek fiyatları, envanter | Prototipte test edilecek |
 | Karakter sayısı ve listesi | Prototip aşamasında |
 | Birden fazla son | Emin değil |
@@ -793,8 +826,8 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Ana hedefi kim belirler | **Kesinleşti:** Buck ana hedef, bonusu oyuncular seçer |
 | Final | **Kesinleşti:** tek ana son (kaçış) + Employee Evaluation sonucu; ek sonlar sonra düşünülür |
 | Kazma ve kılıç mağarada kalır mı | **Kazma kalır, kılıç yok;** savunma için 3.20 (Safety Amenities, sayılar Öneri); ateşli silahlar Açık (öneri: yok) |
-| Takas tekliflerine para eklenmesi | Öneri: evet |
-| Wellness takviyeleri ayrı spa tezgâhı mı, mağazada mı | Öneri: ayrı tezgâh |
+| Takas tekliflerine para eklenmesi | **Kesinleşti: evet** |
+| Wellness takviyeleri ayrı spa tezgâhı mı, mağazada mı | **Kesinleşti: ayrı spa tezgâhı** |
 | Plasebo, birikimli doz ve mutasyonlar | İleride düşünülecek |
 | Ada Keşfi ve Otel İçi Döngü (yedek yönler) | Ek A |
 | Değiştirici kataloğunun sayıları, Premium Experience Waiver (ücretle atlama), günde ikinci değiştiricinin zamanı (3.19) | Prototipte test edilecek |

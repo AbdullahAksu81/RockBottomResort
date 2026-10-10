@@ -2,7 +2,7 @@
 
 3D birinci şahıs co-op crafting-survival korku oyunu. Oyuncular "bedava ada tatili" kazanır, otel lobisine varır ve adanın altındaki mağara ağında çalıştırılır. Çalışmanın aslında bir deney olduğu oyunun ortasında ortaya çıkar. Patron Mr. Buck Vale, imza cümlesi: "Enjoy your stay. Indefinitely." Oyun dili İngilizce (uluslararası hedef); geliştirici iletişimi Türkçe.
 
-Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.11). Çelişki olursa GDD geçerlidir. GDD'nin 0. bölümü v0.7 yön değişikliğini, terim eşlemesini (maden → mağara katmanı) ve v0.8 değişikliklerini açıklar.
+Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.12). Çelişki olursa GDD geçerlidir. GDD'nin 0. bölümü v0.7 yön değişikliğini, terim eşlemesini (maden → mağara katmanı) ve v0.8 değişikliklerini açıklar.
 
 ## Çekirdek döngü (özet)
 - Her sabah her oyuncuya **kişisel sipariş listesi** verilir (yosun, kristal, fosil, yumurta, mekanik parça...). Liste tamamlanınca günlük kira karşılanır; eksik kalan açık borca eklenir. Kira kişiseldir.
@@ -16,6 +16,7 @@ Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.11). Çelişki olursa G
 - Wellness takviyeleri: fayda + yan etki.
 - Kampanya: 5 katman, ~15-20 gün, en fazla 4 oyuncu, tek ana son (kaçış) + Employee Evaluation. Günün ana hedefi Buck'ın, bonusu oyuncuların; asansör çubuğu birikimli.
 - Savunma (GDD 3.20): kazma kalır (vur-sersemlet, gürültülü), kılıç yok; "Safety Amenities" (Glow Stick, Air Horn, Pest Control Spray, taş atma, bagaj arabası). Caydırma/sersemletme ağırlıklı, öldürmek ana yöntem değil; her canavarın okunabilir zayıflığı var.
+- Hapis "Quiet Wing" (GDD 3.21): hapisteki/ölü oyuncu Kanat işleri (kısa mini oyun, günlük tavan) + isteğe bağlı telsiz görevi (gecikmeli/kısmi kamera, Hotel Notice işaretleri; yardım olarak sayılır) yapar. Tek oyuncuda yalnızca Kanat işleri, ertesi sabah otomatik biter. Takasa para eklenebilir; spa tezgâhı ayrı; ateşli silahlar şimdilik kalır.
 - Gizli yönetmen (director): stres değeri HUD'da görünmez, host'ta çalışır; Sakin → Birikim → Tepe → Rahatlama.
 
 ## Teknik
