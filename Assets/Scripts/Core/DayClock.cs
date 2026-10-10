@@ -20,6 +20,7 @@ namespace RockBottom.Core
 
         public NetworkVariable<float> Minutes = new NetworkVariable<float>(StartMinutes);
         public NetworkVariable<bool> DayOver = new NetworkVariable<bool>(false);
+        public NetworkVariable<int> Day = new NetworkVariable<int>(1);
 
         float serverMinutes = StartMinutes;
         float syncTimer;
@@ -33,6 +34,7 @@ namespace RockBottom.Core
                 serverMinutes = StartMinutes;
                 Minutes.Value = StartMinutes;
                 DayOver.Value = false;
+                Day.Value = 1;
             }
         }
 
@@ -50,6 +52,24 @@ namespace RockBottom.Core
                 Minutes.Value = serverMinutes;
             }
             if (serverMinutes >= EndMinutes) DayOver.Value = true;
+        }
+
+        /// <summary>Host only: jump the clock to the end of the day (debug / tests).</summary>
+        public void ServerForceDayEnd()
+        {
+            if (!IsServer) return;
+            serverMinutes = EndMinutes;
+            Minutes.Value = EndMinutes;
+            DayOver.Value = true;
+        }
+
+        public void ServerStartNewDay()
+        {
+            if (!IsServer) return;
+            serverMinutes = StartMinutes;
+            Minutes.Value = StartMinutes;
+            Day.Value += 1;
+            DayOver.Value = false;
         }
 
         public static string Format(float minutes)

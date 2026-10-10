@@ -67,6 +67,7 @@ namespace RockBottom.EditorTools
             root.AddComponent<NetworkObject>();
             root.AddComponent<ClientNetworkTransform>();
             root.AddComponent<PlayerInventory>();
+            root.AddComponent<PlayerLedger>();
             root.AddComponent<PlayerInteractor>();
             var fp = root.AddComponent<FirstPersonPlayer>();
 
@@ -121,18 +122,19 @@ namespace RockBottom.EditorTools
                 box.transform.localScale = new Vector3(1.5f, 1f + i, 1.5f);
             }
 
-            // Samples (in-scene network objects; the host owns them). Fixed seed for repeatable layout.
-            var mossMat = GetMaterial("Moss", new Color(0.35f, 0.85f, 0.3f));
-            var crystalMat = GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f));
-            var rng = new System.Random(12345);
-            var samples = new GameObject("Samples");
-            for (int i = 0; i < 10; i++) SpawnSample(samples.transform, rng, ItemType.Moss, mossMat, i);
-            for (int i = 0; i < 4; i++) SpawnSample(samples.transform, rng, ItemType.Crystal, crystalMat, i);
+            // Sample prefabs (spawned by the host at runtime) + day clock/manager (in-scene network object).
+            var mossPrefab = BuildSamplePrefab(ItemType.Moss, GetMaterial("Moss", new Color(0.35f, 0.85f, 0.3f)));
+            var crystalPrefab = BuildSamplePrefab(ItemType.Crystal, GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f)));
 
-            // Day clock (in-scene network object).
             var clockGo = new GameObject("DayClock");
             RefreshNetworkObject(clockGo.AddComponent<NetworkObject>());
             clockGo.AddComponent<DayClock>();
+            var spawner = clockGo.AddComponent<SampleSpawner>();
+            clockGo.AddComponent<DayManager>();
+            var spawnerSo = new SerializedObject(spawner);
+            spawnerSo.FindProperty("mossPrefab").objectReferenceValue = mossPrefab;
+            spawnerSo.FindProperty("crystalPrefab").objectReferenceValue = crystalPrefab;
+            spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
             new GameObject("HUD").AddComponent<HudBasic>();
 
@@ -143,8 +145,16 @@ namespace RockBottom.EditorTools
             nm.NetworkConfig.NetworkTransport = utp;
             nm.NetworkConfig.PlayerPrefab = playerPrefab;
             var defaults = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset");
-            if (defaults != null && !nm.NetworkConfig.Prefabs.NetworkPrefabsLists.Contains(defaults))
-                nm.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(defaults);
+            if (defaults != null)
+            {
+                foreach (var prefab in new[] { mossPrefab, crystalPrefab })
+                {
+                    if (!defaults.Contains(prefab)) defaults.Add(new NetworkPrefab { Prefab = prefab });
+                }
+                EditorUtility.SetDirty(defaults);
+                if (!nm.NetworkConfig.Prefabs.NetworkPrefabsLists.Contains(defaults))
+                    nm.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(defaults);
+            }
             nmGo.AddComponent<GameBootstrap>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -168,24 +178,20 @@ namespace RockBottom.EditorTools
             EditorUtility.SetDirty(no);
         }
 
-        static void SpawnSample(Transform parent, System.Random rng, ItemType type, Material mat, int index)
+        static GameObject BuildSamplePrefab(ItemType type, Material mat)
         {
             var go = GameObject.CreatePrimitive(type == ItemType.Moss ? PrimitiveType.Sphere : PrimitiveType.Cube);
-            go.name = $"{type} {index}";
-            go.transform.SetParent(parent, false);
-            float x, z;
-            do
-            {
-                x = (float)(rng.NextDouble() * 30 - 15);
-                z = (float)(rng.NextDouble() * 30 - 15);
-            } while (x * x + z * z < 16f); // keep clear of the spawn area
-            go.transform.position = new Vector3(x, type == ItemType.Moss ? 0.2f : 0.3f, z);
+            go.name = type.ToString();
+            go.transform.position = new Vector3(0f, type == ItemType.Moss ? 0.2f : 0.3f, 0f); // spawn height
             go.transform.localScale = type == ItemType.Moss ? Vector3.one * 0.4f : new Vector3(0.4f, 0.6f, 0.4f);
-            if (type == ItemType.Crystal) go.transform.rotation = Quaternion.Euler(0f, rng.Next(0, 90), 0f);
             go.GetComponent<Renderer>().sharedMaterial = mat;
             go.GetComponent<Collider>().isTrigger = true; // walk through; still hit by the interact raycast
-            RefreshNetworkObject(go.AddComponent<NetworkObject>());
+            go.AddComponent<NetworkObject>();
             go.AddComponent<Pickup>().type = type;
+            string path = $"Assets/Prefabs/{type}.prefab";
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
+            Object.DestroyImmediate(go);
+            return prefab;
         }
     }
 }

@@ -1,3 +1,4 @@
+using RockBottom.Core;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -50,7 +51,7 @@ namespace RockBottom.Player
 
             // Spread players out at spawn so they do not overlap.
             controller.enabled = false;
-            transform.position = new Vector3(OwnerClientId * 2f, 0.1f, 0f);
+            transform.position = GameRules.SpawnPosition(OwnerClientId);
             controller.enabled = true;
 
             if (bodyRenderer != null) bodyRenderer.enabled = false; // own body hidden in first person
@@ -109,6 +110,16 @@ namespace RockBottom.Player
             verticalVelocity += gravity * Time.deltaTime;
 
             controller.Move((dir * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+        }
+
+        /// <summary>Host asks the owning client to return to the lobby spawn (start of a new day).</summary>
+        [Rpc(SendTo.Owner)]
+        public void TeleportToSpawnRpc(Vector3 position)
+        {
+            controller.enabled = false;
+            GetComponent<ClientNetworkTransform>().Teleport(position, transform.rotation, transform.localScale);
+            controller.enabled = true;
+            verticalVelocity = 0f;
         }
 
         static void SetCursorLocked(bool locked)

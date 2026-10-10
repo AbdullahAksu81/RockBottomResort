@@ -1,0 +1,66 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace RockBottom.World
+{
+    /// <summary>
+    /// Host-only: spawns and clears the day's cave samples. Placeholder random scatter on a flat test room;
+    /// replaced by seeded cave generation later (GDD 3.11).
+    /// </summary>
+    public class SampleSpawner : NetworkBehaviour
+    {
+        [SerializeField] GameObject mossPrefab;
+        [SerializeField] GameObject crystalPrefab;
+        [SerializeField] float areaHalfSize = 15f;
+        [SerializeField] float spawnClearRadius = 4f;
+
+        readonly List<NetworkObject> spawned = new List<NetworkObject>();
+        System.Random rng;
+
+        /// <summary>Supply per GDD: more than demand so that trading and surplus are possible.</summary>
+        public void SpawnDay(int day, int totalOrderMoss, int totalOrderCrystal)
+        {
+            if (!IsServer) return;
+            rng = new System.Random(day * 7919 + 1234);
+            SpawnMany(mossPrefab, totalOrderMoss * 2 + 4);
+            SpawnMany(crystalPrefab, totalOrderCrystal * 3 + 1);
+        }
+
+        /// <summary>Extra supply when a player joins mid-day.</summary>
+        public void AddSupply(int orderMoss, int orderCrystal)
+        {
+            if (!IsServer) return;
+            if (rng == null) rng = new System.Random(99);
+            SpawnMany(mossPrefab, orderMoss * 2);
+            SpawnMany(crystalPrefab, orderCrystal * 3);
+        }
+
+        public void ClearAll()
+        {
+            if (!IsServer) return;
+            foreach (var no in spawned)
+                if (no != null && no.IsSpawned) no.Despawn(true);
+            spawned.Clear();
+        }
+
+        void SpawnMany(GameObject prefab, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float x, z;
+                do
+                {
+                    x = (float)(rng.NextDouble() * areaHalfSize * 2 - areaHalfSize);
+                    z = (float)(rng.NextDouble() * areaHalfSize * 2 - areaHalfSize);
+                } while (x * x + z * z < spawnClearRadius * spawnClearRadius);
+
+                var go = Instantiate(prefab, new Vector3(x, prefab.transform.position.y, z),
+                    Quaternion.Euler(0f, rng.Next(0, 90), 0f));
+                var no = go.GetComponent<NetworkObject>();
+                no.Spawn(true);
+                spawned.Add(no);
+            }
+        }
+    }
+}
