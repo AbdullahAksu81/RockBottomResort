@@ -11,12 +11,19 @@ namespace RockBottom.World
     public class SampleSpawner : NetworkBehaviour
     {
         [SerializeField] GameObject mossPrefab;
-        [SerializeField] GameObject crystalPrefab;
+        [SerializeField] GameObject crystalClusterPrefab;
         [SerializeField] float areaHalfSize = 15f;
         [SerializeField] float spawnClearRadius = 4f;
 
+        public static SampleSpawner Instance { get; private set; }
+
         readonly List<NetworkObject> spawned = new List<NetworkObject>();
         System.Random rng;
+
+        void Awake() { Instance = this; }
+
+        /// <summary>Register a runtime-spawned object (e.g. crystal drops) so it is cleaned up with the day.</summary>
+        public void Track(NetworkObject no) { if (IsServer) spawned.Add(no); }
 
         /// <summary>Supply per GDD: more than demand so that trading and surplus are possible.</summary>
         public void SpawnDay(int day, int totalOrderMoss, int totalOrderCrystal)
@@ -25,7 +32,7 @@ namespace RockBottom.World
             if (CaveGenerator.Instance != null) CaveGenerator.Instance.ServerEnsureGenerated();
             rng = new System.Random(day * 7919 + 1234);
             SpawnMany(mossPrefab, totalOrderMoss * 2 + 4);
-            SpawnMany(crystalPrefab, totalOrderCrystal * 3 + 1);
+            SpawnMany(crystalClusterPrefab, Mathf.CeilToInt((totalOrderCrystal * 3 + 1) / 2f)); // each cluster yields 1-2 crystals
         }
 
         /// <summary>Extra supply when a player joins mid-day.</summary>
@@ -35,7 +42,7 @@ namespace RockBottom.World
             if (CaveGenerator.Instance != null) CaveGenerator.Instance.ServerEnsureGenerated();
             if (rng == null) rng = new System.Random(99);
             SpawnMany(mossPrefab, orderMoss * 2);
-            SpawnMany(crystalPrefab, orderCrystal * 3);
+            SpawnMany(crystalClusterPrefab, Mathf.CeilToInt(orderCrystal * 3 / 2f));
         }
 
         public void ClearAll()

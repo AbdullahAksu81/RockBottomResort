@@ -40,6 +40,12 @@ namespace RockBottom.Player
             var ray = new Ray(cam.transform.position, cam.transform.forward);
             if (Physics.Raycast(ray, out var hit, reach, ~0, QueryTriggerInteraction.Collide))
             {
+                var cluster = hit.collider.GetComponentInParent<CrystalCluster>();
+                if (cluster != null && cluster.IsSpawned)
+                {
+                    PromptText = $"[LMB] Mine crystal cluster ({cluster.HitsRemaining} hits left) - keep a steady rhythm";
+                    return;
+                }
                 var pickup = hit.collider.GetComponentInParent<Pickup>();
                 if (pickup != null && pickup.IsSpawned)
                 {

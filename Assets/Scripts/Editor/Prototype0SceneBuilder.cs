@@ -69,6 +69,7 @@ namespace RockBottom.EditorTools
             root.AddComponent<PlayerInventory>();
             root.AddComponent<PlayerLedger>();
             root.AddComponent<PlayerInteractor>();
+            root.AddComponent<PlayerPickaxe>();
             var fp = root.AddComponent<FirstPersonPlayer>();
 
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
@@ -98,6 +99,24 @@ namespace RockBottom.EditorTools
             lamp.color = new Color(1f, 0.9f, 0.7f);
             lamp.shadows = LightShadows.None;
             var listener = camGo.AddComponent<AudioListener>();
+
+            // Pickaxe (placeholder shapes): handle + head, held low right in front of the camera.
+            var pickaxe = new GameObject("Pickaxe");
+            pickaxe.transform.SetParent(pivot.transform, false);
+            pickaxe.transform.localPosition = new Vector3(0.3f, -0.3f, 0.7f);
+            var handle = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            handle.name = "Handle";
+            Object.DestroyImmediate(handle.GetComponent<Collider>());
+            handle.transform.SetParent(pickaxe.transform, false);
+            handle.transform.localScale = new Vector3(0.03f, 0.2f, 0.03f);
+            handle.GetComponent<Renderer>().sharedMaterial = GetMaterial("PickaxeHandle", new Color(0.32f, 0.2f, 0.12f));
+            var head = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            head.name = "Head";
+            Object.DestroyImmediate(head.GetComponent<Collider>());
+            head.transform.SetParent(pickaxe.transform, false);
+            head.transform.localPosition = new Vector3(0f, 0.2f, 0f);
+            head.transform.localScale = new Vector3(0.22f, 0.05f, 0.05f);
+            head.GetComponent<Renderer>().sharedMaterial = GetMaterial("PickaxeHead", new Color(0.4f, 0.42f, 0.48f));
 
             var so = new SerializedObject(fp);
             so.FindProperty("cameraPivot").objectReferenceValue = pivot.transform;
@@ -138,6 +157,7 @@ namespace RockBottom.EditorTools
             // Sample prefabs (spawned by the host at runtime) + day clock/manager (in-scene network object).
             var mossPrefab = BuildSamplePrefab(ItemType.Moss, GetMaterial("Moss", new Color(0.35f, 0.85f, 0.3f)));
             var crystalPrefab = BuildSamplePrefab(ItemType.Crystal, GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f)));
+            var clusterPrefab = BuildClusterPrefab(crystalPrefab, GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f)));
 
             var clockGo = new GameObject("DayClock");
             RefreshNetworkObject(clockGo.AddComponent<NetworkObject>());
@@ -146,7 +166,7 @@ namespace RockBottom.EditorTools
             clockGo.AddComponent<DayManager>();
             var spawnerSo = new SerializedObject(spawner);
             spawnerSo.FindProperty("mossPrefab").objectReferenceValue = mossPrefab;
-            spawnerSo.FindProperty("crystalPrefab").objectReferenceValue = crystalPrefab;
+            spawnerSo.FindProperty("crystalClusterPrefab").objectReferenceValue = clusterPrefab;
             spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
             new GameObject("HUD").AddComponent<HudBasic>();
@@ -160,7 +180,7 @@ namespace RockBottom.EditorTools
             var defaults = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset");
             if (defaults != null)
             {
-                foreach (var prefab in new[] { mossPrefab, crystalPrefab })
+                foreach (var prefab in new[] { mossPrefab, crystalPrefab, clusterPrefab })
                 {
                     if (!defaults.Contains(prefab)) defaults.Add(new NetworkPrefab { Prefab = prefab });
                 }
@@ -189,6 +209,40 @@ namespace RockBottom.EditorTools
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
             validate?.Invoke(no, null);
             EditorUtility.SetDirty(no);
+        }
+
+        static GameObject BuildClusterPrefab(GameObject crystalPickupPrefab, Material mat)
+        {
+            var root = new GameObject("CrystalCluster");
+            var box = root.AddComponent<BoxCollider>();
+            box.size = new Vector3(1.1f, 1f, 1.1f);
+            box.center = new Vector3(0f, 0.5f, 0f);
+
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(root.transform, false);
+            var tilts = new[] { new Vector3(0f, 10f, 8f), new Vector3(0f, 55f, -12f), new Vector3(0f, 100f, 6f) };
+            var offsets = new[] { new Vector3(0f, 0.5f, 0f), new Vector3(0.28f, 0.4f, 0.1f), new Vector3(-0.25f, 0.35f, -0.12f) };
+            for (int i = 0; i < 3; i++)
+            {
+                var c = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                c.name = $"Shard {i}";
+                Object.DestroyImmediate(c.GetComponent<Collider>());
+                c.transform.SetParent(visual.transform, false);
+                c.transform.localPosition = offsets[i];
+                c.transform.localRotation = Quaternion.Euler(tilts[i]);
+                c.transform.localScale = new Vector3(0.35f, 0.9f - i * 0.15f, 0.35f);
+                c.GetComponent<Renderer>().sharedMaterial = mat;
+            }
+
+            root.AddComponent<NetworkObject>(); // prefab hash is generated when the prefab is saved
+            var cluster = root.AddComponent<CrystalCluster>();
+            var so = new SerializedObject(cluster);
+            so.FindProperty("crystalPickupPrefab").objectReferenceValue = crystalPickupPrefab;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/CrystalCluster.prefab");
+            Object.DestroyImmediate(root);
+            return prefab;
         }
 
         static GameObject BuildSamplePrefab(ItemType type, Material mat)
