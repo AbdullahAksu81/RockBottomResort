@@ -2,7 +2,7 @@
 
 3D birinci şahıs co-op crafting-survival korku oyunu. Oyuncular "bedava ada tatili" kazanır, otel lobisine varır ve adanın altındaki mağara ağında çalıştırılır. Çalışmanın aslında bir deney olduğu oyunun ortasında ortaya çıkar. Patron Mr. Buck Vale, imza cümlesi: "Enjoy your stay. Indefinitely." Oyun dili İngilizce (uluslararası hedef); geliştirici iletişimi Türkçe.
 
-Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.9). Çelişki olursa GDD geçerlidir. GDD'nin 0. bölümü v0.7 yön değişikliğini, terim eşlemesini (maden → mağara katmanı) ve v0.8 değişikliklerini açıklar.
+Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.10). Çelişki olursa GDD geçerlidir. GDD'nin 0. bölümü v0.7 yön değişikliğini, terim eşlemesini (maden → mağara katmanı) ve v0.8 değişikliklerini açıklar.
 
 ## Çekirdek döngü (özet)
 - Her sabah her oyuncuya **kişisel sipariş listesi** verilir (yosun, kristal, fosil, yumurta, mekanik parça...). Liste tamamlanınca günlük kira karşılanır; eksik kalan açık borca eklenir. Kira kişiseldir.
@@ -12,7 +12,8 @@ Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.9). Çelişki olursa GD
 - Başarılı oyuncu ödülü: Günün Çalışanı (yardım da sayılır), terfi, para yatırımı; ödüller güçten çok seçenek ve statü verir.
 - **Mantar listede yok, yiyecektir:** yenince enerji ve can verir, ihtimalle halüsinasyon yapar (yalnızca o oyuncuya özel, zararsız ama yanıltıcı). Ertesi gün bozulur, düşük fiyata satılabilir, takas edilebilir.
 - Gün gerçek zamanlıdır (15-20 dk); 16:00'dan sonra alarmlar, 18:00'de asansör. Asansörde olmayan geç check-out ücreti öder; ölmek asla geride kalmaktan avantajlı olmamalı.
-- Her gün bir **protokol/değiştirici** (Sessiz gün, Zincirli gün...). Wellness takviyeleri: fayda + yan etki.
+- Her gün bir **değiştirici/protokol** (GDD 3.19): `ModifierDefinition` SO, 12'lik katalog (Candlelight, Acoustic Wellness, Detox, Cardio, Float Therapy, Team Building, Buddy System, Flash Sale, Happy Hour, Water Feature, Mushroom Festival, Silent Retreat), zorluk puanı ortalaması ~0, ilk 2-3 gün yok, tekrar yok, listeyi imkânsız yapmaz, zor günlerde Deney Bonusu (+%10-20 fiyat). Host seed+gün ile seçer, kimliği NetworkVariable ile senkronlar. Reveal sonrası seçim Subject Report zayıflıklarına göre. Gürültü/lamba/taşıma sistemleri çarpanları dışarıdan okur.
+- Wellness takviyeleri: fayda + yan etki.
 - Gizli yönetmen (director): stres değeri HUD'da görünmez, host'ta çalışır; Sakin → Birikim → Tepe → Rahatlama.
 
 ## Teknik

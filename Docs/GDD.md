@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.9 (mantar yiyecek oldu, yosun numunesi listeye girdi, halüsinasyon sistemi eklendi; v0.8: kat anahtarı kaldırıldı; asansör uzatma ilerlemesi ve mekanik parçalar, başarılı oyuncuyu ödüllendirme ve yeni görsel karakter (PEAK / RV There Yet? tarzı) eklendi; v0.7: mağara ağı, deney hikâyesi, sipariş listesi, takas, protokoller, takviyeler, yönetmen) · **Tarih:** 10 Ekim 2026 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi
+**Sürüm:** 0.10 (değiştirici/protokol sistemi ayrıntılandı: 3.19; v0.9: mantar yiyecek oldu, yosun numunesi listeye girdi, halüsinasyon sistemi eklendi; v0.8: kat anahtarı kaldırıldı; asansör uzatma ilerlemesi ve mekanik parçalar, başarılı oyuncuyu ödüllendirme ve yeni görsel karakter (PEAK / RV There Yet? tarzı) eklendi; v0.7: mağara ağı, deney hikâyesi, sipariş listesi, takas, protokoller, takviyeler, yönetmen) · **Tarih:** 10 Ekim 2026 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi
 
 ---
 
@@ -33,6 +33,10 @@
 
 - **Mantar listeden çıktı, yiyecek oldu:** Mağarada bulunur, yenince **enerji ve can** verir ama belli bir olasılıkla **halüsinasyona** yol açar (bkz. 3.18). Mantar ertesi güne kalmaz (bozulur); düşük fiyata satılabilir.
 - **Yosun numunesi** listedeki mantarın yerini aldı (bol, düşük değerli eşya).
+
+### v0.10 Değişiklikleri \[Karar\]
+
+- **Günlük değiştirici (modifier) sistemi ayrıntılandı** (bkz. 3.19): 12 değiştiricilik katalog, seçim kuralları, zorluk puanı, Deney Bonusu ve reveal sonrası Subject Report'a göre uyarlama. 3.13'teki 5 maddelik liste bu kataloğun başlangıç alt kümesidir.
 
 ---
 
@@ -280,7 +284,7 @@ Aynı mağara üretimi, her gün farklı bir koşulla farklı hissettirir. Revea
 | Yankı günü | Sesler iki kat uzağa gider | Acoustic Wellness |
 | Ağır gün | Taşıma kapasitesi düşer | Detox Program |
 
-- Günde en fazla bir değiştirici; ilk günlerde yok; art arda aynısı gelmez **\[Öneri\]**. Ayrıntılı tasarım sıradaki konu **\[Açık\]**.
+- Günde bir değiştirici (ileride etiketleri çakışmıyorsa iki); ilk 2-3 günde yok; art arda aynısı gelmez **\[Karar\]**. Tam katalog, seçim kuralları ve Deney Bonusu için bkz. **3.19**.
 
 **Subject Report \[Öneri\]:** Gün sonunda hız, gürültü, takım çalışması gibi ölçümlerle komik bir özet ekranı. Reveal sonrası **Buck'ın ertesi günün koşulunu bu rapora göre seçtiği** hissi verilir; böylece gizli dinamik zorluk "Buck deneyi grubun zayıf yönlerine göre uyarlıyor" şeklinde hikâyeye bağlanır.
 
@@ -423,6 +427,69 @@ Para bireysel olduğu için başarılı oyuncunun hem kendini hem de takımın i
 
 - Reveal sonrası Subject Report'a **"Perception Score"** eklenir; Buck'ın asıl ilgisi halüsinasyonlardır.
 - Derin katmanlarda (Research Annex, The Below) halüsinasyon bazen **gerçeği gösterir:** gizli mesajlar, önceki grupların silüetleri. Mantar hem risk hem hikâye anahtarı olur.
+
+
+### 3.19 Günlük Değiştirici (Modifier) Sistemi \[Karar: mantık; katalog ve sayılar Öneri\]
+
+**Amaç:** Aynı mağara ve aynı sipariş listesi, her gün farklı bir koşulla farklı hissettirsin; ekip her sabah plan değiştirsin. Reveal öncesi bir "otel aktivitesi", sonrası bir "test koşulu" olarak sunulur; mekanik aynıdır, çerçeve değişir.
+
+**Veri modeli \[Öneri\]:** `ModifierDefinition` ScriptableObject
+
+- Reveal öncesi ad, reveal sonrası ad, kısa açıklama, HUD simgesi
+- Etkiler (çarpanlar): gürültü yarıçapı, lamba tüketimi, taşıma kapasitesi, yerçekimi, sis yoğunluğu, dayanıklılık tüketimi, yiyecek enerjisi, pazar oynaklığı...
+- **Zorluk puanı** (−2…+3)
+- **Etiketler** (aynı etikete sahip iki değiştirici birlikte seçilmez)
+- Asgari mağara katmanı
+
+**Katalog \[Öneri\]**
+
+| Reveal öncesi adı | Etki | Zorluk |
+| --- | --- | --- |
+| Candlelight Experience | Lamba tüketimi ×0,5 (daha az ışık süresi) | +2 |
+| Acoustic Wellness | Gürültü yarıçapı ×2 | +2 |
+| Detox Program | Taşıma kapasitesi düşer | +1 |
+| Cardio Challenge | Dayanıklılık tüketimi ×1,5, yiyecek enerjisi ×1,5 | +1 |
+| Float Therapy | Düşük yerçekimi (zıplama ve düşme komedisi) | −1 |
+| Team Building | Oyuncular çiftler halinde zincirli | +2 |
+| Buddy System | Liste yalnızca eşe görünür; takas zorunlu hale gelir | +1 |
+| Flash Sale | Saatlik fiyat dalgalanmaları (takas ve satış) | 0 |
+| Happy Hour | İlk yarıda buff, ikinci yarıda çöküş | +1 |
+| Water Feature | Yükselen su ~16:00'da alt geçitleri kapatır | +2 |
+| Mushroom Festival | Bol mantar, halüsinasyon şansı ×2 | 0 |
+| Silent Retreat | Yüksek ses gürültü sayılır (yakınlık sesi gerekir) | +3 |
+
+**Seçim kuralları \[Karar\]**
+
+- Günde bir değiştirici; takım alıştıktan sonra, etiketleri çakışmıyorsa iki.
+- İlk 2-3 günde yok; art arda aynısı gelmez.
+- Host seçer: seed + gün numarası belirler, kimlik `NetworkVariable` ile senkronlanır.
+- **Zorluk ortalaması ~0:** Zor günün ardından hafif gün gelir (dinlenme ritmi). Takım zorlanıyorsa (borç, ölüm, tamamlanmayan liste) hafif değiştirici seçilir.
+- Değiştirici listeyi **asla imkânsız** yapmaz (arz ≥ talep ×1,2 kuralı geçerli kalır).
+- Her sabah duyurulur: Buck'ın anonsu, lobi panosu ve HUD simgesi.
+
+**Deney Bonusu \[Öneri\]:** Zor günlerde liste fiyatları +%10-20 artar; riskli koşul kendi ödülünü getirir. (Ücretle değiştirici atlama, "Premium Experience Waiver", şimdilik kapsam dışı **\[Açık\]**.)
+
+**Reveal sonrası uyarlama \[Öneri\]:** Buck, gün sonu Subject Report'a bakarak ertesi günün değiştiricisini seçer:
+
+| Rapordaki zayıflık | Seçilen değiştirici |
+| --- | --- |
+| Gürültülü ekip | Silent Retreat / Acoustic Wellness |
+| Dağınık ekip | Team Building |
+| Az yardımlaşma | Buddy System |
+| Aşırı mantar kullanımı | Mushroom Festival / Cardio Challenge |
+| Kolay ilerleme | Detox Program / Candlelight Experience |
+
+Böylece gizli dinamik zorluk hikâyeye bağlanır ("deney grubun zayıf yönüne göre ayarlanıyor"). HUD'da zorluk değeri gösterilmez.
+
+**Teknik kademeler \[Öneri\]**
+
+| Kademe | İçerik |
+| --- | --- |
+| 1 | Çarpan altyapısı + Candlelight, Acoustic, Detox |
+| 2 | Float Therapy, Mushroom Festival, Cardio, Buddy System, Happy Hour |
+| 3 | Team Building, Water Feature, Flash Sale, Silent Retreat |
+
+**Prototip 0 notu:** Gürültü, lamba ve taşıma sistemleri çarpanları baştan dışarıdan okuyacak şekilde yazılır; değiştirici sonra eklenmesi kolay bir veri işi olur.
 
 ---
 
@@ -690,7 +757,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Wellness takviyeleri ayrı spa tezgâhı mı, mağazada mı | Öneri: ayrı tezgâh |
 | Plasebo, birikimli doz ve mutasyonlar | İleride düşünülecek |
 | Ada Keşfi ve Otel İçi Döngü (yedek yönler) | Ek A |
-| Değiştirici (modifier) sisteminin ayrıntısı | Sıradaki konu |
+| Değiştirici kataloğunun sayıları, Premium Experience Waiver (ücretle atlama), günde ikinci değiştiricinin zamanı (3.19) | Prototipte test edilecek |
 
 ---
 
@@ -704,7 +771,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 2. Birinci şahıs hareket ve kamera
 3. Tek kat mağara (basit, yer tutucu kutularla); seed ile üretilir, toplanan ve kırılan nesneler liste olarak senkronlanır
 4. Toplanabilir numuneler (yosun, kristal; kristal kırılgan) ve kademeli kırılan kristal kümeleri; **okunabilir ipucu** (ses/görüntü) korunur \[Açık: kazma kalacak mı\]
-5. Enerji ve lamba; yenilebilir mantar (enerji ve can; halüsinasyon sonra)
+5. Enerji ve lamba; yenilebilir mantar (enerji ve can; halüsinasyon sonra); gürültü/lamba/taşıma çarpanları dışarıdan okunur (değiştirici altyapısı, 3.19)
 6. Bir canavar türü (örümcek) ve **yönetmen Kademe 1** (zaman eğrisi ve bütçe); gürültü sistemi
 7. Gerçek zamanlı saat (15-20 dakikalık gün), 16:00'dan itibaren alarmlar
 8. 18:00 asansör sekansı (host tek başına; oylama arayüzü altyapıya hazır)
