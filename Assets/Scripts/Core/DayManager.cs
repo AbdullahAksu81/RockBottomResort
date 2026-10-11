@@ -17,6 +17,9 @@ namespace RockBottom.Core
         SampleSpawner spawner;
         bool dayStarted;
 
+        static int Level => CaveProgress.Instance != null ? CaveProgress.Instance.Level : 0;
+        static int Salt => CaveProgress.Instance != null ? CaveProgress.Instance.CurrentFloorSeed() : 0;
+
         void Awake()
         {
             Instance = this;
@@ -47,14 +50,14 @@ namespace RockBottom.Core
         {
             if (!IsServer) return;
             int day = DayClock.Instance.Day.Value;
-            int moss = GameRules.OrderMoss(day), crystal = GameRules.OrderCrystal(day);
+            int moss = GameRules.OrderMoss(Level, day), crystal = GameRules.OrderCrystal(Level);
             inv.ServerNewDay(moss, crystal);
 
             if (!dayStarted)
             {
                 dayStarted = true;
-                spawner.SpawnDay(day, moss, crystal);
-                spawner.SpawnSpiders(GameRules.SpiderCount(day, 1));
+                spawner.SpawnDay(day, moss, crystal, Salt);
+                spawner.SpawnSpiders(GameRules.SpiderCount(Level, 1));
             }
             else
             {
@@ -65,16 +68,18 @@ namespace RockBottom.Core
         void OnDayOverChanged(bool previous, bool current)
         {
             if (!current) return;
+            int deliveredSum = 0, listSum = 0;
             foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
             {
                 if (client.PlayerObject == null) continue;
-                Settle(client.PlayerObject.GetComponent<PlayerInventory>(), client.PlayerObject.GetComponent<PlayerLedger>());
+                Settle(client.PlayerObject.GetComponent<PlayerInventory>(), client.PlayerObject.GetComponent<PlayerLedger>(), ref deliveredSum, ref listSum);
             }
+            // The team's delivered share of all lists fills the elevator bar (GDD 3.16).
+            if (CaveProgress.Instance != null) CaveProgress.Instance.ServerApplyDay(deliveredSum, listSum);
         }
 
-        void Settle(PlayerInventory inv, PlayerLedger led)
+        void Settle(PlayerInventory inv, PlayerLedger led, ref int deliveredSum, ref int listSum)
         {
-            int day = DayClock.Instance.Day.Value;
             int needMoss = inv.OrderMoss.Value, needCrystal = inv.OrderCrystal.Value;
             int deliveredMoss = Mathf.Min(inv.Moss.Value, needMoss);
             int deliveredCrystal = Mathf.Min(inv.Crystal.Value, needCrystal);
@@ -82,6 +87,8 @@ namespace RockBottom.Core
             int listValue = needMoss * GameRules.MossPrice + needCrystal * GameRules.CrystalPrice;
             int missingValue = (needMoss - deliveredMoss) * GameRules.MossPrice + (needCrystal - deliveredCrystal) * GameRules.CrystalPrice;
             bool complete = missingValue == 0;
+            deliveredSum += listValue - missingValue;
+            listSum += listValue;
 
             int sold = (inv.Moss.Value - deliveredMoss) * GameRules.MossPrice + (inv.Crystal.Value - deliveredCrystal) * GameRules.CrystalPrice;
             // Rent IS the list (GDD 3.5): the day's rent equals the list value, the debt is the missing value.
@@ -108,10 +115,18 @@ namespace RockBottom.Core
         {
             if (!IsServer || !DayClock.Instance.DayOver.Value) return;
 
+            var progress = CaveProgress.Instance;
+            if (progress != null)
+            {
+                if (progress.CaveComplete.Value) progress.ServerStartNextCave(); // Prototype 0: straight into the next cave
+                progress.ServerCommitFloor();
+            }
             spawner.ClearAll();
+            // A new floor / cave = a new layout; the same floor revisited keeps its layout (same seed).
+            if (progress != null && CaveGenerator.Instance != null) CaveGenerator.Instance.ServerSetSeed(progress.CurrentFloorSeed());
             DayClock.Instance.ServerStartNewDay();
             int day = DayClock.Instance.Day.Value;
-            int moss = GameRules.OrderMoss(day), crystal = GameRules.OrderCrystal(day);
+            int moss = GameRules.OrderMoss(Level, day), crystal = GameRules.OrderCrystal(Level);
 
             int players = 0;
             foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
@@ -126,8 +141,8 @@ namespace RockBottom.Core
                 if (energy != null) energy.ServerReset();
                 client.PlayerObject.GetComponent<FirstPersonPlayer>().TeleportToSpawnRpc(GameRules.SpawnPosition(client.ClientId));
             }
-            spawner.SpawnDay(day, moss * Mathf.Max(1, players), crystal * Mathf.Max(1, players));
-            spawner.SpawnSpiders(GameRules.SpiderCount(day, players));
+            spawner.SpawnDay(day, moss * Mathf.Max(1, players), crystal * Mathf.Max(1, players), Salt);
+            spawner.SpawnSpiders(GameRules.SpiderCount(Level, players));
         }
     }
 }

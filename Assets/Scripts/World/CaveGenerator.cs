@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unity.Netcode;
+using RockBottom.Core;
 using UnityEngine;
 
 namespace RockBottom.World
@@ -71,15 +72,25 @@ namespace RockBottom.World
 
         void OnSeedChanged(int previous, int current)
         {
-            if (current != 0 && !IsGenerated) Generate(current);
+            if (current != 0 && (!IsGenerated || current != CurrentSeed)) Generate(current); // new floor / cave = new layout
         }
 
         /// <summary>Host: make sure the cave exists (callable before this object has spawned).</summary>
         public void ServerEnsureGenerated()
         {
             if (IsGenerated) return;
-            if (serverSeed == 0) serverSeed = Random.Range(1, int.MaxValue);
+            if (serverSeed == 0) serverSeed = CaveProgress.Instance != null ? CaveProgress.Instance.CurrentFloorSeed() : Random.Range(1, int.MaxValue);
             Generate(serverSeed);
+        }
+
+        /// <summary>Host: switch to another floor / cave layout (no-op if it is the current one).</summary>
+        public void ServerSetSeed(int seed)
+        {
+            if (!IsServer || seed == 0) return;
+            if (IsGenerated && seed == CurrentSeed) return;
+            serverSeed = seed;
+            Generate(seed);
+            Seed.Value = seed;
         }
 
         /// <summary>A random floor point in a random room other than the lobby (room 0), clear of pillars.</summary>

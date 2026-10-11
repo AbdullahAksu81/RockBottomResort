@@ -29,11 +29,11 @@ namespace RockBottom.World
         public void Track(NetworkObject no) { if (IsServer) spawned.Add(no); }
 
         /// <summary>Supply per GDD: more than demand so that trading and surplus are possible.</summary>
-        public void SpawnDay(int day, int totalOrderMoss, int totalOrderCrystal)
+        public void SpawnDay(int day, int totalOrderMoss, int totalOrderCrystal, int seedSalt = 0)
         {
             if (!IsServer) return;
             if (CaveGenerator.Instance != null) CaveGenerator.Instance.ServerEnsureGenerated();
-            rng = new System.Random(day * 7919 + 1234);
+            rng = new System.Random(day * 7919 + 1234 + seedSalt);
             SpawnMany(mossPrefab, totalOrderMoss * 2 + 4);
             SpawnMany(crystalClusterPrefab, Mathf.CeilToInt((totalOrderCrystal * 3 + 1) / 2f)); // each cluster yields 1-2 crystals
             SpawnMushrooms(2 + Mathf.CeilToInt(totalOrderMoss / 2f));

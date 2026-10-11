@@ -2,7 +2,7 @@
 
 3D birinci şahıs co-op korku komedi, crafting-survival oyunu. Oyuncular "bedava ada tatili" kazanır, otele varır ve adanın altındaki mağaralarda çalıştırılır. Patron Mr. Buck Vale, imza cümlesi: "Enjoy your stay. Indefinitely." Buck aslında insan kılığında bir uzaylıdır; gemisi adaya düşmüştür ve oyuncuları köle iş gücü olarak kullanıp gemiyi onarır (aynı zamanda insan davranışını inceler). Reveal 3. mağarada. Oyun metinleri İngilizce; geliştirici iletişimi Türkçe.
 
-Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.16). Çelişki olursa GDD geçerlidir. Bölüm 0 terimleri ve sürüm geçmişini, Bölüm 11 Prototip 0 durumunu içerir.
+Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.17). Çelişki olursa GDD geçerlidir. Bölüm 0 terimleri ve sürüm geçmişini, Bölüm 11 Prototip 0 durumunu içerir.
 
 ## Terimler
 - **Mağara:** büyük bölüm (tema, palet, canavar seti, gemi bölümü); toplam 5, lansmanda 3, 4-5 sezon güncellemesi.
@@ -49,5 +49,6 @@ Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.16). Çelişki olursa G
 
 ## Prototip 0 durumu (GDD 11)
 Bitti: NGO altyapısı, oyuncu, saat, seed'li tek kat, numuneler ve ritimli kristal kırma, liste/kira/borç/satış, örümcek (öldürülebilir, yeniden doğar), can, kazma + Glow Stick + taş, yönetmen Kademe 1 ve alarmlar, 18:00 asansör penceresi, enerji/lamba/mantar, değiştirici çarpanları.
-Sırada: elden takas, canlandırma ve kayıp çanta, kat yapısı (çubuk → yeni kat, 5. katta mağara sonu).
+Kat yapısı da bitti: `CaveProgress` (kat, açık katlar, çubuk, mağara sonu), kata özgü seed, seviyeye (kat+mağara) bağlı liste/kira ve örümcek sayısı, host kat seçimi (ok tuşları), F10 debug.
+Sırada: elden takas, canlandırma ve kayıp çanta.
 Sonra: halüsinasyon, yönetmen Kademe 2-3, mekanik parçalar, Günün Çalışanı, takas paneli, takviyeler, değiştirici kataloğu, reveal, hapis, Steam lobi, sanat ve ses.

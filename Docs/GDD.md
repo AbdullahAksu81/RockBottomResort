@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.16 (kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 11 Ekim 2026
+**Sürüm:** 0.17 (kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 11 Ekim 2026
 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi · **\[Tahmin\]** hesap veya öngörü · **\[Uygulandı\]** Prototip 0'da kodlandı ve test edildi
 
 ---
@@ -35,6 +35,7 @@
 | v0.13 | Canavarlar kazmayla öldürülebilir ama zordur; örümcek 6 vuruş, 60 sn sonra yeniden doğar (3.20). |
 | v0.14 | Hikâye: Buck insan kılığında uzaylı, gemisi adaya düştü, oyuncuları köle iş gücü olarak kullanıp gemiyi onarıyor; reveal 3. mağarada. Kampanya: 5 mağara × 5 kat, ada molası, sezonluk içerik, çoklu son, bölümler arası ara sahneler, karakter devam/değiştirme (3.22). Hall of Fame (3.23). |
 | v0.15 | Bütün belge yeni kararlara göre temizlendi. |
+| v0.17 | **Kat yapısı Prototip 0'da:** asansör çubuğu, derinlik/mağara seviyesine göre büyüyen liste, kat başına ayrı düzen, kat seçimi ve mağara sonu ekranı (3.7, 3.16). |
 | v0.16 | **Kira sistemi sipariş listesiyle birleştirildi:** ayrı para kirası ve gün bazlı kira artışı kalktı; kira = listenin değeri, artış kat/mağara derinliğine göre (3.5). |
 
 ---
@@ -129,7 +130,7 @@
 - Parası yetmeyen oyuncu borç isteyebilir; single player'da borç tefeciden yüksek faizle alınır.
 - Borcunu karşılayamayan oyuncu hapse (Quiet Wing) düşer (3.9, 3.21). Borç eşiği ve süresi prototipte belirlenir \[Açık\].
 - Borç ve para ada molasında korunur (3.22).
-- **Prototip durumu:** Borç artık eksik liste değerine eşit \[Uygulandı\]. Liste büyümesi geçici olarak gün sayısına bağlıdır; kat yapısı gelince kata bağlanacak.
+- **Prototip durumu \[Uygulandı\]:** Borç eksik liste değerine eşit. Liste değeri seviyeyle büyür: seviye = (kat-1) + (mağara-1); değer = 100 + 25 × seviye (kristal sayısı 1 + seviye/2, kalan değer yosunla tamamlanır) ve her 3 günde bir +1 yosun ("yenilik ücreti"). Örümcek sayısı da seviyeyle artar.
 
 ### 3.6 Gün, Saat ve Asansör
 
@@ -146,10 +147,11 @@
 
 ### 3.7 Kat Seçimi \[Karar\]
 
-- Herkes aynı katta çalışır; sabah topluca asansöre binip mevcut mağaranın **açılmış katları arasından ortak karar verdikleri kata** inerler \[Karar\].
+- Herkes aynı katta çalışır; sabah topluca asansöre binip mevcut mağaranın **açılmış katları arasından ortak karar verdikleri kata** inerler \[Karar\]. **Prototip 0:** kat seçimini host yapar (gün sonu ekranında Yukarı/Aşağı ok, Enter); ortak karar/oylama sonra \[Uygulandı\].
 - Kat anahtarı yoktur; alt kat, asansör uzatma çubuğu dolunca açılır (3.16) \[Karar\].
 - Derin kat daha değerli numune ve daha ağır parça, ama daha çok tehlike içerir. Katların kaynakları sınırlıdır; bir süre sonra daha derine inmek gerekir \[Karar\].
-- Açılan bir kata dönüldüğünde düzen aynı kalır (kat seed'i kayıtlıdır) \[Öneri\]; toplanan kaynakların yenilenip yenilenmeyeceği \[Açık\] (öneri: kısmen yenilenir, nadirler yenilenmez).
+- **Her kat kendi düzenine sahiptir** (mağara ve kata göre türetilen seed); aynı kata dönüldüğünde düzen aynı kalır \[Karar, Uygulandı\]. Toplanan kaynakların yenilenip yenilenmeyeceği \[Açık\] (öneri: kısmen yenilenir, nadirler yenilenmez).
+- **Çubuk yalnızca en derin açık katta ilerler;** daha sığ bir katta çalışmak güvenlidir ama çubuğu hareket ettirmez (kira yine ödenir) \[Öneri, Uygulandı\].
 
 ### 3.8 Ölüm ve Canlandırma
 
@@ -324,9 +326,9 @@ Alt katlara inmenin tek yolu asansörü uzatmaktır. Uzatma, ekibin **teslim ett
 
 **Çubuk \[Karar: oran ve birikim\]**
 
-- Günün toplam liste değeri 100 sayılır; öğeler ağırlıklıdır (öneri: yosun 1, kristal 2, parça 4) \[Öneri\].
+- Çubuğa giren pay, ekibin gün sonunda teslim ettiği liste değerinin tüm listelerin toplamına oranıdır (kaçırılan asansör ve kaybedilen numuneler payı düşürür). **Prototip:** mükemmel gün çubuğa +125 ekler (tek günde kat açar), %80'lik gün +100 gibi; ortalama 1-2 gün \[Uygulandı, ayarlanacak\]. Öğe ağırlıkları liste fiyatıdır (yosun 8, kristal 35); parçalar eklenince ağırlıkları artar \[Öneri\].
 - Gün sonunda ekibin teslim ettiği değerin oranı çubuğa eklenir; çubuk **günler arasında birikir ve hiç azalmaz** \[Karar\].
-- Çubuk dolunca bir alt kat **ertesi gün** açılır ve çubuk o kat için sıfırdan başlar \[Öneri\]. 5. katın çubuğu dolduğunda mağara biter (3.22) \[Öneri\].
+- Çubuk dolunca bir alt kat **ertesi gün** açılır ve çubuk o kat için yeniden başlar (taşan miktar en fazla %50 devreder) \[Uygulandı\]. 5. katın çubuğu dolduğunda **mağara tamamlanır** (3.22) \[Uygulandı\].
 - Hedef tempo: mükemmel gün bir katı tek günde açar, ortalama gün 1-2 gün sürer (kat başına ~1,3 gün) \[Tahmin\].
 - Yeni mağarada çubuk ve kat ilerlemesi sıfırlanır \[Karar\].
 
@@ -942,7 +944,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Enerji, lamba pili, yenilebilir mantar, değiştirici çarpanları | Bitti (elle test için yeni build gerekli) |
 | Elden takas (eşya ve para verme) | Sırada |
 | Canlandırma (5 sn) ve kayıp çanta | Sırada |
-| Kat yapısı: çubuk dolunca yeni kat, 5. katta mağara sonu ekranı | Sırada |
+| Kat yapısı: asansör çubuğu, kat seçimi, kata özgü düzen ve liste, 5. katta mağara sonu ekranı, sonraki mağaraya geçiş (F10: çubuğu %90 yap) | Bitti (editörde test edildi) |
 | Mantar halüsinasyonu | Sonra |
 | Yönetmen Kademe 2-3 | Sonra |
 

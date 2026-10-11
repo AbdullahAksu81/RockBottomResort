@@ -25,9 +25,19 @@ namespace RockBottom.UI
                 && Keyboard.current != null && Keyboard.current.nKey.wasPressedThisFrame)
                 Elevator.Instance.ToggleHoldRpc();
             if (nm == null || clock == null || !nm.IsServer) return;
+            var progress = CaveProgress.Instance;
+            if (clock.DayOver.Value && Keyboard.current != null && progress != null && !progress.CaveComplete.Value)
+            {
+                // Host picks tomorrow's floor (later: the squad decides together, GDD 3.7).
+                if (Keyboard.current.upArrowKey.wasPressedThisFrame) progress.ServerSelectFloor(progress.SelectedFloor.Value - 1);
+                if (Keyboard.current.downArrowKey.wasPressedThisFrame) progress.ServerSelectFloor(progress.SelectedFloor.Value + 1);
+            }
             // Host-only for now; later replaced by the elevator vote.
             if (clock.DayOver.Value && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
                 DayManager.Instance.RequestNextDay();
+            // Debug: F10 pushes the elevator bar to 90% so the next count opens a floor.
+            if (progress != null && Keyboard.current != null && Keyboard.current.f10Key.wasPressedThisFrame)
+                progress.ServerDebugBar(90f);
             // Debug: F9 jumps to 18:00.
             if (!clock.DayOver.Value && Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame)
                 clock.ServerForceDayEnd();
@@ -94,8 +104,15 @@ namespace RockBottom.UI
                 GUI.Label(new Rect(10, Screen.height - 30, 600, 24), $"Cave seed {cave.CurrentSeed}  rooms {cave.RoomTotal}  check {cave.Checksum}", style);
 
             var clock = DayClock.Instance;
+            var prog = CaveProgress.Instance;
             if (clock != null)
+            {
                 GUI.Label(new Rect(0, 10, Screen.width, 50), $"Day {clock.Day.Value}   {DayClock.Format(clock.Minutes.Value)}", big);
+                if (prog != null)
+                    GUI.Label(new Rect(0, 52, Screen.width, 26),
+                        $"Cave {prog.Cave.Value}  -  Floor {prog.Floor.Value}/{CaveProgress.FloorsPerCave}   |   Elevator bar {prog.Bar.Value:0}%" +
+                        (prog.Floor.Value == prog.OpenFloors.Value ? "" : "  (frozen: work your deepest floor to extend)"), centered);
+            }
 
             string list = "ORDER LIST\n" +
                           $"Moss sample   {inv.Moss.Value}/{inv.OrderMoss.Value}\n" +
@@ -104,7 +121,7 @@ namespace RockBottom.UI
                           $"\n\nHealth {(health != null ? health.Health.Value : 0)}   Money ${led.Money.Value}   Debt ${led.Debt.Value}" +
                           $"\nEnergy {(energy != null ? energy.Energy.Value : 0)}   Lamp {(energy != null ? energy.Lamp.Value : 0)}%" +
                           $"\nGlow Sticks {(thrower != null ? thrower.GlowSticks.Value : 0)} (Q)   Rock: right click";
-            GUI.Label(new Rect(10, 40, 420, 220), list, style);
+            GUI.Label(new Rect(10, 80, 420, 220), list, style);
 
             if (health != null && health.IsDown && !(clock != null && clock.DayOver.Value))
                 GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, 60), "YOU ARE DOWN - wait for your team or the next day", big);
@@ -130,13 +147,14 @@ namespace RockBottom.UI
             red.normal.textColor = aboard ? new Color(0.5f, 1f, 0.5f) : new Color(1f, 0.45f, 0.35f);
             string head = $"ELEVATOR DEPARTS IN {Mathf.CeilToInt(el.SecondsLeft.Value)} s";
             string sub = aboard ? "You are aboard." : "GET TO THE LOBBY PAD or you are left behind (samples lost)!";
-            GUI.Label(new Rect(0, 60, Screen.width, 40), head, red);
-            GUI.Label(new Rect(0, 100, Screen.width, 30), $"{sub}   Aboard {el.Aboard.Value}/{el.Alive.Value}   Hold votes {el.HoldVotes.Value}   [N] hold/release", centered);
+            GUI.Label(new Rect(0, 90, Screen.width, 40), head, red);
+            GUI.Label(new Rect(0, 130, Screen.width, 30), $"{sub}   Aboard {el.Aboard.Value}/{el.Alive.Value}   Hold votes {el.HoldVotes.Value}   [N] hold/release", centered);
         }
 
         void DrawSettlement(DayClock clock, PlayerLedger led, bool isHost)
         {
-            GUI.Box(new Rect(Screen.width / 2f - 260, Screen.height / 2f - 170, 520, 340), GUIContent.none);
+            var prog = CaveProgress.Instance;
+            GUI.Box(new Rect(Screen.width / 2f - 280, Screen.height / 2f - 230, 560, 460), GUIContent.none);
             string text =
                 $"18:00 - ELEVATOR   (Day {clock.Day.Value} count)\n\n" +
                 (led.LastComplete.Value
@@ -145,9 +163,25 @@ namespace RockBottom.UI
                 (led.LeftBehind.Value ? $"LEFT BEHIND: you missed the elevator and lost {led.LostSamples.Value} samples.\n" : "") +
                 $"Surplus sold:  +${led.LastSold.Value}\n" +
                 $"Debt paid:     -${led.LastDebtPaid.Value}\n\n" +
-                $"Money ${led.Money.Value}     Debt ${led.Debt.Value}\n\n" +
-                (isHost ? "[Enter] Start next day" : "Waiting for the host to start the next day...");
-            GUI.Label(new Rect(Screen.width / 2f - 240, Screen.height / 2f - 150, 480, 300), text, style);
+                $"Money ${led.Money.Value}     Debt ${led.Debt.Value}\n\n";
+            if (prog != null)
+            {
+                text += $"TEAM: delivered {prog.LastShare.Value * 100f:0}% of all lists\n";
+                text += prog.LastCounted.Value
+                    ? $"Elevator bar +{prog.LastGain.Value:0}%  ->  {prog.Bar.Value:0}%\n"
+                    : "Not your deepest floor: the elevator bar did not move.\n";
+                if (prog.CaveComplete.Value)
+                    text += $"\n*** CAVE {prog.Cave.Value} COMPLETE ***\nThe boat is waiting. (Prototype: the next cave starts right away.)\n\n" +
+                            (isHost ? $"[Enter] Continue to Cave {prog.Cave.Value + 1}" : "Waiting for the host...");
+                else
+                {
+                    if (prog.LastUnlocked.Value) text += $"FLOOR {prog.OpenFloors.Value} UNLOCKED!\n";
+                    text += $"\nTomorrow: Floor {prog.SelectedFloor.Value}   (open floors 1-{prog.OpenFloors.Value})\n";
+                    text += isHost ? "[Up/Down] choose floor     [Enter] Start next day" : "Waiting for the host to start the next day...";
+                }
+            }
+            else text += isHost ? "[Enter] Start next day" : "Waiting for the host to start the next day...";
+            GUI.Label(new Rect(Screen.width / 2f - 260, Screen.height / 2f - 215, 520, 430), text, style);
         }
     }
 }

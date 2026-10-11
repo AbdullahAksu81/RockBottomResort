@@ -1,0 +1,124 @@
+using Unity.Netcode;
+using UnityEngine;
+
+namespace RockBottom.Core
+{
+    /// <summary>
+    /// Campaign progress inside one cave (GDD 3.16 / 3.22): 5 floors, a cumulative elevator-extension bar,
+    /// the floor the team works on today and the end of the cave. Host writes, everyone reads.
+    /// Bar: the team's delivered list value (as a share of all lists) fills it on the deepest open floor;
+    /// a full bar opens the next floor tomorrow; a full bar on floor 5 completes the cave.
+    /// </summary>
+    public class CaveProgress : NetworkBehaviour
+    {
+        public const int FloorsPerCave = 5;
+        /// <summary>Placeholder balance: a perfect day adds this much to the 0-100 bar (tuned in playtests).</summary>
+        public const float BarPerPerfectDay = 125f;
+
+        public static CaveProgress Instance { get; private set; }
+
+        public NetworkVariable<int> Cave = new NetworkVariable<int>(1);
+        public NetworkVariable<int> Floor = new NetworkVariable<int>(1);          // floor worked today
+        public NetworkVariable<int> OpenFloors = new NetworkVariable<int>(1);     // deepest unlocked floor
+        public NetworkVariable<int> SelectedFloor = new NetworkVariable<int>(1);  // host's pick for tomorrow
+        public NetworkVariable<float> Bar = new NetworkVariable<float>(0f);       // 0-100
+        public NetworkVariable<bool> CaveComplete = new NetworkVariable<bool>(false);
+        // Last settlement, for the end-of-day screen.
+        public NetworkVariable<float> LastShare = new NetworkVariable<float>(0f);
+        public NetworkVariable<float> LastGain = new NetworkVariable<float>(0f);
+        public NetworkVariable<bool> LastUnlocked = new NetworkVariable<bool>(false);
+        public NetworkVariable<bool> LastCounted = new NetworkVariable<bool>(true);
+
+        /// <summary>Per-campaign seed (host only is meaningful); each floor derives its own cave from it.</summary>
+        public int CampaignSeed { get; private set; }
+
+        /// <summary>Difficulty / list-size step: one per floor and one per cave (GDD 3.5).</summary>
+        public int Level => (Floor.Value - 1) + (Cave.Value - 1);
+
+        void Awake()
+        {
+            Instance = this;
+            CampaignSeed = Random.Range(1, int.MaxValue);
+        }
+
+        public int CurrentFloorSeed() => FloorSeed(Cave.Value, Floor.Value);
+
+        public int FloorSeed(int cave, int floor)
+        {
+            unchecked
+            {
+                int h = CampaignSeed;
+                h = h * 31 + cave * 1009;
+                h = h * 31 + floor * 9176;
+                h ^= h >> 13;
+                h *= 1274126177;
+                h ^= h >> 16;
+                return (h & 0x7fffffff) | 1; // positive and never 0 (0 means "no seed yet")
+            }
+        }
+
+        /// <summary>Host: end of day. <paramref name="delivered"/> / <paramref name="listed"/> is the team's list value share.</summary>
+        public void ServerApplyDay(float delivered, float listed)
+        {
+            if (!IsServer) return;
+            float share = listed > 0f ? Mathf.Clamp01(delivered / listed) : 0f;
+            bool frontier = Floor.Value == OpenFloors.Value; // only the deepest open floor extends the elevator
+            float gain = frontier ? share * BarPerPerfectDay : 0f;
+            LastShare.Value = share;
+            LastGain.Value = gain;
+            LastCounted.Value = frontier;
+            LastUnlocked.Value = false;
+            if (!frontier) return;
+
+            Bar.Value += gain;
+            if (Bar.Value >= 100f)
+            {
+                Bar.Value = Mathf.Min(Bar.Value - 100f, 50f); // carry the overflow, but never start the next floor nearly full
+                if (OpenFloors.Value < FloorsPerCave)
+                {
+                    OpenFloors.Value += 1;
+                    SelectedFloor.Value = OpenFloors.Value; // default: go down
+                    LastUnlocked.Value = true;
+                }
+                else
+                {
+                    Bar.Value = 100f;
+                    CaveComplete.Value = true;
+                }
+            }
+        }
+
+        /// <summary>Host: change tomorrow's floor (1..OpenFloors).</summary>
+        public void ServerSelectFloor(int floor)
+        {
+            if (!IsServer) return;
+            SelectedFloor.Value = Mathf.Clamp(floor, 1, OpenFloors.Value);
+        }
+
+        /// <summary>Host: tomorrow's floor becomes today's.</summary>
+        public void ServerCommitFloor()
+        {
+            if (!IsServer) return;
+            Floor.Value = Mathf.Clamp(SelectedFloor.Value, 1, OpenFloors.Value);
+        }
+
+        /// <summary>Host: the next cave starts (Prototype 0 loops straight back to floor 1 instead of the boat and menu).</summary>
+        public void ServerStartNextCave()
+        {
+            if (!IsServer) return;
+            Cave.Value += 1;
+            Floor.Value = 1;
+            OpenFloors.Value = 1;
+            SelectedFloor.Value = 1;
+            Bar.Value = 0f;
+            CaveComplete.Value = false;
+            LastUnlocked.Value = false;
+        }
+
+        /// <summary>Debug (F10): push the bar close to full so the next count opens a floor.</summary>
+        public void ServerDebugBar(float value)
+        {
+            if (IsServer) Bar.Value = value;
+        }
+    }
+}

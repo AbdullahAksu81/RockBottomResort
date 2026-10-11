@@ -232,6 +232,7 @@ namespace RockBottom.EditorTools
             clockGo.AddComponent<DayManager>();
             var director = clockGo.AddComponent<Director>();
             clockGo.AddComponent<Elevator>();
+            clockGo.AddComponent<CaveProgress>();
             var pad = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             pad.name = "ElevatorPad";
             Object.DestroyImmediate(pad.GetComponent<Collider>());
