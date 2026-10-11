@@ -18,6 +18,12 @@ namespace RockBottom.Player
         public NetworkVariable<bool> Invulnerable = new NetworkVariable<bool>(false,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        /// <summary>Server-written 0..1 progress of a revive in progress on this (down) player, for the HUD.</summary>
+        public NetworkVariable<float> ReviveProgress = new NetworkVariable<float>(0f);
+
+        public const int ReviveHealth = 35;
+        public const int ReviveMinEnergy = 30;
+
         bool godMode;
 
         public bool IsDown => Health.Value <= 0;
@@ -42,10 +48,21 @@ namespace RockBottom.Player
             Health.Value = Mathf.Min(MaxHealth, Health.Value + amount);
         }
 
+        /// <summary>Teammate finished the 5 s revive (GDD 3.8): back up with low health and energy.</summary>
+        public void ServerRevive()
+        {
+            if (!IsServer || !IsDown) return;
+            Health.Value = ReviveHealth;
+            ReviveProgress.Value = 0f;
+            var en = GetComponent<PlayerEnergy>();
+            if (en != null && en.Energy.Value < ReviveMinEnergy) en.ServerRestore(ReviveMinEnergy - en.Energy.Value);
+        }
+
         public void ServerReset()
         {
             if (!IsServer) return;
             Health.Value = MaxHealth;
+            ReviveProgress.Value = 0f;
         }
     }
 }

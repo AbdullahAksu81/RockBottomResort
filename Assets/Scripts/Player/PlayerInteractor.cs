@@ -33,17 +33,89 @@ namespace RockBottom.Player
 
         public override void OnNetworkSpawn()
         {
-            if (!IsOwner) { enabled = false; return; }
+            if (!IsOwner) return; // stays enabled on the server: it runs the revive timer for remote players
             interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
             interact.Enable();
         }
 
         public override void OnNetworkDespawn() { interact?.Dispose(); }
 
+        // Revive (GDD 3.8): hold [E] on a down teammate for 5 s. The server runs the timer.
+        public const float ReviveSeconds = 5f;
+        bool reviveSent;
+        PlayerHealth reviveTarget;
+        float reviveTimer;
+        int reviveLastHp;
+
+        void ServerReviveTick()
+        {
+            if (reviveTarget == null) return;
+            bool ok = reviveTarget.IsSpawned && reviveTarget.IsDown && health != null && !health.IsDown
+                      && !(DayClock.Instance != null && DayClock.Instance.DayOver.Value)
+                      && health.Health.Value >= reviveLastHp // hurt while reviving = interrupted
+                      && Vector3.Distance(transform.position, reviveTarget.transform.position) <= reach + 1.5f;
+            if (!ok) { ServerStopRevive(); return; }
+            reviveLastHp = health.Health.Value;
+            reviveTimer += Time.deltaTime;
+            reviveTarget.ReviveProgress.Value = Mathf.Clamp01(reviveTimer / ReviveSeconds);
+            if (reviveTimer < ReviveSeconds) return;
+            var done = reviveTarget;
+            ServerStopRevive();
+            done.ServerRevive();
+            NoticeRpc($"You revived Player {done.OwnerClientId}");
+            var di = done.GetComponent<PlayerInteractor>();
+            if (di != null) di.NoticeRpc($"Player {OwnerClientId} revived you");
+        }
+
+        void ServerStopRevive()
+        {
+            if (reviveTarget != null && reviveTarget.IsSpawned) reviveTarget.ReviveProgress.Value = 0f;
+            reviveTarget = null;
+            reviveTimer = 0f;
+        }
+
+        [Rpc(SendTo.Server)]
+        void ReviveRpc(NetworkObjectReference target, bool start)
+        {
+            if (!start) { ServerStopRevive(); return; }
+            if (health == null || health.IsDown) return;
+            if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
+            var h = no.GetComponent<PlayerHealth>();
+            if (h == null || h == health || !h.IsDown) return;
+            if (Vector3.Distance(transform.position, no.transform.position) > reach + 1.5f) return;
+            ServerStopRevive();
+            reviveTarget = h;
+            reviveLastHp = health.Health.Value;
+        }
+
+        /// <summary>Owner: returns true while looking at a down teammate (prompt set, hold-E sent).</summary>
+        bool HandleRevive()
+        {
+            PlayerHealth downMate = null;
+            if (cam != null && !(health != null && health.IsDown) &&
+                Physics.Raycast(new Ray(cam.transform.position, cam.transform.forward), out var hit, reach, ~0, QueryTriggerInteraction.Collide))
+            {
+                var h = hit.collider.GetComponentInParent<PlayerHealth>();
+                if (h != null && h != health && h.IsSpawned && h.IsDown) downMate = h;
+            }
+            bool hold = downMate != null && interact.IsPressed();
+            if (downMate != null)
+            {
+                float p = downMate.ReviveProgress.Value;
+                PromptText = hold || p > 0f ? $"Reviving Player {downMate.OwnerClientId}... {Mathf.RoundToInt(p * 100f)}%" : $"Hold [E] to revive Player {downMate.OwnerClientId} ({ReviveSeconds:0} s)";
+            }
+            if (hold && !reviveSent) { ReviveRpc(new NetworkObjectReference(downMate.NetworkObject), true); reviveSent = true; }
+            else if (!hold && reviveSent) { ReviveRpc(default, false); reviveSent = false; }
+            return downMate != null;
+        }
+
         void Update()
         {
+            if (IsServer) ServerReviveTick();
+            if (!IsOwner) return;
             PromptText = "";
             if (noticeTimer > 0f) { noticeTimer -= Time.deltaTime; if (noticeTimer <= 0f) NoticeText = ""; }
+            if (HandleRevive()) return;
             if (cam == null || (health != null && health.IsDown)) return;
 
             var ray = new Ray(cam.transform.position, cam.transform.forward);

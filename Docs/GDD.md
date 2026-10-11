@@ -163,7 +163,7 @@
 - Ölü oyuncu gün sonuna kadar Quiet Wing ekranını (telsiz görevi) kullanabilir (3.21) \[Karar\].
 - Her sabah ücretsiz temel kazma verilir \[Karar\].
 - **Denge kuralı \[Karar\]:** Ölmek asla geride kalmaktan avantajlı olmamalıdır; aksi hâlde oyuncular 17:55'te bilerek ölür. Asansörde olmayan herkesten geç check-out ücreti alınır (3.10).
-- **Prototip 0 durumu:** Ölen oyuncu gün sonuna kadar yerde kalır; canlandırma ve kayıp çanta henüz yok (sırada, 11).
+- **Prototip 0 durumu:** Canlandırma var (ölü takım arkadaşına bakıp E basılı tut, 5 sn; canlanan 35 can ve en az 30 enerjiyle kalkar; canlandıran hasar alır ya da uzaklaşırsa kesilir). Kayıp çanta henüz yok (sırada, 11).
 
 ### 3.9 Hapis
 
@@ -944,7 +944,8 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | 18:00 asansör penceresi, "bekle" oyu, geride kalma cezası | Bitti |
 | Enerji, lamba pili, yenilebilir mantar, değiştirici çarpanları | Bitti (elle test için yeni build gerekli) |
 | Elden takas (eşya ve para verme: bir takım arkadaşına bakıp G yosun, H kristal, J $10; host doğrular, atomik, iki tarafa bildirim) | Bitti |
-| Canlandırma (5 sn) ve kayıp çanta | Sırada |
+| Canlandırma (5 sn) | Bitti |
+| Kayıp çanta | Sırada |
 | Kat yapısı: asansör çubuğu, kat seçimi, kata özgü düzen ve liste, 5. katta mağara sonu ekranı, sonraki mağaraya geçiş (F10: çubuğu %90 yap) | Bitti (editörde test edildi) |
 | Mantar halüsinasyonu | Sonra |
 | Yönetmen Kademe 2-3 | Sonra |
