@@ -35,6 +35,8 @@ namespace RockBottom.UI
             // Host-only for now; later replaced by the elevator vote.
             if (clock.DayOver.Value && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
                 DayManager.Instance.RequestNextDay();
+            // Test option: F7 toggles the spider-free lobby pad.
+            if (Keyboard.current != null && Keyboard.current.f7Key.wasPressedThisFrame) TestOptions.SafeLobby = !TestOptions.SafeLobby;
             // Debug: F10 pushes the elevator bar to 90% so the next count opens a floor.
             if (progress != null && Keyboard.current != null && Keyboard.current.f10Key.wasPressedThisFrame)
                 progress.ServerDebugBar(90f);
@@ -100,6 +102,8 @@ namespace RockBottom.UI
             }
 
             var cave = CaveGenerator.Instance;
+            if (cave != null && cave.IsGenerated)
+                GUI.Label(new Rect(10, Screen.height - 54, 700, 24), $"[test] F7 safe lobby: {(TestOptions.SafeLobby ? "ON" : "off")}   F8 god mode   F9 skip to 18:00   F10 bar 90%", style);
             if (cave != null && cave.IsGenerated)
                 GUI.Label(new Rect(10, Screen.height - 30, 600, 24), $"Cave seed {cave.CurrentSeed}  rooms {cave.RoomTotal}  check {cave.Checksum}", style);
 

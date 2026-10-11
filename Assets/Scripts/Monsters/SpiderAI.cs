@@ -220,13 +220,13 @@ namespace RockBottom.Monsters
             }
         }
 
-        /// <summary>The yellow start pad (lobby elevator platform) is a safe zone: spiders never enter it.</summary>
+        /// <summary>TEST OPTION (TestOptions.SafeLobby, F7): the yellow start pad is a safe zone. Not a design rule.</summary>
         float SafeRadius => Elevator.PadRadius + 0.2f;
 
         /// <summary>Arc around the pad instead of walking into it.</summary>
         Vector3 AvoidSafeZone(Vector3 dir)
         {
-            if (dir == Vector3.zero) return dir;
+            if (!TestOptions.SafeLobby || dir == Vector3.zero) return dir;
             Vector3 toCenter = Flat(Elevator.PadCenter - transform.position);
             float d = toCenter.magnitude;
             if (d > SafeRadius + 3f || d < 0.01f) return dir;
@@ -239,7 +239,7 @@ namespace RockBottom.Monsters
 
         void LateUpdate()
         {
-            if (!IsServer || !IsSpawned) return;
+            if (!IsServer || !IsSpawned || !TestOptions.SafeLobby) return;
             // Hard guarantee: knockback, sidesteps or odd paths can never leave a spider inside the safe zone.
             Vector3 fromCenter = Flat(transform.position - Elevator.PadCenter);
             float d = fromCenter.magnitude;
