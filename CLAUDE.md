@@ -51,5 +51,5 @@ Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.17). Çelişki olursa G
 ## Prototip 0 durumu (GDD 11)
 Bitti: NGO altyapısı, oyuncu, saat, seed'li tek kat, numuneler ve ritimli kristal kırma, liste/kira/borç/satış, örümcek (öldürülebilir, yeniden doğar), can, kazma + Glow Stick + taş, yönetmen Kademe 1 ve alarmlar, 18:00 asansör penceresi, enerji/lamba/mantar, değiştirici çarpanları.
 Kat yapısı da bitti: `CaveProgress` (kat, açık katlar, çubuk, mağara sonu), kata özgü seed, seviyeye (kat+mağara) bağlı liste/kira ve örümcek sayısı, host kat seçimi (ok tuşları), F10 debug.
-Elden takas bitti (arkadaşa bakıp G/H/J). Canlandırma bitti (E basılı tut, 5 sn). Sırada: kayıp çanta.
+Elden takas bitti (arkadaşa bakıp G/H/J). Canlandırma bitti (E basılı tut, 5 sn). Kayıp çanta bitti (aynı gün). Sırada: mekanik parçalar, halüsinasyon.
 Sonra: halüsinasyon, yönetmen Kademe 2-3, mekanik parçalar, Günün Çalışanı, takas paneli, takviyeler, değiştirici kataloğu, reveal, hapis, Steam lobi, sanat ve ses.

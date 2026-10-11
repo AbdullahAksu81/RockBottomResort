@@ -40,6 +40,17 @@ namespace RockBottom.Player
         {
             if (!IsServer || IsDown || Invulnerable.Value) return;
             Health.Value = Mathf.Max(0, Health.Value - amount);
+            if (Health.Value <= 0) DropBag();
+        }
+
+        void DropBag()
+        {
+            var inv = GetComponent<PlayerInventory>();
+            if (inv == null || RockBottom.World.SampleSpawner.Instance == null) return;
+            int moss = inv.Moss.Value, crystal = inv.Crystal.Value;
+            if (moss + crystal <= 0) return;
+            inv.ServerConfiscate();
+            RockBottom.World.SampleSpawner.Instance.ServerDropBag(transform.position, OwnerClientId, moss, crystal);
         }
 
         public void ServerHeal(int amount)

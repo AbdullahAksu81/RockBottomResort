@@ -164,6 +164,13 @@ namespace RockBottom.Player
                     if (interact.WasPressedThisFrame()) EatRpc(new NetworkObjectReference(mushroom.NetworkObject));
                     return;
                 }
+                var bag = hit.collider.GetComponentInParent<LostBag>();
+                if (bag != null && bag.IsSpawned)
+                {
+                    PromptText = $"[E] Take lost bag of Player {bag.OriginalOwner.Value} ({bag.Moss.Value} moss, {bag.Crystal.Value} crystal)";
+                    if (interact.WasPressedThisFrame()) BagRpc(new NetworkObjectReference(bag.NetworkObject));
+                    return;
+                }
                 var pickup = hit.collider.GetComponentInParent<Pickup>();
                 if (pickup != null && pickup.IsSpawned)
                 {
@@ -213,6 +220,18 @@ namespace RockBottom.Player
         {
             NoticeText = text;
             noticeTimer = 4f;
+        }
+
+        [Rpc(SendTo.Server)]
+        void BagRpc(NetworkObjectReference target)
+        {
+            if (health != null && health.IsDown) return;
+            if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
+            var bag = no.GetComponent<LostBag>();
+            if (bag == null || Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
+            int m = bag.Moss.Value, c = bag.Crystal.Value;
+            bag.ServerTakeAll(inventory);
+            NoticeRpc($"You took the lost bag: {m} moss, {c} crystal");
         }
 
         [Rpc(SendTo.Server)]

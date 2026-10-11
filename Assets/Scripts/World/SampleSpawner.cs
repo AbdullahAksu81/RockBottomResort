@@ -15,6 +15,7 @@ namespace RockBottom.World
         [SerializeField] GameObject crystalClusterPrefab;
         [SerializeField] GameObject spiderPrefab;
         [SerializeField] GameObject mushroomPrefab;
+        [SerializeField] GameObject bagPrefab;
         [SerializeField] float areaHalfSize = 15f;
         [SerializeField] float spawnClearRadius = 4f;
 
@@ -27,6 +28,18 @@ namespace RockBottom.World
 
         /// <summary>Register a runtime-spawned object (e.g. crystal drops) so it is cleaned up with the day.</summary>
         public void Track(NetworkObject no) { if (IsServer) spawned.Add(no); }
+
+        /// <summary>Host: drop a downed player's samples in a lost bag at their feet (GDD 3.8).</summary>
+        public void ServerDropBag(Vector3 pos, ulong ownerId, int moss, int crystal)
+        {
+            if (!IsServer || bagPrefab == null || moss + crystal <= 0) return;
+            var go = Instantiate(bagPrefab, new Vector3(pos.x, 0.25f, pos.z), Quaternion.identity);
+            var no = go.GetComponent<NetworkObject>();
+            no.Spawn(true);
+            var bag = go.GetComponent<LostBag>();
+            bag.Moss.Value = moss; bag.Crystal.Value = crystal; bag.OriginalOwner.Value = ownerId;
+            spawned.Add(no);
+        }
 
         /// <summary>Supply per GDD: more than demand so that trading and surplus are possible.</summary>
         public void SpawnDay(int day, int totalOrderMoss, int totalOrderCrystal, int seedSalt = 0)

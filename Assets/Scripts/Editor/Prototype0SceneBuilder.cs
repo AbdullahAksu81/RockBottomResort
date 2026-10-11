@@ -223,6 +223,7 @@ namespace RockBottom.EditorTools
             var crystalPrefab = BuildSamplePrefab(ItemType.Crystal, GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f)));
             var spiderPrefab = BuildSpiderPrefab();
             var mushroomPrefab = BuildMushroomPrefab();
+            var bagPrefab = BuildBagPrefab();
             var clusterPrefab = BuildClusterPrefab(crystalPrefab, GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f)));
 
             var clockGo = new GameObject("DayClock");
@@ -254,6 +255,7 @@ namespace RockBottom.EditorTools
             spawnerSo.FindProperty("crystalClusterPrefab").objectReferenceValue = clusterPrefab;
             spawnerSo.FindProperty("spiderPrefab").objectReferenceValue = spiderPrefab;
             spawnerSo.FindProperty("mushroomPrefab").objectReferenceValue = mushroomPrefab;
+            spawnerSo.FindProperty("bagPrefab").objectReferenceValue = bagPrefab;
             spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
             new GameObject("HUD").AddComponent<HudBasic>();
@@ -267,7 +269,7 @@ namespace RockBottom.EditorTools
             var defaults = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset");
             if (defaults != null)
             {
-                foreach (var prefab in new[] { mossPrefab, crystalPrefab, clusterPrefab, spiderPrefab, mushroomPrefab })
+                foreach (var prefab in new[] { mossPrefab, crystalPrefab, clusterPrefab, spiderPrefab, mushroomPrefab, bagPrefab })
                 {
                     if (!defaults.Contains(prefab)) defaults.Add(new NetworkPrefab { Prefab = prefab });
                 }
@@ -388,6 +390,20 @@ namespace RockBottom.EditorTools
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/CrystalCluster.prefab");
             Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        static GameObject BuildBagPrefab()
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "LostBag";
+            go.transform.localScale = new Vector3(0.6f, 0.45f, 0.4f);
+            go.GetComponent<Renderer>().sharedMaterial = GetMaterial("LostBagMat", new Color(0.55f, 0.35f, 0.15f));
+            go.GetComponent<Collider>().isTrigger = true;
+            go.AddComponent<NetworkObject>();
+            go.AddComponent<LostBag>();
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, "Assets/Prefabs/LostBag.prefab");
+            Object.DestroyImmediate(go);
             return prefab;
         }
 
