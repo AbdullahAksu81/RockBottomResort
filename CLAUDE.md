@@ -1,43 +1,53 @@
 # Rock Bottom Resort: Paradise, Below
 
-3D birinci şahıs co-op crafting-survival korku oyunu. Oyuncular "bedava ada tatili" kazanır, otel lobisine varır ve adanın altındaki mağara ağında çalıştırılır. Çalışmanın aslında bir deney olduğu oyunun ortasında ortaya çıkar. Patron Mr. Buck Vale, imza cümlesi: "Enjoy your stay. Indefinitely." Oyun dili İngilizce (uluslararası hedef); geliştirici iletişimi Türkçe.
+3D birinci şahıs co-op korku komedi, crafting-survival oyunu. Oyuncular "bedava ada tatili" kazanır, otele varır ve adanın altındaki mağaralarda çalıştırılır. Patron Mr. Buck Vale, imza cümlesi: "Enjoy your stay. Indefinitely." Buck aslında insan kılığında bir uzaylıdır; gemisi adaya düşmüştür ve oyuncuları köle iş gücü olarak kullanıp gemiyi onarır (aynı zamanda insan davranışını inceler). Reveal 3. mağarada. Oyun metinleri İngilizce; geliştirici iletişimi Türkçe.
 
-Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.14). Çelişki olursa GDD geçerlidir. GDD'nin 0. bölümü v0.7 yön değişikliğini, terim eşlemesini (maden → mağara katmanı) ve v0.8 değişikliklerini açıklar.
+Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.15). Çelişki olursa GDD geçerlidir. Bölüm 0 terimleri ve sürüm geçmişini, Bölüm 11 Prototip 0 durumunu içerir.
+
+## Terimler
+- **Mağara:** büyük bölüm (tema, palet, canavar seti, gemi bölümü); toplam 5, lansmanda 3, 4-5 sezon güncellemesi.
+- **Kat:** mağara içi seviye; her mağarada 5. Yeni kat asansör uzatma çubuğu dolunca ertesi gün açılır.
+- **Ada molası:** 5. kat bitince tekneyle ayrılış, sonraki mağara için dönüş.
+- Eski "maden" ve "katman" terimleri kullanılmaz (katman = mağara).
 
 ## Çekirdek döngü (özet)
-- Her sabah her oyuncuya **kişisel sipariş listesi** verilir (yosun, kristal, fosil, yumurta, mekanik parça...). Liste tamamlanınca günlük kira karşılanır; eksik kalan açık borca eklenir. Kira kişiseldir.
+- Her sabah her oyuncuya **kişisel sipariş listesi** verilir (yosun, kristal, fosil, yumurta, mekanik parça...). Liste tamamlanınca günlük kira karşılanır; eksik kalan oranında açık borca eklenir. Kira ve para kişiseldir, ilerleme ortaktır.
 - Eşyaların sahibi yok; teslim eden oyuncunun listesine yazılır. Tek oyuncuda liste basit.
-- Oyuncular eksikleri **pazarlıkla takas eder** (fiyatı kendileri belirler). Liste dışı fazlalık piyasa fiyatından satılır; para takviye ve ekipmana harcanır.
-- **Kat anahtarı yok.** Alt katlar, ekibin liste tamamlanma oranıyla dolan **asansör uzatma çubuğuna** göre ertesi gün açılır. Listelerde **mekanik parçalar** da vardır (küçük/orta/büyük; büyük parçayı iki oyuncu taşır); parça teslimi hem kişisel listeyi hem çubuğu doldurur. Çubuk birikir, azalmaz.
-- Başarılı oyuncu ödülü: Günün Çalışanı (yardım da sayılır), terfi, para yatırımı; ödüller güçten çok seçenek ve statü verir.
-- **Mantar listede yok, yiyecektir:** yenince enerji ve can verir, ihtimalle halüsinasyon yapar (yalnızca o oyuncuya özel, zararsız ama yanıltıcı). Ertesi gün bozulur, düşük fiyata satılabilir, takas edilebilir.
-- Gün gerçek zamanlıdır (15-20 dk); 16:00'dan sonra alarmlar, 18:00'de asansör. Asansörde olmayan geç check-out ücreti öder; ölmek asla geride kalmaktan avantajlı olmamalı.
-- Her gün bir **değiştirici/protokol** (GDD 3.19): `ModifierDefinition` SO, 12'lik katalog (Candlelight, Acoustic Wellness, Detox, Cardio, Float Therapy, Team Building, Buddy System, Flash Sale, Happy Hour, Water Feature, Mushroom Festival, Silent Retreat), zorluk puanı ortalaması ~0, ilk 2-3 gün yok, tekrar yok, listeyi imkânsız yapmaz, zor günlerde Deney Bonusu (+%10-20 fiyat). Host seed+gün ile seçer, kimliği NetworkVariable ile senkronlar. Reveal sonrası seçim Subject Report zayıflıklarına göre. Gürültü/lamba/taşıma sistemleri çarpanları dışarıdan okur.
-- Wellness takviyeleri: fayda + yan etki.
-- Kampanya (GDD 3.22, v0.14): 5 mağara × 5 kat; ada molası (tekne) mağaralar arası, borç korunur, karakter değişebilir; lansmanda 3 mağara (~20 gün, 6-7 saat), 4-5. mağara sezon güncellemesi; en fazla 4 oyuncu; sonlar: gemiyle kaç / gemiyi Buck'a ver, 5 mağara sonrası gerçek sonlar; Employee Evaluation sonucun rengi. Hikâye: Buck insan kılığında uzaylı, gemisi adaya düştü, oyuncuları köle olarak çalıştırıp gemiyi onarıyor; canavarlar geminin yan etkisi; reveal 3. mağarada. Eski metinlerde 'katman' = mağara, 'kat' = mağara içi seviye. Günün ana hedefi Buck'ın, bonusu oyuncuların; asansör çubuğu birikimli.
-- Savunma (GDD 3.20): kazma kalır (vur-sersemlet; küçük canavarlar zor ama öldürülebilir ve 60 sn sonra yeniden doğar, v0.13; gürültülü), kılıç yok; "Safety Amenities" (Glow Stick, Air Horn, Pest Control Spray, taş atma, bagaj arabası). Caydırma/sersemletme ağırlıklı; her canavarın okunabilir zayıflığı var.
-- Hapis "Quiet Wing" (GDD 3.21): hapisteki/ölü oyuncu Kanat işleri (kısa mini oyun, günlük tavan) + isteğe bağlı telsiz görevi (gecikmeli/kısmi kamera, Hotel Notice işaretleri; yardım olarak sayılır) yapar. Tek oyuncuda yalnızca Kanat işleri, ertesi sabah otomatik biter. Takasa para eklenebilir; spa tezgâhı ayrı; ateşli silahlar şimdilik kalır.
-- Gizli yönetmen (director): stres değeri HUD'da görünmez, host'ta çalışır; Sakin → Birikim → Tepe → Rahatlama.
+- Oyuncular eksikleri **pazarlıkla takas eder** (fiyatı kendileri belirler, para eklenebilir; host'ta atomik). Liste dışı fazlalık satılır.
+- **Kat anahtarı yok.** Asansör uzatma çubuğu liste tamamlanma oranıyla dolar, birikir ve azalmaz; mekanik parçalar (küçük/orta/büyük; büyüğü iki kişi taşır) çubuğu doldurur. Yeni mağarada çubuk ve kat ilerlemesi sıfırlanır; borç ve para korunur.
+- Gün gerçek zamanlıdır (08:00-18:00, ~16 dk); 16:00'dan itibaren her 30 dk alarm ve Buck anonsu; 18:00'de 45 sn asansör penceresi ("bekle" oyu, eşitlikte kalkar). Geride kalan numunelerini kaybeder ve geç check-out ücreti öder; ölmek asla geride kalmaktan avantajlı olmamalı.
+- **Kristal ritimli kırılır** (3 vuruş, vuruşlar arası ≥0,8 sn = 2 kristal, acele = 1). Her vuruş gürültü.
+- **Mantar yiyecektir:** enerji ve can verir, ihtimalle halüsinasyon (yalnızca o oyuncuya özel, zararsız ama yanıltıcı). Ertesi gün bozulur.
+- Günlük **değiştirici** (GDD 3.19): `ModifierDefinition` SO, 12'lik katalog, zorluk ortalaması ~0, ilk 2-3 gün yok, tekrar yok, listeyi imkânsız yapmaz. Sistemler `RunModifiers` çarpanlarını okur.
+- Wellness takviyeleri (ayrı spa tezgâhı): fayda + yan etki.
+- Savunma (GDD 3.20): kazma kalır (vur-sersemlet; küçük canavarlar zor ama öldürülebilir ve 60 sn sonra yeniden doğar), kılıç yok; Safety Amenities (Glow Stick, Air Horn, Pest Control Spray, taş, bagaj arabası). Ateşli silahlar şimdilik tasarımda.
+- Hapis "Quiet Wing" (GDD 3.21): Kanat işleri + isteğe bağlı telsiz görevi; ölü oyuncu da kullanır.
+- Gizli yönetmen: stres HUD'da görünmez, host'ta çalışır; Sakin → Birikim → Tepe → Rahatlama.
+- Kampanya (GDD 3.22): 5 mağara × 5 kat; mağara sonu akışı: tekne ara sahnesi → Buck'ın makineyi tamir ettiği sahne (gemi olduğu 3. mağaraya kadar anlaşılmaz) → ana ekranda sonraki mağara ve karakter seçimi (aynı karakterle devam ya da değiştir). Sonlar: gemiyle kaç / gemiyi Buck'a ver; 5 mağara sonrası gerçek sonlar; Employee Evaluation rengi belirler. En fazla 4 oyuncu.
+- Buck oyun içinde görünmez (yalnızca hoparlör); yalnızca bölüm arası sahnelerde görünür.
+- Hall of Fame "Peak Amusement Wing" (GDD 3.23): topluluğun komik klipleri otelde sergilenir, Steam başarımı; lansman sonrası.
 
 ## Teknik
 - Unity 6000.3 LTS, URP, Linear renk uzayı, Input System.
-- Netcode for GameObjects 2.x. İlk günden ağ kodu yazılır; host-authoritative (saat, para, enerji, canavar AI, takas işlemi host'ta). Tek oyuncu = tek başına host.
+- Netcode for GameObjects 2.x. Host-authoritative (saat, para, enerji, canavar AI, takas host'ta). Tek oyuncu = tek başına host.
 - Oyuncu hareketi owner-authoritative (ClientNetworkTransform).
-- Mağara seed tabanlı ve modüler; toplanan/kırılan nesne listesi senkronize edilir.
-- Takviyeler `SupplementDefinition`, yönetmen ayarları `DirectorProfile` ScriptableObject.
+- Kat seed tabanlı ve modüler; oda grafiği üzerinde yol bulma (NavMesh yok); toplanan/kırılan nesne listesi senkronize edilir.
+- `DirectorProfile`, ileride `SupplementDefinition`, `ModifierDefinition`, `CaveSeriesProfile` ScriptableObject.
+- OnGUI içinde `wasPressedThisFrame` okunmaz; girdi `Update`'te okunur.
 - Steam lobi / proximity voice sonra.
 
 ## Klasör düzeni
-`Assets/Scripts/{Core,Player,World,Monsters,UI}`; her alan için gerekirse ayrı asmdef. Sahne ve prefab'lar `Assets/Scenes`, `Assets/Prefabs`.
+`Assets/Scripts/{Core,Player,World,Monsters,UI,Editor}`. Sahne `Prototype0SceneBuilder` (menü: Rock Bottom/Build Prototype 0 Bootstrap) ile kurulur.
 
 ## Çalışma kuralları
 - Git: ana dal `main`. Küçük, anlamlı commit'ler; Unity `.meta` dosyaları commit edilir. `Library/`, `Temp/` commit edilmez.
 - Büyük binary'ler (blend, fbx, ses) için ileride Git LFS düşünülecek.
 - Dinamik zorluk ve yönetmen değerleri oyuncuya gösterilmez; HUD'da stres barı yok.
-- Cave Johnson / Portal'dan yalnızca ilham: test odası bulmacası, yapay zekâ, portal yok; çerçeve "turizm ve konaklama" kalır. Buck'ın repliklerini kopyalama.
-- Ton: tekne/lobi hiciv; mağarada üst katmanlar renkli ve komik-gerilimli, derinleştikçe ciddi korku; Buck mağarada nadir ve bozulan sesle konuşur.
-- **Görsel karakter: PEAK ve RV There Yet? çizgisi.** Stilize low poly: parlak, sade, kalın hatlı hacimler, abartılı oranlı karakterler, fizik komedisi, vertex color + küçük palet dokusu, URP'de basit stilize gölgeleme. Korku görsel karanlıktan değil ışık, ses ve katmanlar arası palet çözülmesinden gelir (broşür paleti → tek renk).
+- Cave Johnson / Portal'dan yalnızca ilham: test odası bulmacası, yapay zekâ, portal yok; çerçeve "turizm ve konaklama" kalır. Buck'ın repliklerini kopyalama. Uzaylı çizgisi klişe istila olmamalı.
+- Ton: tekne/lobi hiciv; 1. mağara renkli ve komik-gerilimli, sonraki mağaralarda ciddi korku; Buck mağarada nadir ve bozulan sesle konuşur.
+- **Görsel karakter: PEAK ve RV There Yet? çizgisi.** Stilize low poly, parlak, kalın hatlı, fizik komedisi, vertex color + küçük palet dokusu, URP'de basit stilize gölgeleme. Korku ışık, ses ve mağaralar arası palet çözülmesinden gelir.
 
-## Prototip 0 kapsamı
-Seed'li tek kat mağara, toplanabilir numuneler (yosun, kristal) ve kırılabilir kristal kümeleri (okunabilir ipucu), enerji/lamba, yenilebilir mantar, kazma + Glow Stick + taş atma, örümcek, gürültü, yönetmen Kademe 1, gerçek zamanlı saat ve alarmlar, 18:00 asansör, kişisel sipariş listesi + elden takas, gün sonu sayım ve kira ekranı.
-Sonraya: mekanik parçalar ve asansör uzatma çubuğu, Günün Çalışanı, takas paneli, istek çarkı, kiosk, takviyeler, değiştiriciler, reveal, Steam lobi, ses.
+## Prototip 0 durumu (GDD 11)
+Bitti: NGO altyapısı, oyuncu, saat, seed'li tek kat, numuneler ve ritimli kristal kırma, liste/kira/borç/satış, örümcek (öldürülebilir, yeniden doğar), can, kazma + Glow Stick + taş, yönetmen Kademe 1 ve alarmlar, 18:00 asansör penceresi, enerji/lamba/mantar, değiştirici çarpanları.
+Sırada: elden takas, canlandırma ve kayıp çanta, kat yapısı (çubuk → yeni kat, 5. katta mağara sonu).
+Sonra: halüsinasyon, yönetmen Kademe 2-3, mekanik parçalar, Günün Çalışanı, takas paneli, takviyeler, değiştirici kataloğu, reveal, hapis, Steam lobi, sanat ve ses.
