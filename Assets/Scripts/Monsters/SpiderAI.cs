@@ -196,6 +196,7 @@ namespace RockBottom.Monsters
                 dir = Flat(way - transform.position);
                 dir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.zero;
                 if (sidestepTimer > 0f) { sidestepTimer -= dt; dir = (dir + sidestepDir).normalized; }
+                dir = AvoidSafeZone(dir);
             }
 
             verticalVel = cc.isGrounded ? -1f : verticalVel - 20f * dt;
@@ -216,6 +217,36 @@ namespace RockBottom.Monsters
                 }
                 lastPos = transform.position;
                 stuckTimer = 0f;
+            }
+        }
+
+        /// <summary>The yellow start pad (lobby elevator platform) is a safe zone: spiders never enter it.</summary>
+        float SafeRadius => Elevator.PadRadius + 0.2f;
+
+        /// <summary>Arc around the pad instead of walking into it.</summary>
+        Vector3 AvoidSafeZone(Vector3 dir)
+        {
+            if (dir == Vector3.zero) return dir;
+            Vector3 toCenter = Flat(Elevator.PadCenter - transform.position);
+            float d = toCenter.magnitude;
+            if (d > SafeRadius + 3f || d < 0.01f) return dir;
+            Vector3 n = toCenter / d;
+            if (Vector3.Dot(dir, n) <= 0.15f) return dir; // not heading at it
+            float side = Vector3.Dot(Vector3.Cross(Vector3.up, n), dir) >= 0f ? 1f : -1f;
+            Vector3 tangent = Vector3.Cross(Vector3.up, n) * side;
+            return (dir * 0.25f + tangent).normalized;
+        }
+
+        void LateUpdate()
+        {
+            if (!IsServer || !IsSpawned) return;
+            // Hard guarantee: knockback, sidesteps or odd paths can never leave a spider inside the safe zone.
+            Vector3 fromCenter = Flat(transform.position - Elevator.PadCenter);
+            float d = fromCenter.magnitude;
+            if (d < SafeRadius)
+            {
+                Vector3 outward = d > 0.01f ? fromCenter / d : transform.forward;
+                cc.Move(outward * (SafeRadius - d + 0.05f));
             }
         }
 

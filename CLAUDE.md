@@ -21,6 +21,7 @@ Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.17). Çelişki olursa G
 - Günlük **değiştirici** (GDD 3.19): `ModifierDefinition` SO, 12'lik katalog, zorluk ortalaması ~0, ilk 2-3 gün yok, tekrar yok, listeyi imkânsız yapmaz. Sistemler `RunModifiers` çarpanlarını okur.
 - Wellness takviyeleri (ayrı spa tezgâhı): fayda + yan etki.
 - Savunma (GDD 3.20): kazma kalır (vur-sersemlet; küçük canavarlar zor ama öldürülebilir ve 60 sn sonra yeniden doğar), kılıç yok; Safety Amenities (Glow Stick, Air Horn, Pest Control Spray, taş, bagaj arabası). Ateşli silahlar şimdilik tasarımda.
+- Sarı lobi/asansör platformu canavarlar için güvenli bölgedir (örümcek giremez, çevresinde dolanır).
 - Hapis "Quiet Wing" (GDD 3.21): Kanat işleri + isteğe bağlı telsiz görevi; ölü oyuncu da kullanır.
 - Gizli yönetmen: stres HUD'da görünmez, host'ta çalışır; Sakin → Birikim → Tepe → Rahatlama.
 - Kampanya (GDD 3.22): 5 mağara × 5 kat; mağara sonu akışı: tekne ara sahnesi → Buck'ın makineyi tamir ettiği sahne (gemi olduğu 3. mağaraya kadar anlaşılmaz) → ana ekranda sonraki mağara ve karakter seçimi (aynı karakterle devam ya da değiştir). Sonlar: gemiyle kaç / gemiyi Buck'a ver; 5 mağara sonrası gerçek sonlar; Employee Evaluation rengi belirler. En fazla 4 oyuncu.

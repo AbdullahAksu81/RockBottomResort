@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.17 (kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 11 Ekim 2026
+**Sürüm:** 0.17 (güvenli bölge: sarı lobi platformuna canavarlar giremez: 3.6; kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 11 Ekim 2026
 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi · **\[Tahmin\]** hesap veya öngörü · **\[Uygulandı\]** Prototip 0'da kodlandı ve test edildi
 
 ---
@@ -139,7 +139,8 @@
 - Asansör **18:00 olmadan yukarı çıkmaz** \[Karar\].
 - **18:00 asansör penceresi \[Karar; prototip sayıları Uygulandı\]:** 18:00'de saat durur ve 45 sn'lik bir pencere açılır.
   - Tüm yaşayan oyuncular platformdaysa ve çoğunluk "bekle" demiyorsa asansör erken kalkar; oylamada eşitlik olursa asansör kalkar. Asansördeki oyuncular bir tuşla (N) "bekle" oyu verir.
-  - Süre dolunca asansör her durumda kalkar. Pencere boyunca canavarlar asansördekilere de saldırabilir.
+  - Süre dolunca asansör her durumda kalkar.
+  - **Güvenli bölge \[Karar, Uygulandı\]:** Sarı lobi/asansör platformuna (başlangıç alanı) canavarlar **giremez;** platformun etrafında dolanırlar. Platformun kenarındaki oyuncu, dışarıdan menzile giren canavarın ısırığına açıktır; ortası güvenlidir. Bu yüzden pencere boyunca baskı, canavarların platformu kuşatmasından gelir; "canavarlar asansördekilere saldırır" kuralı kenar bandıyla sınırlıdır.
   - Platformda olmayan canlı oyuncu **geride kalır;** taşıdığı numuneleri kaybeder ve geç check-out ücreti öder (3.10). Tam oyunda hapse düşer (3.21); prototipte numune kaybı yerine geçer.
 - Her "bekle" oyunda pencerenin uzaması ve canavar baskısının artması \[Öneri\].
 - Asansörde aşırı ısınan ağır bir **makineli tüfek** (son dakika savunması) \[Açık\]: saat değişikliği ve savunma ilkesiyle (3.20) gözden geçirilecek.
