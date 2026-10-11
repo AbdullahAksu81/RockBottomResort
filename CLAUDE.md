@@ -2,7 +2,7 @@
 
 3D birinci şahıs co-op korku komedi, crafting-survival oyunu. Oyuncular "bedava ada tatili" kazanır, otele varır ve adanın altındaki mağaralarda çalıştırılır. Patron Mr. Buck Vale, imza cümlesi: "Enjoy your stay. Indefinitely." Buck aslında insan kılığında bir uzaylıdır; gemisi adaya düşmüştür ve oyuncuları köle iş gücü olarak kullanıp gemiyi onarır (aynı zamanda insan davranışını inceler). Reveal 3. mağarada. Oyun metinleri İngilizce; geliştirici iletişimi Türkçe.
 
-Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.15). Çelişki olursa GDD geçerlidir. Bölüm 0 terimleri ve sürüm geçmişini, Bölüm 11 Prototip 0 durumunu içerir.
+Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.16). Çelişki olursa GDD geçerlidir. Bölüm 0 terimleri ve sürüm geçmişini, Bölüm 11 Prototip 0 durumunu içerir.
 
 ## Terimler
 - **Mağara:** büyük bölüm (tema, palet, canavar seti, gemi bölümü); toplam 5, lansmanda 3, 4-5 sezon güncellemesi.
@@ -11,7 +11,7 @@ Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.15). Çelişki olursa G
 - Eski "maden" ve "katman" terimleri kullanılmaz (katman = mağara).
 
 ## Çekirdek döngü (özet)
-- Her sabah her oyuncuya **kişisel sipariş listesi** verilir (yosun, kristal, fosil, yumurta, mekanik parça...). Liste tamamlanınca günlük kira karşılanır; eksik kalan oranında açık borca eklenir. Kira ve para kişiseldir, ilerleme ortaktır.
+- Her sabah her oyuncuya **kişisel sipariş listesi** verilir (yosun, kristal, fosil, yumurta, mekanik parça...). **Liste = kira (GDD 3.5):** listenin değeri o günün kirasıdır, ayni ödenir; eksik kalan değer açık borç olur. Artış kata/mağaraya göre listenin büyümesidir (gün sayacına bağlı değil); 3 günde bir "yenilik" kalemi faturaya eklenir. Para fazlalık satışından gelir, takviye/ekipman/yemek/kurtarmaya gider. Kira ve para kişiseldir, ilerleme ortaktır.
 - Eşyaların sahibi yok; teslim eden oyuncunun listesine yazılır. Tek oyuncuda liste basit.
 - Oyuncular eksikleri **pazarlıkla takas eder** (fiyatı kendileri belirler, para eklenebilir; host'ta atomik). Liste dışı fazlalık satılır.
 - **Kat anahtarı yok.** Asansör uzatma çubuğu liste tamamlanma oranıyla dolar, birikir ve azalmaz; mekanik parçalar (küçük/orta/büyük; büyüğü iki kişi taşır) çubuğu doldurur. Yeni mağarada çubuk ve kat ilerlemesi sıfırlanır; borç ve para korunur.

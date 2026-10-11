@@ -75,8 +75,6 @@ namespace RockBottom.Core
         void Settle(PlayerInventory inv, PlayerLedger led)
         {
             int day = DayClock.Instance.Day.Value;
-            int rent = GameRules.Rent(day);
-
             int needMoss = inv.OrderMoss.Value, needCrystal = inv.OrderCrystal.Value;
             int deliveredMoss = Mathf.Min(inv.Moss.Value, needMoss);
             int deliveredCrystal = Mathf.Min(inv.Crystal.Value, needCrystal);
@@ -86,7 +84,9 @@ namespace RockBottom.Core
             bool complete = missingValue == 0;
 
             int sold = (inv.Moss.Value - deliveredMoss) * GameRules.MossPrice + (inv.Crystal.Value - deliveredCrystal) * GameRules.CrystalPrice;
-            int debtAdded = complete || listValue == 0 ? 0 : Mathf.CeilToInt(rent * (float)missingValue / listValue);
+            // Rent IS the list (GDD 3.5): the day's rent equals the list value, the debt is the missing value.
+            int rent = listValue;
+            int debtAdded = complete || listValue == 0 ? 0 : missingValue;
 
             int money = led.Money.Value + sold;
             int debt = led.Debt.Value + debtAdded;

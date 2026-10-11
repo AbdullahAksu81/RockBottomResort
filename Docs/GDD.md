@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.15 (tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 11 Ekim 2026
+**Sürüm:** 0.16 (kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 11 Ekim 2026
 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi · **\[Tahmin\]** hesap veya öngörü · **\[Uygulandı\]** Prototip 0'da kodlandı ve test edildi
 
 ---
@@ -18,7 +18,7 @@
 | **Gün** | 08:00-18:00 arası oyun günü, yaklaşık 16 gerçek dakika. |
 | **Ada molası** | Bir mağaranın 5. katı bitince tekneyle adadan ayrılış ve sonraki mağara için dönüş. |
 | **Sezon** | Lansman sonrası gelen yeni mağara (5 kat). |
-| **Sipariş listesi** | Her sabah her oyuncuya verilen kişisel toplama listesi; tamamlanınca günlük kira karşılanır. |
+| **Sipariş listesi / kira** | Her sabah her oyuncuya verilen kişisel toplama listesi. Listenin değeri o günün kirasıdır; teslim edilince kira ödenmiş sayılır (3.5). |
 | **Numune** | Listede yer alan toplanabilir eşya (yosun, kristal, fosil, yumurta, mekanik parça...). |
 | **Eski "maden" / "katman"** | Artık kullanılmaz. "Katman" = mağara, "maden" = mağara. |
 
@@ -34,7 +34,8 @@
 | v0.12 | Hapis "Quiet Wing" (3.21); takasa para eklenebilir; ayrı spa tezgâhı; ateşli silahlar şimdilik kalır. |
 | v0.13 | Canavarlar kazmayla öldürülebilir ama zordur; örümcek 6 vuruş, 60 sn sonra yeniden doğar (3.20). |
 | v0.14 | Hikâye: Buck insan kılığında uzaylı, gemisi adaya düştü, oyuncuları köle iş gücü olarak kullanıp gemiyi onarıyor; reveal 3. mağarada. Kampanya: 5 mağara × 5 kat, ada molası, sezonluk içerik, çoklu son, bölümler arası ara sahneler, karakter devam/değiştirme (3.22). Hall of Fame (3.23). |
-| v0.15 | Bütün belge yeni kararlara göre temizlendi (bu sürüm). |
+| v0.15 | Bütün belge yeni kararlara göre temizlendi. |
+| v0.16 | **Kira sistemi sipariş listesiyle birleştirildi:** ayrı para kirası ve gün bazlı kira artışı kalktı; kira = listenin değeri, artış kat/mağara derinliğine göre (3.5). |
 
 ---
 
@@ -79,9 +80,9 @@
 2. Oyuncular topluca asansöre biner ve açılmış katlardan birlikte seçtikleri kata iner.
 3. **Gün içi:** Numune toplanır, gerekirse **pazarlıkla takas** edilir; canavarlar ve tehlikelerle uğraşılır; listedeki **mekanik parçalar** bulunup asansöre taşınır.
 4. 16:00'dan itibaren her 30 dakikada bir alarm çalar ve canavar baskısı artar; 18:00'de asansör penceresi açılır.
-5. **Gün sonu:** Her oyuncunun listesi sayılır. **Liste tamamlandıysa günlük kira karşılanır; eksik kalan oranında açık borca eklenir.** Liste dışı fazlalık satılır. Gün Subject Report ekranı ve odada dinlenmeyle kapanır.
+5. **Gün sonu:** Her oyuncunun listesi sayılır. **Liste kira demektir: tamamlandıysa kira ödenmiş sayılır; eksik kalan değer açık borca eklenir.** Liste dışı fazlalık satılır. Gün Subject Report ekranı ve odada dinlenmeyle kapanır.
 
-**Para bireyseldir \[Karar\].** İlerleme (kat ve mağara açmak, gemiyi onarmak) ortaktır; ekonomi (kira, borç, kurtarma ücreti) bireyseldir. Bu, "takım olarak ilerle ama kendi cebini koru" gerilimini kurar.
+**Para bireyseldir \[Karar\].** İlerleme (kat ve mağara açmak, gemiyi onarmak) ortaktır; ekonomi (liste/kira, borç, kurtarma ücreti) bireyseldir. Bu, "takım olarak ilerle ama kendi cebini koru" gerilimini kurar.
 
 ---
 
@@ -115,15 +116,20 @@
 - **Ateşli silahlar şimdilik tasarımda kalır** \[Karar, v0.12\]; mermi az ve pahalıdır, silahlar "son çare"dir. Savunmayı canavar avına çevirme riski izlenecek; gerekirse çıkarılır \[Açık\].
 - Asansördeki ağır makineli tüfek fikri 3.6'da \[Açık\].
 
-### 3.5 Ekonomi, Kira ve Borç \[Karar\]
+### 3.5 Ekonomi, Kira ve Borç \[Karar, v0.16: liste = kira\]
 
-- Günlük kira hikâyede "konaklama bedeli"dir ve **kişiseldir;** kişisel sipariş listesi tamamlanınca karşılanır, eksik kalan **oranında** açık borca eklenir.
-- Kira her 3 günde bir yükselir. Prototip formülü: `100 + 25 × ((gün-1)/3)` \[Uygulandı, ayarlanacak\].
-- Liste dışı fazlalık gün sonunda piyasa fiyatıyla satılır; kazanılan para önce açık borcu kapatır, kalanı cebe girer \[Uygulandı\]. Prototip fiyatları: yosun 8, kristal 35.
+**Tek mekanizma:** Ayrı bir para kirası yoktur. Kira, **sipariş listesinin kendisidir.**
+
+- Günlük kira hikâyede "konaklama bedeli"dir ve **kişiseldir.** Bedelin tutarı o günkü kişisel listenin **değeridir;** ayni olarak (numune ve parça teslimiyle) ödenir, ayrıca para çıkmaz.
+- Liste tamamlanınca kira ödenmiş sayılır. Eksik kalan değer kadar **açık borç** oluşur (anında ceza yok); borç sonraki satışlardan önce kapatılır.
+- **Kira artışı listenin büyümesidir** ve **derinliğe bağlıdır, gün sayısına değil:** liste değeri katla birlikte artar (prototip hedefi: 1. katta yaklaşık 100, 5. katta yaklaşık 200 değerinde) ve her yeni mağara bir kademe yukarıdan başlar \[Öneri, sayılar ayarlanacak\]. Gün sayacı kira hesabına karışmaz; bu ada molası sorusunu da çözer.
+- **Yenilik ücretleri \[Öneri\]:** Her 3 günde bir Buck yeni bir "yenilik" duyurur (ısıtmalı duş, boş havuz) ve faturaya kalem eklenir. Bu kalemler listeye küçük ek yük olarak yansır (birkaç ek numune); hiciv ve kalem kalem fatura ekranı korunur, ayrı bir kira sayacı gerekmez.
+- **Para neye yarar?** Liste dışı fazlalık gün sonunda piyasa fiyatıyla satılır; kazanılan para önce açık borcu kapatır, kalanı cebe girer \[Uygulandı\]. Para; takviye, ekipman, yemek, kurtarma ücreti ve geç check-out ücreti için harcanır. Prototip fiyatları: yosun 8, kristal 35.
 - Oyuncular birbirine **para, eşya ve borç** verebilir; takas tekliflerine para eklenebilir (3.12).
 - Parası yetmeyen oyuncu borç isteyebilir; single player'da borç tefeciden yüksek faizle alınır.
 - Borcunu karşılayamayan oyuncu hapse (Quiet Wing) düşer (3.9, 3.21). Borç eşiği ve süresi prototipte belirlenir \[Açık\].
 - Borç ve para ada molasında korunur (3.22).
+- **Prototip durumu:** Borç artık eksik liste değerine eşit \[Uygulandı\]. Liste büyümesi geçici olarak gün sayısına bağlıdır; kat yapısı gelince kata bağlanacak.
 
 ### 3.6 Gün, Saat ve Asansör
 
@@ -201,7 +207,7 @@
 **Sipariş listesi \[Karar\]**
 
 - Her sabah **her oyuncuya farklı, kişisel bir liste** verilir (örnek: 2 kristal, 3 yosun, 1 fosil). Başkasının listesi görünmez; ne gerektiğini sormak gerekir.
-- **Liste tamamlanınca kira karşılanır; eksik kalan açık borca eklenir** (anında ceza yok).
+- **Liste tamamlanınca kira ödenmiş sayılır; eksik kalan değer açık borca eklenir** (anında ceza yok). Listenin değeri o günün kirasıdır (3.5).
 - **Eşyaların sahibi yoktur:** eşya teslim eden oyuncunun listesine yazılır.
 - Tek oyunculu modda liste basit tutulur.
 - Listedeki öğeler Buck'ın siparişi olarak sabit fiyattan sayılır. Prototipte liste yosun ve kristalden oluşur ve günle büyür \[Uygulandı\].
@@ -269,7 +275,7 @@ Gemi sütunu oyuncuya reveal'a kadar gösterilmez; reveal sonrası Buck's Market
 
 - Lobideki **spa tezgâhında** satılan tek günlük, tüketilebilir takviyeler \[Karar\]. Lamba pili, ip, fişek gibi ekipmanlar resepsiyonda kalır.
 - Her takviyenin bir **faydası** ve mevcut bir sisteme dokunan bir **yan etkisi** vardır.
-- Sabah içilir, 18:00'de biter; oyuncu başına 1 slot (ilerledikçe 2); kiraya ek masraftır \[Öneri\].
+- Sabah içilir, 18:00'de biter; oyuncu başına 1 slot (ilerledikçe 2); ek masraftır \[Öneri\].
 - Etiketteki "ince yazı" okunarak yan etki öğrenilir (kurumsal dille gizlenmiş) \[Öneri\].
 
 | Takviye | Fayda | Yan etki | Sistem |
@@ -313,7 +319,7 @@ Alt katlara inmenin tek yolu asansörü uzatmaktır. Uzatma, ekibin **teslim ett
 **Listelerde mekanik parçalar \[Karar\]**
 
 - Listelerde numunelerin yanında **mekanik parçalar** da yer alır: kablo makarası, dişli, motor bobini, fren, ray, kontrol kartı.
-- **Parça teslim edilince** oyuncunun listesi ilerler (kira) ve ekibin **asansör uzatma çubuğu** dolar.
+- **Parça teslim edilince** oyuncunun listesi (yani kirası) ilerler ve ekibin **asansör uzatma çubuğu** dolar.
 - Parçalar eski kamplarda, enkaz alanlarında ve terk edilmiş asansör yedeklerinde bulunur \[Öneri\].
 
 **Çubuk \[Karar: oran ve birikim\]**
@@ -557,7 +563,7 @@ HUD'da zorluk değeri gösterilmez.
 
 - Kat başına ortalama 1,3 gün (1-2), mağara başına yaklaşık 6,5 gün (5-8), bir oyun günü ~16 dakika.
 - **Lansman (3 mağara): ≈ 20 gün ≈ 6-7 saat. Tam oyun (5 mağara): ≈ 33 gün ≈ 10-11 saat.**
-- Kira formülü (3.5) 33. günde ≈ 350'ye ulaşır. Ada molasında kiranın sıfırlanıp sıfırlanmayacağı \[Açık\] (öneri: her mağarada taban kira bir kademe yüksek başlar, mağara içinde 3 günde bir artar).
+- Kira, liste değeri olarak kata ve mağaraya göre büyür (3.5); gün sayacı kiraya karışmaz. Ada molasında borç korunur, liste yeni mağarada bir kademe yukarıdan başlar \[Öneri\].
 - Mağaralar **veri odaklıdır:** kat sayısı, tema, canavar havuzu, palet, değiştirici havuzu ve gemi bölümü `CaveSeriesProfile` varlığında durur; yeni mağara eklemek çoğunlukla içerik işidir \[Öneri\].
 
 **Sonlar \[Karar: kavram; ayrıntılar Açık\]**
@@ -723,7 +729,7 @@ Canavarların ayrıntılı tasarımı her mağaranın üretiminde yapılır.
 ### 8.2 Kira, Yenilikler ve Patron Üslubu \[Karar\]
 
 - **Ada tatili çerçevesi:** Kölelik oyunculara "new experience, new activity" olarak sunulur; şirket hiçbir zaman "slavery", "prison" ya da "death" demez.
-- **Kira = konaklama bedeli.** Kira her 3 günde bir artar ve artış, hoparlörden duyurulan işe yaramaz "yeniliklerle" gerekçelendirilir (örnekler 8.3).
+- **Kira = konaklama bedeli.** Kira, sipariş listesinin değeridir (3.5). Her 3 günde bir duyurulan işe yaramaz "yenilikler" faturaya kalem olarak eklenir ve listeyi biraz büyütür (örnekler 8.3).
 - **Patron sesi:** Portal 2'deki Cave Johnson'dan yalnızca ilham alınır; birebir replik, ses ya da karakter kopyası yoktur. Üslup: karizmatik, esprili, kurumsal, nazik ama şakaların altında tehditkâr.
 - **Üslup ilkeleri \[Öneri\]:** Maske zamanla düşer (ilk günler nazik, kira arttıkça tehdit belirginleşir). Karaktere özel hitaplar kullanılır. Euphemism sözlüğü (oyun içi İngilizce):
 
@@ -898,7 +904,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | "Bekle" oyunda pencerenin uzaması ve baskı artışı | Öneri |
 | Asansörde makineli tüfek | Gözden geçirilecek (3.6) |
 | Ateşli silahlar kalıcı mı | Şimdilik kalır; savunma testlerinden sonra karar |
-| Kira eğrisi; ada molasında kiranın durumu | Öneri: her mağarada taban kira bir kademe yüksek (3.22) |
+| Liste/kira büyüme eğrisi (kat başına değer, mağara başı kademe, yenilik ücretleri) | Karar verildi (3.5); sayılar prototipte ayarlanacak |
 | Borç eşiği ve hapse düşme koşulu | Prototipte belirlenecek |
 | Karakter sayısı ve listesi | Prototip sonrası |
 | Son sayısı, içerikleri ve çok oyunculuda son seçimi | Sezon tasarımında |
@@ -928,7 +934,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Gerçek zamanlı saat (16 dk gün), gün geçişi | Bitti |
 | Seed'li tek kat mağara (oda grafiği, yol bulma) | Bitti |
 | Numuneler (yosun, kristal), ritimli kristal kırma, okunabilir ses ipucu | Bitti |
-| Kişisel sipariş listesi, gün sonu sayım, kira, borç, fazlalık satışı | Bitti |
+| Kişisel sipariş listesi (= kira), gün sonu sayım, borç, fazlalık satışı | Bitti |
 | Örümcek (gürültüye gelir, ışıktan kaçar, ısırır; öldürülebilir, yeniden doğar), can | Bitti (öldürme son build'de elle denenmedi) |
 | Savunma: kazma, Glow Stick, taş atma | Bitti |
 | Yönetmen Kademe 1, 16:00-17:30 alarmları ve anonslar, F3 hata ayıklama | Bitti |
