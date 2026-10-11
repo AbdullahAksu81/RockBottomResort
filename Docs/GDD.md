@@ -634,10 +634,37 @@ Böylece gizli dinamik zorluk hikâyeye bağlanır ("deney grubun zayıf yönün
 **Notlar \[Öneri\]**
 - **Test sonuçları kişiselleştirilir:** Buck'ın incelediği veri, oyuncuların o mağaradaki davranışıdır (borç, geride kalma, mantar yeme, takas, hız, gürültü). Subject Report (3.12/3.14) ve Employee Evaluation (3.17) bu sahnede özetlenir.
 - **Üretim:** Sahneler kısa ve atlanabilir olur (tek mekân, birkaç kamera açısı, ses). Çok oyunculuda host başlatır, herkes aynı anda izler; atlamak için çoğunluk oyu gerekir.
-- **Kayıt ve seçim:** Kampanya kaydı host'tadır; mağara seçimi host'un açtığı mağaralarla sınırlıdır, client'lar bunlara katılır. Karakter seçimi ve görünüm herkese özeldir.
+- **Kayıt ve seçim:** Kampanya kaydı host'tadır; mağara seçimi host'un açtığı mağaralarla sınırlıdır, client'lar bunlara katılır. Karakter seçimi ve görünüm herkese özeldir; oyuncu **isterse aynı karakterle devam eder, isterse değiştirir \[Karar\]**.
 - **Mağara seçim ekranı:** Kilitli/açık mağaralar, tamamlanma durumu ve geminin onarılan bölümleri gösterilir.
 
 **Üretim notu \[Öneri\]:** Prototip ve ilk tam dilim yalnızca 1. mağaranın ilk katlarını içerir. Ada molası, tekne ve karakter seçimi sonra gelir. Mevcut sistemler (seed'li mağara, günlük liste, asansör, yönetmen) kat başına yeniden kullanılır.
+
+### 3.23 Hall of Fame: "Peak Amusement Wing" \[Öneri; pazarlama ve topluluk özelliği, prototip kapsamı dışı\]
+
+**Amaç:** Co-op korku komedi oyununun en güçlü pazarlama aracı, oyuncuların komik anları paylaşmasıdır. Hall of Fame bu paylaşımı oyunun içinde ödüllendirir: topluluğun en çok beğenilen anları otelin lobisinde sergilenir.
+
+**Hikâye bağı \[Öneri\]:** Buck insan davranışını inceler; mizah da "veri"dir. Salon, Buck'ın "Most Statistically Amusing Guest Moments" arşivi gibi sunulur (örnek anons: "Our guests laugh the most when something goes wrong. We find this fascinating. Enjoy your stay. Indefinitely.").
+
+**Akış \[Öneri\]**
+1. Oyuncu komik anı kendi kaydeder (OBS, yayın, platformun kayıt özelliği) ve resmî etiketle sosyal medyada paylaşır (etiket sonra belirlenir).
+2. **Seçim:** Faz 0'da geliştirici, etiketli paylaşımlar arasından periyodik olarak seçer; Faz 1'de oyun içi oylama eklenir.
+3. **Salona ekleme:** Seçilen kliplerin **oyun için hazırlanmış kısa kopyaları** (izinle) salonda duvar ekranlarında gösterilir; bir ekrana etkileşince klip oynar, yaratıcının adı yazar. Salon tüm oyuncuların lobisinde erişilebilir.
+4. **Steam kazanımı "Hall of Famer":** Listeye girenlere verilir. Doğrulama için paylaşım sırasında oyundan alınan bir kod (Steam kimliğine bağlı) kullanılır; oyun, listede kendi kimliğini görünce kazanımı açar.
+
+**Zorunlu kurallar ve riskler \[Öneri\]**
+- **İzin ve hak:** Klibi yapan kişi, salonda gösterilmesine açıkça izin verir (başvuru formu). Diğer oyuncuların görüntüsü ve **yakın sesli sohbet** (proximity voice) için onların da rızası gerekir.
+- **Telif ve uygunluk:** Klipte lisanslı müzik olmamalı, içerik oyunun yaş sınırına uymalı; moderasyon geliştirici elindedir.
+- **Platform sınırları:** YouTube, TikTok ve benzeri videolar Unity'de gömülü oynatılamaz ve beğeni sayılarını otomatik çekmek API kısıtları ve maliyet getirir. Bu yüzden klipler kendi barındırmamızda, kısa ve küçük dosyalar olarak tutulur ya da dış bağlantı olarak tarayıcıda açılır.
+- **Manipülasyon:** Sahte beğeni ve bot riski nedeniyle seçim yalnızca beğeni sayısına bağlanmaz; küratör onayı vardır.
+- **Maliyet:** Faz 0 neredeyse sıfır altyapıyla çalışır (klipler yamayla ya da küçük bir CDN ile gelir).
+
+**Fazlar \[Öneri\]**
+
+| Faz | Kapsam |
+| --- | --- |
+| 0 (lansman) | Resmî etiket + geliştirici seçimi, 6-12 ekranlı salon, Steam kazanımı |
+| 1 | Oyun içi aday gösterme (Steam kimlikli kod) ve oyun içi oylama |
+| 2 | İsteğe bağlı otomatik "komik an" yakalama / tekrar tamponu **\[Açık, teknik maliyet yüksek\]** |
 
 ---
 
