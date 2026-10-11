@@ -1,3 +1,4 @@
+using RockBottom.Core;
 using RockBottom.World;
 using Unity.Netcode;
 using UnityEngine;
@@ -18,6 +19,11 @@ namespace RockBottom.Player
 
         public string PromptText { get; private set; } = "";
 
+        // Hand-to-hand giving (GDD 3.12, first step): look at a teammate, [G] moss, [H] crystal, [J] money.
+        public const int MoneyStep = 10;
+        public string NoticeText { get; private set; } = "";
+        float noticeTimer;
+
         void Awake()
         {
             inventory = GetComponent<PlayerInventory>();
@@ -37,6 +43,7 @@ namespace RockBottom.Player
         void Update()
         {
             PromptText = "";
+            if (noticeTimer > 0f) { noticeTimer -= Time.deltaTime; if (noticeTimer <= 0f) NoticeText = ""; }
             if (cam == null || (health != null && health.IsDown)) return;
 
             var ray = new Ray(cam.transform.position, cam.transform.forward);
@@ -60,8 +67,62 @@ namespace RockBottom.Player
                 {
                     PromptText = $"[E] Pick up {pickup.DisplayName}";
                     if (interact.WasPressedThisFrame()) RequestPickup(pickup);
+                    return;
+                }
+                var mate = hit.collider.GetComponentInParent<PlayerInventory>();
+                if (mate != null && mate != inventory && mate.IsSpawned)
+                {
+                    PromptText = $"Give to Player {mate.OwnerClientId}:  [G] moss   [H] crystal   [J] ${MoneyStep}";
+                    var kb = Keyboard.current;
+                    if (kb != null)
+                    {
+                        if (kb.gKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 0);
+                        else if (kb.hKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 1);
+                        else if (kb.jKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 2);
+                    }
                 }
             }
+        }
+
+        /// <summary>Host: one atomic transfer (take from the giver, add to the receiver); nothing is copied or lost (GDD 3.12).</summary>
+        [Rpc(SendTo.Server)]
+        void GiveRpc(NetworkObjectReference target, byte kind)
+        {
+            if (health != null && health.IsDown) return;
+            if (DayClock.Instance != null && DayClock.Instance.DayOver.Value) return;
+            if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
+            var other = no.GetComponent<PlayerInventory>();
+            var otherHealth = no.GetComponent<PlayerHealth>();
+            if (other == null || other == inventory || (otherHealth != null && otherHealth.IsDown)) return;
+            if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
+
+            string what;
+            if (kind == 0 || kind == 1)
+            {
+                var type = kind == 0 ? ItemType.Moss : ItemType.Crystal;
+                if (!inventory.ServerTryTake(type, 1)) return;
+                other.ServerAdd(type, 1);
+                what = kind == 0 ? "1 moss sample" : "1 crystal";
+            }
+            else
+            {
+                var mine = GetComponent<PlayerLedger>();
+                var theirs = no.GetComponent<PlayerLedger>();
+                if (mine == null || theirs == null || mine.Money.Value < MoneyStep) return;
+                mine.Money.Value -= MoneyStep;
+                theirs.Money.Value += MoneyStep;
+                what = $"${MoneyStep}";
+            }
+            NoticeRpc($"You gave {what} to Player {other.OwnerClientId}");
+            var otherInteractor = no.GetComponent<PlayerInteractor>();
+            if (otherInteractor != null) otherInteractor.NoticeRpc($"Player {OwnerClientId} gave you {what}");
+        }
+
+        [Rpc(SendTo.Owner)]
+        void NoticeRpc(string text)
+        {
+            NoticeText = text;
+            noticeTimer = 4f;
         }
 
         [Rpc(SendTo.Server)]

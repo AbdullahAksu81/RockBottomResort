@@ -26,6 +26,15 @@ namespace RockBottom.Player
             if (type == ItemType.Moss) Moss.Value += amount; else Crystal.Value += amount;
         }
 
+        /// <summary>Host only: remove items if the player has them (used by hand-to-hand giving).</summary>
+        public bool ServerTryTake(ItemType type, int amount)
+        {
+            if (!IsServer || amount <= 0) return false;
+            if (type == ItemType.Moss) { if (Moss.Value < amount) return false; Moss.Value -= amount; }
+            else { if (Crystal.Value < amount) return false; Crystal.Value -= amount; }
+            return true;
+        }
+
         public void ServerNewDay(int orderMoss, int orderCrystal)
         {
             if (!IsServer) return;

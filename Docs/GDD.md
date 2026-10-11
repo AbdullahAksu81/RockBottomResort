@@ -943,7 +943,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Yönetmen Kademe 1, 16:00-17:30 alarmları ve anonslar, F3 hata ayıklama | Bitti |
 | 18:00 asansör penceresi, "bekle" oyu, geride kalma cezası | Bitti |
 | Enerji, lamba pili, yenilebilir mantar, değiştirici çarpanları | Bitti (elle test için yeni build gerekli) |
-| Elden takas (eşya ve para verme) | Sırada |
+| Elden takas (eşya ve para verme: bir takım arkadaşına bakıp G yosun, H kristal, J $10; host doğrular, atomik, iki tarafa bildirim) | Bitti |
 | Canlandırma (5 sn) ve kayıp çanta | Sırada |
 | Kat yapısı: asansör çubuğu, kat seçimi, kata özgü düzen ve liste, 5. katta mağara sonu ekranı, sonraki mağaraya geçiş (F10: çubuğu %90 yap) | Bitti (editörde test edildi) |
 | Mantar halüsinasyonu | Sonra |

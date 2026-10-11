@@ -142,6 +142,8 @@ namespace RockBottom.UI
             GUI.Label(new Rect(Screen.width / 2f - 4, Screen.height / 2f - 12, 20, 24), "+", style);
             if (interactor != null && !string.IsNullOrEmpty(interactor.PromptText))
                 GUI.Label(new Rect(0, Screen.height / 2f + 20, Screen.width, 30), interactor.PromptText, centered);
+            if (interactor != null && !string.IsNullOrEmpty(interactor.NoticeText))
+                GUI.Label(new Rect(0, Screen.height / 2f + 56, Screen.width, 30), interactor.NoticeText, centered);
         }
 
         void DrawElevator(Elevator el, Vector3 playerPos, bool isHost)
