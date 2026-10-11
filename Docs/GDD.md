@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.13 (kazmayla canavar öldürme eklendi, örümcekler zor ama öldürülebilir ve yeniden doğar: 3.20; v0.12: hapis "Quiet Wing" tasarımı: 3.21; takasa para, ayrı spa tezgâhı, ateşli silahlar şimdilik kalır; v0.11: kampanya yapısı, hedef kuralı, final ve oyuncu sayısı kesinleşti; mağarada savunma tasarımı eklendi: 3.20; v0.10: değiştirici/protokol sistemi ayrıntılandı: 3.19; v0.9: mantar yiyecek oldu, yosun numunesi listeye girdi, halüsinasyon sistemi eklendi; v0.8: kat anahtarı kaldırıldı; asansör uzatma ilerlemesi ve mekanik parçalar, başarılı oyuncuyu ödüllendirme ve yeni görsel karakter (PEAK / RV There Yet? tarzı) eklendi; v0.7: mağara ağı, deney hikâyesi, sipariş listesi, takas, protokoller, takviyeler, yönetmen) · **Tarih:** 10 Ekim 2026 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi
+**Sürüm:** 0.14 (hikâye ve kampanya yapısı: Buck uzaylı, gemi onarımı; 5 mağara × 5 kat, sezonluk içerik, ada molası ve çoklu son: 3.22; v0.13: kazmayla canavar öldürme eklendi, örümcekler zor ama öldürülebilir ve yeniden doğar: 3.20; v0.12: hapis "Quiet Wing" tasarımı: 3.21; takasa para, ayrı spa tezgâhı, ateşli silahlar şimdilik kalır; v0.11: kampanya yapısı, hedef kuralı, final ve oyuncu sayısı kesinleşti; mağarada savunma tasarımı eklendi: 3.20; v0.10: değiştirici/protokol sistemi ayrıntılandı: 3.19; v0.9: mantar yiyecek oldu, yosun numunesi listeye girdi, halüsinasyon sistemi eklendi; v0.8: kat anahtarı kaldırıldı; asansör uzatma ilerlemesi ve mekanik parçalar, başarılı oyuncuyu ödüllendirme ve yeni görsel karakter (PEAK / RV There Yet? tarzı) eklendi; v0.7: mağara ağı, deney hikâyesi, sipariş listesi, takas, protokoller, takviyeler, yönetmen) · **Tarih:** 10 Ekim 2026 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi
 
 ---
 
@@ -14,7 +14,7 @@
 
 | Eski | Yeni |
 | --- | --- |
-| Maden | Mağara katmanı ("The Below") |
+| Maden | **Mağara** (5 kattan oluşan bölüm, toplam 5 mağara) ve **kat** (mağara içi seviye); v0.14 |
 | Altın / değerli taş | Sipariş listesindeki numune, eşya ve mekanik parçalar (yosun, kristal, fosil, yumurta, eski eşya, parça) |
 | Taş kırma | Kristal kümesi gibi kaynak noktalarını kademeli kırma; rolü küçüldü |
 | Kira ödemesi | Kişisel liste tamamlanınca kira karşılanır |
@@ -46,6 +46,14 @@
 - **Maksimum 4 oyuncu.** **Tek ana son: kaçış;** sonucun rengini bireysel **Employee Evaluation** belirler (bkz. 3.17).
 - **Kazma mağarada kalır.** Oyuncular yalnızca kaçmak zorunda kalmaz; kendilerini savunabilirler (bkz. 3.20). Savunma **caydırma ve sersemletme** ağırlıklıdır; küçük canavarlar kazmayla **öldürülebilir ama zordur** ve bir süre sonra yeniden doğarlar (v0.13).
 
+
+### v0.14 Değişiklikleri \[Karar\]
+
+- **Hikâye netleşti:** Buck Vale insan kılığında bir **uzaylıdır**; kendi gezegeninden diğer yaşam formlarını incelemeye gönderildi. Gemisi adaya düştü, onarıp gitmek istiyor. Bizi öldürmek istemiyor; **köle olarak çalıştırıyor** (kira ve borç hem deney hem kontrol aracı). Toplanan her şey geminin onarımına gidiyor. Canavarlar **geminin yan etkisidir** (sızan enerji ve biyolojik atık). Oyuncular malzemelerin gemiye gittiğini **oyunun ortasında (3. mağara)** öğrenir.
+- **Kampanya yapısı değişti (bkz. 3.22):** 5 **mağara** × her biri **5 kat** (toplam 25 kat). Eski v0.11 "5 katman, 15-20 gün" kararı yerini bu yapıya bıraktı. Eski metinlerdeki **"katman" = mağara (1-5)**, **"kat" = mağara içi seviye** olarak okunur.
+- **Ada molası:** Bir mağaranın 5 katı bitince oyuncular tekneyle adadan ayrılır; sonraki mağara için adaya döner. Karakterler değişebilir.
+- **Sezonluk içerik:** Lansmanda 3 mağara; 4. ve 5. mağara sezon güncellemesiyle gelir. 5 mağara bitince **gerçek sonlar** açılır.
+- **Çoklu son:** "Tek ana son: kaçış" kararı (v0.11) kalktı; yerine gemiyle kaçış / gemiyi Buck'a verme ve gerçek sonlar geldi (3.22).
 
 ### v0.13 Değişiklikleri \[Karar\]
 
@@ -82,7 +90,7 @@
 
 ## 2. Amaç ve Ana Döngü
 
-**Nihai amaç \[Karar\]:** Eve dönmek. Bunun nasıl olacağı (mağara ağının en alt katmanına ulaşmak, kaçış, tesisi ortaya çıkarmak ya da birden fazla son) **\[Açık\]**. Dönüş için bir ödeme yapılmaz.
+**Nihai amaç \[Karar\]:** Eve dönmek. v0.14'te yol belli oldu: oyuncuların topladıkları Buck'ın gemisini onarır; sonda gemiyle kaçmak ya da gemiyi Buck'a verip adadan ayrılmak gibi birden çok son vardır (bkz. 3.22). Dönüş için bir ödeme yapılmaz.
 
 **Günlük döngü \[Karar, ayrıntılar 3.11-3.14\]**
 
@@ -220,9 +228,9 @@ Alt kata inmek için anahtar bulunmaz; asansör, listelerdeki **mekanik parçala
 
 ### 3.11 Mağara Ağı ve Günlük Liste \[Karar: yön; ayrıntılar Öneri\]
 
-**Mekân: "The Below".** Mağara ağı beş katmandan oluşur. Katman derinleştikçe sahte broşür dünyası çöker (ton kararı, 8.4).
+**Mekân: Ada ve altındaki mağaralar.** Beş **mağara** vardır (her biri 5 kat; bkz. 3.22). Mağaralar ilerledikçe sahte broşür dünyası çöker (ton kararı, 8.4).
 
-| Katman | Görünüm | Karakter |
+| Mağara | Görünüm | Karakter |
 | --- | --- | --- |
 | 1. Lagoon Caves | Süslü ışıklar, "scenic cave tour" tabelaları | Öğretici, tehlike az |
 | 2. Crystal Grotto | Parlayan kristaller, yankı | Işık ve ses oyunu başlar |
@@ -230,7 +238,7 @@ Alt kata inmek için anahtar bulunmaz; asansör, listelerdeki **mekanik parçala
 | 4. Research Annex | Terk edilmiş laboratuvar, önceki grupların izleri | Hikâye katmanı |
 | 5. The Below | Adanın altındaki gerçek tesis | Final |
 
-- Katman ve kat sayısı ile kampanya uzunluğu **\[Açık\]** (bkz. Bölüm 4 ve 10). Katların açılması asansör uzatma çubuğuna bağlıdır (3.16) **\[Karar\]**.
+- Mağara ve kat sayısı ile kampanya uzunluğu **3.22**'de kesinleşti. Katların açılması asansör uzatma çubuğuna bağlıdır (3.16) **\[Karar\]**. Her mağara kendi teması, canavar seti, paleti ve gemi parçasıyla bir veri varlığıdır (`CaveSeriesProfile`) **\[Öneri\]**.
 - Mağara seed'li, modüler odalardan üretilir (giriş, geçit, büyük oda, su altı geçidi, dikey şaft, yuva, eski kamp, hedef odası); seed host'ta üretilir ve senkronlanır **\[Öneri\]**.
 - Çevre tehlikeleri: karanlık, su baskını, çökme, zehirli gaz cepleri, dar geçit (büyük eşya taşınamaz), yankı **\[Öneri\]**.
 
@@ -570,17 +578,65 @@ Böylece gizli dinamik zorluk hikâyeye bağlanır ("deney grubun zayıf yönün
 
 **Prototip 0 dışında:** Hapis dikey dilimde gelir.
 
+### 3.22 Hikâye ve Kampanya Yapısı: Mağaralar, Katlar ve Sezonlar \[Karar: yapı; sayılar ve ayrıntılar Öneri\]
+
+**Hikâye \[Karar\]**
+
+- **Buck Vale insan kılığında bir uzaylıdır.** Gezegeninden diğer yaşam formlarını incelemek için gönderildi; gemisi adaya düştü ve mahsur kaldı. Gemiyi onarıp gitmek istiyor.
+- Oyuncuları **öldürmek istemez**; onarım için **köle olarak çalıştırır.** Kira ve borç döngüsü hem insan davranışı deneyi hem de kontrol aracıdır ("Enjoy your stay. Indefinitely." = gemi onarılana kadar buradasın).
+- **Toplanan her şey geminin onarımı içindir** (yosun, kristal, mekanik parçalar). Her mağara geminin **bir bölümünü** onarır.
+- **Canavarlar geminin yan etkisidir:** Sızan enerji ve biyolojik atık mağaradaki canlıları değiştirmiştir. Gemiye yaklaştıkça güçlenirler. Halüsinasyon (3.18) da aynı etkinin parçası olabilir **\[Öneri\]**.
+- **Reveal (oyunun ortası):** Oyuncular malzemelerin gemiye gittiğini **3. mağarada** öğrenir (ilk parçanın uzaylı teknolojisi olduğu fark edilir; önceki ipuçları geriye dönük anlam kazanır). 1-2. mağarada yalnızca ipuçları vardır (garip anonslar, bilek bandı izleme cihazı, önceki grupların kalıntıları).
+
+**Yapı \[Karar\]**
+
+| Kavram | Tanım |
+| --- | --- |
+| **Mağara** | Kendi teması, paleti, canavar seti ve gemi parçası olan bölüm. Toplam 5. |
+| **Kat** | Mağara içi seviye; her mağarada 5. Yeni kat asansör uzatma çubuğu dolunca açılır (3.16). |
+| **Ada molası** | Bir mağaranın 5 katı bitince oyuncular tekneyle adadan ayrılır, sonraki mağara için geri gelir. |
+| **Sezon** | Lansman sonrası güncelleme: yeni bir mağara (5 kat). |
+
+**Ada molası \[Öneri\]**
+- Oyuncular **özgürdür;** geri dönmek zorunda kalmazlar. Geri dönmeleri (borç, bilek bandı, merak) deneyin ölçtüğü şeydir.
+- **Borç ve para korunur** (geri dönüşün nedeni budur). Asansör uzatma çubuğu yeni mağarada sıfırlanır.
+- **Karakterler değişebilir:** Her mağarada yeni bir "çekiliş kazananı" grubu ya da aynı karakter seçilebilir. Önceki gruplar sonraki mağaralarda iz olarak görülebilir.
+- Bölüm arası ada, lobi ve mağaza alanıdır (hikâye diyalogları, Subject Report özeti).
+
+**Mağara listesi ve gemi bölümleri \[Öneri\]**
+
+| Mağara | Tema (3.11) | Gemi bölümü | Lansman |
+| --- | --- | --- | --- |
+| 1 | Lagoon Caves | Gövde yaması | Evet |
+| 2 | Crystal Grotto | Güç bobini | Evet |
+| 3 | Flooded Galleries | Yön bulma (reveal burada) | Evet |
+| 4 | Research Annex | İletişim kulesi (önceki grupların izi) | Sezon 1 |
+| 5 | The Below | Çekirdek (final) | Sezon 2 |
+
+**Süre ve ölçek \[Tahmin\]**
+- Kat başına ortalama 1,3 gün (1-2), mağara başına yaklaşık 6,5 gün (5-8 gün), bir oyun günü 16 dakika.
+- **Lansman (3 mağara): ≈ 20 gün ≈ 6-7 saat. Tam oyun (5 mağara): ≈ 33 gün ≈ 10-11 saat.**
+- Kira artışı 3 günde bir olduğundan 33. günde kira ≈ 350 (kural: `100 + 25 × ((gün-1)/3)`).
+- Mağaralar **veri odaklıdır:** kat sayısı, tema, canavar havuzu, palet, değiştirici havuzu ve gemi bölümü bir `CaveSeriesProfile` varlığında durur; yeni mağara eklemek çoğunlukla içerik işidir **\[Öneri\]**.
+
+**Sonlar \[Karar: kavram; ayrıntılar Açık\]**
+- **Lansman sonu (3 mağara sonrası):** Gemi kısa menzilli uçabilir hâle gelir. İki yol: **gemiyle kaç** (Buck adada kalır) ya da **gemiyi Buck'a ver** (o gider, oyuncular tekneyle adadan ayrılır). Employee Evaluation (3.17) sonucun rengini belirler.
+- **Gerçek sonlar (5 mağara sonrası):** Çekirdek ve iletişim kulesi gemiyi gezegen dışına çıkarabilir kılar; Buck'ın amacı, önceki grupların akıbeti ve canavarların kaynağı ortaya çıkar. Sonların sayısı ve içeriği sezon tasarımı sırasında netleşir **\[Açık\]**.
+- Bir son kötü ya da yarım bırakılabilir: borç içinde adada kalmak gibi **\[Öneri\]**.
+
+**Üretim notu \[Öneri\]:** Prototip ve ilk tam dilim yalnızca 1. mağaranın ilk katlarını içerir. Ada molası, tekne ve karakter seçimi sonra gelir. Mevcut sistemler (seed'li mağara, günlük liste, asansör, yönetmen) kat başına yeniden kullanılır.
+
 ---
 
 ## 4. Dünya ve İlerleme
 
-> **v0.7:** "Maden" kavramı mağara katmanlarına (3.11) dönüştü. Aşağıdaki "5 maden × 5 kat" yapısı eski taslaktır; katman ve kat sayısı ile kampanya uzunluğu **\[Açık\]** (öneri: 5 katman, katman başına 3-4 gün, toplam yaklaşık 15-20 gün). **v0.8:** Yeni bir kat, asansör uzatma çubuğu dolunca açılır (3.16).
+> **v0.14:** Yapı yeniden kesinleşti: **5 mağara × 5 kat** (3.22). Yeni bir kat, asansör uzatma çubuğu dolunca açılır (3.16).
 
-- Final sürümde **5 maden, her madende 5 kat** vardır (toplam 25 kat) **\[Karar, sayılar tartışılabilir\].**
-- Yeni maden, bir önceki madenin **en alt kattaki hedefine ulaşılınca** açılır **\[Karar\].**
+- Tam oyunda **5 mağara, her mağarada 5 kat** vardır (toplam 25 kat); lansmanda 3 mağara **\[Karar\].**
+- Yeni mağara, bir önceki mağaranın **5. katı tamamlanınca** açılır; arada **ada molası** vardır (3.22) **\[Karar\].**
 - Katların kaynakları sınırlıdır; bir süre sonra daha derine inmek gerekir **\[Karar\].**
 - Kat yenilenmesi **\[Açık\]:** biten katın kaynağı yenilenir mi? Hedef "en alta ulaşmak" olduğu için yenilenmeme daha tutarlı görünüyor.
-- Kampanya süresi tahmini: kat başına 1-2 gün varsayımıyla 25-50 oyun günü, yaklaşık 8-17 saat oynanış **\[Tahmin\].**
+- Kampanya süresi tahmini (3.22): lansmanda 3 mağara ≈ 20 gün ≈ 6-7 saat; tam oyunda 5 mağara ≈ 33 gün ≈ 10-11 saat **\[Tahmin\].**
 
 ---
 
@@ -747,7 +803,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 
 **Broşür dünyası katman katman çözülür \[Öneri\]**
 
-| Katman | Palet ve broşür dünyasının durumu |
+| Mağara | Palet ve broşür dünyasının durumu |
 | --- | --- |
 | **1. Lagoon Caves** | Turkuaz, mercan, sıcak sarı; sahte renkli turistik spotlar; "scenic cave tour" tabelaları düzgün |
 | **2. Crystal Grotto** | Mor, camgöbeği, parlayan kristaller; tabelalar solmaya başlar, eski misafirlerin eşyaları görünür |
@@ -823,7 +879,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Oyuncu gelişimi (yükseltmeler, mağaza, atölye) | Konuşulacak |
 | Çok oyunculu ve teknik altyapı | Sıradaki konu |
 | Oyunun ticari adı | Seçildi: Rock Bottom Resort: Paradise, Below; Steam ve marka kontrolü yapılacak |
-| Mağara katman ve kat sayısı, kampanya uzunluğu | **Kesinleşti:** 5 katman, yaklaşık 15-20 gün |
+| Mağara ve kat sayısı, kampanya uzunluğu | **Kesinleşti (v0.14):** 5 mağara × 5 kat; lansmanda 3 mağara, sezonla 4-5; ~20 gün (lansman), ~33 gün (tam) |
 | Asansör uzatma çubuğu: birikimli mi, eşikli mi | **Kesinleşti:** birikimli |
 | Mantar çeşitleri, enerji/can değerleri, halüsinasyon şansı ve süresi (3.18) | Prototipte test edilecek |
 | Ödül seti: Günün Çalışanı + terfi + para yatırımı (ilk prototipte yalnızca Günün Çalışanı) | Öneri |

@@ -2,7 +2,7 @@
 
 3D birinci şahıs co-op crafting-survival korku oyunu. Oyuncular "bedava ada tatili" kazanır, otel lobisine varır ve adanın altındaki mağara ağında çalıştırılır. Çalışmanın aslında bir deney olduğu oyunun ortasında ortaya çıkar. Patron Mr. Buck Vale, imza cümlesi: "Enjoy your stay. Indefinitely." Oyun dili İngilizce (uluslararası hedef); geliştirici iletişimi Türkçe.
 
-Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.13). Çelişki olursa GDD geçerlidir. GDD'nin 0. bölümü v0.7 yön değişikliğini, terim eşlemesini (maden → mağara katmanı) ve v0.8 değişikliklerini açıklar.
+Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.14). Çelişki olursa GDD geçerlidir. GDD'nin 0. bölümü v0.7 yön değişikliğini, terim eşlemesini (maden → mağara katmanı) ve v0.8 değişikliklerini açıklar.
 
 ## Çekirdek döngü (özet)
 - Her sabah her oyuncuya **kişisel sipariş listesi** verilir (yosun, kristal, fosil, yumurta, mekanik parça...). Liste tamamlanınca günlük kira karşılanır; eksik kalan açık borca eklenir. Kira kişiseldir.
@@ -14,7 +14,7 @@ Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.13). Çelişki olursa G
 - Gün gerçek zamanlıdır (15-20 dk); 16:00'dan sonra alarmlar, 18:00'de asansör. Asansörde olmayan geç check-out ücreti öder; ölmek asla geride kalmaktan avantajlı olmamalı.
 - Her gün bir **değiştirici/protokol** (GDD 3.19): `ModifierDefinition` SO, 12'lik katalog (Candlelight, Acoustic Wellness, Detox, Cardio, Float Therapy, Team Building, Buddy System, Flash Sale, Happy Hour, Water Feature, Mushroom Festival, Silent Retreat), zorluk puanı ortalaması ~0, ilk 2-3 gün yok, tekrar yok, listeyi imkânsız yapmaz, zor günlerde Deney Bonusu (+%10-20 fiyat). Host seed+gün ile seçer, kimliği NetworkVariable ile senkronlar. Reveal sonrası seçim Subject Report zayıflıklarına göre. Gürültü/lamba/taşıma sistemleri çarpanları dışarıdan okur.
 - Wellness takviyeleri: fayda + yan etki.
-- Kampanya: 5 katman, ~15-20 gün, en fazla 4 oyuncu, tek ana son (kaçış) + Employee Evaluation. Günün ana hedefi Buck'ın, bonusu oyuncuların; asansör çubuğu birikimli.
+- Kampanya (GDD 3.22, v0.14): 5 mağara × 5 kat; ada molası (tekne) mağaralar arası, borç korunur, karakter değişebilir; lansmanda 3 mağara (~20 gün, 6-7 saat), 4-5. mağara sezon güncellemesi; en fazla 4 oyuncu; sonlar: gemiyle kaç / gemiyi Buck'a ver, 5 mağara sonrası gerçek sonlar; Employee Evaluation sonucun rengi. Hikâye: Buck insan kılığında uzaylı, gemisi adaya düştü, oyuncuları köle olarak çalıştırıp gemiyi onarıyor; canavarlar geminin yan etkisi; reveal 3. mağarada. Eski metinlerde 'katman' = mağara, 'kat' = mağara içi seviye. Günün ana hedefi Buck'ın, bonusu oyuncuların; asansör çubuğu birikimli.
 - Savunma (GDD 3.20): kazma kalır (vur-sersemlet; küçük canavarlar zor ama öldürülebilir ve 60 sn sonra yeniden doğar, v0.13; gürültülü), kılıç yok; "Safety Amenities" (Glow Stick, Air Horn, Pest Control Spray, taş atma, bagaj arabası). Caydırma/sersemletme ağırlıklı; her canavarın okunabilir zayıflığı var.
 - Hapis "Quiet Wing" (GDD 3.21): hapisteki/ölü oyuncu Kanat işleri (kısa mini oyun, günlük tavan) + isteğe bağlı telsiz görevi (gecikmeli/kısmi kamera, Hotel Notice işaretleri; yardım olarak sayılır) yapar. Tek oyuncuda yalnızca Kanat işleri, ertesi sabah otomatik biter. Takasa para eklenebilir; spa tezgâhı ayrı; ateşli silahlar şimdilik kalır.
 - Gizli yönetmen (director): stres değeri HUD'da görünmez, host'ta çalışır; Sakin → Birikim → Tepe → Rahatlama.
