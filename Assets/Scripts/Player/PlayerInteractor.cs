@@ -88,16 +88,31 @@ namespace RockBottom.Player
             reviveLastHp = health.Health.Value;
         }
 
+        /// <summary>
+        /// Teammate the owner is looking at. Remote players have their CharacterController disabled, so there is
+        /// no collider to raycast; use distance and view angle instead.
+        /// </summary>
+        PlayerHealth LookedAtMate(bool wantDown)
+        {
+            if (cam == null) return null;
+            Vector3 eye = cam.transform.position, fwd = cam.transform.forward;
+            PlayerHealth best = null;
+            float bestDot = 0.93f;
+            foreach (var h in FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None))
+            {
+                if (h == health || !h.IsSpawned || h.IsDown != wantDown) continue;
+                Vector3 to = h.transform.position + Vector3.up * 0.9f - eye;
+                if (to.magnitude > reach + 0.5f) continue;
+                float d = Vector3.Dot(fwd, to.normalized);
+                if (d > bestDot) { bestDot = d; best = h; }
+            }
+            return best;
+        }
+
         /// <summary>Owner: returns true while looking at a down teammate (prompt set, hold-E sent).</summary>
         bool HandleRevive()
         {
-            PlayerHealth downMate = null;
-            if (cam != null && !(health != null && health.IsDown) &&
-                Physics.Raycast(new Ray(cam.transform.position, cam.transform.forward), out var hit, reach, ~0, QueryTriggerInteraction.Collide))
-            {
-                var h = hit.collider.GetComponentInParent<PlayerHealth>();
-                if (h != null && h != health && h.IsSpawned && h.IsDown) downMate = h;
-            }
+            PlayerHealth downMate = (health != null && health.IsDown) ? null : LookedAtMate(true);
             bool hold = downMate != null && interact.IsPressed();
             if (downMate != null)
             {
@@ -117,6 +132,21 @@ namespace RockBottom.Player
             if (noticeTimer > 0f) { noticeTimer -= Time.deltaTime; if (noticeTimer <= 0f) NoticeText = ""; }
             if (HandleRevive()) return;
             if (cam == null || (health != null && health.IsDown)) return;
+
+            var mateH = LookedAtMate(false);
+            var mate = mateH != null ? mateH.GetComponent<PlayerInventory>() : null;
+            if (mate != null)
+            {
+                PromptText = $"Give to Player {mate.OwnerClientId}:  [G] moss   [H] crystal   [J] ${MoneyStep}";
+                var kb = Keyboard.current;
+                if (kb != null)
+                {
+                    if (kb.gKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 0);
+                    else if (kb.hKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 1);
+                    else if (kb.jKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 2);
+                }
+                return;
+            }
 
             var ray = new Ray(cam.transform.position, cam.transform.forward);
             if (Physics.Raycast(ray, out var hit, reach, ~0, QueryTriggerInteraction.Collide))
@@ -140,18 +170,6 @@ namespace RockBottom.Player
                     PromptText = $"[E] Pick up {pickup.DisplayName}";
                     if (interact.WasPressedThisFrame()) RequestPickup(pickup);
                     return;
-                }
-                var mate = hit.collider.GetComponentInParent<PlayerInventory>();
-                if (mate != null && mate != inventory && mate.IsSpawned)
-                {
-                    PromptText = $"Give to Player {mate.OwnerClientId}:  [G] moss   [H] crystal   [J] ${MoneyStep}";
-                    var kb = Keyboard.current;
-                    if (kb != null)
-                    {
-                        if (kb.gKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 0);
-                        else if (kb.hKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 1);
-                        else if (kb.jKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 2);
-                    }
                 }
             }
         }
