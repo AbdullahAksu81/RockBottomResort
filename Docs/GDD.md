@@ -624,6 +624,19 @@ Böylece gizli dinamik zorluk hikâyeye bağlanır ("deney grubun zayıf yönün
 - **Gerçek sonlar (5 mağara sonrası):** Çekirdek ve iletişim kulesi gemiyi gezegen dışına çıkarabilir kılar; Buck'ın amacı, önceki grupların akıbeti ve canavarların kaynağı ortaya çıkar. Sonların sayısı ve içeriği sezon tasarımı sırasında netleşir **\[Açık\]**.
 - Bir son kötü ya da yarım bırakılabilir: borç içinde adada kalmak gibi **\[Öneri\]**.
 
+**Bölümler arası akış (ara sahneler ve ana ekran) \[Karar: akış; ayrıntılar Öneri\]**
+
+1. **Mağaranın 5. katı biter** → oyuncular tekneyle adadan ayrılır (ara sahne; oyuncular özgür görünür).
+2. **Buck sahnesi (oyuncuların bulunmadığı sahne):** Buck bir makineyi tamir eder ve test sonuçlarını inceler. **Makinenin uzay gemisi olduğu bu sahnelerde anlaşılmaz** (3. mağaraya kadar sıradan, tuhaf bir cihaz gibi görünür); her bölümde makine biraz daha ayrıntılı ve ilerlemiş görünür, 3. mağaranın sahnesinde gemi olduğu açıkça belli olur.
+3. **Ana ekran:** Bir sonraki mağara seçilebilir hâle gelir. Oyuncular **karakter seçer** ve adaya gelir (yeni bir mağara başlar).
+4. Sezonlar aynı akışla devam eder; yeni mağara = yeni sezon içeriği.
+
+**Notlar \[Öneri\]**
+- **Test sonuçları kişiselleştirilir:** Buck'ın incelediği veri, oyuncuların o mağaradaki davranışıdır (borç, geride kalma, mantar yeme, takas, hız, gürültü). Subject Report (3.12/3.14) ve Employee Evaluation (3.17) bu sahnede özetlenir.
+- **Üretim:** Sahneler kısa ve atlanabilir olur (tek mekân, birkaç kamera açısı, ses). Çok oyunculuda host başlatır, herkes aynı anda izler; atlamak için çoğunluk oyu gerekir.
+- **Kayıt ve seçim:** Kampanya kaydı host'tadır; mağara seçimi host'un açtığı mağaralarla sınırlıdır, client'lar bunlara katılır. Karakter seçimi ve görünüm herkese özeldir.
+- **Mağara seçim ekranı:** Kilitli/açık mağaralar, tamamlanma durumu ve geminin onarılan bölümleri gösterilir.
+
 **Üretim notu \[Öneri\]:** Prototip ve ilk tam dilim yalnızca 1. mağaranın ilk katlarını içerir. Ada molası, tekne ve karakter seçimi sonra gelir. Mevcut sistemler (seed'li mağara, günlük liste, asansör, yönetmen) kat başına yeniden kullanılır.
 
 ---
