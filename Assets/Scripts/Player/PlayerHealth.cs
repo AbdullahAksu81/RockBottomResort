@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace RockBottom.Player
 {
@@ -10,11 +11,28 @@ namespace RockBottom.Player
 
         public NetworkVariable<int> Health = new NetworkVariable<int>(MaxHealth);
 
+        /// <summary>
+        /// Test convenience (owner-written): a player whose window is not focused cannot be hurt, so the idle
+        /// second window of a two-copy test does not die. F8 toggles manual god mode on the focused window.
+        /// </summary>
+        public NetworkVariable<bool> Invulnerable = new NetworkVariable<bool>(false,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        bool godMode;
+
         public bool IsDown => Health.Value <= 0;
+
+        void Update()
+        {
+            if (!IsSpawned || !IsOwner) return;
+            if (Keyboard.current != null && Application.isFocused && Keyboard.current.f8Key.wasPressedThisFrame) godMode = !godMode;
+            bool want = godMode || !Application.isFocused;
+            if (Invulnerable.Value != want) Invulnerable.Value = want;
+        }
 
         public void ServerDamage(int amount)
         {
-            if (!IsServer || IsDown) return;
+            if (!IsServer || IsDown || Invulnerable.Value) return;
             Health.Value = Mathf.Max(0, Health.Value - amount);
         }
 

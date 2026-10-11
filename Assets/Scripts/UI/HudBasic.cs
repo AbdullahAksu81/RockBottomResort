@@ -118,7 +118,7 @@ namespace RockBottom.UI
                           $"Moss sample   {inv.Moss.Value}/{inv.OrderMoss.Value}\n" +
                           $"Crystal       {inv.Crystal.Value}/{inv.OrderCrystal.Value}" +
                           (inv.OrderComplete ? "\nComplete" : "") +
-                          $"\n\nHealth {(health != null ? health.Health.Value : 0)}   Money ${led.Money.Value}   Debt ${led.Debt.Value}" +
+                          $"\n\nHealth {(health != null ? health.Health.Value : 0)}{(health != null && health.Invulnerable.Value ? " (test: invulnerable)" : "")}   Money ${led.Money.Value}   Debt ${led.Debt.Value}" +
                           $"\nEnergy {(energy != null ? energy.Energy.Value : 0)}   Lamp {(energy != null ? energy.Lamp.Value : 0)}%" +
                           $"\nGlow Sticks {(thrower != null ? thrower.GlowSticks.Value : 0)} (Q)   Rock: right click";
             GUI.Label(new Rect(10, 80, 420, 220), list, style);
