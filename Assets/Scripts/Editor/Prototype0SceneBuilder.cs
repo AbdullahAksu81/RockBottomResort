@@ -371,6 +371,7 @@ namespace RockBottom.EditorTools
             wrapSo.FindProperty("baseMat").objectReferenceValue = GetMaterial("WrapBase", new Color(0.5f, 0.5f, 0.55f));
             wrapSo.FindProperty("glowMat").objectReferenceValue = GetMaterial("WrapGlow", new Color(0.3f, 1f, 0.7f));
             wrapSo.ApplyModifiedPropertiesWithoutUndo();
+            clockGo.AddComponent<SessionFlow>();
             var modSo = new SerializedObject(clockGo.AddComponent<DayModifierState>());
             modSo.FindProperty("profile").objectReferenceValue = GetModifierProfile();
             modSo.ApplyModifiedPropertiesWithoutUndo();
@@ -440,7 +441,10 @@ namespace RockBottom.EditorTools
                 if (!nm.NetworkConfig.Prefabs.NetworkPrefabsLists.Contains(defaults))
                     nm.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(defaults);
             }
-            nmGo.AddComponent<GameBootstrap>();
+            var bootSo = new SerializedObject(nmGo.AddComponent<GameBootstrap>());
+            bootSo.FindProperty("boatBaseMat").objectReferenceValue = GetMaterial("WrapBase", new Color(0.5f, 0.5f, 0.55f));
+            bootSo.FindProperty("boatGlowMat").objectReferenceValue = GetMaterial("WrapGlow", new Color(0.3f, 1f, 0.7f));
+            bootSo.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
 

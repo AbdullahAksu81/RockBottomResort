@@ -44,7 +44,7 @@ namespace RockBottom.Core
         {
             phaseStart = Time.time;
             if (cur == Interlude) BuildStudio();
-            else if (cur == Boat) BuildBoat();
+            else if (cur == Boat) { Cleanup(); BoatScene.Ensure(baseMat, glowMat).Show(); }
             else Cleanup();
         }
 
@@ -73,7 +73,7 @@ namespace RockBottom.Core
         void Update()
         {
             if (Phase.Value == Interlude && studio != null) AnimateStudio();
-            else if (Phase.Value == Boat && studio != null) AnimateBoat();
+            else if (Phase.Value == Boat) AnimateBoat();
             if (!IsServer || Phase.Value == None) return;
             if (DevPanel.Open) return;
             float t = Time.time - serverPhaseStart;
@@ -248,100 +248,14 @@ namespace RockBottom.Core
 
         const float LegSeconds = 12f, FadeSeconds = 1.2f, CardSeconds = 2.2f;
         const float BoatSeconds = LegSeconds * 2f + FadeSeconds * 2f + CardSeconds;
-        static readonly Vector3 BoatPos = new Vector3(3000f, 0f, 400f);
-        const float DockZ = -18f, FarZ = 72f;
-        Transform boatT;
-        bool fogSaved, fogWas;
-
-        void BuildBoat()
-        {
-            Cleanup();
-            fogWas = RenderSettings.fog; fogSaved = true;
-            RenderSettings.fog = false; // the cave fog must not wash out the island
-            studio = new GameObject("BoatStudio");
-            studio.transform.position = BoatPos;
-            var t = studio.transform;
-
-            Prim(PrimitiveType.Cube, "Sea", new Vector3(0, -0.15f, 0), new Vector3(1200, 0.2f, 1200), new Color(0.1f, 0.27f, 0.36f), baseMat, t);
-            // Island, beach, hotel on the hill, dock, palms.
-            Prim(PrimitiveType.Cylinder, "Beach", new Vector3(0, -0.05f, -100f), new Vector3(100f, 0.1f, 100f), new Color(0.86f, 0.78f, 0.58f), baseMat, t);
-            Prim(PrimitiveType.Sphere, "Island", new Vector3(0, -4f, -100f), new Vector3(90f, 26f, 90f), new Color(0.22f, 0.42f, 0.24f), baseMat, t);
-            Prim(PrimitiveType.Cube, "Hotel", new Vector3(0, 11f, -100f), new Vector3(16f, 8f, 8f), new Color(0.96f, 0.9f, 0.78f), baseMat, t);
-            Prim(PrimitiveType.Cube, "HotelRoof", new Vector3(0, 15.4f, -100f), new Vector3(17f, 0.8f, 9f), new Color(0.75f, 0.28f, 0.25f), baseMat, t);
-            Prim(PrimitiveType.Cube, "HotelSign", new Vector3(0, 14.2f, -95.8f), new Vector3(9f, 1.6f, 0.3f), new Color(0.95f, 0.8f, 0.25f), glowMat != null ? glowMat : baseMat, t);
-            for (int i = 0; i < 5; i++)
-                Prim(PrimitiveType.Cube, "Window" + i, new Vector3(-6f + i * 3f, 11f, -95.9f), new Vector3(1.2f, 1.6f, 0.2f), new Color(1f, 0.85f, 0.45f), glowMat != null ? glowMat : baseMat, t);
-            Prim(PrimitiveType.Cube, "Dock", new Vector3(0f, 0.45f, -39.5f), new Vector3(3f, 0.3f, 35f), new Color(0.45f, 0.32f, 0.2f), baseMat, t);
-            for (int i = 0; i < 6; i++)
-            {
-                Prim(PrimitiveType.Cylinder, "Pole" + i, new Vector3(-1.4f, -0.2f, -23f - i * 6f), new Vector3(0.3f, 1.2f, 0.3f), new Color(0.3f, 0.2f, 0.12f), baseMat, t);
-                Prim(PrimitiveType.Cylinder, "PoleR" + i, new Vector3(1.4f, -0.2f, -23f - i * 6f), new Vector3(0.3f, 1.2f, 0.3f), new Color(0.3f, 0.2f, 0.12f), baseMat, t);
-            }
-            float[] px = { -14f, -22f, 10f, 18f, 26f, -30f };
-            float[] pz = { -52f, -60f, -54f, -58f, -66f, -72f };
-            for (int i = 0; i < px.Length; i++)
-            {
-                Prim(PrimitiveType.Cylinder, "Trunk" + i, new Vector3(px[i], 3f, pz[i]), new Vector3(0.5f, 3f, 0.5f), new Color(0.45f, 0.32f, 0.2f), baseMat, t);
-                Prim(PrimitiveType.Sphere, "Crown" + i, new Vector3(px[i], 6.4f, pz[i]), new Vector3(4.5f, 1.4f, 4.5f), new Color(0.2f, 0.5f, 0.22f), baseMat, t);
-            }
-
-            // The boat (heading +Z): hull, bow wedge, cabin, funnel, rails and a lantern.
-            var boat = new GameObject("Boat").transform;
-            boat.SetParent(t, false);
-            boatT = boat;
-            Prim(PrimitiveType.Cube, "Hull", new Vector3(0, 0.1f, 0), new Vector3(3.6f, 1.0f, 9f), new Color(0.9f, 0.9f, 0.88f), baseMat, boat);
-            Prim(PrimitiveType.Cube, "Bow", new Vector3(0, 0.1f, 4.5f), new Vector3(2.5f, 1.0f, 2.5f), new Color(0.9f, 0.9f, 0.88f), baseMat, boat).transform.localRotation = Quaternion.Euler(0, 45, 0);
-            Prim(PrimitiveType.Cube, "Stripe", new Vector3(0, 0.45f, 0), new Vector3(3.7f, 0.2f, 9.1f), new Color(0.8f, 0.3f, 0.28f), baseMat, boat);
-            Prim(PrimitiveType.Cube, "Cabin", new Vector3(0, 1.5f, 0.6f), new Vector3(2.6f, 1.6f, 3f), new Color(0.95f, 0.94f, 0.9f), baseMat, boat);
-            Prim(PrimitiveType.Cube, "CabinRoof", new Vector3(0, 2.4f, 0.6f), new Vector3(3f, 0.15f, 3.4f), new Color(0.8f, 0.3f, 0.28f), baseMat, boat);
-            Prim(PrimitiveType.Cylinder, "Funnel", new Vector3(0, 3.0f, 0.2f), new Vector3(0.6f, 0.6f, 0.6f), new Color(0.25f, 0.25f, 0.3f), baseMat, boat);
-            for (int i = 0; i < 6; i++)
-            {
-                float z = -4f + i * 1.6f;
-                Prim(PrimitiveType.Cylinder, "RailL" + i, new Vector3(-1.7f, 1.0f, z), new Vector3(0.08f, 0.5f, 0.08f), new Color(0.8f, 0.8f, 0.8f), baseMat, boat);
-                Prim(PrimitiveType.Cylinder, "RailR" + i, new Vector3(1.7f, 1.0f, z), new Vector3(0.08f, 0.5f, 0.08f), new Color(0.8f, 0.8f, 0.8f), baseMat, boat);
-            }
-            Prim(PrimitiveType.Cube, "SternRail", new Vector3(0, 1.4f, -4.4f), new Vector3(3.4f, 0.08f, 0.08f), new Color(0.8f, 0.8f, 0.8f), baseMat, boat);
-            Prim(PrimitiveType.Cube, "Bench", new Vector3(0, 0.75f, -2.6f), new Vector3(2.4f, 0.2f, 0.7f), new Color(0.5f, 0.35f, 0.22f), baseMat, boat);
-            var lamp = new GameObject("Lantern").AddComponent<Light>();
-            lamp.transform.SetParent(boat, false);
-            lamp.transform.localPosition = new Vector3(0, 2.3f, 3.2f);
-            lamp.type = LightType.Point; lamp.range = 14f; lamp.intensity = 2f; lamp.color = new Color(1f, 0.82f, 0.5f);
-
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.transform.SetParent(t, false);
-            sun.type = LightType.Directional; sun.intensity = 1.15f; sun.color = new Color(1f, 0.82f, 0.62f);
-            sun.transform.rotation = Quaternion.Euler(28f, 40f, 0f);
-
-            var camGo = new GameObject("BoatCamera");
-            camGo.transform.SetParent(t, false);
-            studioCam = camGo.AddComponent<Camera>();
-            studioCam.clearFlags = CameraClearFlags.SolidColor;
-            studioCam.backgroundColor = new Color(0.95f, 0.72f, 0.55f);
-            studioCam.fieldOfView = 60f;
-            studioCam.depth = 100f;
-            studioCam.nearClipPlane = 0.1f;
-            studioCam.farClipPlane = 1500f;
-        }
-
-        static float Ease(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
 
         void AnimateBoat()
         {
-            if (boatT == null || studioCam == null) return;
+            var scene = BoatScene.Instance;
+            if (scene == null) return;
             float t = Time.time - phaseStart;
-            bool leaving = t < LegSeconds + FadeSeconds;
-            float leg = leaving ? Mathf.Clamp01(t / LegSeconds) : Mathf.Clamp01((t - (LegSeconds + FadeSeconds * 2f + CardSeconds)) / LegSeconds);
-            float bob = Mathf.Sin(Time.time * 1.3f) * 0.12f;
-            float roll = Mathf.Sin(Time.time * 0.9f) * 1.6f, pitch = Mathf.Sin(Time.time * 1.1f) * 0.8f;
-            float z = leaving ? Mathf.Lerp(DockZ, FarZ, Ease(leg)) : Mathf.Lerp(FarZ + 20f, DockZ, 1f - Mathf.Pow(1f - leg, 2f));
-            boatT.localPosition = new Vector3(3.5f, bob, z);
-            boatT.localRotation = Quaternion.Euler(pitch, leaving ? 0f : 180f, roll);
-            // Leaving: stand at the stern and watch the resort shrink. Returning: stand at the bow and watch it grow.
-            Vector3 camLocal = leaving ? new Vector3(0f, 2.3f, -3.4f) : new Vector3(0f, 2.4f, 3.0f);
-            studioCam.transform.position = boatT.TransformPoint(camLocal);
-            Vector3 look = BoatPos + new Vector3(0f, 7.5f, -100f);
-            studioCam.transform.rotation = Quaternion.LookRotation(look - studioCam.transform.position, Vector3.up);
+            if (t < LegSeconds + FadeSeconds) scene.PoseLeave(t / LegSeconds);
+            else scene.PoseReturn((t - (LegSeconds + FadeSeconds * 2f + CardSeconds)) / LegSeconds);
         }
 
         static readonly string[] BoatLines =
@@ -393,9 +307,9 @@ namespace RockBottom.Core
 
         void Cleanup()
         {
-            if (fogSaved) { RenderSettings.fog = fogWas; fogSaved = false; }
+            if (BoatScene.Instance != null) BoatScene.Instance.Hide();
             if (studio != null) Destroy(studio);
-            studio = null; studioCam = null; machine = null; machineLight = null; boatT = null;
+            studio = null; studioCam = null; machine = null; machineLight = null;
         }
 
         // ---------------- GUI ----------------

@@ -134,6 +134,7 @@ namespace RockBottom.Player
             if (!IsOwner) return;
             PromptText = "";
             if (RockBottom.UI.DevPanel.Open) return;
+            if (RockBottom.UI.PauseMenu.Open || SessionFlow.PlayerBlocked) return;
             var ledger = GetComponent<PlayerLedger>();
             if (ledger != null && ledger.Asleep.Value)
             {

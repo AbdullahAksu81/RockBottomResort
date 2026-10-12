@@ -17,6 +17,7 @@ namespace RockBottom.UI
         void Update()
         {
             if (DevPanel.Open) return; // typing in the developer panel must not trigger game keys
+            if (SessionFlow.PlayerBlocked || PauseMenu.Open) return;
             var nm = NetworkManager.Singleton;
             var clock = DayClock.Instance;
             // [N] hold / release the elevator (any player aboard; majority holds it until the timer ends).
@@ -44,7 +45,7 @@ namespace RockBottom.UI
 
         void OnGUI()
         {
-            if (CaveWrapUp.Active) return;
+            if (CaveWrapUp.Active || SessionFlow.PlayerBlocked) return;
             var nm = NetworkManager.Singleton;
             if (nm == null || nm.LocalClient == null || nm.LocalClient.PlayerObject == null) return;
             var player = nm.LocalClient.PlayerObject;
