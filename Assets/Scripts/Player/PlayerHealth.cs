@@ -49,9 +49,11 @@ namespace RockBottom.Player
             RockBottom.World.PartItem.ServerReleaseAllFor(OwnerClientId);
             if (inv == null || RockBottom.World.SampleSpawner.Instance == null) return;
             int moss = inv.Moss.Value, crystal = inv.Crystal.Value;
-            if (moss + crystal <= 0) return;
+            var hb = GetComponent<PlayerHotbar>();
+            ulong gear = hb != null ? hb.ServerTakeAllGearPacked() : 0UL; // everything but the pickaxe goes in the bag
+            if (moss + crystal <= 0 && gear == 0) return;
             inv.ServerConfiscate();
-            RockBottom.World.SampleSpawner.Instance.ServerDropBag(transform.position, OwnerClientId, moss, crystal);
+            RockBottom.World.SampleSpawner.Instance.ServerDropBag(transform.position, OwnerClientId, moss, crystal, gear);
         }
 
         public void ServerHeal(int amount)

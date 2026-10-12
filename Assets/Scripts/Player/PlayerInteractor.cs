@@ -175,6 +175,13 @@ namespace RockBottom.Player
                         CabinController.Instance.UseRpc((int)cabinPart.part, cabinPart.inHotel);
                     return;
                 }
+                var shop = hit.collider.GetComponentInParent<ShopInteractable>();
+                if (shop != null)
+                {
+                    PromptText = shop.PromptFor(GetComponent<PlayerLedger>(), GetComponent<PlayerHotbar>());
+                    if (PromptText.StartsWith("[E]") && interact.WasPressedThisFrame()) ShopRpc(shop.credit, (byte)shop.kind);
+                    return;
+                }
                 var cluster = hit.collider.GetComponentInParent<CrystalCluster>();
                 if (cluster != null && cluster.IsSpawned)
                 {
@@ -206,7 +213,8 @@ namespace RockBottom.Player
                 var bag = hit.collider.GetComponentInParent<LostBag>();
                 if (bag != null && bag.IsSpawned)
                 {
-                    PromptText = $"[E] Take lost bag of Player {bag.OriginalOwner.Value} ({bag.Moss.Value} moss, {bag.Crystal.Value} crystal)";
+                    string gearNote = bag.GearTotal > 0 ? $", {bag.GearTotal} gear" : "";
+                    PromptText = $"[E] Take lost bag of Player {bag.OriginalOwner.Value} ({bag.Moss.Value} moss, {bag.Crystal.Value} crystal{gearNote})";
                     if (interact.WasPressedThisFrame()) BagRpc(new NetworkObjectReference(bag.NetworkObject));
                     return;
                 }
@@ -286,9 +294,37 @@ namespace RockBottom.Player
             if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
             var bag = no.GetComponent<LostBag>();
             if (bag == null || Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
-            int m = bag.Moss.Value, c = bag.Crystal.Value;
-            bag.ServerTakeAll(inventory);
-            NoticeRpc($"You took the lost bag: {m} moss, {c} crystal");
+            int m = bag.Moss.Value, c = bag.Crystal.Value, g = bag.GearTotal;
+            bag.ServerTakeAll(inventory, GetComponent<PlayerHotbar>());
+            int leftover = bag.IsSpawned ? bag.GearTotal : 0;
+            NoticeRpc($"You took the lost bag: {m} moss, {c} crystal" + (g > 0 ? $", {g - leftover} gear" : "") + (leftover > 0 ? $" ({leftover} gear left behind: hotbar full)" : ""));
+        }
+
+        /// <summary>Hotel shop: buy a minibar item onto the hotbar, or claim the reception credit. Everything is checked on the host.</summary>
+        [Rpc(SendTo.Server)]
+        void ShopRpc(bool credit, byte kindByte)
+        {
+            if (health != null && health.IsDown) return;
+            var clock = DayClock.Instance;
+            if (clock == null || clock.Running) return;   // the hotel is only open in the morning and the evening
+            var led = GetComponent<PlayerLedger>();
+            if (led == null || led.Asleep.Value) return;
+            if (Vector3.Distance(transform.position, Hotel.Origin) > 25f) return;
+            if (credit)
+            {
+                if (led.CreditClaimed.Value) return;
+                led.CreditClaimed.Value = true;
+                led.Money.Value += ShopInteractable.StartCredit;
+                NoticeRpc($"Reception: ${ShopInteractable.StartCredit} resort credit. Enjoy your stay.");
+                return;
+            }
+            var kind = (GearKind)kindByte;
+            int price = Gear.Price(kind);
+            var hb = GetComponent<PlayerHotbar>();
+            if (price <= 0 || hb == null || led.Money.Value < price || !hb.CanFit(kind)) return;
+            led.Money.Value -= price;
+            hb.ServerAdd(kind, 1);
+            NoticeRpc($"Bought {Gear.Name(kind)} (-${price})");
         }
 
         [Rpc(SendTo.Server)]

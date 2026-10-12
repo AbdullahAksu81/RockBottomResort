@@ -40,6 +40,13 @@ namespace RockBottom.Player
             Energy.Value = Max; Lamp.Value = Max;
         }
 
+        /// <summary>Spare Lamp Battery: the lamp is full again.</summary>
+        public void ServerRechargeLamp()
+        {
+            if (!IsServer) return;
+            lampAcc = Max; Lamp.Value = Max;
+        }
+
         public void ServerSpend(float amount)
         {
             if (!IsServer) return;

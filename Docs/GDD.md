@@ -110,7 +110,7 @@
 
 - Kafa lambasının pili sınırlıdır; pil azaldıkça ışık zayıflar \[Uygulandı: 0-100, saniyede 0,1\].
 - Lamba ışığı canavarlara karşı bir araçtır (örümcek ışıktan kaçar) ve değiştiricilerle etkileşir (Candlelight Experience, 3.19).
-- **Hotbar \[Karar, Uygulandı: Prototip 0\]:** 4 slot. Slot 1 kalıcı olarak kazma; diğer slotlarda yığılabilir ekipman durur (Glow Stick x5'e kadar, günlük 2'ye tamamlanır). 1-4 tuşları ya da fare tekerleği seçer, **Q** önceki slota döner, **sol tık elindeki eşyayı kullanır** (kazma yalnızca slot 1 seçiliyken savrulur). Taş atma sağ tıkta bedava kalır. Numuneler (yosun, kristal) ve mekanik parçalar hotbar'a girmez. Daha fazla slot ileride ücretli satın alınır \[Öneri\]. Ölünce hotbar eşyalarının kayıp çantaya düşmesi \[Açık\] (şimdilik korunur).
+- **Hotbar \[Karar, Uygulandı: Prototip 0\]:** 4 slot. Slot 1 kalıcı olarak kazma; diğer slotlarda yığılabilir ekipman durur (Glow Stick x5'e kadar, günlük 2'ye tamamlanır). 1-4 tuşları ya da fare tekerleği seçer, **Q** önceki slota döner, **sol tık elindeki eşyayı kullanır** (kazma yalnızca slot 1 seçiliyken savrulur). Taş atma sağ tıkta bedava kalır. Numuneler (yosun, kristal) ve mekanik parçalar hotbar'a girmez. Daha fazla slot ileride ücretli satın alınır \[Öneri\]. **Ölünce kazma dışındaki tüm hotbar eşyaları kayıp çantaya düşer** \[Karar, Uygulandı\]; çantayı alan kişinin hotbar'ına sığmayanlar çantada kalır. Minibar ürünleri: Spare Lamp Battery $12 (lambayı doldurur, yığın 2), Glow Stick $6 (yığın 5), Granola Bar $5 (+20 enerji, yığın 3), Resort Lunch Tray $14 (+55 enerji, yığın 2); sol tıkla kullanılır, dolu lamba/enerjide kullanılmaz \[Placeholder fiyatlar\].
 - Ekipmanlara sağlık/dayanıklılık eklenebilir \[Karar\]. Resepsiyonda yedek pil, ip, fişek gibi ekipmanlar satılır \[Öneri\].
 
 ### 3.4 Silahlar
@@ -143,7 +143,7 @@
 - **Sabah:** herkes kabine girip kolu çekerek katı seçer (açık katlar arasında döner; herkes kullanabilir), listeler seçilen kata göre görünür. Herkes kabinin içindeyken düğmeye basan olursa **kapı kapanır, kabin yaklaşık 3,5 sn "iner"** (hafif sarsıntı, uğultu); ışınlanma kapalı kapının ardında olur, **ekran kararmaz.** Mağarada kapı açılır ve saat başlar. (Host [Enter] ile zorlayabilir: AFK oyuncu için yedek.)
 - **Akşam:** 18:00 penceresindeki kalkış kuralları aynen geçerlidir; kabinde olanlar kapı kapanınca otele taşınır. Yere düşenler ve geride kalanlar lobide uyanır. Gün sonu sayımı otelde açılır; oyuncular odadaki **yatağa** gidip [E] ile yatar, **herkes yatınca** ertesi sabah olur (host [Enter] yedek).
 - Kabinden çıkan canavarlar ışınlanmaz; yalnızca oyuncular taşınır. Gün ortasında katılan oyuncu mağara kabininde doğar.
-- Otelde şimdilik: lobi (pano: gün, tur, çubuk, fiyatlar, Buck satırı), Resepsiyon/Minibar/Spa için yer tutucu tezgâhlar ("coming soon") ve konuk odası.
+- Otelde şimdilik: lobi (pano: gün, tur, çubuk, fiyatlar, Buck satırı), **Resepsiyon** (her konuğa bir kerelik $20 "complimentary resort credit", [E]), **Minibar** (ürüne bakıp [E] ile satın al, hotbar'a girer; yalnızca sabah/akşam, yer yoksa/para yoksa alınmaz; fiyatlar 3.3'te) \[Uygulandı: Otel Dilim 2\], Spa için yer tutucu tezgâh ("coming soon") ve konuk odası.
 
 - Bir oyun günü 08:00-18:00'dir ve **15-20 gerçek dakika** sürer (prototip: 16 dk); saat gerçek zamanlıdır \[Karar\].
 - **Alarm 16:00'da başlar ve her 30 dakikada bir çalar** (16:00, 16:30, 17:00, 17:30); her alarmda Buck kısa bir anons yapar ve canavar baskısı artar \[Karar, Uygulandı\].
@@ -964,6 +964,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Mantar halüsinasyonu (yalnızca yiyen oyuncunun ekranında, 30-60 sn: renk kayması ve titreyen ekran kenarı, nefes alan görüş açısı, gerçeğiyle aynı görünen sahte örümcekler (yana doğru doğup oyuncuya saldırır gibi koşar, hasar vermez; kazmayla vurunca ya da yaklaşınca dağılır) ve gerçeğiyle aynı görünen, "[E] Pick up" yazan ama kaybolan hayalet yosun/kristal; ekran rengi ve kenar titremesi güçlü; şans beyaz %10, kırmızı %35, mavi %20; F5 ile test) | Bitti (editörde tek oyuncuyla test edildi; ses ve yönetmen etkileşimi yok) |
 | Yönetmen Kademe 2-3 (dört durumlu döngü, gizli stres, yanlış alarm, pusu, merhamet) | Bitti (editörde tek oyuncuyla açılış doğrulandı; çok oyunculu ayar testi bekliyor) |
 | Hotbar (4 slot, 1-4/tekerlek/Q, sol tık kullanır; kazma slot 1; Glow Stick yığını) | Bitti (editörde doğrulandı) |
+| Otel Dilim 2: resepsiyon kredisi + minibar (4 ürün, hotbar'a) + ölünce hotbar eşyaları kayıp çantaya | Bitti (editörde doğrulandı) |
 | Otel Dilim 1: otel lobisi, iki asansör kabini (kol, düğme, kat paneli, kapı), sabah/iniş/gün/akşam akışı, yatakla gün bitirme | Bitti (editörde tek oyuncuyla tam döngü doğrulandı; çok oyunculu test bekliyor) |
 
 **Kapsam dışı (dikey dilim ve sonrası):** Takas paneli, istek çarkı, kiosk, takviyeler, değiştirici kataloğu, Subject Report, reveal, hapis (Quiet Wing), mekanik parçalar ve taşıma, gardiyan, Günün Çalışanı, karakterler, tekne/lobi sahneleri, ada molası ve ara sahneler, ana ekran ve mağara seçimi, Steam lobi/davet ve yakınlık sesi, sanat ve ses cilası, Hall of Fame.

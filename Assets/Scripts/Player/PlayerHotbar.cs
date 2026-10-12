@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace RockBottom.Player
 {
     /// <summary>Things that live on the hotbar. Samples (moss, crystal) and mechanical parts are NOT gear: they stay counters.</summary>
-    public enum GearKind : byte { None = 0, Pickaxe = 1, GlowStick = 2 }
+    public enum GearKind : byte { None = 0, Pickaxe = 1, GlowStick = 2, LampBattery = 3, GranolaBar = 4, LunchTray = 5 }
 
     public struct GearSlot : INetworkSerializable, IEquatable<GearSlot>
     {
@@ -28,10 +28,47 @@ namespace RockBottom.Player
             {
                 case GearKind.Pickaxe: return "Pickaxe";
                 case GearKind.GlowStick: return "Glow Stick";
+                case GearKind.LampBattery: return "Spare Lamp Battery";
+                case GearKind.GranolaBar: return "Granola Bar";
+                case GearKind.LunchTray: return "Resort Lunch Tray";
                 default: return "";
             }
         }
-        public static int MaxStack(GearKind k) => k == GearKind.GlowStick ? 5 : 1;
+        public static string ShortName(GearKind k) => k == GearKind.LampBattery ? "Battery" : k == GearKind.LunchTray ? "Lunch Tray" : Name(k);
+        public static int MaxStack(GearKind k)
+        {
+            switch (k)
+            {
+                case GearKind.GlowStick: return 5;
+                case GearKind.LampBattery: return 2;
+                case GearKind.GranolaBar: return 3;
+                case GearKind.LunchTray: return 2;
+                default: return 1;
+            }
+        }
+        /// <summary>Minibar prices (GDD 3.20). 0 = not sold.</summary>
+        public static int Price(GearKind k)
+        {
+            switch (k)
+            {
+                case GearKind.LampBattery: return 12;
+                case GearKind.GlowStick: return 6;
+                case GearKind.GranolaBar: return 5;
+                case GearKind.LunchTray: return 14;
+                default: return 0;
+            }
+        }
+        public static string Blurb(GearKind k)
+        {
+            switch (k)
+            {
+                case GearKind.LampBattery: return "refills your lamp";
+                case GearKind.GlowStick: return "repels spiders";
+                case GearKind.GranolaBar: return "+20 energy";
+                case GearKind.LunchTray: return "+55 energy";
+                default: return "";
+            }
+        }
     }
 
     /// <summary>
@@ -51,6 +88,7 @@ namespace RockBottom.Player
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         int previous;
+        float lastUse = -99f, lastServerUse = -99f;
         float lastWheel = -99f;
         Transform glowHeld;
         PlayerHealth health;
@@ -128,6 +166,31 @@ namespace RockBottom.Player
             return amount;
         }
 
+        /// <summary>True if one more of this kind fits (a matching stack with room, or an empty slot other than slot 1).</summary>
+        public bool CanFit(GearKind kind)
+        {
+            if (kind == GearKind.None || Items.Count < Slots) return false;
+            int max = Gear.MaxStack(kind);
+            for (int i = 1; i < Items.Count; i++)
+                if (Items[i].kind == (byte)GearKind.None || (Items[i].kind == (byte)kind && Items[i].count < max)) return true;
+            return false;
+        }
+
+        /// <summary>Host, on death: empties every slot except the pickaxe and returns the gear packed for the lost bag (one byte per kind).</summary>
+        public ulong ServerTakeAllGearPacked()
+        {
+            ulong packed = 0;
+            if (!IsServer) return 0;
+            for (int i = 1; i < Items.Count; i++)
+            {
+                var s = Items[i];
+                if (s.kind == 0 || s.kind > 7 || s.count == 0) continue;
+                packed += (ulong)s.count << (8 * s.kind);
+                Items[i] = new GearSlot();
+            }
+            return packed;
+        }
+
         /// <summary>Uses up one (or more) of a gear kind; empty stacks free their slot.</summary>
         public bool ServerConsume(GearKind kind, int amount = 1)
         {
@@ -163,6 +226,12 @@ namespace RockBottom.Player
                 else if (kb.digit4Key.wasPressedThisFrame) Select(3);
                 else if (kb.qKey.wasPressedThisFrame) Select(previous);
             }
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Time.time - lastUse > 0.6f
+                && !RockBottom.World.PartItem.BlocksToolsFor(OwnerClientId))
+            {
+                var k = SelectedKind;
+                if (k == GearKind.LampBattery || k == GearKind.GranolaBar || k == GearKind.LunchTray) { lastUse = Time.time; UseRpc((byte)k); }
+            }
             if (mouse != null)
             {
                 float wheel = mouse.scroll.ReadValue().y;
@@ -172,6 +241,35 @@ namespace RockBottom.Player
                     Select((Selected.Value + (wheel > 0f ? -1 : 1) + Slots) % Slots);
                 }
             }
+        }
+
+        /// <summary>Left click with a consumable in hand. Host validates, applies, and uses one up.</summary>
+        [Rpc(SendTo.Server)]
+        void UseRpc(byte kindByte)
+        {
+            var kind = (GearKind)kindByte;
+            if (health != null && health.IsDown) return;
+            if (Time.time - lastServerUse < 0.5f || CountOf(kind) <= 0) return;
+            var en = GetComponent<PlayerEnergy>();
+            var ia = GetComponent<PlayerInteractor>();
+            if (en == null) return;
+            string note;
+            switch (kind)
+            {
+                case GearKind.LampBattery:
+                    if (en.Lamp.Value >= PlayerEnergy.Max) { if (ia != null) ia.NoticeRpc("Your lamp is already full"); return; }
+                    en.ServerRechargeLamp(); note = "Lamp battery replaced"; break;
+                case GearKind.GranolaBar:
+                    if (en.Energy.Value >= PlayerEnergy.Max) { if (ia != null) ia.NoticeRpc("You are not hungry"); return; }
+                    en.ServerRestore(20f); note = "Granola bar: +20 energy"; break;
+                case GearKind.LunchTray:
+                    if (en.Energy.Value >= PlayerEnergy.Max) { if (ia != null) ia.NoticeRpc("You are not hungry"); return; }
+                    en.ServerRestore(55f); note = "Resort lunch tray: +55 energy"; break;
+                default: return;
+            }
+            lastServerUse = Time.time;
+            ServerConsume(kind);
+            if (ia != null) ia.NoticeRpc(note);
         }
 
         void Select(int slot)

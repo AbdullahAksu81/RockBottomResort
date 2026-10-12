@@ -31,14 +31,14 @@ namespace RockBottom.World
         public void Track(NetworkObject no) { if (IsServer) spawned.Add(no); }
 
         /// <summary>Host: drop a downed player's samples in a lost bag at their feet (GDD 3.8).</summary>
-        public void ServerDropBag(Vector3 pos, ulong ownerId, int moss, int crystal)
+        public void ServerDropBag(Vector3 pos, ulong ownerId, int moss, int crystal, ulong gear = 0)
         {
-            if (!IsServer || bagPrefab == null || moss + crystal <= 0) return;
+            if (!IsServer || bagPrefab == null || (moss + crystal <= 0 && gear == 0)) return;
             var go = Instantiate(bagPrefab, new Vector3(pos.x, 0.25f, pos.z), Quaternion.identity);
             var no = go.GetComponent<NetworkObject>();
             no.Spawn(true);
             var bag = go.GetComponent<LostBag>();
-            bag.Moss.Value = moss; bag.Crystal.Value = crystal; bag.OriginalOwner.Value = ownerId;
+            bag.Moss.Value = moss; bag.Crystal.Value = crystal; bag.Gear.Value = gear; bag.OriginalOwner.Value = ownerId;
             spawned.Add(no);
         }
 

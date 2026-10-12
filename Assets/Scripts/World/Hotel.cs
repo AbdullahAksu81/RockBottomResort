@@ -1,4 +1,5 @@
 using RockBottom.Core;
+using RockBottom.Player;
 using UnityEngine;
 
 namespace RockBottom.World
@@ -117,11 +118,26 @@ namespace RockBottom.World
 
             // shop desks along the south wall: placeholders for what comes next
             string[] names = { "RECEPTION", "MINIBAR", "SPA" };
+            string[] subs = { "Complimentary resort credit\n(once per guest)", "Look at an item, press [E]\nIt goes on your hotbar", "(coming soon)" };
             float[] xs = { -5f, 0f, 5f };
             for (int i = 0; i < 3; i++)
             {
-                Box(names[i] + "Desk", new Vector3(xs[i], 0.55f, -7.0f), new Vector3(3.4f, 1.1f, 1.0f), deskMat);
-                Label(names[i] + "Sign", new Vector3(xs[i], 2.6f, -7.95f), 180f, names[i] + "\n(coming soon)", 0.06f, new Color(1f, 0.9f, 0.5f));
+                var desk = Box(names[i] + "Desk", new Vector3(xs[i], 0.55f, -7.0f), new Vector3(3.4f, 1.1f, 1.0f), deskMat);
+                Label(names[i] + "Sign", new Vector3(xs[i], 2.6f, -7.95f), 180f, names[i] + "\n" + subs[i], 0.05f, new Color(1f, 0.9f, 0.5f));
+                if (i == 0) desk.AddComponent<ShopInteractable>().credit = true;
+            }
+
+            // minibar items on the desk: look at one and press [E] to buy it onto the hotbar
+            GearKind[] stock = { GearKind.LampBattery, GearKind.GlowStick, GearKind.GranolaBar, GearKind.LunchTray };
+            Color[] tint = { new Color(0.3f, 0.6f, 1f), new Color(0.4f, 1f, 0.5f), new Color(0.9f, 0.7f, 0.3f), new Color(1f, 0.5f, 0.45f) };
+            string[] shortLabel = { "Spare Lamp\nBattery", "Glow\nStick", "Granola\nBar", "Lunch\nTray" };
+            for (int i = 0; i < stock.Length; i++)
+            {
+                float x = -1.275f + i * 0.85f;
+                var item = Box("Minibar_" + stock[i], new Vector3(x, 1.35f, -7.0f), new Vector3(0.4f, 0.5f, 0.4f), accentMat);
+                if (accentMat != null) item.GetComponent<Renderer>().material = new Material(accentMat) { color = tint[i] };
+                item.AddComponent<ShopInteractable>().kind = stock[i];
+                Label("MinibarLabel_" + stock[i], new Vector3(x, 1.95f, -7.0f), 180f, shortLabel[i] + "\n$" + Gear.Price(stock[i]), 0.024f, Color.white);
             }
 
             Label("ElevatorSign", new Vector3(0f, 3.45f, 2.6f), 0f, "CAVE TOUR EXPERIENCE", 0.07f, new Color(1f, 0.85f, 0.4f));

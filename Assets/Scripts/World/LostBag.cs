@@ -12,16 +12,32 @@ namespace RockBottom.World
     {
         public NetworkVariable<int> Moss = new NetworkVariable<int>();
         public NetworkVariable<int> Crystal = new NetworkVariable<int>();
+        public NetworkVariable<ulong> Gear = new NetworkVariable<ulong>(); // one byte per GearKind (index = kind)
         public NetworkVariable<ulong> OriginalOwner = new NetworkVariable<ulong>();
 
-        /// <summary>Host: move everything in the bag to the taker and remove the bag.</summary>
-        public void ServerTakeAll(PlayerInventory taker)
+        public int GearCount(GearKind k) => (int)((Gear.Value >> (8 * (int)k)) & 0xFF);
+        public int GearTotal { get { int n = 0; for (int k = 1; k <= 7; k++) n += GearCount((GearKind)k); return n; } }
+
+        /// <summary>Host: move everything in the bag to the taker and remove the bag. Gear that does not fit on the hotbar stays in the bag.</summary>
+        public void ServerTakeAll(PlayerInventory taker, PlayerHotbar hotbar = null)
         {
             if (!IsServer || !IsSpawned || taker == null) return;
             if (Moss.Value > 0) taker.ServerAdd(ItemType.Moss, Moss.Value);
             if (Crystal.Value > 0) taker.ServerAdd(ItemType.Crystal, Crystal.Value);
             Moss.Value = 0; Crystal.Value = 0;
-            NetworkObject.Despawn(true);
+            ulong left = Gear.Value;
+            if (hotbar != null)
+            {
+                left = 0;
+                for (int k = 1; k <= 7; k++)
+                {
+                    int n = GearCount((GearKind)k);
+                    if (n > 0) n = hotbar.ServerAdd((GearKind)k, n);
+                    left += (ulong)n << (8 * k);
+                }
+            }
+            Gear.Value = left;
+            if (left == 0) NetworkObject.Despawn(true);
         }
     }
 }

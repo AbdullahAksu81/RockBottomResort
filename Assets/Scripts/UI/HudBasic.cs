@@ -191,7 +191,7 @@ namespace RockBottom.UI
                 GUI.color = prev;
                 small.normal.textColor = sel ? Color.black : Color.white;
                 var kind = (GearKind)slot.kind;
-                string label = kind == GearKind.None ? "-" : Gear.Name(kind) + (Gear.MaxStack(kind) > 1 ? $" x{slot.count}" : "");
+                string label = kind == GearKind.None ? "-" : Gear.ShortName(kind) + (Gear.MaxStack(kind) > 1 ? $" x{slot.count}" : "");
                 GUI.Label(r, $"{i + 1}\n{label}", small);
             }
         }
