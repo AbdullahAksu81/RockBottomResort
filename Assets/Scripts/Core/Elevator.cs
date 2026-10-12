@@ -30,17 +30,24 @@ namespace RockBottom.Core
         public static Vector3 PadCenter =>
             CaveGenerator.Instance != null && CaveGenerator.Instance.IsGenerated ? CaveGenerator.Instance.RoomCenterByIndex(0) : Vector3.zero;
 
+        /// <summary>Inside the cave's elevator cabin (it replaced the old yellow pad).</summary>
         public static bool IsOnPad(Vector3 position)
         {
+            if (Cabin.Cave != null) return Cabin.Cave.Contains(position, 0f);
             var d = position - PadCenter; d.y = 0f;
             return d.magnitude <= PadRadius;
+        }
+
+        public void ServerToggleHold(ulong id)
+        {
+            if (!IsServer) return;
+            if (!holders.Remove(id)) holders.Add(id);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         public void ToggleHoldRpc(RpcParams rpcParams = default)
         {
-            ulong id = rpcParams.Receive.SenderClientId;
-            if (!holders.Remove(id)) holders.Add(id);
+            ServerToggleHold(rpcParams.Receive.SenderClientId);
         }
 
         void Update()
@@ -89,6 +96,7 @@ namespace RockBottom.Core
                 led.LostSamples.Value = left ? c.PlayerObject.GetComponent<PlayerInventory>().ServerConfiscate() : 0;
             }
             DayClock.Instance.ServerFinishDay();
+            if (CabinController.Instance != null) CabinController.Instance.ServerBeginAscend(); // doors close, the cabin carries everyone to the hotel
         }
     }
 }

@@ -56,7 +56,7 @@ namespace RockBottom.Player
 
         void Update()
         {
-            if (IsServer && DayClock.Instance != null && !DayClock.Instance.DayOver.Value && (health == null || !health.IsDown))
+            if (IsServer && DayClock.Instance != null && DayClock.Instance.Running && (health == null || !health.IsDown))
             {
                 float dt = Time.deltaTime;
                 energyAcc = Mathf.Max(0f, energyAcc - passiveDrainPerSecond * RunModifiers.EnergyDrain * dt);

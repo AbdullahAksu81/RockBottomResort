@@ -28,6 +28,6 @@ namespace RockBottom.Core
 
         public static int SpiderCount(int level, int players) => 1 + level / 2 + (players >= 3 ? 1 : 0);
 
-        public static Vector3 SpawnPosition(ulong clientId) => new Vector3(clientId * 2f, 0.1f, 0f);
+        public static Vector3 SpawnPosition(ulong clientId) => CabinController.SpawnFor(clientId);
     }
 }

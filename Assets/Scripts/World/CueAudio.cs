@@ -37,6 +37,50 @@ namespace RockBottom.World
             AudioSource.PlayClipAtPoint(alarm, position, 1f);
         }
 
+        static AudioClip rumble, ding;
+
+        /// <summary>Low cabin rumble while the elevator travels (placeholder).</summary>
+        public static void PlayRumble(Vector3 position)
+        {
+            if (rumble == null)
+            {
+                const int rate = 22050;
+                int count = (int)(rate * 3.5f);
+                var data = new float[count];
+                var r = new System.Random(5);
+                float lp = 0f;
+                for (int i = 0; i < count; i++)
+                {
+                    float t = i / (float)rate;
+                    lp = lp * 0.97f + ((float)r.NextDouble() * 2f - 1f) * 0.03f;
+                    float env = Mathf.Clamp01(t / 0.4f) * Mathf.Clamp01((3.5f - t) / 0.5f);
+                    data[i] = (lp * 5f + Mathf.Sin(2f * Mathf.PI * 48f * t) * 0.25f) * env * 0.6f;
+                }
+                rumble = AudioClip.Create("rumble", count, 1, rate, false);
+                rumble.SetData(data, 0);
+            }
+            AudioSource.PlayClipAtPoint(rumble, position, 1f);
+        }
+
+        /// <summary>Elevator "ding" on arrival (placeholder).</summary>
+        public static void PlayDing(Vector3 position)
+        {
+            if (ding == null)
+            {
+                const int rate = 44100;
+                int count = rate;
+                var data = new float[count];
+                for (int i = 0; i < count; i++)
+                {
+                    float t = i / (float)rate;
+                    data[i] = Mathf.Sin(2f * Mathf.PI * 1046f * t) * Mathf.Exp(-t * 5f) * 0.4f;
+                }
+                ding = AudioClip.Create("ding", count, 1, rate, false);
+                ding.SetData(data, 0);
+            }
+            AudioSource.PlayClipAtPoint(ding, position, 1f);
+        }
+
         static AudioClip scratch;
 
         /// <summary>Three dry claw scratches: the readable warning before an ambush (placeholder).</summary>

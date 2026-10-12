@@ -30,6 +30,7 @@ namespace RockBottom.Player
 
         CharacterController controller;
         PlayerHealth health;
+        PlayerLedger ledger;
         InputAction moveAction, lookAction, jumpAction, sprintAction;
         float pitch;
         float verticalVelocity;
@@ -38,6 +39,7 @@ namespace RockBottom.Player
         {
             controller = GetComponent<CharacterController>();
             health = GetComponent<PlayerHealth>();
+            ledger = GetComponent<PlayerLedger>();
         }
 
         public override void OnNetworkSpawn()
@@ -95,6 +97,7 @@ namespace RockBottom.Player
                 SetCursorLocked(true);
 
             if (health != null && health.IsDown) return; // down: no movement or looking
+            if (ledger != null && ledger.Asleep.Value) return; // asleep in bed
 
             if (Cursor.lockState == CursorLockMode.Locked)
             {

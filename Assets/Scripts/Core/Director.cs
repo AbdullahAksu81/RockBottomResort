@@ -117,7 +117,7 @@ namespace RockBottom.Core
 
             if (minutes < lastMinutes - 1f) ResetDay(); // new day
             lastMinutes = minutes;
-            if (clock.DayOver.Value) return;
+            if (!clock.Running) return;
 
             // Alarms (scripted layer). Some are false: same words, same bell, nothing follows.
             float nextAlarm = profile.alarmStartMinutes + alarmsFired * profile.alarmIntervalMinutes;

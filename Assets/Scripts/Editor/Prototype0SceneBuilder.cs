@@ -201,6 +201,22 @@ namespace RockBottom.EditorTools
             return prefab;
         }
 
+        static void BuildCabin(string name, Vector3 position, bool inHotel)
+        {
+            var go = new GameObject(name);
+            go.transform.position = position;
+            var so = new SerializedObject(go.AddComponent<Cabin>());
+            so.FindProperty("inHotel").boolValue = inHotel;
+            so.FindProperty("wallMat").objectReferenceValue = GetMaterial("CabinWall", new Color(0.78f, 0.72f, 0.66f));
+            so.FindProperty("floorMat").objectReferenceValue = GetMaterial("CabinFloor", new Color(0.35f, 0.31f, 0.3f));
+            so.FindProperty("doorMat").objectReferenceValue = GetMaterial("CabinDoor", new Color(0.7f, 0.73f, 0.77f));
+            so.FindProperty("trimMat").objectReferenceValue = GetMaterial("CabinTrim", new Color(0.82f, 0.66f, 0.28f));
+            so.FindProperty("leverMat").objectReferenceValue = GetMaterial("CabinLever", new Color(0.9f, 0.22f, 0.2f));
+            so.FindProperty("buttonMat").objectReferenceValue = GetMaterial("CabinButton", new Color(0.3f, 0.85f, 0.35f));
+            so.FindProperty("panelMat").objectReferenceValue = GetMaterial("CabinPanel", new Color(0.05f, 0.07f, 0.08f));
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         static void BuildScene(GameObject playerPrefab)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -242,12 +258,21 @@ namespace RockBottom.EditorTools
             var director = clockGo.AddComponent<Director>();
             clockGo.AddComponent<Elevator>();
             clockGo.AddComponent<CaveProgress>();
-            var pad = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            pad.name = "ElevatorPad";
-            Object.DestroyImmediate(pad.GetComponent<Collider>());
-            pad.transform.position = new Vector3(0f, 0.02f, 0f);
-            pad.transform.localScale = new Vector3(Elevator.PadRadius * 2f, 0.02f, Elevator.PadRadius * 2f);
-            pad.GetComponent<Renderer>().sharedMaterial = GetMaterial("ElevatorPadMat", new Color(0.9f, 0.75f, 0.2f));
+            clockGo.AddComponent<CabinController>();
+
+            // The hotel and the two elevator cabins are built at runtime from these components (greybox).
+            var hotelGo = new GameObject("Hotel");
+            var hotelSo = new SerializedObject(hotelGo.AddComponent<Hotel>());
+            hotelSo.FindProperty("floorMat").objectReferenceValue = GetMaterial("HotelFloor", new Color(0.86f, 0.8f, 0.7f));
+            hotelSo.FindProperty("wallMat").objectReferenceValue = GetMaterial("HotelWall", new Color(0.96f, 0.9f, 0.78f));
+            hotelSo.FindProperty("ceilingMat").objectReferenceValue = GetMaterial("HotelCeiling", new Color(0.96f, 0.95f, 0.9f));
+            hotelSo.FindProperty("accentMat").objectReferenceValue = GetMaterial("HotelAccent", new Color(0.85f, 0.35f, 0.35f));
+            hotelSo.FindProperty("deskMat").objectReferenceValue = GetMaterial("HotelDesk", new Color(0.5f, 0.34f, 0.24f));
+            hotelSo.FindProperty("bedMat").objectReferenceValue = GetMaterial("HotelBed", new Color(0.55f, 0.35f, 0.3f));
+            hotelSo.FindProperty("boardMat").objectReferenceValue = GetMaterial("HotelBoard", new Color(0.18f, 0.24f, 0.3f));
+            hotelSo.ApplyModifiedPropertiesWithoutUndo();
+            BuildCabin("CabinHotel", Hotel.CabinCenter, true);
+            BuildCabin("CabinCave", Vector3.zero, false);
             EnsureFolder("Assets/Settings");
             var dirProfile = AssetDatabase.LoadAssetAtPath<DirectorProfile>("Assets/Settings/DirectorProfile.asset");
             if (dirProfile == null)

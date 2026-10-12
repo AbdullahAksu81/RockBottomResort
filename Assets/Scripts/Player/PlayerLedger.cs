@@ -16,5 +16,6 @@ namespace RockBottom.Player
         public NetworkVariable<int> LastDebtPaid = new NetworkVariable<int>();
         public NetworkVariable<bool> LeftBehind = new NetworkVariable<bool>();   // missed the elevator (stand-in for the Quiet Wing, GDD 3.21)
         public NetworkVariable<int> LostSamples = new NetworkVariable<int>();
+        public NetworkVariable<bool> Asleep = new NetworkVariable<bool>(); // in bed in the hotel; everyone asleep starts the next morning
     }
 }

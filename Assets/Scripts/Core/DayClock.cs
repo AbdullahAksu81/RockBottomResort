@@ -23,6 +23,9 @@ namespace RockBottom.Core
         public NetworkVariable<int> Day = new NetworkVariable<int>(1);
         /// <summary>18:00 reached: the elevator window is open (see Elevator). DayOver comes when it departs.</summary>
         public NetworkVariable<bool> ElevatorOpen = new NetworkVariable<bool>(false);
+        /// <summary>The clock only runs in the cave: false in the hotel (morning, evening), true after the cabin has arrived below.</summary>
+        public NetworkVariable<bool> Started = new NetworkVariable<bool>(false);
+        public bool Running => Started.Value && !DayOver.Value;
 
         float serverMinutes = StartMinutes;
         float syncTimer;
@@ -36,13 +39,14 @@ namespace RockBottom.Core
                 serverMinutes = StartMinutes;
                 Minutes.Value = StartMinutes;
                 DayOver.Value = false;
+                Started.Value = false;
                 Day.Value = 1;
             }
         }
 
         void Update()
         {
-            if (!IsServer || DayOver.Value || ElevatorOpen.Value) return;
+            if (!IsServer || !Started.Value || DayOver.Value || ElevatorOpen.Value) return;
 
             float inGamePerRealSecond = (EndMinutes - StartMinutes) / (realMinutesPerDay * 60f);
             serverMinutes = Mathf.Min(EndMinutes, serverMinutes + Time.deltaTime * inGamePerRealSecond * speedMultiplier);
@@ -59,7 +63,7 @@ namespace RockBottom.Core
         /// <summary>Host only: jump the clock to the end of the day (debug / tests).</summary>
         public void ServerForceDayEnd()
         {
-            if (!IsServer) return;
+            if (!IsServer || !Running) return;
             serverMinutes = EndMinutes;
             Minutes.Value = EndMinutes;
             ElevatorOpen.Value = true;
@@ -80,6 +84,14 @@ namespace RockBottom.Core
             Day.Value += 1;
             DayOver.Value = false;
             ElevatorOpen.Value = false;
+            Started.Value = false; // morning in the hotel: the clock waits at 08:00
+        }
+
+        /// <summary>Host: the cabin arrived in the cave; the day's clock starts.</summary>
+        public void ServerBeginDay()
+        {
+            if (!IsServer) return;
+            Started.Value = true;
         }
 
         public static string Format(float minutes)

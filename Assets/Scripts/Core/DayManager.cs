@@ -15,7 +15,6 @@ namespace RockBottom.Core
         public static DayManager Instance { get; private set; }
 
         SampleSpawner spawner;
-        bool dayStarted;
 
         static int Level => CaveProgress.Instance != null ? CaveProgress.Instance.Level : 0;
         static int Salt => CaveProgress.Instance != null ? CaveProgress.Instance.CurrentFloorSeed() : 0;
@@ -49,25 +48,76 @@ namespace RockBottom.Core
         public void OnPlayerSpawned(PlayerInventory inv)
         {
             if (!IsServer) return;
-            int day = DayClock.Instance.Day.Value;
+            var clock = DayClock.Instance;
+            var prog = CaveProgress.Instance;
+            bool running = clock != null && clock.Running;
+            if (!running)
+            {
+                // Hotel (morning / evening): the list previews the floor the lever points at.
+                AssignLists(clock != null && clock.DayOver.Value ? inv : null);
+                return;
+            }
+
+            // Joined while the team is already in the cave: a list for today's level, and supply to match.
+            int day = clock.Day.Value;
             int moss = GameRules.OrderMoss(Level, day), crystal = GameRules.OrderCrystal(Level);
             inv.ServerNewDay(moss, crystal);
-            var prog = CaveProgress.Instance;
             int joined = Mathf.Max(1, NetworkManager.Singleton.ConnectedClientsList.Count);
             int newGoal = GameRules.TeamPartGoal(Level, joined);
             int oldGoal = prog != null ? prog.PartsGoal.Value : 0;
             if (prog != null) prog.ServerSetPartsGoal(newGoal);
+            spawner.AddSupply(moss, crystal, Mathf.Max(0, newGoal - oldGoal)); // a joiner raises the team goal
+        }
 
-            if (!dayStarted)
+        int PlayerCountNow()
+        {
+            int n = 0;
+            foreach (var client in NetworkManager.Singleton.ConnectedClientsList) if (client.PlayerObject != null) n++;
+            return Mathf.Max(1, n);
+        }
+
+        /// <summary>Hotel: give everyone the list of the selected floor (level preview) and set the team parts goal to match.</summary>
+        void AssignLists(PlayerInventory onlyFor = null)
+        {
+            var prog = CaveProgress.Instance;
+            var clock = DayClock.Instance;
+            if (prog == null || clock == null) return;
+            int level = prog.LevelFor(prog.SelectedFloor.Value);
+            int moss = GameRules.OrderMoss(level, clock.Day.Value), crystal = GameRules.OrderCrystal(level);
+            if (onlyFor != null) { onlyFor.ServerNewDay(moss, crystal); return; } // evening joiner: do not disturb the count screen
+            foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
             {
-                dayStarted = true;
-                spawner.SpawnDay(day, moss, crystal, Salt, newGoal);
-                spawner.SpawnSpiders(GameRules.SpiderCount(Level, 1));
+                if (client.PlayerObject == null) continue;
+                var inv = client.PlayerObject.GetComponent<PlayerInventory>();
+                if (inv != null) inv.ServerNewDay(moss, crystal);
             }
-            else
-            {
-                spawner.AddSupply(moss, crystal, Mathf.Max(0, newGoal - oldGoal)); // a joiner raises the team goal
-            }
+            prog.ServerResetParts(GameRules.TeamPartGoal(level, PlayerCountNow()));
+        }
+
+        /// <summary>Lever pulled in the hotel cabin: the lists change with the floor.</summary>
+        public void ServerRefreshLists() { if (IsServer) AssignLists(); }
+
+        /// <summary>Cabin starts travelling down: commit the floor, build its cave, place the day's supplies.</summary>
+        public void ServerPrepareDay()
+        {
+            if (!IsServer) return;
+            var progress = CaveProgress.Instance;
+            if (progress != null) progress.ServerCommitFloor();
+            spawner.ClearAll();
+            if (progress != null && CaveGenerator.Instance != null) CaveGenerator.Instance.ServerSetSeed(progress.CurrentFloorSeed());
+            AssignLists();
+            int day = DayClock.Instance.Day.Value;
+            int moss = GameRules.OrderMoss(Level, day), crystal = GameRules.OrderCrystal(Level);
+            int players = PlayerCountNow();
+            int partGoal = progress != null ? progress.PartsGoal.Value : GameRules.TeamPartGoal(Level, players);
+            spawner.SpawnDay(day, moss * players, crystal * players, Salt, partGoal);
+        }
+
+        /// <summary>Cabin arrived and opened below: the monsters come out with the clock.</summary>
+        public void ServerBeginDay()
+        {
+            if (!IsServer) return;
+            spawner.SpawnSpiders(GameRules.SpiderCount(Level, PlayerCountNow()));
         }
 
         void OnDayOverChanged(bool previous, bool current)
@@ -125,41 +175,32 @@ namespace RockBottom.Core
             led.LastDebtPaid.Value = paid;
         }
 
-        /// <summary>Host only. Later replaced by the elevator vote (GDD 3.6).</summary>
+        /// <summary>
+        /// Host: the evening is over (everyone went to bed, or the host forced it): a new morning in the hotel.
+        /// Health, energy and tools reset; players stay where they slept. The cave is only built when the cabin goes down.
+        /// </summary>
         public void RequestNextDay()
         {
             if (!IsServer || !DayClock.Instance.DayOver.Value) return;
+            if (CabinController.Instance != null && CabinController.Instance.Busy.Value) return;
 
             var progress = CaveProgress.Instance;
-            if (progress != null)
-            {
-                if (progress.CaveComplete.Value) progress.ServerStartNextCave(); // Prototype 0: straight into the next cave
-                progress.ServerCommitFloor();
-            }
+            if (progress != null && progress.CaveComplete.Value) progress.ServerStartNextCave(); // Prototype 0: straight into the next cave
             spawner.ClearAll();
-            // A new floor / cave = a new layout; the same floor revisited keeps its layout (same seed).
-            if (progress != null && CaveGenerator.Instance != null) CaveGenerator.Instance.ServerSetSeed(progress.CurrentFloorSeed());
             DayClock.Instance.ServerStartNewDay();
-            int day = DayClock.Instance.Day.Value;
-            int moss = GameRules.OrderMoss(Level, day), crystal = GameRules.OrderCrystal(Level);
 
-            int players = 0;
             foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
             {
                 if (client.PlayerObject == null) continue;
-                players++;
-                client.PlayerObject.GetComponent<PlayerInventory>().ServerNewDay(moss, crystal);
                 client.PlayerObject.GetComponent<PlayerHealth>().ServerReset();
                 var thrower = client.PlayerObject.GetComponent<PlayerThrower>();
                 if (thrower != null) thrower.ServerReset();
                 var energy = client.PlayerObject.GetComponent<PlayerEnergy>();
                 if (energy != null) energy.ServerReset();
-                client.PlayerObject.GetComponent<FirstPersonPlayer>().TeleportToSpawnRpc(GameRules.SpawnPosition(client.ClientId));
+                var ledger = client.PlayerObject.GetComponent<PlayerLedger>();
+                if (ledger != null) ledger.Asleep.Value = false;
             }
-            int partGoal = GameRules.TeamPartGoal(Level, players);
-            if (progress != null) progress.ServerResetParts(partGoal);
-            spawner.SpawnDay(day, moss * Mathf.Max(1, players), crystal * Mathf.Max(1, players), Salt, partGoal);
-            spawner.SpawnSpiders(GameRules.SpiderCount(Level, players));
+            AssignLists();
         }
     }
 }

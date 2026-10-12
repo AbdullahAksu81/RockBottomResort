@@ -1,0 +1,183 @@
+using RockBottom.Core;
+using UnityEngine;
+
+namespace RockBottom.World
+{
+    /// <summary>
+    /// One elevator cabin (greybox, built at runtime so every peer gets the same geometry). Two exist: one in the hotel lobby,
+    /// one in the cave's first room. Same interior, same orientation, so a player's place inside is kept when the
+    /// cabin "travels" (the teleport happens while the doors are shut). Single exit, 3 m wide, on the -Z side.
+    /// Inside the back wall: a floor lever, a button and a panel showing the floor.
+    /// </summary>
+    public class Cabin : MonoBehaviour
+    {
+        public static Cabin Hotel { get; private set; }
+        public static Cabin Cave { get; private set; }
+
+        public const float HalfWidth = 2f, HalfDepth = 2.5f, Height = 3.2f, DoorHalf = 1.5f, DoorHeight = 2.6f;
+
+        [SerializeField] bool inHotel = true;
+        [SerializeField] Material wallMat, floorMat, doorMat, trimMat, leverMat, buttonMat, panelMat;
+
+        Transform doorL, doorR, leverHandle, buttonCap;
+        Collider doorLCol, doorRCol;
+        TextMesh panelText;
+        Renderer buttonRenderer;
+        float closed; // 0 open .. 1 closed
+        public bool InHotel => inHotel;
+        public Vector3 Center => transform.position;
+
+        void Awake()
+        {
+            if (inHotel) Hotel = this; else Cave = this;
+            Build();
+        }
+
+        void OnDestroy() { if (Hotel == this) Hotel = null; if (Cave == this) Cave = null; }
+
+        /// <summary>Inside the cabin's footprint. <paramref name="margin"/> pulls the edge in (use ~0.5 to mean "well inside, clear of the doors").</summary>
+        public bool Contains(Vector3 world, float margin = 0f)
+        {
+            Vector3 l = transform.InverseTransformPoint(world);
+            return Mathf.Abs(l.x) <= HalfWidth - margin && Mathf.Abs(l.z) <= HalfDepth - margin && l.y > -0.6f && l.y < Height;
+        }
+
+        public Vector3 Interior(int slot) =>
+            transform.position + new Vector3(-1.2f + (slot % 4) * 0.8f, 0.1f, -0.6f + (slot / 4) * 0.8f);
+
+        // ---------------- build ----------------
+
+        GameObject Box(string name, Vector3 localCenter, Vector3 size, Material mat, bool collider = true, Transform parent = null)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            if (!collider) Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(parent != null ? parent : transform, false);
+            go.transform.localPosition = localCenter;
+            go.transform.localScale = size;
+            if (mat != null) go.GetComponent<Renderer>().sharedMaterial = mat;
+            return go;
+        }
+
+        void Build()
+        {
+            const float t = 0.15f;
+            float w = HalfWidth, d = HalfDepth;
+            Box("Floor", new Vector3(0f, -0.05f, 0f), new Vector3(w * 2f + 0.3f, 0.2f, d * 2f + 0.3f), floorMat);
+            Box("Ceiling", new Vector3(0f, Height + 0.075f, 0f), new Vector3(w * 2f + 0.3f, 0.15f, d * 2f + 0.3f), wallMat);
+            Box("WallL", new Vector3(-w - t / 2f, Height / 2f, 0f), new Vector3(t, Height, d * 2f + 0.3f), wallMat);
+            Box("WallR", new Vector3(w + t / 2f, Height / 2f, 0f), new Vector3(t, Height, d * 2f + 0.3f), wallMat);
+            Box("WallBack", new Vector3(0f, Height / 2f, d + t / 2f), new Vector3(w * 2f + 0.3f, Height, t), wallMat);
+            // front: two jambs and a lintel leave a 3 m opening
+            float jamb = w - DoorHalf;
+            Box("JambL", new Vector3(-(DoorHalf + jamb / 2f), Height / 2f, -d - t / 2f), new Vector3(jamb + t, Height, t), trimMat);
+            Box("JambR", new Vector3(DoorHalf + jamb / 2f, Height / 2f, -d - t / 2f), new Vector3(jamb + t, Height, t), trimMat);
+            Box("Lintel", new Vector3(0f, DoorHeight + (Height - DoorHeight) / 2f, -d - t / 2f), new Vector3(DoorHalf * 2f, Height - DoorHeight, t), trimMat);
+
+            // sliding doors, just in front of the jambs
+            var dl = Box("DoorL", new Vector3(-DoorHalf / 2f, DoorHeight / 2f + 0.05f, -d - t - 0.05f), new Vector3(DoorHalf, DoorHeight, 0.08f), doorMat);
+            var dr = Box("DoorR", new Vector3(DoorHalf / 2f, DoorHeight / 2f + 0.05f, -d - t - 0.05f), new Vector3(DoorHalf, DoorHeight, 0.08f), doorMat);
+            doorL = dl.transform; doorR = dr.transform;
+            doorLCol = dl.GetComponent<Collider>(); doorRCol = dr.GetComponent<Collider>();
+
+            // control wall: panel, lever, button
+            Box("PanelFrame", new Vector3(0f, 2.15f, d - 0.03f), new Vector3(2.3f, 1.0f, 0.06f), panelMat, false);
+            var tmGo = new GameObject("PanelText");
+            tmGo.transform.SetParent(transform, false);
+            tmGo.transform.localPosition = new Vector3(0f, 2.15f, d - 0.08f);
+            panelText = tmGo.AddComponent<TextMesh>();
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font != null) { panelText.font = font; tmGo.GetComponent<MeshRenderer>().sharedMaterial = font.material; }
+            panelText.anchor = TextAnchor.MiddleCenter;
+            panelText.alignment = TextAlignment.Center;
+            panelText.characterSize = 0.034f;
+            panelText.fontSize = 48;
+            panelText.color = new Color(1f, 0.85f, 0.4f);
+
+            Box("LeverPlate", new Vector3(-1.2f, 1.25f, d - 0.03f), new Vector3(0.34f, 0.7f, 0.06f), trimMat, false);
+            var pivot = new GameObject("LeverPivot").transform;
+            pivot.SetParent(transform, false);
+            pivot.localPosition = new Vector3(-1.2f, 1.25f, d - 0.12f);
+            leverHandle = pivot;
+            var stick = Box("LeverStick", new Vector3(0f, 0.22f, 0f), new Vector3(0.07f, 0.44f, 0.07f), trimMat, false, pivot);
+            Box("LeverKnob", new Vector3(0f, 0.46f, 0f), new Vector3(0.16f, 0.16f, 0.16f), leverMat, false, pivot);
+            var leverHit = Box("LeverHit", new Vector3(-1.2f, 1.35f, d - 0.3f), new Vector3(0.7f, 1.0f, 0.5f), null, true);
+            Destroy(leverHit.GetComponent<Renderer>());
+            var li = leverHit.AddComponent<CabinInteractable>(); li.part = CabinPart.Lever; li.inHotel = inHotel;
+
+            Box("ButtonPlate", new Vector3(1.2f, 1.25f, d - 0.03f), new Vector3(0.34f, 0.34f, 0.06f), trimMat, false);
+            var cap = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cap.name = "ButtonCap";
+            Destroy(cap.GetComponent<Collider>());
+            cap.transform.SetParent(transform, false);
+            cap.transform.localPosition = new Vector3(1.2f, 1.25f, d - 0.12f);
+            cap.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            cap.transform.localScale = new Vector3(0.22f, 0.04f, 0.22f);
+            buttonRenderer = cap.GetComponent<Renderer>();
+            if (buttonMat != null) buttonRenderer.sharedMaterial = buttonMat;
+            buttonCap = cap.transform;
+            var buttonHit = Box("ButtonHit", new Vector3(1.2f, 1.25f, d - 0.3f), new Vector3(0.6f, 0.6f, 0.5f), null, true);
+            Destroy(buttonHit.GetComponent<Renderer>());
+            var bi = buttonHit.AddComponent<CabinInteractable>(); bi.part = CabinPart.Button; bi.inHotel = inHotel;
+
+            var lightGo = new GameObject("CabinLight");
+            lightGo.transform.SetParent(transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, Height - 0.4f, 0f);
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 8f;
+            light.intensity = 1.6f;
+            light.color = new Color(1f, 0.93f, 0.8f);
+        }
+
+        // ---------------- runtime ----------------
+
+        void Update()
+        {
+            var ctl = CabinController.Instance;
+            bool wantClosed = ctl != null ? ctl.DoorsClosed(inHotel) : !inHotel;
+            closed = Mathf.MoveTowards(closed, wantClosed ? 1f : 0f, Time.deltaTime / 0.9f);
+            if (doorL != null)
+            {
+                float slide = (1f - closed) * DoorHalf; // how far each door has slid outwards
+                doorL.localPosition = new Vector3(-DoorHalf / 2f - slide, doorL.localPosition.y, doorL.localPosition.z);
+                doorR.localPosition = new Vector3(DoorHalf / 2f + slide, doorR.localPosition.y, doorR.localPosition.z);
+                bool solid = closed > 0.05f;
+                doorLCol.enabled = solid; doorRCol.enabled = solid;
+            }
+
+            var prog = CaveProgress.Instance;
+            if (panelText != null) panelText.text = PanelString(ctl, prog);
+            if (leverHandle != null && prog != null)
+            {
+                float f = prog.OpenFloors.Value <= 1 ? 0.5f : (prog.SelectedFloor.Value - 1f) / (prog.OpenFloors.Value - 1f);
+                float target = inHotel ? Mathf.Lerp(-35f, 35f, f) : 0f;
+                var cur = leverHandle.localRotation;
+                leverHandle.localRotation = Quaternion.Slerp(cur, Quaternion.Euler(0f, 0f, target), Time.deltaTime * 8f);
+            }
+            if (buttonRenderer != null && ctl != null)
+            {
+                bool lit = ctl.Busy.Value;
+                buttonRenderer.material.color = lit ? new Color(0.95f, 0.25f, 0.2f) : new Color(0.3f, 0.85f, 0.35f);
+                float press = lit ? 0.02f : 0.05f;
+                buttonCap.localScale = new Vector3(0.22f, press, 0.22f);
+            }
+        }
+
+        string PanelString(CabinController ctl, CaveProgress prog)
+        {
+            if (prog == null) return "";
+            var clock = DayClock.Instance;
+            if (ctl != null && ctl.Riding.Value)
+                return ctl.RideDown.Value ? "DESCENDING\n..." : "ASCENDING\n...";
+            if (inHotel)
+            {
+                bool morning = clock != null && !clock.Started.Value && !clock.DayOver.Value;
+                if (morning)
+                    return $"DESTINATION\nCAVE {prog.Cave.Value}  FLOOR {prog.SelectedFloor.Value}/{CaveProgress.FloorsPerCave}\n(open to {prog.OpenFloors.Value})";
+                return "LOBBY\nWELCOME BACK";
+            }
+            return $"CAVE {prog.Cave.Value}\nFLOOR {prog.Floor.Value}/{CaveProgress.FloorsPerCave}\nUP ONLY";
+        }
+    }
+}

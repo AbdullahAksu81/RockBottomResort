@@ -131,6 +131,13 @@ namespace RockBottom.Player
             if (IsServer) ServerReviveTick();
             if (!IsOwner) return;
             PromptText = "";
+            var ledger = GetComponent<PlayerLedger>();
+            if (ledger != null && ledger.Asleep.Value)
+            {
+                PromptText = "[E] Get up";
+                if (interact.WasPressedThisFrame() && CabinController.Instance != null) CabinController.Instance.UseRpc((int)CabinPart.Bed, true);
+                return;
+            }
             if (noticeTimer > 0f) { noticeTimer -= Time.deltaTime; if (noticeTimer <= 0f) NoticeText = ""; }
             if (HandleRevive()) return;
             if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame && PartItem.HeldPartOf(OwnerClientId) != null) DropPartRpc();
@@ -160,6 +167,14 @@ namespace RockBottom.Player
             var ray = new Ray(cam.transform.position, cam.transform.forward);
             if (Physics.Raycast(ray, out var hit, reach, ~0, QueryTriggerInteraction.Collide))
             {
+                var cabinPart = hit.collider.GetComponentInParent<CabinInteractable>();
+                if (cabinPart != null && CabinController.Instance != null)
+                {
+                    PromptText = CabinController.PromptFor(cabinPart.part, cabinPart.inHotel);
+                    if (!string.IsNullOrEmpty(PromptText) && PromptText.StartsWith("[E]") && interact.WasPressedThisFrame())
+                        CabinController.Instance.UseRpc((int)cabinPart.part, cabinPart.inHotel);
+                    return;
+                }
                 var cluster = hit.collider.GetComponentInParent<CrystalCluster>();
                 if (cluster != null && cluster.IsSpawned)
                 {

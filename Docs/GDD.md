@@ -35,6 +35,7 @@
 | v0.13 | Canavarlar kazmayla öldürülebilir ama zordur; örümcek 6 vuruş, 60 sn sonra yeniden doğar (3.20). |
 | v0.14 | Hikâye: Buck insan kılığında uzaylı, gemisi adaya düştü, oyuncuları köle iş gücü olarak kullanıp gemiyi onarıyor; reveal 3. mağarada. Kampanya: 5 mağara × 5 kat, ada molası, sezonluk içerik, çoklu son, bölümler arası ara sahneler, karakter devam/değiştirme (3.22). Hall of Fame (3.23). |
 | v0.15 | Bütün belge yeni kararlara göre temizlendi. |
+| v0.18 | **Otel ve asansör kabini Prototip 0'da:** sabah/akşam otelde, gün mağarada; asansör iki yerde de fiziksel bir kabin (tek kapı, kol, düğme, kat paneli); kapı kapanınca ışınlanma (3.6, 3.7, 8.1). |
 | v0.17 | **Kat yapısı Prototip 0'da:** asansör çubuğu, derinlik/mağara seviyesine göre büyüyen liste, kat başına ayrı düzen, kat seçimi ve mağara sonu ekranı (3.7, 3.16). |
 | v0.16 | **Kira sistemi sipariş listesiyle birleştirildi:** ayrı para kirası ve gün bazlı kira artışı kalktı; kira = listenin değeri, artış kat/mağara derinliğine göre (3.5). |
 
@@ -134,11 +135,20 @@
 
 ### 3.6 Gün, Saat ve Asansör
 
+**Asansör kabini ve günün akışı \[Karar, Uygulandı: Prototip 0\]**
+
+- **Sabah otelde, gün mağarada, akşam yine otelde.** Saat yalnızca mağarada işler; otelde 08:00'de bekler. Otel, mağaradan uzak bir noktada, aynı sahnede durur (tek sahne; lobi ayrı bir kök nesne olarak yapıldı, ileride gerekirse ayrı sahneye taşınabilir).
+- **Asansör, iki yerde de fiziksel bir kabindir:** biri otel lobisinde, biri mağaranın ilk odasında; içleri aynı, **tek çıkışlı** (3 m geniş kapı; büyük mekanik parça girebilsin diye). Kabinin arka duvarında **kat seçimi için kol**, **kalkış düğmesi** ve o anki katı gösteren **panel** vardır.
+- **Sabah:** herkes kabine girip kolu çekerek katı seçer (açık katlar arasında döner; herkes kullanabilir), listeler seçilen kata göre görünür. Herkes kabinin içindeyken düğmeye basan olursa **kapı kapanır, kabin yaklaşık 3,5 sn "iner"** (hafif sarsıntı, uğultu); ışınlanma kapalı kapının ardında olur, **ekran kararmaz.** Mağarada kapı açılır ve saat başlar. (Host [Enter] ile zorlayabilir: AFK oyuncu için yedek.)
+- **Akşam:** 18:00 penceresindeki kalkış kuralları aynen geçerlidir; kabinde olanlar kapı kapanınca otele taşınır. Yere düşenler ve geride kalanlar lobide uyanır. Gün sonu sayımı otelde açılır; oyuncular odadaki **yatağa** gidip [E] ile yatar, **herkes yatınca** ertesi sabah olur (host [Enter] yedek).
+- Kabinden çıkan canavarlar ışınlanmaz; yalnızca oyuncular taşınır. Gün ortasında katılan oyuncu mağara kabininde doğar.
+- Otelde şimdilik: lobi (pano: gün, tur, çubuk, fiyatlar, Buck satırı), Resepsiyon/Minibar/Spa için yer tutucu tezgâhlar ("coming soon") ve konuk odası.
+
 - Bir oyun günü 08:00-18:00'dir ve **15-20 gerçek dakika** sürer (prototip: 16 dk); saat gerçek zamanlıdır \[Karar\].
 - **Alarm 16:00'da başlar ve her 30 dakikada bir çalar** (16:00, 16:30, 17:00, 17:30); her alarmda Buck kısa bir anons yapar ve canavar baskısı artar \[Karar, Uygulandı\].
 - Asansör **18:00 olmadan yukarı çıkmaz** \[Karar\].
 - **18:00 asansör penceresi \[Karar; prototip sayıları Uygulandı\]:** 18:00'de saat durur ve 45 sn'lik bir pencere açılır.
-  - Tüm yaşayan oyuncular platformdaysa ve çoğunluk "bekle" demiyorsa asansör erken kalkar; oylamada eşitlik olursa asansör kalkar. Asansördeki oyuncular bir tuşla (N) "bekle" oyu verir.
+  - Tüm yaşayan oyuncular kabindeyse ve çoğunluk "bekle" demiyorsa asansör erken kalkar; oylamada eşitlik olursa asansör kalkar. Asansördeki oyuncular bir tuşla (N) "bekle" oyu verir.
   - Süre dolunca asansör her durumda kalkar.
   - Pencere boyunca canavarlar asansördekilere de saldırabilir. (Test kolaylığı: prototipte F7 ile lobi platformu canavarlardan arındırılabilir; bu bir tasarım kuralı değildir.)
   - Platformda olmayan canlı oyuncu **geride kalır;** taşıdığı numuneleri kaybeder ve geç check-out ücreti öder (3.10). Tam oyunda hapse düşer (3.21); prototipte numune kaybı yerine geçer.
@@ -148,7 +158,7 @@
 
 ### 3.7 Kat Seçimi \[Karar\]
 
-- Herkes aynı katta çalışır; sabah topluca asansöre binip mevcut mağaranın **açılmış katları arasından ortak karar verdikleri kata** inerler \[Karar\]. **Prototip 0:** kat seçimini host yapar (gün sonu ekranında Yukarı/Aşağı ok, Enter); ortak karar/oylama sonra \[Uygulandı\].
+- Herkes aynı katta çalışır; sabah topluca asansöre binip mevcut mağaranın **açılmış katları arasından ortak karar verdikleri kata** inerler \[Karar\]. **Prototip 0:** kat, otel kabinindeki **kolla** seçilir (herkes çekebilir, açık katlar arasında döner); oylama sonra \[Uygulandı\].
 - Kat anahtarı yoktur; alt kat, asansör uzatma çubuğu dolunca açılır (3.16) \[Karar\].
 - Derin kat daha değerli numune ve daha ağır parça, ama daha çok tehlike içerir. Katların kaynakları sınırlıdır; bir süre sonra daha derine inmek gerekir \[Karar\].
 - **Her kat kendi düzenine sahiptir** (mağara ve kata göre türetilen seed); aynı kata dönüldüğünde düzen aynı kalır \[Karar, Uygulandı\]. Toplanan kaynakların yenilenip yenilenmeyeceği \[Açık\] (öneri: kısmen yenilenir, nadirler yenilenmez).
@@ -952,6 +962,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Mekanik parçalar, takımın ortak hedefi: küçük (1 birim) / orta (2 birim, yavaşlatır, alet kullandırmaz) / büyük (4 birim, iki oyuncu birlikte kaldırır, ayrılırlarsa düşer); E tut, F bırak, lobi asansör platformuna taşıyınca ortak havuza teslim olur; günlük hedef = 1 + oyuncu sayısı + seviye/2 birim, 1 birim = 30 değer, çubuk payına dahil; 2+ oyuncuda her gün bir büyük parça; F6 (host) test için büyük parça verir | Bitti (editörde tek oyuncuyla test edildi; büyük parça ve iki kişilik taşıma elle test edilmeli) |
 | Mantar halüsinasyonu (yalnızca yiyen oyuncunun ekranında, 30-60 sn: renk kayması ve titreyen ekran kenarı, nefes alan görüş açısı, gerçeğiyle aynı görünen sahte örümcekler (yana doğru doğup oyuncuya saldırır gibi koşar, hasar vermez; kazmayla vurunca ya da yaklaşınca dağılır) ve gerçeğiyle aynı görünen, "[E] Pick up" yazan ama kaybolan hayalet yosun/kristal; ekran rengi ve kenar titremesi güçlü; şans beyaz %10, kırmızı %35, mavi %20; F5 ile test) | Bitti (editörde tek oyuncuyla test edildi; ses ve yönetmen etkileşimi yok) |
 | Yönetmen Kademe 2-3 (dört durumlu döngü, gizli stres, yanlış alarm, pusu, merhamet) | Bitti (editörde tek oyuncuyla açılış doğrulandı; çok oyunculu ayar testi bekliyor) |
+| Otel Dilim 1: otel lobisi, iki asansör kabini (kol, düğme, kat paneli, kapı), sabah/iniş/gün/akşam akışı, yatakla gün bitirme | Bitti (editörde tek oyuncuyla tam döngü doğrulandı; çok oyunculu test bekliyor) |
 
 **Kapsam dışı (dikey dilim ve sonrası):** Takas paneli, istek çarkı, kiosk, takviyeler, değiştirici kataloğu, Subject Report, reveal, hapis (Quiet Wing), mekanik parçalar ve taşıma, gardiyan, Günün Çalışanı, karakterler, tekne/lobi sahneleri, ada molası ve ara sahneler, ana ekran ve mağara seçimi, Steam lobi/davet ve yakınlık sesi, sanat ve ses cilası, Hall of Fame.
 

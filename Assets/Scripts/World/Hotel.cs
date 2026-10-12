@@ -1,0 +1,164 @@
+using RockBottom.Core;
+using UnityEngine;
+
+namespace RockBottom.World
+{
+    /// <summary>
+    /// The hotel (greybox, built at runtime on every peer, far away from the cave so cave geometry never overlaps it):
+    /// a bright lobby with the elevator cabin at the north wall, a notice board, placeholder desks for the shops that come
+    /// later, and a guest room with a bed at the east side. Morning and evening happen here; the day happens in the cave.
+    /// </summary>
+    public class Hotel : MonoBehaviour
+    {
+        public static readonly Vector3 Origin = new Vector3(600f, 0f, 0f);
+        public static readonly Vector3 CabinCenter = Origin + new Vector3(0f, 0f, 5.5f);
+        public static readonly Vector3 BedCenter = Origin + new Vector3(16f, 0f, -4f);
+        public static Hotel Instance { get; private set; }
+
+        [SerializeField] Material floorMat, wallMat, ceilingMat, accentMat, deskMat, bedMat, boardMat;
+
+        TextMesh boardText;
+        float boardTimer;
+
+        static readonly string[] BuckLines =
+        {
+            "Welcome to paradise! Today's activities are mandatory, and therefore, all-inclusive.",
+            "Rise and shine! Our caves are open and our staff are legally required to be enthusiastic.",
+            "A reminder: guest satisfaction is measured by what you leave behind. Mostly samples.",
+            "Management loves feedback! Please direct it to the suggestion box. It is a very deep box.",
+        };
+
+        public static Vector3 LobbySpawn(ulong clientId) =>
+            Origin + new Vector3(-3.75f + (clientId % 6) * 1.5f, 0.1f, -1f - (clientId / 6) * 1.2f);
+
+        void Awake() { Instance = this; Build(); }
+        void OnDestroy() { if (Instance == this) Instance = null; }
+
+        GameObject Box(string name, Vector3 local, Vector3 size, Material mat, bool collider = true, Transform parent = null)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            if (!collider) Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(parent != null ? parent : transform, false);
+            go.transform.position = Origin + local;
+            go.transform.localScale = size;
+            if (mat != null) go.GetComponent<Renderer>().sharedMaterial = mat;
+            return go;
+        }
+
+        TextMesh Label(string name, Vector3 local, float yaw, string text, float size, Color color)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            go.transform.position = Origin + local;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            var tm = go.AddComponent<TextMesh>();
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font != null) { tm.font = font; go.GetComponent<MeshRenderer>().sharedMaterial = font.material; }
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.characterSize = size;
+            tm.fontSize = 48;
+            tm.color = color;
+            tm.text = text;
+            return tm;
+        }
+
+        void Light(string name, Vector3 local, float range, float intensity, Color color)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            go.transform.position = Origin + local;
+            var l = go.AddComponent<Light>();
+            l.type = LightType.Point; l.range = range; l.intensity = intensity; l.color = color;
+        }
+
+        void Build()
+        {
+            const float H = 4.5f, T = 0.3f;
+            // hall: x -10..10, z -8..8
+            Box("HallFloor", new Vector3(0f, -0.1f, 0f), new Vector3(20.6f, 0.2f, 16.6f), floorMat);
+            Box("HallCeiling", new Vector3(0f, H + 0.1f, 0f), new Vector3(20.6f, 0.2f, 16.6f), ceilingMat);
+            Box("WallNorth", new Vector3(0f, H / 2f, 8.15f), new Vector3(20.6f, H, T), wallMat);
+            Box("WallSouth", new Vector3(0f, H / 2f, -8.15f), new Vector3(20.6f, H, T), wallMat);
+            Box("WallWest", new Vector3(-10.15f, H / 2f, 0f), new Vector3(T, H, 16.6f), wallMat);
+            // east wall with a 3 m opening to the guest room at z -5..-2
+            Box("WallEastA", new Vector3(10.15f, H / 2f, 3.15f), new Vector3(T, H, 10.3f), wallMat);         // z -2 .. 8.3
+            Box("WallEastB", new Vector3(10.15f, H / 2f, -6.575f), new Vector3(T, H, 3.15f), wallMat);       // z -8.15 .. -5
+            Box("WallEastTop", new Vector3(10.15f, 3.7f + (H - 3.7f) / 2f, -3.5f), new Vector3(T, H - 3.7f, 3.0f), wallMat);
+
+            // guest room: x 10..18, z -8..0
+            Box("RoomFloor", new Vector3(14f, -0.1f, -4f), new Vector3(8.3f, 0.2f, 8.3f), floorMat);
+            Box("RoomCeiling", new Vector3(14f, 3.6f, -4f), new Vector3(8.3f, 0.2f, 8.3f), ceilingMat);
+            Box("RoomWallNorth", new Vector3(14f, 1.75f, 0.15f), new Vector3(8.3f, 3.5f, T), wallMat);
+            Box("RoomWallSouth", new Vector3(14f, 1.75f, -8.15f), new Vector3(8.3f, 3.5f, T), wallMat);
+            Box("RoomWallEast", new Vector3(18.15f, 1.75f, -4f), new Vector3(T, 3.5f, 8.6f), wallMat);
+
+            // bed (the whole thing is the interaction target)
+            Box("BedFrame", new Vector3(16f, 0.25f, -4f), new Vector3(2.2f, 0.5f, 3.2f), bedMat, false);
+            Box("Mattress", new Vector3(16f, 0.6f, -4f), new Vector3(2.0f, 0.25f, 3.0f), accentMat, false);
+            Box("Pillow", new Vector3(16f, 0.85f, -5.1f), new Vector3(1.2f, 0.2f, 0.5f), wallMat, false);
+            Box("Headboard", new Vector3(16f, 1.0f, -5.7f), new Vector3(2.2f, 1.2f, 0.2f), bedMat, false);
+            var bedHit = Box("BedHit", new Vector3(16f, 0.8f, -4f), new Vector3(2.6f, 1.4f, 3.6f), null, true);
+            Destroy(bedHit.GetComponent<Renderer>());
+            var bi = bedHit.AddComponent<CabinInteractable>(); bi.part = CabinPart.Bed; bi.inHotel = true;
+            Label("RoomSign", new Vector3(10.5f, 3.3f, -3.5f), 90f, "GUEST ROOM", 0.07f, new Color(1f, 0.9f, 0.5f)); // above the doorway, read from the hall
+            Light("RoomLight", new Vector3(14f, 3.0f, -4f), 9f, 1.4f, new Color(1f, 0.85f, 0.7f));
+
+            // lobby lights and decor
+            Light("LobbyLightA", new Vector3(-6f, 3.9f, 3f), 14f, 1.6f, new Color(1f, 0.92f, 0.8f));
+            Light("LobbyLightB", new Vector3(6f, 3.9f, 3f), 14f, 1.6f, new Color(1f, 0.92f, 0.8f));
+            Light("LobbyLightC", new Vector3(0f, 3.9f, -4f), 14f, 1.6f, new Color(1f, 0.92f, 0.8f));
+            Light("BoardLight", new Vector3(-8f, 3.6f, 0f), 9f, 1.2f, new Color(1f, 0.95f, 0.85f));
+
+            // notice board on the west wall (text updates live)
+            Box("BoardBack", new Vector3(-9.95f, 2.4f, 0f), new Vector3(0.12f, 3.2f, 6.4f), boardMat, false);
+            boardText = Label("BoardText", new Vector3(-9.85f, 2.4f, 0f), -90f, "", 0.034f, new Color(1f, 0.97f, 0.88f));
+
+            // shop desks along the south wall: placeholders for what comes next
+            string[] names = { "RECEPTION", "MINIBAR", "SPA" };
+            float[] xs = { -5f, 0f, 5f };
+            for (int i = 0; i < 3; i++)
+            {
+                Box(names[i] + "Desk", new Vector3(xs[i], 0.55f, -7.0f), new Vector3(3.4f, 1.1f, 1.0f), deskMat);
+                Label(names[i] + "Sign", new Vector3(xs[i], 2.6f, -7.95f), 180f, names[i] + "\n(coming soon)", 0.06f, new Color(1f, 0.9f, 0.5f));
+            }
+
+            Label("ElevatorSign", new Vector3(0f, 3.45f, 2.6f), 0f, "CAVE TOUR EXPERIENCE", 0.07f, new Color(1f, 0.85f, 0.4f));
+        }
+
+        void Update()
+        {
+            boardTimer -= Time.deltaTime;
+            if (boardTimer > 0f || boardText == null) return;
+            boardTimer = 0.4f;
+            var clock = DayClock.Instance;
+            var prog = CaveProgress.Instance;
+            if (clock == null || prog == null) return;
+            string phase = clock.DayOver.Value ? "Evening" : (clock.Started.Value ? "Cave day" : "Morning");
+            string line = BuckLines[(clock.Day.Value - 1 + BuckLines.Length) % BuckLines.Length];
+            string text =
+                "ROCK BOTTOM RESORT\n" +
+                $"Day {clock.Day.Value} - {phase}\n\n" +
+                $"TODAY'S TOUR: Cave {prog.Cave.Value}, Floor {prog.SelectedFloor.Value}\n" +
+                $"Elevator bar {prog.Bar.Value:0}%   (floors open: {prog.OpenFloors.Value})\n\n" +
+                "BUCK'S MARKET\n" +
+                $"Moss ${GameRules.MossPrice}   Crystal ${GameRules.CrystalPrice}   Part unit ${GameRules.PartPrice}\n\n" +
+                "\"" + Wrap(line, 34) + "\"";
+            boardText.text = text;
+        }
+
+        static string Wrap(string s, int width)
+        {
+            var sb = new System.Text.StringBuilder();
+            int col = 0;
+            foreach (var word in s.Split(' '))
+            {
+                if (col + word.Length > width) { sb.Append('\n'); col = 0; }
+                else if (col > 0) { sb.Append(' '); col++; }
+                sb.Append(word); col += word.Length;
+            }
+            return sb.ToString();
+        }
+    }
+}

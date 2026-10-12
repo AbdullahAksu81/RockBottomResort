@@ -46,6 +46,9 @@ namespace RockBottom.Core
         /// <summary>Difficulty / list-size step: one per floor and one per cave (GDD 3.5).</summary>
         public int Level => (Floor.Value - 1) + (Cave.Value - 1);
 
+        /// <summary>Level of a floor of the current cave (used to preview tomorrow's list while the lever is being pulled).</summary>
+        public int LevelFor(int floor) => (floor - 1) + (Cave.Value - 1);
+
         void Awake()
         {
             Instance = this;
