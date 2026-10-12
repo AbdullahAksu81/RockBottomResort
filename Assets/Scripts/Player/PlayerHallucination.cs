@@ -23,6 +23,10 @@ namespace RockBottom.Player
             public bool phantom;
         }
 
+        // Same materials as the real things (set by the scene builder) so fakes look identical.
+        [SerializeField] Material spiderBodyMat, spiderEyeMat, mossMat, crystalMat;
+        public const float SpiderSpeed = 4f;
+
         Camera cam;
         PlayerHealth health;
         float timeLeft, elapsed, baseFov, nextSpider, nextPhantom;
@@ -73,7 +77,7 @@ namespace RockBottom.Player
             cam.fieldOfView = baseFov + Mathf.Sin(Time.time * 1.3f) * 3.5f * Envelope;
 
             nextSpider -= Time.deltaTime;
-            if (nextSpider <= 0f) { nextSpider = Random.Range(3f, 6f); SpawnSpider(); }
+            if (nextSpider <= 0f) { nextSpider = Random.Range(4f, 8f); if (CountSpiders() < 2 && !SpawnSpider()) nextSpider = 0.5f; }
             nextPhantom -= Time.deltaTime;
             if (nextPhantom <= 0f && CountPhantoms() < 3) { nextPhantom = Random.Range(5f, 9f); SpawnPhantom(); }
 
@@ -87,13 +91,33 @@ namespace RockBottom.Player
                 float look = Vector3.Dot(fwd, (f.go.transform.position - eye).normalized);
                 if (!f.phantom)
                 {
-                    Vector3 toPlayer = (transform.position - f.go.transform.position); toPlayer.y = 0f;
-                    Vector3 move = f.vel + toPlayer.normalized * 0.3f;
-                    f.go.transform.position += move * Time.deltaTime;
-                    f.go.transform.rotation = Quaternion.LookRotation(move.sqrMagnitude > 0.01f ? move : Vector3.forward);
-                    if (dist < 3.5f || look > 0.93f) Pop(i); // looked at or approached: gone
+                    // Charges at the player like the real thing; harmless. Melts away when it arrives or hits a wall.
+                    Vector3 toPlayer = transform.position - f.go.transform.position; toPlayer.y = 0f;
+                    if (toPlayer.magnitude < 1.1f) { Pop(i); continue; }
+                    Vector3 dir = toPlayer.normalized;
+                    if (Physics.Raycast(f.go.transform.position + Vector3.up * 0.4f, dir, 0.7f, ~0, QueryTriggerInteraction.Ignore)) { Pop(i); continue; }
+                    f.go.transform.position += dir * SpiderSpeed * Time.deltaTime;
+                    f.go.transform.rotation = Quaternion.LookRotation(dir);
                 }
             }
+        }
+
+        int CountSpiders() { int n = 0; foreach (var f in fakes) if (!f.phantom) n++; return n; }
+
+        /// <summary>Owner: a pickaxe swing that lands on a hallucinated spider dispels it. Returns true if one was hit.</summary>
+        public bool TryHitFakeSpider()
+        {
+            if (!Active || cam == null) return false;
+            Vector3 eye = cam.transform.position, fwd = cam.transform.forward;
+            for (int i = 0; i < fakes.Count; i++)
+            {
+                if (fakes[i].phantom || fakes[i].go == null) continue;
+                Vector3 to = fakes[i].go.transform.position + Vector3.up * 0.4f - eye;
+                if (to.magnitude > 3.2f || Vector3.Dot(fwd, to.normalized) < 0.8f) continue;
+                Pop(i);
+                return true;
+            }
+            return false;
         }
 
         int CountPhantoms() { int n = 0; foreach (var f in fakes) if (f.phantom) n++; return n; }
@@ -120,35 +144,43 @@ namespace RockBottom.Player
             foreach (var r in go.GetComponentsInChildren<Renderer>()) r.material.color = c;
         }
 
-        void SpawnSpider()
+        bool SpawnSpider()
         {
             Vector3 fwd = transform.forward; fwd.y = 0f; fwd.Normalize();
             float side = Random.value < 0.5f ? -1f : 1f;
-            Vector3 dir = Quaternion.Euler(0f, side * Random.Range(55f, 100f), 0f) * fwd;
-            float dist = Random.Range(5f, 9f);
-            if (Physics.Raycast(transform.position + Vector3.up, dir, dist, ~0, QueryTriggerInteraction.Ignore)) return; // no spawning behind walls
+            Vector3 dir = Quaternion.Euler(0f, side * Random.Range(60f, 130f), 0f) * fwd;
+            float dist = Random.Range(9f, 13f);
+            // Never behind walls: shorten to the free distance, and give up when there is no room for a charge.
+            if (Physics.Raycast(transform.position + Vector3.up, dir, out var wall, dist, ~0, QueryTriggerInteraction.Ignore)) dist = wall.distance - 1f;
+            if (dist < 4f) return false;
             Vector3 pos = transform.position + dir * dist;
-            pos.y = FloorY(pos) + 0.25f;
+            pos.y = FloorY(pos);
 
+            // Same shape and materials as the real spider (see Prototype0SceneBuilder.BuildSpiderPrefab).
             var root = new GameObject("HallucinatedSpider");
             root.transform.position = pos;
-            var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            body.transform.SetParent(root.transform, false);
-            body.transform.localScale = new Vector3(0.55f, 0.35f, 0.7f);
-            for (int i = 0; i < 8; i++)
+            root.transform.rotation = Quaternion.LookRotation(-dir);
+            Part(root, PrimitiveType.Sphere, new Vector3(0f, 0.45f, 0f), Quaternion.identity, new Vector3(0.9f, 0.5f, 1.1f), spiderBodyMat, new Color(0.35f, 0.2f, 0.45f));
+            for (int sd = -1; sd <= 1; sd += 2)
             {
-                var leg = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                leg.transform.SetParent(root.transform, false);
-                float a = (i % 4 - 1.5f) * 0.55f;
-                float s = i < 4 ? -1f : 1f;
-                leg.transform.localPosition = new Vector3(s * 0.4f, -0.05f, a * 0.4f);
-                leg.transform.localRotation = Quaternion.Euler(0f, 0f, s * 65f);
-                leg.transform.localScale = new Vector3(0.06f, 0.4f, 0.06f);
+                Part(root, PrimitiveType.Sphere, new Vector3(0.17f * sd, 0.58f, 0.48f), Quaternion.identity, Vector3.one * 0.14f, spiderEyeMat, new Color(1f, 0.15f, 0.15f));
+                for (int i = 0; i < 4; i++)
+                    Part(root, PrimitiveType.Cube, new Vector3(0.55f * sd, 0.3f, -0.4f + i * 0.28f), Quaternion.Euler(0f, 0f, -28f * sd), new Vector3(0.7f, 0.06f, 0.06f), spiderBodyMat, new Color(0.35f, 0.2f, 0.45f));
             }
-            StripColliders(root);
-            Tint(root, new Color(0.04f, 0.03f, 0.05f));
-            Vector3 side2 = Vector3.Cross(Vector3.up, dir) * side * 0.8f;
-            fakes.Add(new Fake { go = root, life = 7f, vel = side2, phantom = false });
+            fakes.Add(new Fake { go = root, life = 12f, phantom = false });
+            return true;
+        }
+
+        static void Part(GameObject root, PrimitiveType type, Vector3 localPos, Quaternion localRot, Vector3 scale, Material mat, Color fallback)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(root.transform, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
+            go.transform.localScale = scale;
+            var r = go.GetComponent<Renderer>();
+            if (mat != null) r.sharedMaterial = mat; else r.material.color = fallback;
         }
 
         void SpawnPhantom()
@@ -163,8 +195,11 @@ namespace RockBottom.Player
             go.name = "PhantomSample";
             go.transform.localScale = moss ? Vector3.one * 0.4f : new Vector3(0.4f, 0.6f, 0.4f);
             go.transform.position = new Vector3(pos.x, FloorY(pos) + (moss ? 0.2f : 0.3f), pos.z);
+            go.transform.rotation = Quaternion.Euler(0f, Random.Range(0, 90), 0f);
             StripColliders(go);
-            Tint(go, moss ? new Color(0.35f, 0.85f, 0.3f) : new Color(0.4f, 0.9f, 1f));
+            var mat = moss ? mossMat : crystalMat;
+            if (mat != null) go.GetComponent<Renderer>().sharedMaterial = mat;
+            else Tint(go, moss ? new Color(0.35f, 0.85f, 0.3f) : new Color(0.4f, 0.9f, 1f));
             go.name = moss ? "PhantomMoss" : "PhantomCrystal";
             fakes.Add(new Fake { go = go, life = 14f, phantom = true });
         }
@@ -206,16 +241,16 @@ namespace RockBottom.Player
         {
             if (!Active || Event.current.type != EventType.Repaint) return;
             float env = Envelope;
-            float hue = Mathf.Repeat(Time.time * 0.07f, 1f);
-            Color c = Color.HSVToRGB(hue, 0.75f, 1f); c.a = 0.16f * env;
+            float hue = Mathf.Repeat(Time.time * 0.1f, 1f);
+            Color c = Color.HSVToRGB(hue, 0.75f, 1f); c.a = 0.28f * env;
             GUI.color = c;
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
 
             // Fair-play hint: the screen edge flickers.
             float f = 0.5f + 0.5f * Mathf.Sin(Time.time * 9f) * Mathf.Sin(Time.time * 2.3f);
-            Color e = Color.HSVToRGB(Mathf.Repeat(hue + 0.5f, 1f), 0.9f, 1f); e.a = 0.30f * f * env;
+            Color e = Color.HSVToRGB(Mathf.Repeat(hue + 0.5f, 1f), 0.9f, 1f); e.a = 0.5f * f * env;
             GUI.color = e;
-            const float t = 26f;
+            const float t = 40f;
             GUI.DrawTexture(new Rect(0, 0, Screen.width, t), Texture2D.whiteTexture);
             GUI.DrawTexture(new Rect(0, Screen.height - t, Screen.width, t), Texture2D.whiteTexture);
             GUI.DrawTexture(new Rect(0, 0, t, Screen.height), Texture2D.whiteTexture);

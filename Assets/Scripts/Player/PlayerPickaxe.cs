@@ -22,6 +22,7 @@ namespace RockBottom.Player
 
         Camera cam;
         PlayerHealth health;
+        PlayerHallucination hallucination;
         PlayerEnergy energy;
         Transform pickaxeVisual;
         float lastLocalSwing = -99f;
@@ -32,6 +33,7 @@ namespace RockBottom.Player
         {
             cam = GetComponentInChildren<Camera>(true);
             health = GetComponent<PlayerHealth>();
+            hallucination = GetComponent<PlayerHallucination>();
             energy = GetComponent<PlayerEnergy>();
             pickaxeVisual = transform.Find("CameraPivot/Pickaxe");
         }
@@ -60,6 +62,7 @@ namespace RockBottom.Player
             if (Time.time - lastLocalSwing < swingCooldown) return;
             lastLocalSwing = Time.time;
             swingTime = 0f;
+            if (hallucination != null && hallucination.TryHitFakeSpider()) return; // hit a hallucinated spider: it dissolves
 
             // First thing in reach that matters: solid things block the swing, trigger volumes only count if they are a spider hit box.
             var hits = Physics.RaycastAll(new Ray(cam.transform.position, cam.transform.forward), reach, ~0, QueryTriggerInteraction.Collide);

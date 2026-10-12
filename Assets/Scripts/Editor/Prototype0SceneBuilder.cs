@@ -70,7 +70,13 @@ namespace RockBottom.EditorTools
             root.AddComponent<PlayerInventory>();
             root.AddComponent<PlayerLedger>();
             root.AddComponent<PlayerHealth>();
-            root.AddComponent<PlayerHallucination>();
+            var hallu = root.AddComponent<PlayerHallucination>();
+            var halluSo = new SerializedObject(hallu); // fakes use the real materials so they look identical
+            halluSo.FindProperty("spiderBodyMat").objectReferenceValue = GetMaterial("SpiderBody", new Color(0.35f, 0.2f, 0.45f));
+            halluSo.FindProperty("spiderEyeMat").objectReferenceValue = GetMaterial("SpiderEye", new Color(1f, 0.15f, 0.15f));
+            halluSo.FindProperty("mossMat").objectReferenceValue = GetMaterial("Moss", new Color(0.35f, 0.85f, 0.3f));
+            halluSo.FindProperty("crystalMat").objectReferenceValue = GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f));
+            halluSo.ApplyModifiedPropertiesWithoutUndo();
             root.AddComponent<PlayerInteractor>();
             root.AddComponent<PlayerPickaxe>();
             root.AddComponent<PlayerEnergy>();

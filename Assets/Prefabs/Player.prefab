@@ -331,7 +331,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1694255719
+  GlobalObjectIdHash: 3336759440
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -529,6 +529,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Player.PlayerHallucination
   ShowTopMostFoldoutHeaderGroup: 1
+  spiderBodyMat: {fileID: 2100000, guid: d7a4fd7f67abeba4184eb8821758c2e1, type: 2}
+  spiderEyeMat: {fileID: 2100000, guid: 5daf29a4911994540b64466579b0aa3f, type: 2}
+  mossMat: {fileID: 2100000, guid: 85d27d540e703a5419281b21c6bf2e33, type: 2}
+  crystalMat: {fileID: 2100000, guid: fb9022fca484fad48b3042567d04794f, type: 2}
 --- !u!114 &4148780059722522833
 MonoBehaviour:
   m_ObjectHideFlags: 0
