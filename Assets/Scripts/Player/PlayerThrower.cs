@@ -6,46 +6,46 @@ using UnityEngine.InputSystem;
 namespace RockBottom.Player
 {
     /// <summary>
-    /// Self-defense kit (GDD 3.20): right click = throw a rock (free, noisy lure), Q = throw a Glow Stick
-    /// (limited per day, repels spiders from its light). Owner asks, host validates and spawns.
+    /// Self-defense kit (GDD 3.20): right click = throw a rock (free, noisy lure); with a Glow Stick on the hotbar,
+    /// left click throws it (limited, repels spiders from its light). Owner asks, host validates and spawns.
     /// </summary>
     public class PlayerThrower : NetworkBehaviour
     {
-        public const int GlowSticksPerDay = 2;
-
         [SerializeField] GameObject rockPrefab;
         [SerializeField] GameObject glowPrefab;
         [SerializeField] float rockCooldown = 0.8f;
         [SerializeField] float throwSpeed = 13f;
 
-        public NetworkVariable<int> GlowSticks = new NetworkVariable<int>(GlowSticksPerDay);
-
         Camera cam;
         PlayerHealth health;
+        PlayerHotbar hotbar;
         float lastLocal = -99f, lastServerRock = -99f, lastServerGlow = -99f;
 
         void Awake()
         {
             cam = GetComponentInChildren<Camera>(true);
             health = GetComponent<PlayerHealth>();
+            hotbar = GetComponent<PlayerHotbar>();
         }
 
         public override void OnNetworkSpawn() { if (!IsOwner) enabled = false; }
 
-        public void ServerReset() { if (IsServer) GlowSticks.Value = GlowSticksPerDay; }
+        /// <summary>New morning: the daily Glow Sticks are topped up (they live on the hotbar now).</summary>
+        public void ServerReset() { if (IsServer && hotbar != null) hotbar.ServerNewDay(); }
 
         void Update()
         {
             if (health != null && health.IsDown) return;
             if (Cursor.lockState != CursorLockMode.Locked) return;
             if (RockBottom.World.PartItem.BlocksToolsFor(OwnerClientId)) return; // both hands on a heavy part
-            var mouse = Mouse.current; var kb = Keyboard.current;
+            var mouse = Mouse.current;
             if (mouse != null && mouse.rightButton.wasPressedThisFrame && Time.time - lastLocal > rockCooldown)
             {
                 lastLocal = Time.time;
                 ThrowRpc(cam.transform.position + cam.transform.forward * 0.6f, cam.transform.forward, false);
             }
-            if (kb != null && kb.qKey.wasPressedThisFrame && Time.time - lastLocal > 0.5f && GlowSticks.Value > 0)
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Time.time - lastLocal > 0.5f
+                && hotbar != null && hotbar.Holding(GearKind.GlowStick) && hotbar.CountOf(GearKind.GlowStick) > 0)
             {
                 lastLocal = Time.time;
                 ThrowRpc(cam.transform.position + cam.transform.forward * 0.6f, cam.transform.forward, true);
@@ -60,9 +60,9 @@ namespace RockBottom.Player
             direction = direction.normalized;
             if (glow)
             {
-                if (GlowSticks.Value <= 0 || Time.time - lastServerGlow < 0.4f) return;
+                if (hotbar == null || hotbar.CountOf(GearKind.GlowStick) <= 0 || Time.time - lastServerGlow < 0.4f) return;
                 lastServerGlow = Time.time;
-                GlowSticks.Value--;
+                hotbar.ServerConsume(GearKind.GlowStick);
             }
             else
             {

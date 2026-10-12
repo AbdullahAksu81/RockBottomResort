@@ -24,6 +24,7 @@ namespace RockBottom.Player
         PlayerHealth health;
         PlayerHallucination hallucination;
         PlayerEnergy energy;
+        PlayerHotbar hotbar;
         Transform pickaxeVisual;
         float lastLocalSwing = -99f;
         float lastServerSwing = -99f;
@@ -35,6 +36,7 @@ namespace RockBottom.Player
             health = GetComponent<PlayerHealth>();
             hallucination = GetComponent<PlayerHallucination>();
             energy = GetComponent<PlayerEnergy>();
+            hotbar = GetComponent<PlayerHotbar>();
             pickaxeVisual = transform.Find("CameraPivot/Pickaxe");
         }
 
@@ -45,14 +47,17 @@ namespace RockBottom.Player
 
         void Update()
         {
-            // Swing animation (owner only; others see the tool at rest).
+            bool holding = hotbar == null || hotbar.Holding(GearKind.Pickaxe);
+            // Swing animation (owner only; others see the tool at rest). The pickaxe is only in hand while its slot is selected.
             if (pickaxeVisual != null)
             {
+                if (pickaxeVisual.gameObject.activeSelf != holding) pickaxeVisual.gameObject.SetActive(holding);
                 swingTime += Time.deltaTime / 0.3f;
                 float s = swingTime < 1f ? Mathf.Sin(swingTime * Mathf.PI) : 0f;
                 pickaxeVisual.localRotation = Quaternion.Euler(-70f * s, 0f, 0f);
             }
 
+            if (!holding) return;
             if (health != null && health.IsDown) return;
             if (energy != null && energy.Exhausted) return; // no energy, no swinging
             if (RockBottom.World.PartItem.BlocksToolsFor(OwnerClientId)) return; // both hands on a heavy part

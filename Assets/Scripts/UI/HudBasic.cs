@@ -57,7 +57,7 @@ namespace RockBottom.UI
             var led = player.GetComponent<PlayerLedger>();
             var interactor = player.GetComponent<PlayerInteractor>();
             var health = player.GetComponent<PlayerHealth>();
-            var thrower = player.GetComponent<PlayerThrower>();
+            var hotbar = player.GetComponent<PlayerHotbar>();
             var energy = player.GetComponent<PlayerEnergy>();
 
             if (style == null)
@@ -130,8 +130,10 @@ namespace RockBottom.UI
                           (inv.OrderComplete ? "\nComplete" : "") +
                           $"\n\nHealth {(health != null ? health.Health.Value : 0)}{(health != null && health.Invulnerable.Value ? " (test: invulnerable)" : "")}   Money ${led.Money.Value}   Debt ${led.Debt.Value}" +
                           $"\nEnergy {(energy != null ? energy.Energy.Value : 0)}   Lamp {(energy != null ? energy.Lamp.Value : 0)}%" +
-                          $"\nGlow Sticks {(thrower != null ? thrower.GlowSticks.Value : 0)} (Q)   Rock: right click";
+                          "\nRock: right click   Hotbar: [1-4] / wheel, [Q] last, left click uses";
             GUI.Label(new Rect(10, 80, 420, 220), list, style);
+
+            DrawHotbar(hotbar);
 
             if (health != null && health.IsDown && !(clock != null && clock.DayOver.Value))
                 GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, 60), "YOU ARE DOWN - wait for your team or the next day", big);
@@ -168,6 +170,29 @@ namespace RockBottom.UI
             {
                 string how = carried.CarriersNeeded == 2 && !carried.Lifted ? "waiting for a second player" : "carry it into the elevator";
                 GUI.Label(new Rect(0, Screen.height / 2f + 92, Screen.width, 30), $"Carrying {carried.DisplayName} - {how}   [F] drop", centered);
+            }
+        }
+
+        void DrawHotbar(PlayerHotbar hotbar)
+        {
+            if (hotbar == null || hotbar.Items.Count < PlayerHotbar.Slots) return;
+            const float w = 112f, h = 56f, gap = 6f;
+            float total = PlayerHotbar.Slots * w + (PlayerHotbar.Slots - 1) * gap;
+            float x0 = (Screen.width - total) / 2f, y = Screen.height - h - 14f;
+            var small = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+            for (int i = 0; i < PlayerHotbar.Slots; i++)
+            {
+                var slot = hotbar.Items[i];
+                var r = new Rect(x0 + i * (w + gap), y, w, h);
+                bool sel = hotbar.Selected.Value == i;
+                var prev = GUI.color;
+                GUI.color = sel ? new Color(1f, 0.85f, 0.3f, 0.95f) : new Color(0f, 0f, 0f, 0.55f);
+                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                GUI.color = prev;
+                small.normal.textColor = sel ? Color.black : Color.white;
+                var kind = (GearKind)slot.kind;
+                string label = kind == GearKind.None ? "-" : Gear.Name(kind) + (Gear.MaxStack(kind) > 1 ? $" x{slot.count}" : "");
+                GUI.Label(r, $"{i + 1}\n{label}", small);
             }
         }
 

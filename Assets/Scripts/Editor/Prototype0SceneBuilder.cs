@@ -79,6 +79,10 @@ namespace RockBottom.EditorTools
             halluSo.ApplyModifiedPropertiesWithoutUndo();
             root.AddComponent<PlayerInteractor>();
             root.AddComponent<PlayerPickaxe>();
+            var hotbar = root.AddComponent<PlayerHotbar>();
+            var hotbarSo = new SerializedObject(hotbar);
+            hotbarSo.FindProperty("glowHeldMat").objectReferenceValue = GetMaterial("GlowStickMat", new Color(0.4f, 1f, 0.5f));
+            hotbarSo.ApplyModifiedPropertiesWithoutUndo();
             root.AddComponent<PlayerEnergy>();
             var thrower = root.AddComponent<PlayerThrower>();
             var fp = root.AddComponent<FirstPersonPlayer>();
