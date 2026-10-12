@@ -64,6 +64,8 @@ namespace RockBottom.Player
             var done = reviveTarget;
             ServerStopRevive();
             done.ServerRevive();
+            var rs = GetComponent<PlayerStats>();
+            if (rs != null) rs.ServerAddRevive();
             NoticeRpc($"You revived Player {done.OwnerClientId}");
             var di = done.GetComponent<PlayerInteractor>();
             if (di != null) di.NoticeRpc($"Player {OwnerClientId} revived you");
@@ -349,6 +351,8 @@ namespace RockBottom.Player
             var m = no.GetComponent<Mushroom>();
             if (m == null || Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
             m.ServerEat(GetComponent<PlayerEnergy>(), health, GetComponent<PlayerHallucination>());
+            var st = GetComponent<PlayerStats>();
+            if (st != null) st.ServerAddMushroom();
         }
 
         public void RequestPickup(Pickup pickup)
@@ -364,6 +368,8 @@ namespace RockBottom.Player
             if (pickup == null) return;
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return; // basic anti-cheat
             inventory.ServerAdd(pickup.type, 1);
+            var stats = GetComponent<PlayerStats>();
+            if (stats != null) stats.ServerAddCollected(pickup.type == ItemType.Moss ? GameRules.MossPrice : GameRules.CrystalPrice);
             no.Despawn(true);
         }
     }

@@ -58,6 +58,8 @@ namespace RockBottom.Player
             lastRunTick = Time.time;
             ServerSpend(Balance.P.runEnergyPerSecond * interval * (supplement != null ? supplement.EnergyDrainMult : 1f));
             NoiseEvents.Emit(transform.position, Balance.P.runNoiseRadius);
+            var st = GetComponent<PlayerStats>();
+            if (st != null) { st.ServerAddRun(interval); st.ServerAddNoise(Balance.P.runNoiseRadius); }
         }
 
         public void ServerSpend(float amount)

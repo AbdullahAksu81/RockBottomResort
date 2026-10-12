@@ -102,6 +102,8 @@ namespace RockBottom.Player
             var cluster = no.GetComponent<CrystalCluster>();
             if (cluster == null) return;
             NoiseEvents.Emit(transform.position, noiseRadius);
+            var stats = GetComponent<PlayerStats>();
+            if (stats != null) stats.ServerAddNoise(noiseRadius);
             cluster.ServerHit();
         }
 
@@ -114,6 +116,8 @@ namespace RockBottom.Player
             var spider = no.GetComponent<SpiderAI>();
             if (spider == null) return;
             NoiseEvents.Emit(transform.position, noiseRadius);
+            var stats = GetComponent<PlayerStats>();
+            if (stats != null) stats.ServerAddNoise(noiseRadius);
             spider.ServerStun(spiderStunSeconds, no.transform.position - transform.position, 1);
         }
 

@@ -129,6 +129,7 @@ namespace RockBottom.EditorTools
             root.AddComponent<ClientNetworkTransform>();
             root.AddComponent<PlayerInventory>();
             root.AddComponent<PlayerLedger>();
+            root.AddComponent<PlayerStats>();
             root.AddComponent<PlayerHealth>();
             var hallu = root.AddComponent<PlayerHallucination>();
             var halluSo = new SerializedObject(hallu); // fakes use the real materials so they look identical

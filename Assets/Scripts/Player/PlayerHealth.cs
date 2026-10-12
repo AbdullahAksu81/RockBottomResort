@@ -39,7 +39,10 @@ namespace RockBottom.Player
         public void ServerDamage(int amount)
         {
             if (!IsServer || IsDown || Invulnerable.Value) return;
+            int before = Health.Value;
             Health.Value = Mathf.Max(0, Health.Value - amount);
+            var st = GetComponent<PlayerStats>();
+            if (st != null) st.ServerAddDamage(before - Health.Value);
             if (Health.Value <= 0) DropBag();
         }
 

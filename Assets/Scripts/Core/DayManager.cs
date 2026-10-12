@@ -103,6 +103,12 @@ namespace RockBottom.Core
             if (!IsServer) return;
             var progress = CaveProgress.Instance;
             if (progress != null) progress.ServerCommitFloor();
+            foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+            {
+                if (client.PlayerObject == null) continue;
+                var st = client.PlayerObject.GetComponent<PlayerStats>();
+                if (st != null) st.ServerReset();
+            }
             spawner.ClearAll();
             if (progress != null && CaveGenerator.Instance != null) CaveGenerator.Instance.ServerSetSeed(progress.CurrentFloorSeed());
             AssignLists();
@@ -139,8 +145,65 @@ namespace RockBottom.Core
                 deliveredSum += got * GameRules.PartPrice;
                 listSum += goal * GameRules.PartPrice;
             }
+            PickAwards();
             // The team's delivered share of all lists fills the elevator bar (GDD 3.16).
             if (CaveProgress.Instance != null) CaveProgress.Instance.ServerApplyDay(deliveredSum, listSum);
+        }
+
+        /// <summary>Subject Report: each category goes to its strict leader (above a small minimum); one award per guest.</summary>
+        void PickAwards()
+        {
+            var list = new System.Collections.Generic.List<PlayerStats>();
+            foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+            {
+                if (client.PlayerObject == null) continue;
+                var s = client.PlayerObject.GetComponent<PlayerStats>();
+                if (s != null) { s.AwardWon.Value = 0; list.Add(s); }
+            }
+            Award[] order = { Award.MostHelpful, Award.MushroomFan, Award.LoudestGuest, Award.Marathon, Award.MostBruised, Award.TopCollector };
+            foreach (var a in order)
+            {
+                PlayerStats best = null; int bestV = 0; bool tie = false;
+                foreach (var s in list)
+                {
+                    if (s.AwardWon.Value != 0) continue;
+                    int v = Score(s, a);
+                    if (v < Min(a)) continue;
+                    if (v > bestV) { best = s; bestV = v; tie = false; }
+                    else if (v == bestV) tie = true;
+                }
+                if (best != null && !tie) best.AwardWon.Value = (byte)a;
+            }
+        }
+
+        static int Score(PlayerStats s, Award a)
+        {
+            switch (a)
+            {
+                case Award.TopCollector: return s.Collected.Value;
+                case Award.LoudestGuest: return s.Noise.Value;
+                case Award.MostHelpful:
+                    var inv = s.GetComponent<PlayerInventory>();
+                    return s.HelpScore(inv != null ? inv.Parts.Value : 0);
+                case Award.MushroomFan: return s.Mushrooms.Value;
+                case Award.Marathon: return s.RunSeconds.Value;
+                case Award.MostBruised: return s.Damage.Value;
+                default: return 0;
+            }
+        }
+
+        static int Min(Award a)
+        {
+            switch (a)
+            {
+                case Award.TopCollector: return 1;
+                case Award.LoudestGuest: return 40;
+                case Award.MostHelpful: return 3;
+                case Award.MushroomFan: return 2;
+                case Award.Marathon: return 20;
+                case Award.MostBruised: return 20;
+                default: return int.MaxValue;
+            }
         }
 
         void Settle(PlayerInventory inv, PlayerLedger led, ref int deliveredSum, ref int listSum)

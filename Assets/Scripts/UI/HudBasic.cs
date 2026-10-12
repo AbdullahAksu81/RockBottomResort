@@ -236,6 +236,15 @@ namespace RockBottom.UI
                     text += $"\nTomorrow: pull the elevator lever to pick the floor (open 1-{prog.OpenFloors.Value}).\n";
                 }
             }
+            text += "\nSUBJECT REPORT\n";
+            foreach (var st in Object.FindObjectsByType<PlayerStats>(FindObjectsSortMode.InstanceID))
+            {
+                var inv = st.GetComponent<PlayerInventory>();
+                bool me = st.OwnerClientId == NetworkManager.Singleton.LocalClientId;
+                text += $"{(me ? "You" : "Player " + st.OwnerClientId)}: ${st.Collected.Value} collected, noise {st.Noise.Value}, ran {st.RunSeconds.Value}s, {st.Mushrooms.Value} mushrooms, {st.Damage.Value} dmg taken, {st.Revives.Value} revives, {(inv != null ? inv.Parts.Value : 0)} part units\n";
+                var aw = (Award)st.AwardWon.Value;
+                if (aw != Award.None) text += $"   * {PlayerStats.Title(aw)}: \"{PlayerStats.BuckLine(aw)}\" - Mr. Vale\n";
+            }
             text += $"\nGo to bed: the guest room is east of the lobby, press [E] on the bed.   Asleep {(ctl != null ? ctl.Sleepers.Value : 0)}/{(ctl != null ? ctl.PlayerCount.Value : 0)}\n";
             if (isHost) text += "Host: [Enter] skips to the morning.";
             Lbl(new Rect(x + 15f, 80, w - 30f, Screen.height - 160f), text, style);
