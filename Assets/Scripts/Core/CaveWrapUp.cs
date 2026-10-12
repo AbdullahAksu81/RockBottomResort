@@ -1,0 +1,338 @@
+using RockBottom.Player;
+using RockBottom.UI;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace RockBottom.Core
+{
+    /// <summary>
+    /// Cave wrap-up (GDD 3.22 / 8.x): after the last floor of a cave is done and the team has gone to bed, the evening
+    /// does not roll straight into the next cave. Phase 1: Employee Evaluation (personal, help + loyalty).
+    /// Phase 2: Buck interlude (a small silhouette scene, subtitles). Then the next cave starts.
+    /// The host advances with [Enter]; the interlude also ends by itself. Visuals are built locally on each client.
+    /// </summary>
+    public class CaveWrapUp : NetworkBehaviour
+    {
+        public const byte None = 0, Evaluation = 1, Interlude = 2;
+        public static CaveWrapUp Instance { get; private set; }
+        public static bool Active => Instance != null && Instance.Phase.Value != None;
+
+        [SerializeField] Material baseMat;
+        [SerializeField] Material glowMat;
+
+        public NetworkVariable<byte> Phase = new NetworkVariable<byte>(None);
+        public NetworkVariable<int> CaveNo = new NetworkVariable<int>(1);
+
+        float phaseStart;          // local time the current phase began
+        float serverPhaseStart;
+        GameObject studio;
+        Camera studioCam;
+        Light machineLight;
+        Transform machine;
+        GUIStyle titleStyle, textStyle, smallStyle, subStyle;
+
+        const float TypeSpeed = 32f, LineHold = 1.8f, EvalAutoSeconds = 90f;
+
+        void Awake() { Instance = this; }
+        public override void OnDestroy() { if (Instance == this) Instance = null; Cleanup(); base.OnDestroy(); }
+
+        public override void OnNetworkSpawn() { Phase.OnValueChanged += OnPhase; }
+        public override void OnNetworkDespawn() { Phase.OnValueChanged -= OnPhase; }
+
+        void OnPhase(byte prev, byte cur)
+        {
+            phaseStart = Time.time;
+            if (cur == Interlude) BuildStudio(); else Cleanup();
+        }
+
+        // ---------------- server ----------------
+
+        public void ServerBegin()
+        {
+            if (!IsServer || Phase.Value != None) return;
+            CaveNo.Value = CaveProgress.Instance != null ? CaveProgress.Instance.Cave.Value : 1;
+            serverPhaseStart = Time.time;
+            Phase.Value = Evaluation;
+        }
+
+        void Advance()
+        {
+            serverPhaseStart = Time.time;
+            if (Phase.Value == Evaluation) Phase.Value = Interlude;
+            else if (Phase.Value == Interlude)
+            {
+                Phase.Value = None;
+                if (DayManager.Instance != null) DayManager.Instance.ServerWrapUpDone();
+            }
+        }
+
+        void Update()
+        {
+            if (Phase.Value == Interlude && studio != null) AnimateStudio();
+            if (!IsServer || Phase.Value == None) return;
+            if (DevPanel.Open) return;
+            float t = Time.time - serverPhaseStart;
+            bool enter = Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame;
+            if (Phase.Value == Evaluation && (enter || t > EvalAutoSeconds)) Advance();
+            else if (Phase.Value == Interlude && (enter || t > SceneSeconds() + 3f)) Advance();
+        }
+
+        // ---------------- evaluation ----------------
+
+        public static int HelpScore(PlayerStats s) => s.CaveRevives.Value * 3 + s.CaveParts.Value + s.CaveGifts.Value;
+
+        public static int LoyaltyPercent(PlayerStats s) => s.CaveDays.Value > 0 ? Mathf.RoundToInt(100f * s.CaveCompleteDays.Value / s.CaveDays.Value) : 0;
+
+        /// <summary>Personal title from this cave's numbers; "best help" and "best earner" are relative to the team.</summary>
+        public static string Title(PlayerStats me, PlayerLedger led, out string buckLine)
+        {
+            int help = HelpScore(me), myCollected = me.CaveCollected.Value;
+            bool topHelp = help >= 6, topEarn = myCollected > 0;
+            foreach (var o in Object.FindObjectsByType<PlayerStats>(FindObjectsSortMode.None))
+            {
+                if (o == me) continue;
+                if (HelpScore(o) >= help) topHelp = false;
+                if (o.CaveCollected.Value >= myCollected) topEarn = false;
+            }
+            int debt = led != null ? led.Debt.Value : 0;
+            int loyal = LoyaltyPercent(me);
+            if (topHelp) { buckLine = "Selflessness is a wonderful quality. I have noted it. For reasons."; return "Team Player"; }
+            if (loyal >= 80 && debt == 0) { buckLine = "Always on time, always in good standing. You are the reason we have a loyalty program."; return "Loyal Guest"; }
+            if (debt > 0 && loyal < 50) { buckLine = "Your balance is... flexible. Please do not leave the property."; return "Valued Debtor"; }
+            if (topEarn) { buckLine = "Top earner of the cave. Your reward: a bigger list."; return "Employee of the Cave"; }
+            buckLine = "A guest. Truly, one of the guests we have had.";
+            return "Guest";
+        }
+
+        // ---------------- interlude text ----------------
+
+        static string[] Lines(int cave)
+        {
+            switch (Mathf.Min(cave, 4))
+            {
+                case 1: return new[]
+                {
+                    "Ah, the guests are back from the caves. Splendid.",
+                    "Please ignore the noise. That is just the renovation.",
+                    "Everything you carried down is being put to good use. Very good use.",
+                    "Your next stay is being prepared. Enjoy your stay. Indefinitely."
+                };
+                case 2: return new[]
+                {
+                    "Welcome back, valued guests. The numbers look wonderful.",
+                    "The renovation is coming along. It is a rather... ambitious renovation.",
+                    "No, you may not see it. It is a surprise.",
+                    "Rest well. Enjoy your stay. Indefinitely."
+                };
+                case 3: return new[]
+                {
+                    "I will be honest with you. I do not often say that.",
+                    "The project is larger than the brochure suggested. Do not worry about it.",
+                    "You are doing wonderfully. Your contribution has been... decisive.",
+                    "Enjoy your stay. Indefinitely."
+                };
+                default: return new[]
+                {
+                    "Look at that. We are almost there, you and I.",
+                    "The resort is nearly finished. Nearly.",
+                    "Please keep up the good work. It really is not optional anymore.",
+                    "Enjoy your stay. Indefinitely."
+                };
+            }
+        }
+
+        float SceneSeconds()
+        {
+            float t = 2f;
+            foreach (var l in Lines(CaveNo.Value)) t += l.Length / TypeSpeed + LineHold;
+            return t;
+        }
+
+        // ---------------- local visuals: the studio ----------------
+
+        static readonly Vector3 StudioPos = new Vector3(3000f, 0f, 0f);
+
+        GameObject Prim(PrimitiveType type, string name, Vector3 local, Vector3 scale, Color color, Material m, Transform parent)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = local;
+            go.transform.localScale = scale;
+            var r = go.GetComponent<Renderer>();
+            if (m != null) r.material = new Material(m) { color = color }; else r.material.color = color;
+            return go;
+        }
+
+        void BuildStudio()
+        {
+            Cleanup();
+            studio = new GameObject("BuckStudio");
+            studio.transform.position = StudioPos;
+            var t = studio.transform;
+            int stage = Mathf.Clamp(CaveNo.Value, 1, 5);
+
+            Prim(PrimitiveType.Cube, "Floor", new Vector3(0, -0.1f, 0), new Vector3(16, 0.2f, 16), new Color(0.12f, 0.12f, 0.14f), baseMat, t);
+            Prim(PrimitiveType.Cube, "BackWall", new Vector3(0, 3f, 7f), new Vector3(16, 6.2f, 0.3f), new Color(0.16f, 0.17f, 0.2f), baseMat, t);
+            Prim(PrimitiveType.Cube, "SideWallL", new Vector3(-8f, 3f, 0), new Vector3(0.3f, 6.2f, 16), new Color(0.14f, 0.15f, 0.18f), baseMat, t);
+            Prim(PrimitiveType.Cube, "SideWallR", new Vector3(8f, 3f, 0), new Vector3(0.3f, 6.2f, 16), new Color(0.14f, 0.15f, 0.18f), baseMat, t);
+
+            // The machine: a hull that gets more complete (more rings and fins) every cave.
+            var mr = new GameObject("Machine").transform;
+            mr.SetParent(t, false);
+            mr.localPosition = new Vector3(0f, 0f, 3.5f);
+            machine = mr;
+            Prim(PrimitiveType.Cube, "Base", new Vector3(0, 0.2f, 0), new Vector3(5.5f, 0.4f, 3.5f), new Color(0.2f, 0.2f, 0.24f), baseMat, mr);
+            Prim(PrimitiveType.Sphere, "Hull", new Vector3(0, 1.6f, 0), new Vector3(3.2f, 2.2f, 2.2f), new Color(0.28f, 0.3f, 0.34f), baseMat, mr);
+            for (int i = 0; i < stage; i++)
+            {
+                float x = -2.2f + i * (4.4f / Mathf.Max(1, 4));
+                Prim(PrimitiveType.Cylinder, "Ring" + i, new Vector3(x, 1.6f, 0), new Vector3(0.12f, 1.2f + 0.1f * i, 1.2f + 0.1f * i), new Color(0.3f, 1f, 0.7f), glowMat != null ? glowMat : baseMat, mr).transform.localRotation = Quaternion.Euler(0, 0, 90);
+            }
+            if (stage >= 3) Prim(PrimitiveType.Cube, "FinL", new Vector3(-2.1f, 1.2f, 0), new Vector3(0.25f, 1.4f, 1.6f), new Color(0.25f, 0.27f, 0.3f), baseMat, mr).transform.localRotation = Quaternion.Euler(0, 0, 18);
+            if (stage >= 3) Prim(PrimitiveType.Cube, "FinR", new Vector3(2.1f, 1.2f, 0), new Vector3(0.25f, 1.4f, 1.6f), new Color(0.25f, 0.27f, 0.3f), baseMat, mr).transform.localRotation = Quaternion.Euler(0, 0, -18);
+            if (stage >= 4) Prim(PrimitiveType.Sphere, "Dome", new Vector3(0, 2.9f, 0), new Vector3(1.4f, 0.8f, 1.2f), new Color(0.3f, 1f, 0.7f), glowMat != null ? glowMat : baseMat, mr);
+
+            var lightGo = new GameObject("MachineLight");
+            lightGo.transform.SetParent(mr, false);
+            lightGo.transform.localPosition = new Vector3(0, 2.2f, -1.5f);
+            machineLight = lightGo.AddComponent<Light>();
+            machineLight.type = LightType.Point; machineLight.range = 9f; machineLight.intensity = 3f; machineLight.color = new Color(0.4f, 1f, 0.75f);
+
+            // Buck: a silhouette seen from behind, one arm raised toward the machine. No face until the reveal.
+            var buck = new GameObject("Buck").transform;
+            buck.SetParent(t, false);
+            buck.localPosition = new Vector3(-1.2f, 0f, 1.2f);
+            Color dark = new Color(0.03f, 0.03f, 0.04f);
+            Prim(PrimitiveType.Capsule, "Body", new Vector3(0, 1f, 0), new Vector3(0.7f, 1f, 0.5f), dark, baseMat, buck);
+            Prim(PrimitiveType.Sphere, "Head", new Vector3(0, 2.2f, 0), new Vector3(0.45f, 0.5f, 0.45f), dark, baseMat, buck);
+            Prim(PrimitiveType.Capsule, "Arm", new Vector3(0.55f, 1.6f, 0.35f), new Vector3(0.18f, 0.55f, 0.18f), dark, baseMat, buck).transform.localRotation = Quaternion.Euler(70, 0, -20);
+
+            var key = new GameObject("KeyLight").AddComponent<Light>();
+            key.transform.SetParent(t, false);
+            key.transform.localPosition = new Vector3(2f, 4f, -3f);
+            key.type = LightType.Point; key.range = 16f; key.intensity = 1.2f; key.color = new Color(1f, 0.85f, 0.6f);
+
+            var camGo = new GameObject("StudioCamera");
+            camGo.transform.SetParent(t, false);
+            studioCam = camGo.AddComponent<Camera>();
+            studioCam.clearFlags = CameraClearFlags.SolidColor;
+            studioCam.backgroundColor = Color.black;
+            studioCam.fieldOfView = 55f;
+            studioCam.depth = 100f;
+            studioCam.nearClipPlane = 0.1f;
+        }
+
+        void AnimateStudio()
+        {
+            float t = Time.time - phaseStart;
+            float k = Mathf.Clamp01(t / Mathf.Max(1f, SceneSeconds()));
+            if (studioCam != null)
+            {
+                studioCam.transform.position = StudioPos + Vector3.Lerp(new Vector3(-2.2f, 1.9f, -5.5f), new Vector3(-0.4f, 1.8f, -2.4f), k);
+                studioCam.transform.LookAt(StudioPos + new Vector3(0f, 1.7f, 3.5f));
+            }
+            if (machineLight != null) machineLight.intensity = 2.6f + Mathf.Sin(Time.time * 2.2f) * 0.8f;
+            if (machine != null) machine.localPosition = new Vector3(0f, Mathf.Sin(Time.time * 1.1f) * 0.03f, 3.5f);
+        }
+
+        void Cleanup()
+        {
+            if (studio != null) Destroy(studio);
+            studio = null; studioCam = null; machine = null; machineLight = null;
+        }
+
+        // ---------------- GUI ----------------
+
+        void EnsureStyles()
+        {
+            if (titleStyle != null) return;
+            titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 34, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter };
+            titleStyle.normal.textColor = new Color(1f, 0.85f, 0.4f);
+            textStyle = new GUIStyle(GUI.skin.label) { fontSize = 20, wordWrap = true };
+            textStyle.normal.textColor = Color.white;
+            smallStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, wordWrap = true };
+            smallStyle.normal.textColor = new Color(0.8f, 0.85f, 0.9f);
+            subStyle = new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, wordWrap = true, alignment = TextAnchor.UpperCenter };
+            subStyle.normal.textColor = Color.white;
+        }
+
+        void OnGUI()
+        {
+            if (Phase.Value == None) return;
+            var nm = NetworkManager.Singleton;
+            if (nm == null || nm.LocalClient == null || nm.LocalClient.PlayerObject == null) return;
+            EnsureStyles();
+            bool host = nm.IsServer;
+            if (Phase.Value == Evaluation) DrawEvaluation(nm, host);
+            else DrawInterlude(host);
+        }
+
+        void DrawEvaluation(NetworkManager nm, bool host)
+        {
+            var prev = GUI.color;
+            GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.96f);
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = prev;
+            GUI.Label(new Rect(0, 30, Screen.width, 50), $"EMPLOYEE EVALUATION  -  CAVE {CaveNo.Value}", titleStyle);
+            GUI.Label(new Rect(0, 80, Screen.width, 30), "Mr. Vale has reviewed your stay.", new GUIStyle(smallStyle) { alignment = TextAnchor.UpperCenter });
+
+            float w = Mathf.Min(900f, Screen.width - 60f), x = (Screen.width - w) * 0.5f, y = 130f;
+            ulong me = nm.LocalClientId;
+            var all = Object.FindObjectsByType<PlayerStats>(FindObjectsSortMode.InstanceID);
+            // The local player first.
+            for (int pass = 0; pass < 2; pass++)
+            {
+                foreach (var s in all)
+                {
+                    bool mine = s.OwnerClientId == me;
+                    if ((pass == 0) != mine) continue;
+                    var led = s.GetComponent<PlayerLedger>();
+                    string line;
+                    string title = Title(s, led, out line);
+                    string who = mine ? "YOU" : "PLAYER " + s.OwnerClientId;
+                    string body =
+                        $"{who}:  \"{title}\"\n" +
+                        $"Earnings ${s.CaveCollected.Value}   |   Help {HelpScore(s)} (revives {s.CaveRevives.Value}, part units {s.CaveParts.Value}, gifts {s.CaveGifts.Value})\n" +
+                        $"Loyalty {LoyaltyPercent(s)}% ({s.CaveCompleteDays.Value}/{s.CaveDays.Value} lists completed)   |   Debt ${(led != null ? led.Debt.Value : 0)}\n" +
+                        $"\"{line}\"  - Mr. Vale";
+                    float h = mine ? 130f : 112f;
+                    GUI.color = new Color(1f, 1f, 1f, mine ? 0.14f : 0.07f);
+                    GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
+                    GUI.color = prev;
+                    var st = mine ? textStyle : smallStyle;
+                    GUI.Label(new Rect(x + 14f, y + 6f, w - 28f, h - 8f), body, st);
+                    y += h + 10f;
+                    if (y > Screen.height - 90f) break;
+                }
+            }
+            string hint = host ? "Host: [Enter] to continue." : "Waiting for the host to continue...";
+            GUI.Label(new Rect(0, Screen.height - 50f, Screen.width, 30), hint, new GUIStyle(smallStyle) { alignment = TextAnchor.UpperCenter });
+        }
+
+        void DrawInterlude(bool host)
+        {
+            float t = Time.time - phaseStart - 1.2f;
+            var lines = Lines(CaveNo.Value);
+            string shown = "";
+            for (int i = 0; i < lines.Length; i++)
+            {
+                float typeTime = lines[i].Length / TypeSpeed;
+                if (t < 0f) break;
+                if (t <= typeTime) { shown = lines[i].Substring(0, Mathf.Clamp(Mathf.FloorToInt(t * TypeSpeed), 0, lines[i].Length)); break; }
+                if (t <= typeTime + LineHold) { shown = lines[i]; break; }
+                t -= typeTime + LineHold;
+            }
+            float w = Mathf.Min(1100f, Screen.width - 80f);
+            var prev = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            GUI.DrawTexture(new Rect((Screen.width - w) * 0.5f - 10f, Screen.height - 190f, w + 20f, 130f), Texture2D.whiteTexture);
+            GUI.color = prev;
+            GUI.Label(new Rect((Screen.width - w) * 0.5f, Screen.height - 185f, w, 30f), "MR. VALE", new GUIStyle(smallStyle) { fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter });
+            GUI.Label(new Rect((Screen.width - w) * 0.5f, Screen.height - 155f, w, 90f), shown, subStyle);
+            GUI.Label(new Rect(0, Screen.height - 40f, Screen.width, 30f), host ? "Host: [Enter] skips." : "", new GUIStyle(smallStyle) { alignment = TextAnchor.UpperCenter });
+        }
+    }
+}

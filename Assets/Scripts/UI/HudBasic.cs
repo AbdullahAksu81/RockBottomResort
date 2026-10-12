@@ -44,6 +44,7 @@ namespace RockBottom.UI
 
         void OnGUI()
         {
+            if (CaveWrapUp.Active) return;
             var nm = NetworkManager.Singleton;
             if (nm == null || nm.LocalClient == null || nm.LocalClient.PlayerObject == null) return;
             var player = nm.LocalClient.PlayerObject;

@@ -176,6 +176,11 @@ namespace RockBottom.UI
             var clock = DayClock.Instance;
             GUILayout.BeginHorizontal();
             if (Btn("Meet parts goal") && prog != null) { prog.PartsDelivered.Value = prog.PartsGoal.Value; status = "Parts goal met"; }
+            if (Btn("Complete cave (evening: wrap-up)") && prog != null)
+            {
+                if (clock.DayOver.Value) { prog.ServerDebugComplete(); DayManager.Instance.RequestNextDay(); status = "Cave wrap-up started"; }
+                else status = "Only in the evening";
+            }
             if (Btn("Elevator bar 90%") && prog != null) { prog.ServerDebugBar(90f); status = "Bar at 90%"; }
             if (Btn("Skip to 18:00") && clock != null) { if (clock.Running) { clock.ServerForceDayEnd(); status = "Skipped to 18:00"; } else status = "The cave day is not running"; }
             GUILayout.EndHorizontal();

@@ -367,6 +367,10 @@ namespace RockBottom.EditorTools
             clockGo.AddComponent<Elevator>();
             clockGo.AddComponent<CaveProgress>();
             clockGo.AddComponent<CabinController>();
+            var wrapSo = new SerializedObject(clockGo.AddComponent<CaveWrapUp>());
+            wrapSo.FindProperty("baseMat").objectReferenceValue = GetMaterial("WrapBase", new Color(0.5f, 0.5f, 0.55f));
+            wrapSo.FindProperty("glowMat").objectReferenceValue = GetMaterial("WrapGlow", new Color(0.3f, 1f, 0.7f));
+            wrapSo.ApplyModifiedPropertiesWithoutUndo();
             var modSo = new SerializedObject(clockGo.AddComponent<DayModifierState>());
             modSo.FindProperty("profile").objectReferenceValue = GetModifierProfile();
             modSo.ApplyModifiedPropertiesWithoutUndo();

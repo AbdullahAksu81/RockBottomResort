@@ -262,6 +262,8 @@ namespace RockBottom.Player
                 theirs.Money.Value += MoneyStep;
                 what = $"${MoneyStep}";
             }
+            var gs = GetComponent<PlayerStats>();
+            if (gs != null) gs.ServerAddGift();
             NoticeRpc($"You gave {what} to Player {other.OwnerClientId}");
             var otherInteractor = no.GetComponent<PlayerInteractor>();
             if (otherInteractor != null) otherInteractor.NoticeRpc($"Player {OwnerClientId} gave you {what}");

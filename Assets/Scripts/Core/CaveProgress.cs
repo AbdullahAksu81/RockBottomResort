@@ -129,6 +129,14 @@ namespace RockBottom.Core
             LastUnlocked.Value = false;
         }
 
+        /// <summary>Debug (F1 panel): mark the cave as completed so the wrap-up can be tested.</summary>
+        public void ServerDebugComplete()
+        {
+            if (!IsServer) return;
+            OpenFloors.Value = FloorsPerCave; Floor.Value = FloorsPerCave; SelectedFloor.Value = FloorsPerCave;
+            Bar.Value = 100f; CaveComplete.Value = true;
+        }
+
         /// <summary>Debug (F10): push the bar close to full so the next count opens a floor.</summary>
         public void ServerDebugBar(float value)
         {

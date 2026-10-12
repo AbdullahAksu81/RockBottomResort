@@ -158,7 +158,13 @@ namespace RockBottom.Core
             {
                 if (client.PlayerObject == null) continue;
                 var s = client.PlayerObject.GetComponent<PlayerStats>();
-                if (s != null) { s.AwardWon.Value = 0; list.Add(s); }
+                if (s != null)
+                {
+                    s.AwardWon.Value = 0; list.Add(s);
+                    var pi = client.PlayerObject.GetComponent<PlayerInventory>();
+                    var pl = client.PlayerObject.GetComponent<PlayerLedger>();
+                    s.ServerBankDay(pi != null ? pi.Parts.Value : 0, pl != null && pl.LastComplete.Value);
+                }
             }
             Award[] order = { Award.MostHelpful, Award.MushroomFan, Award.LoudestGuest, Award.Marathon, Award.MostBruised, Award.TopCollector };
             foreach (var a in order)
@@ -242,13 +248,38 @@ namespace RockBottom.Core
         /// Host: the evening is over (everyone went to bed, or the host forced it): a new morning in the hotel.
         /// Health, energy and tools reset; players stay where they slept. The cave is only built when the cabin goes down.
         /// </summary>
+        bool wrapDone;
+
+        /// <summary>The cave wrap-up finished: now the next cave's first morning can start.</summary>
+        public void ServerWrapUpDone()
+        {
+            if (!IsServer) return;
+            wrapDone = true;
+            RequestNextDay();
+        }
+
         public void RequestNextDay()
         {
             if (!IsServer || !DayClock.Instance.DayOver.Value) return;
             if (CabinController.Instance != null && CabinController.Instance.Busy.Value) return;
 
             var progress = CaveProgress.Instance;
-            if (progress != null && progress.CaveComplete.Value) progress.ServerStartNextCave(); // Prototype 0: straight into the next cave
+            // A finished cave first goes through the wrap-up (evaluation + Buck interlude); it calls ServerWrapUpDone().
+            if (progress != null && progress.CaveComplete.Value && !wrapDone)
+            {
+                if (CaveWrapUp.Instance != null) { CaveWrapUp.Instance.ServerBegin(); return; }
+            }
+            wrapDone = false;
+            if (progress != null && progress.CaveComplete.Value)
+            {
+                progress.ServerStartNextCave(); // Prototype 0: straight into the next cave
+                foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+                {
+                    if (client.PlayerObject == null) continue;
+                    var cs = client.PlayerObject.GetComponent<PlayerStats>();
+                    if (cs != null) cs.ServerResetCave();
+                }
+            }
             spawner.ClearAll();
             DayClock.Instance.ServerStartNewDay();
 

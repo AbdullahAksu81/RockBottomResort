@@ -20,7 +20,35 @@ namespace RockBottom.Player
         public NetworkVariable<int> Revives = new NetworkVariable<int>();
         public NetworkVariable<byte> AwardWon = new NetworkVariable<byte>();
 
+        // Whole-cave totals (banked at the end of each day), used by the Employee Evaluation.
+        public NetworkVariable<int> CaveCollected = new NetworkVariable<int>();
+        public NetworkVariable<int> CaveRevives = new NetworkVariable<int>();
+        public NetworkVariable<int> CaveParts = new NetworkVariable<int>();
+        public NetworkVariable<int> CaveGifts = new NetworkVariable<int>();
+        public NetworkVariable<int> CaveDays = new NetworkVariable<int>();
+        public NetworkVariable<int> CaveCompleteDays = new NetworkVariable<int>();
+
         float runAcc;
+
+        public void ServerAddGift() { if (IsServer) CaveGifts.Value++; }
+
+        /// <summary>End of a cave day: add today's numbers to the cave totals.</summary>
+        public void ServerBankDay(int partUnits, bool listComplete)
+        {
+            if (!IsServer) return;
+            CaveCollected.Value += Collected.Value;
+            CaveRevives.Value += Revives.Value;
+            CaveParts.Value += partUnits;
+            CaveDays.Value++;
+            if (listComplete) CaveCompleteDays.Value++;
+        }
+
+        public void ServerResetCave()
+        {
+            if (!IsServer) return;
+            CaveCollected.Value = 0; CaveRevives.Value = 0; CaveParts.Value = 0;
+            CaveGifts.Value = 0; CaveDays.Value = 0; CaveCompleteDays.Value = 0;
+        }
 
         public void ServerAddCollected(int v) { if (IsServer) Collected.Value += v; }
         public void ServerAddNoise(float radius) { if (IsServer) Noise.Value += Mathf.RoundToInt(radius); }
