@@ -11,10 +11,10 @@ namespace RockBottom.Player
     public class PlayerEnergy : NetworkBehaviour
     {
         public const int Max = 100;
-        public const float SwingCost = 2f;
+        public static float SwingCost => Balance.P.pickaxeSwingCost;
 
-        [SerializeField] float passiveDrainPerSecond = 0.06f;   // ~58 per 16-minute day
-        [SerializeField] float lampDrainPerSecond = 0.1f;        // lasts ~16 min: slightly short of a full day on purpose
+        static float passiveDrainPerSecond => Balance.P.energyPassiveDrain;
+        static float lampDrainPerSecond => Balance.P.lampDrain;
 
         public NetworkVariable<int> Energy = new NetworkVariable<int>(Max);
         public NetworkVariable<int> Lamp = new NetworkVariable<int>(Max);

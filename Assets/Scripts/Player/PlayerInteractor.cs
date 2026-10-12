@@ -43,7 +43,7 @@ namespace RockBottom.Player
         public override void OnNetworkDespawn() { interact?.Dispose(); }
 
         // Revive (GDD 3.8): hold [E] on a down teammate for 5 s. The server runs the timer.
-        public const float ReviveSeconds = 5f;
+        public static float ReviveSeconds => Balance.P.reviveSeconds;
         bool reviveSent;
         PlayerHealth reviveTarget;
         float reviveTimer;
@@ -131,6 +131,7 @@ namespace RockBottom.Player
             if (IsServer) ServerReviveTick();
             if (!IsOwner) return;
             PromptText = "";
+            if (RockBottom.UI.DevPanel.Open) return;
             var ledger = GetComponent<PlayerLedger>();
             if (ledger != null && ledger.Asleep.Value)
             {

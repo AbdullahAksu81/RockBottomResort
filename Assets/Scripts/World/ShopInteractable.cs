@@ -14,7 +14,7 @@ namespace RockBottom.World
         public GearKind kind;
         public Supplement supplement;   // spa bottle (instead of a minibar item)
 
-        public const int StartCredit = 20;
+        public static int StartCredit => Balance.P.startCredit;
 
         /// <summary>Prompt for the local player; starts with "[E]" when the action is possible.</summary>
         public string PromptFor(PlayerLedger led, PlayerHotbar hotbar, PlayerSupplement sup)

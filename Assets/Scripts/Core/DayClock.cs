@@ -14,9 +14,9 @@ namespace RockBottom.Core
 
         public static DayClock Instance { get; private set; }
 
-        [SerializeField] float realMinutesPerDay = 16f;
+        float realMinutesPerDay => Balance.P.realMinutesPerDay;
         [Tooltip("Debug: multiply clock speed (1 = normal).")]
-        [SerializeField] float speedMultiplier = 1f;
+        float speedMultiplier => Balance.P.timeSpeedMultiplier;
 
         public NetworkVariable<float> Minutes = new NetworkVariable<float>(StartMinutes);
         public NetworkVariable<bool> DayOver = new NetworkVariable<bool>(false);

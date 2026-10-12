@@ -19,16 +19,16 @@ namespace RockBottom.Monsters
     {
         enum State { Wander, Investigate, Chase, Stunned }
 
-        [SerializeField] float walkSpeed = 1.6f;
-        [SerializeField] float chaseSpeed = 4.8f;      // players walk 4.0, sprint 6.5
-        [SerializeField] float detectRange = 9f;
-        [SerializeField] float closeSenseRange = 3f;
-        [SerializeField] float loseRange = 16f;
-        [SerializeField] float attackRange = 1.5f;
-        [SerializeField] float attackInterval = 1.0f;
-        [SerializeField] int biteDamage = 15;
-        [SerializeField] int maxHealth = 6;            // pickaxe does 1 per hit: killable, but a real fight
-        [SerializeField] float respawnDelay = 60f;
+        float walkSpeed => Balance.P.spiderWalkSpeed;
+        float chaseSpeed => Balance.P.spiderChaseSpeed;
+        float detectRange => Balance.P.spiderDetectRange;
+        float closeSenseRange => Balance.P.spiderCloseSenseRange;
+        float loseRange => Balance.P.spiderLoseRange;
+        float attackRange => Balance.P.spiderAttackRange;
+        float attackInterval => Balance.P.spiderAttackInterval;
+        int biteDamage => Balance.P.spiderBiteDamage;
+        int maxHealth => Balance.P.spiderHealth;
+        float respawnDelay => Balance.P.spiderRespawnSeconds;
         int health;
 
         CharacterController cc;

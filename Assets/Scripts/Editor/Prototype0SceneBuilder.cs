@@ -57,6 +57,30 @@ namespace RockBottom.EditorTools
             return mat;
         }
 
+        static GameBalanceProfile GetBalanceProfile()
+        {
+            EnsureFolder("Assets/Settings");
+            var p = AssetDatabase.LoadAssetAtPath<GameBalanceProfile>("Assets/Settings/GameBalanceProfile.asset");
+            if (p == null)
+            {
+                p = ScriptableObject.CreateInstance<GameBalanceProfile>();
+                AssetDatabase.CreateAsset(p, "Assets/Settings/GameBalanceProfile.asset");
+            }
+            return p;
+        }
+
+        static DirectorProfile GetDirectorProfile()
+        {
+            EnsureFolder("Assets/Settings");
+            var p = AssetDatabase.LoadAssetAtPath<DirectorProfile>("Assets/Settings/DirectorProfile.asset");
+            if (p == null)
+            {
+                p = ScriptableObject.CreateInstance<DirectorProfile>();
+                AssetDatabase.CreateAsset(p, "Assets/Settings/DirectorProfile.asset");
+            }
+            return p;
+        }
+
         static SupplementProfile GetSupplementProfile()
         {
             EnsureFolder("Assets/Settings");
@@ -366,6 +390,17 @@ namespace RockBottom.EditorTools
             spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
             new GameObject("HUD").AddComponent<HudBasic>();
+            var balanceGo = new GameObject("Balance");
+            var balanceSo = new SerializedObject(balanceGo.AddComponent<BalanceHolder>());
+            balanceSo.FindProperty("profile").objectReferenceValue = GetBalanceProfile();
+            balanceSo.ApplyModifiedPropertiesWithoutUndo();
+            var devGo = new GameObject("DevPanel");
+            var devSo = new SerializedObject(devGo.AddComponent<DevPanel>());
+            devSo.FindProperty("balanceProfile").objectReferenceValue = GetBalanceProfile();
+            devSo.FindProperty("directorProfile").objectReferenceValue = GetDirectorProfile();
+            devSo.FindProperty("lightingProfile").objectReferenceValue = GetLightingProfile();
+            devSo.FindProperty("supplementProfile").objectReferenceValue = GetSupplementProfile();
+            devSo.ApplyModifiedPropertiesWithoutUndo();
 
             var nmGo = new GameObject("NetworkManager");
             var nm = nmGo.AddComponent<NetworkManager>();

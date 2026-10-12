@@ -5,17 +5,17 @@ namespace RockBottom.Core
     /// <summary>Placeholder balance numbers for Prototype 0 (GDD 3.5 / 3.11). Tune in playtests.</summary>
     public static class GameRules
     {
-        public const int MossPrice = 8;
-        public const int CrystalPrice = 35;
+        public static int MossPrice => Balance.P.mossPrice;
+        public static int CrystalPrice => Balance.P.crystalPrice;
         /// <summary>Value of one "unit" of mechanical part (small 1, medium 2, large 4 units), GDD 3.16.</summary>
-        public const int PartPrice = 30;
+        public static int PartPrice => Balance.P.partPrice;
 
         /// <summary>
         /// Order list size by level = (floor - 1) + (cave - 1), GDD 3.5: the list IS the rent, so its value is the rent.
         /// Placeholder balance: about 100 at floor 1, +25 per level; plus one moss per 3 days (Buck's "innovation fees").
         /// </summary>
-        public const int ListValueBase = 100;
-        public const int ListValueStep = 25;
+        public static int ListValueBase => Balance.P.listValueBase;
+        public static int ListValueStep => Balance.P.listValueStep;
         public static int ListTarget(int level) => ListValueBase + ListValueStep * level;
         public static int OrderCrystal(int level) => 1 + level / 2;
         /// <summary>

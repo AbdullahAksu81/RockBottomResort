@@ -15,7 +15,7 @@ namespace RockBottom.Core
     {
         public static Elevator Instance { get; private set; }
         public const float PadRadius = 5f;
-        [SerializeField] float windowSeconds = 45f;
+        float windowSeconds => Balance.P.elevatorWindowSeconds;
 
         public NetworkVariable<float> SecondsLeft = new NetworkVariable<float>();
         public NetworkVariable<int> Aboard = new NetworkVariable<int>();

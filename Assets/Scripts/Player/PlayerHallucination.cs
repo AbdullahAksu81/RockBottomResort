@@ -67,8 +67,6 @@ namespace RockBottom.Player
 
         void Update()
         {
-            // Test key: F5 starts a hallucination on the focused window.
-            if (Application.isFocused && Keyboard.current != null && Keyboard.current.f5Key.wasPressedThisFrame) Begin(35f);
             if (!Active) return;
             if (health != null && health.IsDown) { End(); return; }
 

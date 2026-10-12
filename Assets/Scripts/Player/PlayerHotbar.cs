@@ -49,12 +49,13 @@ namespace RockBottom.Player
         /// <summary>Minibar prices (GDD 3.20). 0 = not sold.</summary>
         public static int Price(GearKind k)
         {
+            var b = RockBottom.Core.Balance.P;
             switch (k)
             {
-                case GearKind.LampBattery: return 12;
-                case GearKind.GlowStick: return 6;
-                case GearKind.GranolaBar: return 5;
-                case GearKind.LunchTray: return 14;
+                case GearKind.LampBattery: return b.priceLampBattery;
+                case GearKind.GlowStick: return b.priceGlowStick;
+                case GearKind.GranolaBar: return b.priceGranolaBar;
+                case GearKind.LunchTray: return b.priceLunchTray;
                 default: return 0;
             }
         }
@@ -64,8 +65,8 @@ namespace RockBottom.Player
             {
                 case GearKind.LampBattery: return "refills your lamp";
                 case GearKind.GlowStick: return "repels spiders";
-                case GearKind.GranolaBar: return "+20 energy";
-                case GearKind.LunchTray: return "+55 energy";
+                case GearKind.GranolaBar: return $"+{RockBottom.Core.Balance.P.granolaEnergy:0} energy";
+                case GearKind.LunchTray: return $"+{RockBottom.Core.Balance.P.lunchEnergy:0} energy";
                 default: return "";
             }
         }
@@ -79,7 +80,7 @@ namespace RockBottom.Player
     public class PlayerHotbar : NetworkBehaviour
     {
         public const int Slots = 4;
-        public const int DailyGlowSticks = 2;
+        public static int DailyGlowSticks => RockBottom.Core.Balance.P.dailyGlowSticks;
 
         [SerializeField] Material glowHeldMat;
 
@@ -261,10 +262,10 @@ namespace RockBottom.Player
                     en.ServerRechargeLamp(); note = "Lamp battery replaced"; break;
                 case GearKind.GranolaBar:
                     if (en.Energy.Value >= PlayerEnergy.Max) { if (ia != null) ia.NoticeRpc("You are not hungry"); return; }
-                    en.ServerRestore(20f); note = "Granola bar: +20 energy"; break;
+                    en.ServerRestore(RockBottom.Core.Balance.P.granolaEnergy); note = $"Granola bar: +{RockBottom.Core.Balance.P.granolaEnergy:0} energy"; break;
                 case GearKind.LunchTray:
                     if (en.Energy.Value >= PlayerEnergy.Max) { if (ia != null) ia.NoticeRpc("You are not hungry"); return; }
-                    en.ServerRestore(55f); note = "Resort lunch tray: +55 energy"; break;
+                    en.ServerRestore(RockBottom.Core.Balance.P.lunchEnergy); note = $"Resort lunch tray: +{RockBottom.Core.Balance.P.lunchEnergy:0} energy"; break;
                 default: return;
             }
             lastServerUse = Time.time;

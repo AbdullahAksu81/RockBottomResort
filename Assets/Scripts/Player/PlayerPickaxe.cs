@@ -15,10 +15,10 @@ namespace RockBottom.Player
     /// </summary>
     public class PlayerPickaxe : NetworkBehaviour
     {
-        [SerializeField] float reach = 2.8f;
-        [SerializeField] float swingCooldown = 0.45f;
-        [SerializeField] float noiseRadius = 12f;
-        [SerializeField] float spiderStunSeconds = 1.8f;
+        float reach => Balance.P.pickaxeReach;
+        float swingCooldown => Balance.P.pickaxeCooldown;
+        float noiseRadius => Balance.P.pickaxeNoise;
+        float spiderStunSeconds => Balance.P.spiderStunSeconds;
 
         Camera cam;
         PlayerHealth health;

@@ -335,7 +335,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 921457113
+  GlobalObjectIdHash: 3294440850
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -530,6 +530,7 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  GodMode: 0
 --- !u!114 &8583613870615940692
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -575,10 +576,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Player.PlayerPickaxe
   ShowTopMostFoldoutHeaderGroup: 1
-  reach: 2.8
-  swingCooldown: 0.45
-  noiseRadius: 12
-  spiderStunSeconds: 1.8
 --- !u!114 &636072247153311606
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -615,8 +612,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Player.PlayerEnergy
   ShowTopMostFoldoutHeaderGroup: 1
-  passiveDrainPerSecond: 0.06
-  lampDrainPerSecond: 0.1
   Energy:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -642,8 +637,6 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   rockPrefab: {fileID: 7596175615040071755, guid: 44b0288ceb0c15a42becab18694c89b6, type: 3}
   glowPrefab: {fileID: 9137909792711236796, guid: 62de11cab2aa0184bb021089a2c16f20, type: 3}
-  rockCooldown: 0.8
-  throwSpeed: 13
 --- !u!114 &7225146683028062949
 MonoBehaviour:
   m_ObjectHideFlags: 0

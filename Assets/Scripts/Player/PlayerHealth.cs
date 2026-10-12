@@ -21,18 +21,18 @@ namespace RockBottom.Player
         /// <summary>Server-written 0..1 progress of a revive in progress on this (down) player, for the HUD.</summary>
         public NetworkVariable<float> ReviveProgress = new NetworkVariable<float>(0f);
 
-        public const int ReviveHealth = 35;
-        public const int ReviveMinEnergy = 30;
+        public static int ReviveHealth => RockBottom.Core.Balance.P.reviveHealth;
+        public static float ReviveMinEnergy => RockBottom.Core.Balance.P.reviveMinEnergy;
 
-        bool godMode;
+        /// <summary>Test convenience (developer panel): this window's player takes no damage.</summary>
+        public bool GodMode;
 
         public bool IsDown => Health.Value <= 0;
 
         void Update()
         {
             if (!IsSpawned || !IsOwner) return;
-            if (Keyboard.current != null && Application.isFocused && Keyboard.current.f8Key.wasPressedThisFrame) godMode = !godMode;
-            bool want = godMode || !Application.isFocused;
+            bool want = GodMode || !Application.isFocused;
             if (Invulnerable.Value != want) Invulnerable.Value = want;
         }
 

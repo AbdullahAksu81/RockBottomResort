@@ -1,3 +1,4 @@
+using RockBottom.Core;
 using RockBottom.World;
 using Unity.Netcode;
 using UnityEngine;
@@ -13,8 +14,8 @@ namespace RockBottom.Player
     {
         [SerializeField] GameObject rockPrefab;
         [SerializeField] GameObject glowPrefab;
-        [SerializeField] float rockCooldown = 0.8f;
-        [SerializeField] float throwSpeed = 13f;
+        float rockCooldown => Balance.P.rockCooldown;
+        float throwSpeed => Balance.P.throwSpeed;
 
         Camera cam;
         PlayerHealth health;

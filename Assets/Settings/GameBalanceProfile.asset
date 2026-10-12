@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94050a1f38419a94187a931c155d791d, type: 3}
+  m_Name: GameBalanceProfile
+  m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Core.GameBalanceProfile
+  mossPrice: 8
+  crystalPrice: 35
+  partPrice: 30
+  listValueBase: 100
+  listValueStep: 25
+  realMinutesPerDay: 16
+  timeSpeedMultiplier: 1
+  elevatorWindowSeconds: 45
+  energyPassiveDrain: 0.06
+  lampDrain: 0.1
+  pickaxeSwingCost: 2
+  reviveSeconds: 5
+  reviveHealth: 35
+  reviveMinEnergy: 30
+  whiteEnergy: 20
+  whiteHallucinationChance: 0.1
+  redEnergy: 45
+  redHeal: 25
+  redHallucinationChance: 0.35
+  blueEnergy: 10
+  blueHeal: 40
+  blueHallucinationChance: 0.2
+  startCredit: 20
+  priceLampBattery: 12
+  priceGlowStick: 6
+  priceGranolaBar: 5
+  priceLunchTray: 14
+  granolaEnergy: 20
+  lunchEnergy: 55
+  dailyGlowSticks: 2
+  pickaxeReach: 2.8
+  pickaxeCooldown: 0.45
+  pickaxeNoise: 12
+  spiderStunSeconds: 1.8
+  rockCooldown: 0.8
+  throwSpeed: 13
+  rockNoise: 22
+  glowStickBurnSeconds: 30
+  glowStickRepelRadius: 5.5
+  spiderWalkSpeed: 1.6
+  spiderChaseSpeed: 4.8
+  spiderDetectRange: 9
+  spiderCloseSenseRange: 3
+  spiderLoseRange: 16
+  spiderAttackRange: 1.5
+  spiderAttackInterval: 1
+  spiderBiteDamage: 15
+  spiderHealth: 6
+  spiderRespawnSeconds: 60
+  crystalHitsNeeded: 3
+  crystalCleanHitInterval: 0.8

@@ -63,9 +63,9 @@ namespace RockBottom.World
             float chance = 0f;
             switch ((MushroomKind)Kind.Value)
             {
-                case MushroomKind.White: energy.ServerRestore(20f); chance = 0.10f; break;
-                case MushroomKind.Red: energy.ServerRestore(45f); health.ServerHeal(25); chance = 0.35f; break;
-                case MushroomKind.Blue: energy.ServerRestore(10f); health.ServerHeal(40); chance = 0.20f; break;
+                case MushroomKind.White: energy.ServerRestore(RockBottom.Core.Balance.P.whiteEnergy); chance = RockBottom.Core.Balance.P.whiteHallucinationChance; break;
+                case MushroomKind.Red: energy.ServerRestore(RockBottom.Core.Balance.P.redEnergy); health.ServerHeal(RockBottom.Core.Balance.P.redHeal); chance = RockBottom.Core.Balance.P.redHallucinationChance; break;
+                case MushroomKind.Blue: energy.ServerRestore(RockBottom.Core.Balance.P.blueEnergy); health.ServerHeal(RockBottom.Core.Balance.P.blueHeal); chance = RockBottom.Core.Balance.P.blueHallucinationChance; break;
             }
             if (hallucination != null && Random.value < chance)
             {

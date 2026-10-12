@@ -1,0 +1,110 @@
+using UnityEngine;
+
+namespace RockBottom.Core
+{
+    /// <summary>
+    /// Every scattered balance number in one Inspector-editable asset (Assets/Settings/GameBalanceProfile.asset), also editable
+    /// live from the developer panel (F1). Systems read these through <see cref="Balance.P"/> at the moment they use them.
+    /// All values are placeholders for playtests.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Rock Bottom/Game Balance Profile")]
+    public class GameBalanceProfile : ScriptableObject
+    {
+        [Header("Economy (GDD 3.5 / 3.11)")]
+        public int mossPrice = 8;
+        public int crystalPrice = 35;
+        [Tooltip("Value of one unit of mechanical part (small 1, medium 2, large 4 units).")]
+        public int partPrice = 30;
+        [Tooltip("Order list value at level 0 (= the rent).")]
+        public int listValueBase = 100;
+        [Tooltip("Order list value added per level (floor and cave depth).")]
+        public int listValueStep = 25;
+
+        [Header("Day")]
+        [Tooltip("Real minutes for the 08:00-18:00 cave day.")]
+        public float realMinutesPerDay = 16f;
+        [Tooltip("Test only: 2 = the clock runs twice as fast.")]
+        public float timeSpeedMultiplier = 1f;
+        public float elevatorWindowSeconds = 45f;
+
+        [Header("Energy and lamp")]
+        [Tooltip("Energy lost per second just by being in the cave.")]
+        public float energyPassiveDrain = 0.06f;
+        [Tooltip("Lamp battery % lost per second (0.1 = about 16 minutes).")]
+        public float lampDrain = 0.1f;
+        public float pickaxeSwingCost = 2f;
+
+        [Header("Revive")]
+        public float reviveSeconds = 5f;
+        public int reviveHealth = 35;
+        public float reviveMinEnergy = 30f;
+
+        [Header("Mushrooms (energy, health, hallucination chance)")]
+        public float whiteEnergy = 20f;
+        public float whiteHallucinationChance = 0.10f;
+        public float redEnergy = 45f;
+        public int redHeal = 25;
+        public float redHallucinationChance = 0.35f;
+        public float blueEnergy = 10f;
+        public int blueHeal = 40;
+        public float blueHallucinationChance = 0.20f;
+
+        [Header("Hotel: reception and minibar")]
+        public int startCredit = 20;
+        public int priceLampBattery = 12;
+        public int priceGlowStick = 6;
+        public int priceGranolaBar = 5;
+        public int priceLunchTray = 14;
+        public float granolaEnergy = 20f;
+        public float lunchEnergy = 55f;
+        [Tooltip("Glow Sticks topped up to this amount every morning.")]
+        public int dailyGlowSticks = 2;
+
+        [Header("Pickaxe and throwing")]
+        public float pickaxeReach = 2.8f;
+        public float pickaxeCooldown = 0.45f;
+        public float pickaxeNoise = 12f;
+        public float spiderStunSeconds = 1.8f;
+        public float rockCooldown = 0.8f;
+        public float throwSpeed = 13f;
+        public float rockNoise = 22f;
+        public float glowStickBurnSeconds = 30f;
+        public float glowStickRepelRadius = 5.5f;
+
+        [Header("Spiders")]
+        public float spiderWalkSpeed = 1.6f;
+        public float spiderChaseSpeed = 4.8f;
+        public float spiderDetectRange = 9f;
+        public float spiderCloseSenseRange = 3f;
+        public float spiderLoseRange = 16f;
+        public float spiderAttackRange = 1.5f;
+        public float spiderAttackInterval = 1f;
+        public int spiderBiteDamage = 15;
+        public int spiderHealth = 6;
+        public float spiderRespawnSeconds = 60f;
+
+        [Header("Crystal clusters")]
+        public int crystalHitsNeeded = 3;
+        [Tooltip("Hits spaced at least this far apart keep the crystals intact (2 drops).")]
+        public float crystalCleanHitInterval = 0.8f;
+    }
+
+    /// <summary>Static access to the active balance profile. Falls back to the built-in defaults if no asset was assigned.</summary>
+    public static class Balance
+    {
+        static GameBalanceProfile p;
+        public static GameBalanceProfile P
+        {
+            get { if (p == null) p = ScriptableObject.CreateInstance<GameBalanceProfile>(); return p; }
+            set { p = value; }
+        }
+    }
+
+    /// <summary>In the scene: hands the balance asset to <see cref="Balance"/> before anything else runs.</summary>
+    [DefaultExecutionOrder(-1000)]
+    public class BalanceHolder : MonoBehaviour
+    {
+        [SerializeField] GameBalanceProfile profile;
+        void Awake() { if (profile != null) Balance.P = profile; }
+    }
+}

@@ -18,9 +18,9 @@ namespace RockBottom.World
         public static readonly List<Throwable> ActiveGlow = new List<Throwable>();
 
         public ThrowKind kind;
-        [SerializeField] float lifetime = 30f;      // glow stick burn time (rock despawns sooner)
-        [SerializeField] float rockNoiseRadius = 22f;
-        [SerializeField] float glowRepelRadius = 5.5f;
+        float lifetime => Balance.P.glowStickBurnSeconds;
+        float rockNoiseRadius => Balance.P.rockNoise;
+        float glowRepelRadius => Balance.P.glowStickRepelRadius;
         public float GlowRepelRadius => glowRepelRadius;
 
         Rigidbody rb;

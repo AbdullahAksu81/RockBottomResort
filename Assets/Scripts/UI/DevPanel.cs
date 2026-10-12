@@ -1,0 +1,303 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Reflection;
+using RockBottom.Core;
+using RockBottom.Player;
+using RockBottom.World;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace RockBottom.UI
+{
+    /// <summary>
+    /// Developer panel (F1 opens and closes it). Cheats and every tunable number in one place, so test conveniences do not need
+    /// their own keys. Profiles are edited live; their original values from the start of the session can be restored per profile.
+    /// Host-only actions: cheats and the host-side numbers (balance, director). Lighting and supplement values are per window.
+    /// </summary>
+    public class DevPanel : MonoBehaviour
+    {
+        public static bool Open;
+        public static bool ShowDirector;
+
+        [SerializeField] GameBalanceProfile balanceProfile;
+        [SerializeField] DirectorProfile directorProfile;
+        [SerializeField] CaveLightingProfile lightingProfile;
+        [SerializeField] SupplementProfile supplementProfile;
+
+        enum Tab { Cheats, Balance, Director, Light, Supplements }
+        static readonly string[] TabNames = { "Cheats", "Balance", "Director", "Light", "Supplements" };
+
+        Tab tab;
+        Vector2 scroll;
+        int target;                       // 0 = all players, 1.. = a specific player in the list
+        string status = "";
+        GUIStyle label, header, button, field, toggle, title;
+        readonly Dictionary<string, string> buffers = new Dictionary<string, string>();
+        readonly Dictionary<string, float> sliderMax = new Dictionary<string, float>();
+        readonly Dictionary<ScriptableObject, string> snapshots = new Dictionary<ScriptableObject, string>();
+
+        void Update()
+        {
+            if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame)
+            {
+                Open = !Open;
+                Cursor.lockState = Open ? CursorLockMode.None : CursorLockMode.Locked;
+                Cursor.visible = Open;
+                if (Open) Snapshot();
+            }
+        }
+
+        void Snapshot()
+        {
+            foreach (var so in new ScriptableObject[] { balanceProfile, directorProfile, lightingProfile, supplementProfile })
+                if (so != null && !snapshots.ContainsKey(so)) snapshots[so] = JsonUtility.ToJson(so);
+        }
+
+        void Styles()
+        {
+            if (label != null) return;
+            label = new GUIStyle(GUI.skin.label) { fontSize = 14, wordWrap = false };
+            header = new GUIStyle(label) { fontSize = 15, fontStyle = FontStyle.Bold };
+            header.normal.textColor = new Color(1f, 0.85f, 0.4f);
+            title = new GUIStyle(label) { fontSize = 18, fontStyle = FontStyle.Bold };
+            button = new GUIStyle(GUI.skin.button) { fontSize = 14 };
+            field = new GUIStyle(GUI.skin.textField) { fontSize = 14 };
+            toggle = new GUIStyle(GUI.skin.toggle) { fontSize = 14 };
+        }
+
+        void OnGUI()
+        {
+            if (!Open) return;
+            Styles();
+            float w = Mathf.Min(620f, Screen.width - 20f);
+            var area = new Rect(Screen.width - w - 10f, 10f, w, Screen.height - 20f);
+            var prevColor = GUI.color;
+            GUI.color = new Color(0.07f, 0.07f, 0.09f, 0.97f);
+            GUI.DrawTexture(area, Texture2D.whiteTexture);
+            GUI.color = prevColor;
+            GUI.Box(area, GUIContent.none);
+            GUILayout.BeginArea(new Rect(area.x + 10f, area.y + 8f, area.width - 20f, area.height - 16f));
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("DEVELOPER PANEL  (F1 closes)", title);
+            GUILayout.EndHorizontal();
+            tab = (Tab)GUILayout.SelectionGrid((int)tab, TabNames, TabNames.Length, button);
+            scroll = GUILayout.BeginScrollView(scroll);
+            switch (tab)
+            {
+                case Tab.Cheats: DrawCheats(); break;
+                case Tab.Balance: DrawProfile(balanceProfile, "Game balance (host-side numbers)"); break;
+                case Tab.Director: DrawProfile(directorProfile, "Director (host-side numbers)"); break;
+                case Tab.Light: DrawProfile(lightingProfile, "Cave darkness and helmet lamp (this window only)"); break;
+                case Tab.Supplements: DrawProfile(supplementProfile, "Spa supplements (this window only)"); break;
+            }
+            GUILayout.EndScrollView();
+            if (!string.IsNullOrEmpty(status)) GUILayout.Label(status, header);
+            GUILayout.EndArea();
+        }
+
+        // ------------------------------------------------------------------ cheats
+
+        List<NetworkObject> Players()
+        {
+            var list = new List<NetworkObject>();
+            var nm = NetworkManager.Singleton;
+            if (nm == null) return list;
+            foreach (var c in nm.ConnectedClientsList) if (c.PlayerObject != null) list.Add(c.PlayerObject);
+            return list;
+        }
+
+        List<NetworkObject> Targets(List<NetworkObject> all) => target <= 0 || target > all.Count ? all : new List<NetworkObject> { all[target - 1] };
+
+        bool Btn(string text) => GUILayout.Button(text, button, GUILayout.Height(26f));
+
+        void DrawCheats()
+        {
+            var nm = NetworkManager.Singleton;
+            var local = nm != null && nm.LocalClient != null ? nm.LocalClient.PlayerObject : null;
+
+            GUILayout.Label("This window", header);
+            if (local != null)
+            {
+                var hp = local.GetComponent<PlayerHealth>();
+                if (hp != null) hp.GodMode = GUILayout.Toggle(hp.GodMode, "God mode (no damage)", toggle);
+            }
+            ShowDirector = GUILayout.Toggle(ShowDirector, "Show director state on screen (host)", toggle);
+            TestOptions.SafeLobby = GUILayout.Toggle(TestOptions.SafeLobby, "Safe lobby: spiders cannot enter the cabin area (test only)", toggle);
+
+            if (nm == null || !nm.IsServer)
+            {
+                GUILayout.Space(8f);
+                GUILayout.Label("The cheats below need the host. Lighting and Supplements tabs still work here.", label);
+                return;
+            }
+
+            var all = Players();
+            GUILayout.Space(8f);
+            GUILayout.Label("Target player", header);
+            var names = new List<string> { "All" };
+            foreach (var p in all) names.Add("Player " + p.OwnerClientId + (p == local ? " (you)" : ""));
+            target = GUILayout.SelectionGrid(Mathf.Clamp(target, 0, names.Count - 1), names.ToArray(), Mathf.Min(names.Count, 4), button);
+
+            GUILayout.Space(6f);
+            GUILayout.Label("Player", header);
+            GUILayout.BeginHorizontal();
+            if (Btn("+$100")) { foreach (var p in Targets(all)) p.GetComponent<PlayerLedger>().Money.Value += 100; status = "Gave $100"; }
+            if (Btn("Clear debt")) { foreach (var p in Targets(all)) p.GetComponent<PlayerLedger>().Debt.Value = 0; status = "Debt cleared"; }
+            if (Btn("Complete order list")) { foreach (var p in Targets(all)) CompleteList(p.GetComponent<PlayerInventory>()); status = "Order list filled"; }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (Btn("Refill health, energy, lamp")) { foreach (var p in Targets(all)) { p.GetComponent<PlayerHealth>().ServerReset(); p.GetComponent<PlayerEnergy>().ServerReset(); } status = "Refilled"; }
+            if (Btn("Revive")) { foreach (var p in Targets(all)) p.GetComponent<PlayerHealth>().ServerRevive(); status = "Revived downed players"; }
+            if (Btn("Hallucination")) { foreach (var p in Targets(all)) { var h = p.GetComponent<PlayerHallucination>(); if (h != null) h.TriggerRpc(35f); } status = "Hallucination started"; }
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(6f);
+            GUILayout.Label("Team and day", header);
+            var prog = CaveProgress.Instance;
+            var clock = DayClock.Instance;
+            GUILayout.BeginHorizontal();
+            if (Btn("Meet parts goal") && prog != null) { prog.PartsDelivered.Value = prog.PartsGoal.Value; status = "Parts goal met"; }
+            if (Btn("Elevator bar 90%") && prog != null) { prog.ServerDebugBar(90f); status = "Bar at 90%"; }
+            if (Btn("Skip to 18:00") && clock != null) { if (clock.Running) { clock.ServerForceDayEnd(); status = "Skipped to 18:00"; } else status = "The cave day is not running"; }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (Btn("Force descent (morning)") && clock != null && CabinController.Instance != null)
+            { if (!clock.Started.Value && !clock.DayOver.Value) { CabinController.Instance.ServerRequestDescend(true, nm.LocalClientId); status = "Descending"; } else status = "Only in the morning"; }
+            if (Btn("Next morning (evening)") && clock != null && DayManager.Instance != null)
+            { if (clock.DayOver.Value) { DayManager.Instance.RequestNextDay(); status = "Next morning"; } else status = "Only in the evening"; }
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(6f);
+            GUILayout.Label("Spawn (in front of you, cave day only)", header);
+            GUILayout.BeginHorizontal();
+            if (Btn("Large part")) Spawn(local, clock, true);
+            if (Btn("Spider")) Spawn(local, clock, false);
+            GUILayout.EndHorizontal();
+
+            if (Director.Instance != null)
+            {
+                GUILayout.Space(6f);
+                GUILayout.Label("Director", header);
+                GUILayout.Label(Director.Instance.DebugText.Replace("  ", "\n"), label);
+            }
+        }
+
+        void CompleteList(PlayerInventory inv)
+        {
+            if (inv == null) return;
+            int m = inv.OrderMoss.Value - inv.Moss.Value, c = inv.OrderCrystal.Value - inv.Crystal.Value;
+            if (m > 0) inv.ServerAdd(ItemType.Moss, m);
+            if (c > 0) inv.ServerAdd(ItemType.Crystal, c);
+        }
+
+        void Spawn(NetworkObject local, DayClock clock, bool part)
+        {
+            if (local == null || clock == null || !clock.Running || SampleSpawner.Instance == null) { status = "Only during the cave day"; return; }
+            var pos = local.transform.position + local.transform.forward * (part ? 3f : 8f);
+            if (part) SampleSpawner.Instance.SpawnPartAt(PartSize.Large, pos); else SampleSpawner.Instance.SpawnSpiderAt(pos);
+            status = part ? "Large part spawned" : "Spider spawned";
+        }
+
+        // ------------------------------------------------------------------ generic profile editor
+
+        void DrawProfile(ScriptableObject so, string heading)
+        {
+            GUILayout.Label(heading, title);
+            if (so == null) { GUILayout.Label("(no profile assigned)", label); return; }
+            if (!(NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer) && (so is GameBalanceProfile || so is DirectorProfile))
+                GUILayout.Label("These numbers only matter on the host.", label);
+            if (snapshots.TryGetValue(so, out var snap) && Btn("Reset this tab to the values from the start of this session"))
+            {
+                JsonUtility.FromJsonOverwrite(snap, so);
+                buffers.Clear();
+                status = "Restored " + so.name;
+            }
+            foreach (var f in so.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                var h = f.GetCustomAttribute<HeaderAttribute>();
+                if (h != null) { GUILayout.Space(8f); GUILayout.Label(h.header, header); }
+                DrawField(so, f);
+            }
+        }
+
+        void DrawField(ScriptableObject so, FieldInfo f)
+        {
+            string id = so.name + "." + f.Name;
+            var tip = f.GetCustomAttribute<TooltipAttribute>();
+            var content = new GUIContent(Nice(f.Name), tip != null ? tip.tooltip : "");
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(content, label, GUILayout.Width(230f));
+            if (f.FieldType == typeof(float))
+            {
+                float v = (float)f.GetValue(so);
+                float nv = Slider(id, v, f);
+                if (!Mathf.Approximately(nv, v)) f.SetValue(so, nv);
+            }
+            else if (f.FieldType == typeof(int))
+            {
+                int v = (int)f.GetValue(so);
+                int nv = Mathf.RoundToInt(Slider(id, v, f));
+                if (nv != v) f.SetValue(so, nv);
+            }
+            else if (f.FieldType == typeof(bool))
+            {
+                bool v = (bool)f.GetValue(so);
+                bool nv = GUILayout.Toggle(v, "", toggle);
+                if (nv != v) f.SetValue(so, nv);
+            }
+            else if (f.FieldType == typeof(Vector2))
+            {
+                var v = (Vector2)f.GetValue(so);
+                v.x = Text(id + ".x", v.x); v.y = Text(id + ".y", v.y);
+                f.SetValue(so, v);
+            }
+            else if (f.FieldType == typeof(Color))
+            {
+                var v = (Color)f.GetValue(so);
+                v.r = Text(id + ".r", v.r); v.g = Text(id + ".g", v.g); v.b = Text(id + ".b", v.b);
+                f.SetValue(so, v);
+            }
+            GUILayout.EndHorizontal();
+        }
+
+        float Slider(string id, float value, FieldInfo f)
+        {
+            var range = f.GetCustomAttribute<RangeAttribute>();
+            if (!sliderMax.TryGetValue(id, out float max))
+                sliderMax[id] = max = range != null ? range.max : Mathf.Max(1f, Mathf.Abs(value) * 3f);
+            float min = range != null ? range.min : 0f;
+            float nv = GUILayout.HorizontalSlider(Mathf.Clamp(value, min, max), min, max, GUILayout.Width(190f));
+            if (Mathf.Abs(nv - Mathf.Clamp(value, min, max)) < 1e-6f) nv = value; // untouched: keep exact (also values outside the slider range)
+            return Text(id, nv);
+        }
+
+        /// <summary>Numeric text field with its own edit buffer, so typing "0." does not get reformatted under the cursor.</summary>
+        float Text(string id, float value)
+        {
+            GUI.SetNextControlName(id);
+            bool focused = GUI.GetNameOfFocusedControl() == id;
+            string cur = focused && buffers.TryGetValue(id, out var b) ? b : value.ToString("0.####", CultureInfo.InvariantCulture);
+            string ns = GUILayout.TextField(cur, field, GUILayout.Width(66f));
+            if (ns != cur)
+            {
+                buffers[id] = ns;
+                if (float.TryParse(ns, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed)) return parsed;
+            }
+            return value;
+        }
+
+        static string Nice(string name)
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < name.Length; i++)
+            {
+                char c = name[i];
+                if (i == 0) sb.Append(char.ToUpper(c));
+                else if (char.IsUpper(c)) sb.Append(' ').Append(char.ToLower(c));
+                else sb.Append(c);
+            }
+            return sb.ToString();
+        }
+    }
+}

@@ -1,3 +1,4 @@
+using RockBottom.Core;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -11,8 +12,8 @@ namespace RockBottom.World
     public class CrystalCluster : NetworkBehaviour
     {
         [SerializeField] GameObject crystalPickupPrefab;
-        [SerializeField] int hitsNeeded = 3;
-        [SerializeField] float cleanHitInterval = 0.8f;
+        int hitsNeeded => Balance.P.crystalHitsNeeded;
+        float cleanHitInterval => Balance.P.crystalCleanHitInterval;
 
         public NetworkVariable<int> HitsTaken = new NetworkVariable<int>(0);
 

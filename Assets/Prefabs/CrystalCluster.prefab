@@ -98,8 +98,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RockBottom.World.CrystalCluster
   ShowTopMostFoldoutHeaderGroup: 1
   crystalPickupPrefab: {fileID: 4402023374472998145, guid: 28e31d4803cfafb41ad3728a6dd71ead, type: 3}
-  hitsNeeded: 3
-  cleanHitInterval: 0.8
   HitsTaken:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0

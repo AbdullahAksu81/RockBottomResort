@@ -95,8 +95,9 @@ namespace RockBottom.Player
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) SetCursorLocked(false);
-            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked && !RockBottom.UI.DevPanel.Open)
                 SetCursorLocked(true);
+            if (RockBottom.UI.DevPanel.Open) return; // the developer panel is open: no movement while typing
 
             if (health != null && health.IsDown) return; // down: no movement or looking
             if (ledger != null && ledger.Asleep.Value) return; // asleep in bed
