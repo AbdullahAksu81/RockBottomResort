@@ -14,6 +14,8 @@ namespace RockBottom.Player
         public NetworkVariable<int> Crystal = new NetworkVariable<int>();
         public NetworkVariable<int> OrderMoss = new NetworkVariable<int>();
         public NetworkVariable<int> OrderCrystal = new NetworkVariable<int>();
+        public NetworkVariable<int> OrderParts = new NetworkVariable<int>();  // mechanical part units asked
+        public NetworkVariable<int> Parts = new NetworkVariable<int>();       // part units delivered today
 
         public override void OnNetworkSpawn()
         {
@@ -26,6 +28,9 @@ namespace RockBottom.Player
             if (type == ItemType.Moss) Moss.Value += amount; else Crystal.Value += amount;
         }
 
+        /// <summary>Host only: a delivered mechanical part is credited to this player's list.</summary>
+        public void ServerAddParts(int units) { if (IsServer && units > 0) Parts.Value += units; }
+
         /// <summary>Host only: remove items if the player has them (used by hand-to-hand giving).</summary>
         public bool ServerTryTake(ItemType type, int amount)
         {
@@ -35,9 +40,11 @@ namespace RockBottom.Player
             return true;
         }
 
-        public void ServerNewDay(int orderMoss, int orderCrystal)
+        public void ServerNewDay(int orderMoss, int orderCrystal, int orderParts = 0)
         {
             if (!IsServer) return;
+            Parts.Value = 0;
+            OrderParts.Value = orderParts;
             Moss.Value = 0;      // leftovers are consumed by the end-of-day count
             Crystal.Value = 0;
             OrderMoss.Value = orderMoss;
@@ -53,6 +60,6 @@ namespace RockBottom.Player
             return lost;
         }
 
-        public bool OrderComplete => Moss.Value >= OrderMoss.Value && Crystal.Value >= OrderCrystal.Value;
+        public bool OrderComplete => Moss.Value >= OrderMoss.Value && Crystal.Value >= OrderCrystal.Value && Parts.Value >= OrderParts.Value;
     }
 }

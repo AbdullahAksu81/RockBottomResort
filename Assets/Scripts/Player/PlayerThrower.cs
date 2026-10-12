@@ -38,6 +38,7 @@ namespace RockBottom.Player
         {
             if (health != null && health.IsDown) return;
             if (Cursor.lockState != CursorLockMode.Locked) return;
+            if (RockBottom.World.PartItem.BlocksToolsFor(OwnerClientId)) return; // both hands on a heavy part
             var mouse = Mouse.current; var kb = Keyboard.current;
             if (mouse != null && mouse.rightButton.wasPressedThisFrame && Time.time - lastLocal > rockCooldown)
             {

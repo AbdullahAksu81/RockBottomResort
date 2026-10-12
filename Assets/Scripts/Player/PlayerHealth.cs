@@ -46,6 +46,7 @@ namespace RockBottom.Player
         void DropBag()
         {
             var inv = GetComponent<PlayerInventory>();
+            RockBottom.World.PartItem.ServerReleaseAllFor(OwnerClientId);
             if (inv == null || RockBottom.World.SampleSpawner.Instance == null) return;
             int moss = inv.Moss.Value, crystal = inv.Crystal.Value;
             if (moss + crystal <= 0) return;

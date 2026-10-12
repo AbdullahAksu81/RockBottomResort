@@ -53,6 +53,7 @@ namespace RockBottom.Player
 
             if (health != null && health.IsDown) return;
             if (energy != null && energy.Exhausted) return; // no energy, no swinging
+            if (RockBottom.World.PartItem.BlocksToolsFor(OwnerClientId)) return; // both hands on a heavy part
             var mouse = Mouse.current;
             if (mouse == null || Cursor.lockState != CursorLockMode.Locked) return;
             if (!mouse.leftButton.wasPressedThisFrame) return;

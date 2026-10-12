@@ -16,6 +16,7 @@ namespace RockBottom.World
         [SerializeField] GameObject spiderPrefab;
         [SerializeField] GameObject mushroomPrefab;
         [SerializeField] GameObject bagPrefab;
+        [SerializeField] GameObject partPrefab;
         [SerializeField] float areaHalfSize = 15f;
         [SerializeField] float spawnClearRadius = 4f;
 
@@ -42,7 +43,7 @@ namespace RockBottom.World
         }
 
         /// <summary>Supply per GDD: more than demand so that trading and surplus are possible.</summary>
-        public void SpawnDay(int day, int totalOrderMoss, int totalOrderCrystal, int seedSalt = 0)
+        public void SpawnDay(int day, int totalOrderMoss, int totalOrderCrystal, int seedSalt = 0, int totalOrderParts = 0)
         {
             if (!IsServer) return;
             if (CaveGenerator.Instance != null) CaveGenerator.Instance.ServerEnsureGenerated();
@@ -50,10 +51,34 @@ namespace RockBottom.World
             SpawnMany(mossPrefab, totalOrderMoss * 2 + 4);
             SpawnMany(crystalClusterPrefab, Mathf.CeilToInt((totalOrderCrystal * 3 + 1) / 2f)); // each cluster yields 1-2 crystals
             SpawnMushrooms(2 + Mathf.CeilToInt(totalOrderMoss / 2f));
+            SpawnParts(totalOrderParts);
+        }
+
+        /// <summary>Mechanical parts (GDD 3.16): about 25% more part units than the lists ask for, in mixed sizes.</summary>
+        void SpawnParts(int totalUnitsAsked)
+        {
+            if (partPrefab == null || totalUnitsAsked <= 0 || CaveGenerator.Instance == null || !CaveGenerator.Instance.IsGenerated) return;
+            int players = NetworkManager.Singleton != null ? NetworkManager.Singleton.ConnectedClientsList.Count : 1;
+            int target = Mathf.CeilToInt(totalUnitsAsked * 1.25f) + 1, units = 0;
+            while (units < target)
+            {
+                double roll = rng.NextDouble();
+                PartSize size = (players >= 2 && target - units >= 4 && roll < 0.25) ? PartSize.Large
+                              : roll < 0.5 ? PartSize.Medium : PartSize.Small;
+                Vector3 pos = CaveGenerator.Instance.RandomSamplePoint(rng, 14f);
+                var go = Instantiate(partPrefab, pos, Quaternion.Euler(0f, rng.Next(0, 360), 0f));
+                var part = go.GetComponent<PartItem>();
+                part.SizeValue.Value = (byte)size;
+                part.RestPos.Value = new Vector3(pos.x, part.Height * 0.5f, pos.z);
+                var no = go.GetComponent<NetworkObject>();
+                no.Spawn(true);
+                spawned.Add(no);
+                units += part.Units;
+            }
         }
 
         /// <summary>Extra supply when a player joins mid-day.</summary>
-        public void AddSupply(int orderMoss, int orderCrystal)
+        public void AddSupply(int orderMoss, int orderCrystal, int orderParts = 0)
         {
             if (!IsServer) return;
             if (CaveGenerator.Instance != null) CaveGenerator.Instance.ServerEnsureGenerated();
@@ -61,6 +86,7 @@ namespace RockBottom.World
             SpawnMany(mossPrefab, orderMoss * 2);
             SpawnMany(crystalClusterPrefab, Mathf.CeilToInt(orderCrystal * 3 / 2f));
             SpawnMushrooms(1 + orderMoss / 2);
+            SpawnParts(orderParts);
         }
 
         /// <summary>Host only: spawn one spider at an exact point (used by the director).</summary>

@@ -106,7 +106,7 @@ namespace RockBottom.Player
 
             Vector2 input = moveAction.ReadValue<Vector2>();
             Vector3 dir = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
-            float speed = sprintAction.IsPressed() ? sprintSpeed : walkSpeed;
+            float speed = (sprintAction.IsPressed() ? sprintSpeed : walkSpeed) * RockBottom.World.PartItem.SpeedMultiplierFor(OwnerClientId);
 
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
             if (jumpAction.WasPressedThisFrame() && controller.isGrounded)

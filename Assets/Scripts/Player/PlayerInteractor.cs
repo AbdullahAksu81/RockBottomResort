@@ -131,6 +131,7 @@ namespace RockBottom.Player
             PromptText = "";
             if (noticeTimer > 0f) { noticeTimer -= Time.deltaTime; if (noticeTimer <= 0f) NoticeText = ""; }
             if (HandleRevive()) return;
+            if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame && PartItem.HeldPartOf(OwnerClientId) != null) DropPartRpc();
             if (cam == null || (health != null && health.IsDown)) return;
 
             var mateH = LookedAtMate(false);
@@ -162,6 +163,21 @@ namespace RockBottom.Player
                 {
                     PromptText = $"[E] Eat {mushroom.DisplayName}";
                     if (interact.WasPressedThisFrame()) EatRpc(new NetworkObjectReference(mushroom.NetworkObject));
+                    return;
+                }
+                var part = hit.collider.GetComponentInParent<PartItem>();
+                if (part != null && part.IsSpawned)
+                {
+                    bool mine = part.HeldBy(OwnerClientId);
+                    if (mine) PromptText = "";
+                    else if (part.AnyoneHolds && part.CarriersNeeded == 2 && !part.Lifted)
+                        PromptText = $"[E] Help lift the {part.DisplayName} (two players needed)";
+                    else if (part.AnyoneHolds) PromptText = $"{part.DisplayName} is being carried";
+                    else if (part.CarriersNeeded == 2) PromptText = $"[E] Lift {part.DisplayName} (heavy: needs a second player to help)";
+                    else if (part.Size == PartSize.Medium) PromptText = $"[E] Pick up {part.DisplayName} (slows you, no tools)";
+                    else PromptText = $"[E] Pick up {part.DisplayName}";
+                    if (!mine && !part.AnyoneHolds || (!mine && part.CarriersNeeded == 2 && !part.Lifted))
+                        if (interact.WasPressedThisFrame()) GrabRpc(new NetworkObjectReference(part.NetworkObject));
                     return;
                 }
                 var bag = hit.collider.GetComponentInParent<LostBag>();
@@ -216,10 +232,28 @@ namespace RockBottom.Player
         }
 
         [Rpc(SendTo.Owner)]
-        void NoticeRpc(string text)
+        public void NoticeRpc(string text)
         {
             NoticeText = text;
             noticeTimer = 4f;
+        }
+
+        [Rpc(SendTo.Server)]
+        void GrabRpc(NetworkObjectReference target)
+        {
+            if (health != null && health.IsDown) return;
+            if (DayClock.Instance != null && DayClock.Instance.DayOver.Value) return;
+            if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
+            var part = no.GetComponent<PartItem>();
+            if (part == null || Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
+            part.ServerTryGrab(OwnerClientId);
+        }
+
+        [Rpc(SendTo.Server)]
+        void DropPartRpc()
+        {
+            var part = PartItem.HeldPartOf(OwnerClientId);
+            if (part != null) part.ServerRelease(OwnerClientId);
         }
 
         [Rpc(SendTo.Server)]

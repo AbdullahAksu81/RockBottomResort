@@ -121,6 +121,7 @@ namespace RockBottom.UI
             string list = "ORDER LIST\n" +
                           $"Moss sample   {inv.Moss.Value}/{inv.OrderMoss.Value}\n" +
                           $"Crystal       {inv.Crystal.Value}/{inv.OrderCrystal.Value}" +
+                          $"\nMech. parts   {inv.Parts.Value}/{inv.OrderParts.Value}" +
                           (inv.OrderComplete ? "\nComplete" : "") +
                           $"\n\nHealth {(health != null ? health.Health.Value : 0)}{(health != null && health.Invulnerable.Value ? " (test: invulnerable)" : "")}   Money ${led.Money.Value}   Debt ${led.Debt.Value}" +
                           $"\nEnergy {(energy != null ? energy.Energy.Value : 0)}   Lamp {(energy != null ? energy.Lamp.Value : 0)}%" +
@@ -144,6 +145,12 @@ namespace RockBottom.UI
                 GUI.Label(new Rect(0, Screen.height / 2f + 20, Screen.width, 30), interactor.PromptText, centered);
             if (interactor != null && !string.IsNullOrEmpty(interactor.NoticeText))
                 GUI.Label(new Rect(0, Screen.height / 2f + 56, Screen.width, 30), interactor.NoticeText, centered);
+            var carried = RockBottom.World.PartItem.HeldPartOf(player.OwnerClientId);
+            if (carried != null)
+            {
+                string how = carried.CarriersNeeded == 2 && !carried.Lifted ? "waiting for a second player" : "carry it to the lobby elevator pad";
+                GUI.Label(new Rect(0, Screen.height / 2f + 92, Screen.width, 30), $"Carrying {carried.DisplayName} - {how}   [F] drop", centered);
+            }
         }
 
         void DrawElevator(Elevator el, Vector3 playerPos, bool isHost)

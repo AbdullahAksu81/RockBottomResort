@@ -341,6 +341,7 @@ Alt katlara inmenin tek yolu asansörü uzatmaktır. Uzatma, ekibin **teslim ett
 | Orta | Tek elle taşınır, koşamazsınız |
 | Büyük | **İki oyuncu birlikte** taşır (R.E.P.O. ve Chained Together hissi) |
 
+- **Prototip 0 (uygulandı):** küçük parça 1, orta 2, büyük 4 birim; 1 birim = 30 liste değeri. Parça lobi asansör platformuna taşınınca hemen teslim olur. Orta parça taşıyanı %40 yavaşlatır ve alet kullandırmaz; büyük parça iki oyuncu birlikte kaldırır (yaklaşık %50 yavaş), 6 m'den fazla ayrılırlarsa düşer. Taşıyan ölürse parça olduğu yere düşer.
 - Taşıyan ölürse parça kayıp çantaya düşer (3.8); gün sonuna kadar kurtarılmazsa ertesi gün orijinal yerine döner. Büyük parçaları gardiyan canavar koruyabilir.
 - Herkes herhangi bir parçayı teslim edebilir; teslim edenin listesine yazılır (3.11).
 - Kat, tüm parça taleplerinin üzerinde parça üretir (%20 arz kuralı).
@@ -947,6 +948,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Canlandırma (5 sn) | Bitti |
 | Kayıp çanta (aynı gün; ertesi güne kalma sonra) | Bitti |
 | Kat yapısı: asansör çubuğu, kat seçimi, kata özgü düzen ve liste, 5. katta mağara sonu ekranı, sonraki mağaraya geçiş (F10: çubuğu %90 yap) | Bitti (editörde test edildi) |
+| Mekanik parçalar: küçük (1 birim) / orta (2 birim, yavaşlatır, alet kullandırmaz) / büyük (4 birim, iki oyuncu birlikte kaldırır, ayrılırlarsa düşer); E tut, F bırak, lobi asansör platformuna taşıyınca teslim olur ve taşıyanın listesine yazılır (büyükte pay eşit bölünür); listede kişi başı 1 birim (+3 seviyede bir), 1 birim = 30 | Bitti (editörde tek oyuncuyla test edildi; büyük parça ve iki kişilik taşıma elle test edilmeli) |
 | Mantar halüsinasyonu | Sonra |
 | Yönetmen Kademe 2-3 | Sonra |
 

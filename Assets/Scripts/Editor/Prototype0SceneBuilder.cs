@@ -224,6 +224,7 @@ namespace RockBottom.EditorTools
             var spiderPrefab = BuildSpiderPrefab();
             var mushroomPrefab = BuildMushroomPrefab();
             var bagPrefab = BuildBagPrefab();
+            var partPrefab = BuildPartPrefab();
             var clusterPrefab = BuildClusterPrefab(crystalPrefab, GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f)));
 
             var clockGo = new GameObject("DayClock");
@@ -256,6 +257,7 @@ namespace RockBottom.EditorTools
             spawnerSo.FindProperty("spiderPrefab").objectReferenceValue = spiderPrefab;
             spawnerSo.FindProperty("mushroomPrefab").objectReferenceValue = mushroomPrefab;
             spawnerSo.FindProperty("bagPrefab").objectReferenceValue = bagPrefab;
+            spawnerSo.FindProperty("partPrefab").objectReferenceValue = partPrefab;
             spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
             new GameObject("HUD").AddComponent<HudBasic>();
@@ -269,7 +271,7 @@ namespace RockBottom.EditorTools
             var defaults = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset");
             if (defaults != null)
             {
-                foreach (var prefab in new[] { mossPrefab, crystalPrefab, clusterPrefab, spiderPrefab, mushroomPrefab, bagPrefab })
+                foreach (var prefab in new[] { mossPrefab, crystalPrefab, clusterPrefab, spiderPrefab, mushroomPrefab, bagPrefab, partPrefab })
                 {
                     if (!defaults.Contains(prefab)) defaults.Add(new NetworkPrefab { Prefab = prefab });
                 }
@@ -390,6 +392,19 @@ namespace RockBottom.EditorTools
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/CrystalCluster.prefab");
             Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        static GameObject BuildPartPrefab()
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "MechanicalPart";
+            go.GetComponent<Renderer>().sharedMaterial = GetMaterial("PartMat", new Color(0.7f, 0.7f, 0.75f));
+            go.GetComponent<Collider>().isTrigger = true; // walk through; still hit by the interact raycast
+            go.AddComponent<NetworkObject>();
+            go.AddComponent<PartItem>();
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, "Assets/Prefabs/MechanicalPart.prefab");
+            Object.DestroyImmediate(go);
             return prefab;
         }
 
