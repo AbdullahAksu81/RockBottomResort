@@ -37,6 +37,31 @@ namespace RockBottom.World
             AudioSource.PlayClipAtPoint(alarm, position, 1f);
         }
 
+        static AudioClip scratch;
+
+        /// <summary>Three dry claw scratches: the readable warning before an ambush (placeholder).</summary>
+        public static void PlayScratch(Vector3 position)
+        {
+            if (scratch == null)
+            {
+                const int rate = 44100;
+                int count = rate;
+                var data = new float[count];
+                var r = new System.Random(11);
+                for (int i = 0; i < count; i++)
+                {
+                    float t = i / (float)rate;
+                    float local = t % 0.3f;
+                    float env = t < 0.9f ? Mathf.Exp(-local * 14f) : 0f;
+                    float n = (float)r.NextDouble() * 2f - 1f;
+                    data[i] = n * env * 0.5f * (0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * 90f * t));
+                }
+                scratch = AudioClip.Create("scratch", count, 1, rate, false);
+                scratch.SetData(data, 0);
+            }
+            AudioSource.PlayClipAtPoint(scratch, position, 1f);
+        }
+
         static void Ensure()
         {
             if (clean != null) return;

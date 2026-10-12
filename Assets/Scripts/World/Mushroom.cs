@@ -60,7 +60,11 @@ namespace RockBottom.World
                 case MushroomKind.Blue: energy.ServerRestore(10f); health.ServerHeal(40); chance = 0.20f; break;
             }
             if (hallucination != null && Random.value < chance)
-                hallucination.TriggerRpc(Random.Range(PlayerHallucination.MinSeconds, PlayerHallucination.MaxSeconds));
+            {
+                float seconds = Random.Range(PlayerHallucination.MinSeconds, PlayerHallucination.MaxSeconds);
+                hallucination.ServerHallucinatingUntil = Time.time + seconds;
+                hallucination.TriggerRpc(seconds);
+            }
             NetworkObject.Despawn(true);
         }
     }

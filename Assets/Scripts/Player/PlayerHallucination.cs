@@ -33,6 +33,8 @@ namespace RockBottom.Player
         readonly List<Fake> fakes = new List<Fake>();
 
         public bool Active => timeLeft > 0f;
+        /// <summary>Host-side bookkeeping so the Director knows who is hallucinating (the effect itself is owner-only).</summary>
+        public float ServerHallucinatingUntil;
 
         void Awake()
         {

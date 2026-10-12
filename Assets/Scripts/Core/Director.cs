@@ -7,10 +7,13 @@ using UnityEngine;
 
 namespace RockBottom.Core
 {
+    public enum DirectorState { Calm, Build, Peak, Relax }
+
     /// <summary>
-    /// Director Tier 1 (GDD 3.15): a hidden threat budget that follows the clock (grows after 16:00),
-    /// tops the cave up with extra spiders under fairness rules, and fires the 16:00/16:30/17:00/17:30 alarms.
-    /// Host-only logic; alarms are announced to everyone.
+    /// Director (GDD 3.15). Tier 1: a threat budget that follows the clock and the 16:00+ alarms.
+    /// Tier 2: a four-state cycle (Calm, Build, Peak, Relax) that scales the budget, plus false alarms and ambushes.
+    /// Tier 3: a hidden stress value fed by darkness, noise, low vitals and a scattered team.
+    /// Host-only logic; alarms are announced to everyone. All numbers live in DirectorProfile.
     /// </summary>
     public class Director : NetworkBehaviour
     {
@@ -30,9 +33,23 @@ namespace RockBottom.Core
         };
 
         readonly Dictionary<ulong, float> nextSpawnFor = new Dictionary<ulong, float>();
+        readonly List<PlayerHealth> alive = new List<PlayerHealth>();
         System.Random rng;
-        float checkTimer, surgeUntil, lastMinutes;
-        int alarmsFired;
+        float checkTimer, tickTimer, surgeUntil, lastMinutes;
+        int alarmsFired, falseAlarms, ambushes;
+        bool ignoreNoise;
+
+        // Tier 2 / 3 state (hidden from players; visible in the F3 debug line)
+        public DirectorState State { get; private set; } = DirectorState.Calm;
+        public float Stress { get; private set; }
+        float stateStart, stateEnd;
+        bool calmExtended, anyDown, anyHallucinating, mercy;
+        int darkPlayers, lowPlayers;
+        float spread;
+        float ambushAt = -1f;
+        Vector3 ambushPoint;
+        PlayerHealth ambushTarget;
+
         public string DebugText { get; private set; } = "";
 
         void Awake() { Instance = this; }
@@ -40,7 +57,23 @@ namespace RockBottom.Core
         public override void OnNetworkSpawn()
         {
             if (profile == null) profile = ScriptableObject.CreateInstance<DirectorProfile>();
-            if (IsServer) { rng = new System.Random(4242); lastMinutes = DayClock.StartMinutes; }
+            if (IsServer)
+            {
+                rng = new System.Random(4242);
+                lastMinutes = DayClock.StartMinutes;
+                NoiseEvents.Emitted += OnNoise;
+                ResetDay();
+            }
+        }
+
+        public override void OnNetworkDespawn() { NoiseEvents.Emitted -= OnNoise; }
+
+        void ResetDay()
+        {
+            alarmsFired = 0; falseAlarms = 0; ambushes = 0; surgeUntil = 0f; ambushAt = -1f;
+            Stress = 0f;
+            nextSpawnFor.Clear();
+            Enter(DirectorState.Calm);
         }
 
         /// <summary>Threat budget multiplier from the clock: 1 until 16:00, then ramps up to the profile's end value.</summary>
@@ -50,12 +83,29 @@ namespace RockBottom.Core
             return Mathf.Lerp(1f, profile.lateMultiplierAtEnd, t);
         }
 
+        float StateMultiplier()
+        {
+            switch (State)
+            {
+                case DirectorState.Calm: return profile.capMultiplierCalm;
+                case DirectorState.Peak: return profile.capMultiplierPeak;
+                case DirectorState.Relax: return profile.capMultiplierRelax;
+                default: return profile.capMultiplierBuild;
+            }
+        }
+
         public int Cap(float minutes, int players)
         {
             float basic = Mathf.Max(1f, profile.baseCapPerTwoPlayers * players / 2f + 1f);
-            float cap = basic * TimeMultiplier(minutes);
+            float cap = basic * TimeMultiplier(minutes) * StateMultiplier();
             if (Time.time < surgeUntil) cap += 1f;
             return Mathf.Min(profile.hardCap, Mathf.CeilToInt(cap));
+        }
+
+        void OnNoise(Vector3 position, float radius)
+        {
+            if (ignoreNoise) return;
+            Stress = Mathf.Min(profile.stressMax, Stress + Mathf.Min(profile.noiseStressCap, radius * profile.noiseStressPerMeter));
         }
 
         void Update()
@@ -65,17 +115,38 @@ namespace RockBottom.Core
             if (clock == null) return;
             float minutes = clock.Minutes.Value;
 
-            if (minutes < lastMinutes - 1f) { alarmsFired = 0; surgeUntil = 0f; nextSpawnFor.Clear(); } // new day
+            if (minutes < lastMinutes - 1f) ResetDay(); // new day
             lastMinutes = minutes;
             if (clock.DayOver.Value) return;
 
-            // Alarms
+            // Alarms (scripted layer). Some are false: same words, same bell, nothing follows.
             float nextAlarm = profile.alarmStartMinutes + alarmsFired * profile.alarmIntervalMinutes;
             if (alarmsFired < Lines.Length && minutes >= nextAlarm)
             {
+                float falseChance = anyHallucinating ? profile.falseAlarmChanceWhileHallucinating : profile.falseAlarmChance;
+                bool isFalse = rng.NextDouble() < falseChance;
                 AnnounceRpc(alarmsFired);
                 alarmsFired++;
-                surgeUntil = Time.time + profile.surgeSeconds;
+                if (isFalse) falseAlarms++;
+                else
+                {
+                    surgeUntil = Time.time + profile.surgeSeconds;
+                    Stress = Mathf.Min(profile.stressMax, Stress + profile.alarmStress);
+                }
+            }
+
+            // Pending ambush
+            if (ambushAt > 0f && Time.time >= ambushAt) FireAmbush();
+
+            // Stress inputs and the state cycle, twice a second
+            tickTimer -= Time.deltaTime;
+            if (tickTimer <= 0f)
+            {
+                float dt = 0.5f - tickTimer;
+                tickTimer = 0.5f;
+                Gather();
+                UpdateStress(dt);
+                Advance();
             }
 
             // Budget top-up
@@ -83,22 +154,120 @@ namespace RockBottom.Core
             if (checkTimer > 0f) return;
             checkTimer = profile.checkInterval;
 
-            var alive = new List<PlayerHealth>();
+            int players = NetworkManager.Singleton.ConnectedClientsList.Count;
+            int cap = Cap(minutes, players);
+            int current = FindObjectsByType<SpiderAI>(FindObjectsSortMode.None).Length;
+            DebugText = $"Director  {State} {Mathf.Max(0f, stateEnd - Time.time):0}s  stress {Stress:0}  x{TimeMultiplier(minutes):0.00}  cap {cap}  spiders {current}  alarms {alarmsFired} (false {falseAlarms})  ambushes {ambushes}" +
+                        (Time.time < surgeUntil ? "  SURGE" : "") + (mercy ? "  MERCY" : "");
+            if (current >= cap || alive.Count == 0) return;
+            TrySpawn();
+        }
+
+        // ---- Tier 3: gather inputs, update hidden stress ----
+
+        void Gather()
+        {
+            alive.Clear();
+            anyDown = false; anyHallucinating = false;
+            darkPlayers = 0; lowPlayers = 0; spread = 0f;
+            int veryLow = 0;
+            Vector3 centre = Vector3.zero;
             foreach (var c in NetworkManager.Singleton.ConnectedClientsList)
             {
                 if (c.PlayerObject == null) continue;
                 var h = c.PlayerObject.GetComponent<PlayerHealth>();
-                if (h != null && !h.IsDown) alive.Add(h);
+                if (h == null) continue;
+                if (h.IsDown) { anyDown = true; continue; }
+                alive.Add(h);
+                centre += h.transform.position;
+                var en = c.PlayerObject.GetComponent<PlayerEnergy>();
+                bool low = h.Health.Value < profile.lowHealthFraction * PlayerHealth.MaxHealth;
+                if (en != null)
+                {
+                    if (en.Lamp.Value < profile.darkLampBelow) darkPlayers++;
+                    if (en.Energy.Value < profile.lowEnergy) low = true;
+                }
+                if (low) lowPlayers++;
+                if (h.Health.Value < profile.mercyLowHealthFraction * PlayerHealth.MaxHealth) veryLow++;
+                var hal = c.PlayerObject.GetComponent<PlayerHallucination>();
+                if (hal != null && hal.ServerHallucinatingUntil > Time.time) anyHallucinating = true;
             }
-            int players = NetworkManager.Singleton.ConnectedClientsList.Count;
-            int cap = Cap(minutes, players);
-            int current = FindObjectsByType<SpiderAI>(FindObjectsSortMode.None).Length;
-            DebugText = $"Director  x{TimeMultiplier(minutes):0.00}  cap {cap}  spiders {current}  alarms {alarmsFired}" + (Time.time < surgeUntil ? "  SURGE" : "");
-            if (current >= cap || alive.Count == 0) return;
-            TrySpawn(alive);
+            if (alive.Count > 0)
+            {
+                centre /= alive.Count;
+                foreach (var h in alive) spread = Mathf.Max(spread, Vector3.Distance(h.transform.position, centre));
+            }
+            mercy = anyDown || (alive.Count > 0 && veryLow * 2 > alive.Count);
         }
 
-        void TrySpawn(List<PlayerHealth> alive)
+        void UpdateStress(float dt)
+        {
+            float rate = darkPlayers * profile.darkPerSecond + lowPlayers * profile.lowVitalsPerSecond;
+            if (alive.Count >= 2 && spread > profile.spreadDistance) rate += profile.spreadPerSecond;
+            rate -= profile.stressDecayPerSecond;
+            Stress = Mathf.Clamp(Stress + rate * dt, 0f, profile.stressMax);
+        }
+
+        // ---- Tier 2: Calm -> Build -> Peak -> Relax ----
+
+        void Enter(DirectorState next)
+        {
+            State = next;
+            stateStart = Time.time;
+            Vector2 r;
+            switch (next)
+            {
+                case DirectorState.Calm: r = profile.calmSeconds; calmExtended = false; break;
+                case DirectorState.Build: r = profile.buildSeconds; break;
+                case DirectorState.Peak: r = profile.peakSeconds; break;
+                default: r = profile.relaxSeconds; Stress = Mathf.Max(0f, Stress - profile.relaxStressDrop); break;
+            }
+            stateEnd = stateStart + Mathf.Lerp(r.x, r.y, (float)rng.NextDouble());
+
+            if (next == DirectorState.Peak && rng.NextDouble() < profile.ambushChance) ScheduleAmbush();
+        }
+
+        void Advance()
+        {
+            float t = Time.time;
+            switch (State)
+            {
+                case DirectorState.Calm:
+                    if (t >= stateEnd)
+                    {
+                        if (!calmExtended && Stress < profile.calmExtendBelowStress)
+                        {
+                            calmExtended = true;
+                            stateEnd = stateStart + (stateEnd - stateStart) * profile.calmExtendFactor;
+                        }
+                        else Enter(DirectorState.Build);
+                    }
+                    else if (Stress >= profile.peakStress) Enter(DirectorState.Build);
+                    break;
+                case DirectorState.Build:
+                    if (t >= stateEnd || (Stress >= profile.peakStress && t - stateStart >= profile.minBuildSeconds))
+                        Enter(mercy ? DirectorState.Relax : DirectorState.Peak); // mercy: skip the Peak
+                    break;
+                case DirectorState.Peak:
+                    if (mercy || t >= stateEnd) { ambushAt = -1f; Enter(DirectorState.Relax); }
+                    break;
+                default:
+                    if (t >= stateEnd) Enter(DirectorState.Calm);
+                    break;
+            }
+        }
+
+        // ---- spawning ----
+
+        bool SeenByAnyone(Vector3 p)
+        {
+            foreach (var h in alive)
+                if (!Physics.Linecast(p + Vector3.up * 0.5f, h.transform.position + Vector3.up * 1.2f, ~0, QueryTriggerInteraction.Ignore))
+                    return true;
+            return false;
+        }
+
+        void TrySpawn()
         {
             var cave = CaveGenerator.Instance;
             var spawner = SampleSpawner.Instance;
@@ -107,23 +276,62 @@ namespace RockBottom.Core
             for (int attempt = 0; attempt < 10; attempt++)
             {
                 Vector3 p = cave.RandomSamplePoint(rng, 14f);
-                PlayerHealth nearest = null; float best = float.MaxValue; bool seen = false;
+                PlayerHealth nearest = null; float best = float.MaxValue;
                 foreach (var h in alive)
                 {
                     float d = (h.transform.position - p).magnitude;
                     if (d < best) { best = d; nearest = h; }
-                    if (profile.requireNoLineOfSight &&
-                        !Physics.Linecast(p + Vector3.up * 0.5f, h.transform.position + Vector3.up * 1.2f, ~0, QueryTriggerInteraction.Ignore))
-                        seen = true;
                 }
+                bool seen = profile.requireNoLineOfSight && SeenByAnyone(p);
                 if (nearest == null || best < profile.minSpawnDistance || seen) continue;
                 ulong id = nearest.OwnerClientId;
                 if (nextSpawnFor.TryGetValue(id, out float t) && Time.time < t) return; // fairness cooldown
-                nextSpawnFor[id] = Time.time + profile.perPlayerCooldown;
+                float cooldown = profile.perPlayerCooldown * (State == DirectorState.Peak ? profile.peakCooldownMultiplier : 1f);
+                nextSpawnFor[id] = Time.time + cooldown;
                 spawner.SpawnSpiderAt(p);
                 return;
             }
         }
+
+        // ---- ambush: a short scratching warning, then a few spiders out of sight, closer than normal spawns ----
+
+        void ScheduleAmbush()
+        {
+            var cave = CaveGenerator.Instance;
+            if (cave == null || !cave.IsGenerated || alive.Count == 0) return;
+            var target = alive[rng.Next(alive.Count)];
+            for (int attempt = 0; attempt < 30; attempt++)
+            {
+                Vector3 p = cave.RandomSamplePoint(rng, 14f);
+                float d = (target.transform.position - p).magnitude;
+                if (d < profile.ambushMinDistance || d > profile.ambushMaxDistance) continue;
+                if (SeenByAnyone(p)) continue;
+                bool tooClose = false;
+                foreach (var h in alive) if ((h.transform.position - p).magnitude < profile.ambushMinDistance) tooClose = true;
+                if (tooClose) continue;
+                ambushPoint = p; ambushTarget = target;
+                ambushAt = Time.time + Mathf.Max(0.1f, profile.ambushWarnSeconds);
+                ScratchRpc(p);
+                return;
+            }
+        }
+
+        void FireAmbush()
+        {
+            ambushAt = -1f;
+            var spawner = SampleSpawner.Instance;
+            if (spawner == null || ambushTarget == null) return;
+            for (int i = 0; i < profile.ambushSpiders; i++)
+                spawner.SpawnSpiderAt(ambushPoint + new Vector3(Mathf.Cos(i * 2.4f), 0f, Mathf.Sin(i * 2.4f)) * 1.2f);
+            ambushes++;
+            // Lure them toward the target without feeding our own stress.
+            ignoreNoise = true;
+            NoiseEvents.Emit(ambushTarget.transform.position, (ambushTarget.transform.position - ambushPoint).magnitude + 6f);
+            ignoreNoise = false;
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void ScratchRpc(Vector3 position) { CueAudio.PlayScratch(position); }
 
         [Rpc(SendTo.Everyone)]
         void AnnounceRpc(int index)
