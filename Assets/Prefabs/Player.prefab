@@ -270,7 +270,9 @@ GameObject:
   - component: {fileID: 636072247153311606}
   - component: {fileID: 5302917704420437013}
   - component: {fileID: 3181809513498854547}
+  - component: {fileID: 7225146683028062949}
   - component: {fileID: 3242871355136404615}
+  - component: {fileID: 1803117714739991176}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -332,7 +334,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2552617534
+  GlobalObjectIdHash: 130775841
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -641,6 +643,19 @@ MonoBehaviour:
   glowPrefab: {fileID: 9137909792711236796, guid: 62de11cab2aa0184bb021089a2c16f20, type: 3}
   rockCooldown: 0.8
   throwSpeed: 13
+--- !u!114 &7225146683028062949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3046835715457134949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c0bdd02e076ad244a33387708d77ce1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Player.PlayerBallPlay
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!114 &3242871355136404615
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -664,6 +679,27 @@ MonoBehaviour:
   gravity: -20
   lookSensitivity: 0.1
   maxPitch: 85
+--- !u!114 &1803117714739991176
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3046835715457134949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcc14edb5f67a8f48940a3c2fea69fb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Player.HeadLamp
+  ShowTopMostFoldoutHeaderGroup: 1
+  pivot: {fileID: 4675132943587727988}
+  lamp: {fileID: 1393173599522961505}
+  profile: {fileID: 11400000, guid: 935e4fa8d28794943b92da856c8bc34f, type: 2}
+  Pitch:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
 --- !u!1 &4226132467750857975
 GameObject:
   m_ObjectHideFlags: 0
@@ -885,11 +921,11 @@ Light:
   m_GameObject: {fileID: 5785327909169545736}
   m_Enabled: 1
   serializedVersion: 12
-  m_Type: 2
-  m_Color: {r: 1, g: 0.9, b: 0.7, a: 1}
-  m_Intensity: 3
-  m_Range: 14
-  m_SpotAngle: 30
+  m_Type: 0
+  m_Color: {r: 1, g: 0.92, b: 0.75, a: 1}
+  m_Intensity: 8
+  m_Range: 24
+  m_SpotAngle: 60
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:

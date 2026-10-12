@@ -1,0 +1,36 @@
+using RockBottom.World;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace RockBottom.Core
+{
+    /// <summary>
+    /// Local-only: sets ambient light, fog and the camera background from the CaveLightingProfile.
+    /// The hotel always uses the bright look; the cave uses the profile's darkness (smoothly blended on the way down).
+    /// </summary>
+    public class CaveLighting : MonoBehaviour
+    {
+        [SerializeField] CaveLightingProfile profile;
+        float current = -1f;
+
+        void Update()
+        {
+            var nm = NetworkManager.Singleton;
+            if (profile == null || nm == null || !nm.IsClient || nm.LocalClient == null || nm.LocalClient.PlayerObject == null) return;
+            var po = nm.LocalClient.PlayerObject;
+            bool inHotel = po.transform.position.x > Hotel.Origin.x - 100f;
+            float target = inHotel ? 0f : profile.caveDarkness;
+            current = current < 0f ? target : Mathf.MoveTowards(current, target, Time.deltaTime * 1.5f);
+
+            // Brightness is perceived roughly cubically: a cubic ramp makes the darkness slider feel even across its range.
+            float lit = Mathf.Pow(1f - current, 3f);
+            RenderSettings.ambientLight = Color.Lerp(profile.darkAmbient, profile.brightAmbient, lit);
+            RenderSettings.reflectionIntensity = lit;   // the skybox would otherwise still light every surface through reflections
+            var fog = Color.Lerp(profile.darkFog, profile.brightFog, lit);
+            RenderSettings.fogColor = fog;
+            RenderSettings.fogDensity = Mathf.Lerp(profile.brightFogDensity, profile.darkFogDensity, current);
+            var cam = po.GetComponentInChildren<Camera>(true);
+            if (cam != null) cam.backgroundColor = fog;
+        }
+    }
+}

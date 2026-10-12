@@ -45,7 +45,7 @@ namespace RockBottom.Player
                 ThrowRpc(cam.transform.position + cam.transform.forward * 0.6f, cam.transform.forward, false);
             }
             if (mouse != null && mouse.leftButton.wasPressedThisFrame && Time.time - lastLocal > 0.5f
-                && hotbar != null && hotbar.Holding(GearKind.GlowStick) && hotbar.CountOf(GearKind.GlowStick) > 0)
+                && !BeachBall.LocalLookingAt && hotbar != null && hotbar.Holding(GearKind.GlowStick) && hotbar.CountOf(GearKind.GlowStick) > 0)
             {
                 lastLocal = Time.time;
                 ThrowRpc(cam.transform.position + cam.transform.forward * 0.6f, cam.transform.forward, true);

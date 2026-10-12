@@ -226,7 +226,7 @@ namespace RockBottom.Player
                 else if (kb.digit4Key.wasPressedThisFrame) Select(3);
                 else if (kb.qKey.wasPressedThisFrame) Select(previous);
             }
-            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Time.time - lastUse > 0.6f
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Time.time - lastUse > 0.6f && !RockBottom.World.BeachBall.LocalLookingAt
                 && !RockBottom.World.PartItem.BlocksToolsFor(OwnerClientId))
             {
                 var k = SelectedKind;

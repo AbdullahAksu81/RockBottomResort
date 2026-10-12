@@ -175,6 +175,8 @@ namespace RockBottom.Player
                         CabinController.Instance.UseRpc((int)cabinPart.part, cabinPart.inHotel);
                     return;
                 }
+                var ball = hit.collider.GetComponentInParent<BeachBall>();
+                if (ball != null && ball.IsSpawned) { PromptText = "[LMB] Hit the beach ball"; return; }
                 var shop = hit.collider.GetComponentInParent<ShopInteractable>();
                 if (shop != null)
                 {

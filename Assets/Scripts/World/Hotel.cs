@@ -1,5 +1,6 @@
 using RockBottom.Core;
 using RockBottom.Player;
+using Unity.Netcode;
 using UnityEngine;
 
 namespace RockBottom.World
@@ -17,6 +18,8 @@ namespace RockBottom.World
         public static Hotel Instance { get; private set; }
 
         [SerializeField] Material floorMat, wallMat, ceilingMat, accentMat, deskMat, bedMat, boardMat;
+        [SerializeField] GameObject ballPrefab;
+        bool ballSpawned;
 
         TextMesh boardText;
         float boardTimer;
@@ -74,11 +77,36 @@ namespace RockBottom.World
             l.type = LightType.Point; l.range = range; l.intensity = intensity; l.color = color;
         }
 
+        /// <summary>Empty pool: a sloped shallow end (easy to walk out of), a flat deep end, tiled walls. Just for show and for the beach ball.</summary>
+        void BuildPool()
+        {
+            var tile = new Material(wallMat != null ? wallMat : floorMat) { color = new Color(0.55f, 0.82f, 0.92f) };
+            // flat bottom of the deep end (z 3.5..5.5, top at y -1.4)
+            Box("PoolBottom", new Vector3(6f, -1.5f, 4.5f), new Vector3(6f, 0.2f, 2f), null).GetComponent<Renderer>().sharedMaterial = tile;
+            // sloped floor from the south edge (z 0.5, depth 0) down to the deep end (z 3.5, depth 1.4)
+            float run = 3f, drop = 1.4f, len = Mathf.Sqrt(run * run + drop * drop);
+            float angle = Mathf.Atan2(drop, run) * Mathf.Rad2Deg;
+            var ramp = Box("PoolSlope", new Vector3(6f, -drop / 2f - 0.1f * Mathf.Cos(angle * Mathf.Deg2Rad), 2f + 0.1f * Mathf.Sin(angle * Mathf.Deg2Rad)),
+                           new Vector3(6f, 0.2f, len), null);
+            ramp.transform.rotation = Quaternion.Euler(angle, 0f, 0f);
+            ramp.GetComponent<Renderer>().sharedMaterial = tile;
+            Box("PoolWallWest", new Vector3(2.85f, -0.75f, 3f), new Vector3(0.3f, 1.5f, 5.0f), null).GetComponent<Renderer>().sharedMaterial = tile;
+            Box("PoolWallEast", new Vector3(9.15f, -0.75f, 3f), new Vector3(0.3f, 1.5f, 5.0f), null).GetComponent<Renderer>().sharedMaterial = tile;
+            Box("PoolWallNorth", new Vector3(6f, -0.75f, 5.65f), new Vector3(6.6f, 1.5f, 0.3f), null).GetComponent<Renderer>().sharedMaterial = tile;
+            Label("PoolSign", new Vector3(9.85f, 2.6f, 3f), 90f, "RESORT POOL\nTemporarily drained\nfor your enjoyment", 0.05f, new Color(1f, 0.9f, 0.5f));
+            Light("PoolLight", new Vector3(6f, 0.8f, 3f), 8f, 1.0f, new Color(0.6f, 0.85f, 1f));
+        }
+
         void Build()
         {
             const float H = 4.5f, T = 0.3f;
             // hall: x -10..10, z -8..8
-            Box("HallFloor", new Vector3(0f, -0.1f, 0f), new Vector3(20.6f, 0.2f, 16.6f), floorMat);
+            // The floor has a hole for the pool (x 3..9, z 0.5..5.5), so it is built from four pieces.
+            Box("HallFloorWest", new Vector3(-3.65f, -0.1f, 0f), new Vector3(13.3f, 0.2f, 16.6f), floorMat);
+            Box("HallFloorEast", new Vector3(9.65f, -0.1f, 0f), new Vector3(1.3f, 0.2f, 16.6f), floorMat);
+            Box("HallFloorSouth", new Vector3(6f, -0.1f, -3.9f), new Vector3(6f, 0.2f, 8.8f), floorMat);
+            Box("HallFloorNorth", new Vector3(6f, -0.1f, 6.9f), new Vector3(6f, 0.2f, 2.8f), floorMat);
+            BuildPool();
             Box("HallCeiling", new Vector3(0f, H + 0.1f, 0f), new Vector3(20.6f, 0.2f, 16.6f), ceilingMat);
             Box("WallNorth", new Vector3(0f, H / 2f, 8.15f), new Vector3(20.6f, H, T), wallMat);
             Box("WallSouth", new Vector3(0f, H / 2f, -8.15f), new Vector3(20.6f, H, T), wallMat);
@@ -145,6 +173,13 @@ namespace RockBottom.World
 
         void Update()
         {
+            var nm = NetworkManager.Singleton;
+            if (!ballSpawned && ballPrefab != null && nm != null && nm.IsServer && nm.IsListening)
+            {
+                ballSpawned = true;
+                var ball = Instantiate(ballPrefab, Origin + new Vector3(6f, 0.7f, 0.9f), Quaternion.identity);
+                ball.GetComponent<NetworkObject>().Spawn(true);
+            }
             boardTimer -= Time.deltaTime;
             if (boardTimer > 0f || boardText == null) return;
             boardTimer = 0.4f;

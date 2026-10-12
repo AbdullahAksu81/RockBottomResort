@@ -57,6 +57,18 @@ namespace RockBottom.EditorTools
             return mat;
         }
 
+        static CaveLightingProfile GetLightingProfile()
+        {
+            EnsureFolder("Assets/Settings");
+            var p = AssetDatabase.LoadAssetAtPath<CaveLightingProfile>("Assets/Settings/CaveLightingProfile.asset");
+            if (p == null)
+            {
+                p = ScriptableObject.CreateInstance<CaveLightingProfile>();
+                AssetDatabase.CreateAsset(p, "Assets/Settings/CaveLightingProfile.asset");
+            }
+            return p;
+        }
+
         static GameObject BuildPlayerPrefab()
         {
             var root = new GameObject("Player");
@@ -85,6 +97,7 @@ namespace RockBottom.EditorTools
             hotbarSo.ApplyModifiedPropertiesWithoutUndo();
             root.AddComponent<PlayerEnergy>();
             var thrower = root.AddComponent<PlayerThrower>();
+            root.AddComponent<PlayerBallPlay>();
             var fp = root.AddComponent<FirstPersonPlayer>();
 
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
@@ -108,11 +121,18 @@ namespace RockBottom.EditorTools
             lampGo.transform.SetParent(pivot.transform, false);
             lampGo.transform.localPosition = new Vector3(0f, 0.1f, 0.2f);
             var lamp = lampGo.AddComponent<Light>();
-            lamp.type = LightType.Point;
-            lamp.range = 14f;
-            lamp.intensity = 3f;
-            lamp.color = new Color(1f, 0.9f, 0.7f);
+            lamp.type = LightType.Spot;               // miner's helmet lamp; HeadLamp drives the numbers from the CaveLightingProfile
+            lamp.range = 24f;
+            lamp.spotAngle = 60f;
+            lamp.intensity = 8f;
+            lamp.color = new Color(1f, 0.92f, 0.75f);
             lamp.shadows = LightShadows.None;
+            var headLamp = root.AddComponent<HeadLamp>();
+            var headLampSo = new SerializedObject(headLamp);
+            headLampSo.FindProperty("pivot").objectReferenceValue = pivot.transform;
+            headLampSo.FindProperty("lamp").objectReferenceValue = lamp;
+            headLampSo.FindProperty("profile").objectReferenceValue = GetLightingProfile();
+            headLampSo.ApplyModifiedPropertiesWithoutUndo();
             var listener = camGo.AddComponent<AudioListener>();
 
             // Pickaxe (placeholder shapes): handle + head, held low right in front of the camera.
@@ -168,6 +188,32 @@ namespace RockBottom.EditorTools
             l.shadows = LightShadows.None; l.enabled = false;
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, "Assets/Prefabs/Mushroom.prefab");
             Object.DestroyImmediate(go);
+            return prefab;
+        }
+
+        static GameObject BuildBeachBallPrefab()
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = "BeachBall";
+            go.transform.localScale = Vector3.one * 0.7f;
+            go.GetComponent<Renderer>().sharedMaterial = GetMaterial("BeachBall", new Color(1f, 0.55f, 0.25f));
+            string pmPath = "Assets/Materials/BeachBall.physicsMaterial";
+            var pm = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(pmPath);
+            if (pm == null) { pm = new PhysicsMaterial("BeachBall"); AssetDatabase.CreateAsset(pm, pmPath); }
+            pm.bounciness = 0.75f; pm.dynamicFriction = 0.3f; pm.staticFriction = 0.3f;
+            pm.bounceCombine = PhysicsMaterialCombine.Maximum;
+            EditorUtility.SetDirty(pm);
+            go.GetComponent<Collider>().sharedMaterial = pm;
+            var rb = go.AddComponent<Rigidbody>();
+            rb.mass = 0.25f; rb.linearDamping = 0.15f; rb.angularDamping = 0.3f;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            go.AddComponent<NetworkObject>();
+            go.AddComponent<Unity.Netcode.Components.NetworkTransform>(); // host-authoritative
+            go.AddComponent<BeachBall>();
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, "Assets/Prefabs/BeachBall.prefab");
+            Object.DestroyImmediate(go);
+            var defaults = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset");
+            if (defaults != null && !defaults.Contains(prefab)) { defaults.Add(new NetworkPrefab { Prefab = prefab }); EditorUtility.SetDirty(defaults); }
             return prefab;
         }
 
@@ -233,6 +279,11 @@ namespace RockBottom.EditorTools
             RenderSettings.fogColor = new Color(0.55f, 0.5f, 0.6f);
             RenderSettings.fogDensity = 0.022f;
 
+            var lightingGo = new GameObject("CaveLighting");
+            var lightingSo = new SerializedObject(lightingGo.AddComponent<CaveLighting>());
+            lightingSo.FindProperty("profile").objectReferenceValue = GetLightingProfile();
+            lightingSo.ApplyModifiedPropertiesWithoutUndo();
+
             // Seeded cave (in-scene network object; geometry is generated at runtime from the synced seed).
             var caveGo = new GameObject("Cave");
             RefreshNetworkObject(caveGo.AddComponent<NetworkObject>());
@@ -252,6 +303,7 @@ namespace RockBottom.EditorTools
             var mushroomPrefab = BuildMushroomPrefab();
             var bagPrefab = BuildBagPrefab();
             var partPrefab = BuildPartPrefab();
+            var ballPrefab = BuildBeachBallPrefab();
             var clusterPrefab = BuildClusterPrefab(crystalPrefab, GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f)));
 
             var clockGo = new GameObject("DayClock");
@@ -274,6 +326,7 @@ namespace RockBottom.EditorTools
             hotelSo.FindProperty("deskMat").objectReferenceValue = GetMaterial("HotelDesk", new Color(0.5f, 0.34f, 0.24f));
             hotelSo.FindProperty("bedMat").objectReferenceValue = GetMaterial("HotelBed", new Color(0.55f, 0.35f, 0.3f));
             hotelSo.FindProperty("boardMat").objectReferenceValue = GetMaterial("HotelBoard", new Color(0.18f, 0.24f, 0.3f));
+            hotelSo.FindProperty("ballPrefab").objectReferenceValue = ballPrefab;
             hotelSo.ApplyModifiedPropertiesWithoutUndo();
             BuildCabin("CabinHotel", Hotel.CabinCenter, true);
             BuildCabin("CabinCave", Vector3.zero, false);
@@ -403,6 +456,13 @@ namespace RockBottom.EditorTools
             var box = root.AddComponent<BoxCollider>();
             box.size = new Vector3(1.1f, 1f, 1.1f);
             box.center = new Vector3(0f, 0.5f, 0f);
+
+            var glowGo = new GameObject("CrystalGlow");   // crystals glow a little so they read in the dark cave
+            glowGo.transform.SetParent(root.transform, false);
+            glowGo.transform.localPosition = new Vector3(0f, 0.7f, 0f);
+            var glow = glowGo.AddComponent<Light>();
+            glow.type = LightType.Point; glow.range = 5f; glow.intensity = 1.2f; glow.color = new Color(0.4f, 0.9f, 1f);
+            glow.shadows = LightShadows.None;
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(root.transform, false);

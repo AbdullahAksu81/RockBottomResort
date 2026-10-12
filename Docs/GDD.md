@@ -35,6 +35,7 @@
 | v0.13 | Canavarlar kazmayla öldürülebilir ama zordur; örümcek 6 vuruş, 60 sn sonra yeniden doğar (3.20). |
 | v0.14 | Hikâye: Buck insan kılığında uzaylı, gemisi adaya düştü, oyuncuları köle iş gücü olarak kullanıp gemiyi onarıyor; reveal 3. mağarada. Kampanya: 5 mağara × 5 kat, ada molası, sezonluk içerik, çoklu son, bölümler arası ara sahneler, karakter devam/değiştirme (3.22). Hall of Fame (3.23). |
 | v0.15 | Bütün belge yeni kararlara göre temizlendi. |
+| v0.19 | **Baret lambası ve karanlık mağara, otel Dilim 2, havuz:** lamba koni ışığı oldu, mağara karardı (3.3); resepsiyon kredisi, minibar ve ölünce hotbar eşyalarının kayıp çantaya düşmesi (3.3, 3.8); otelde boş havuz ve plaj topu; yeni "Fikirler" bölümü (Buck sosyal medyası, havuzun piranhalı geleceği). |
 | v0.18 | **Otel ve asansör kabini Prototip 0'da:** sabah/akşam otelde, gün mağarada; asansör iki yerde de fiziksel bir kabin (tek kapı, kol, düğme, kat paneli); kapı kapanınca ışınlanma (3.6, 3.7, 8.1). |
 | v0.17 | **Kat yapısı Prototip 0'da:** asansör çubuğu, derinlik/mağara seviyesine göre büyüyen liste, kat başına ayrı düzen, kat seçimi ve mağara sonu ekranı (3.7, 3.16). |
 | v0.16 | **Kira sistemi sipariş listesiyle birleştirildi:** ayrı para kirası ve gün bazlı kira artışı kalktı; kira = listenin değeri, artış kat/mağara derinliğine göre (3.5). |
@@ -109,6 +110,8 @@
 ### 3.3 Işık ve Ekipman \[Karar\]
 
 - Kafa lambasının pili sınırlıdır; pil azaldıkça ışık zayıflar \[Uygulandı: 0-100, saniyede 0,1\].
+- **Baret lambası \[Karar, Uygulandı: Prototip 0\]:** Lamba kafadaki bir madenci bareti gibi çalışır: ortamı değil baktığın yönü aydınlatan bir koni ışığıdır (yaklaşık 60° koni, 24 m menzil). Işık bakışı hafif gecikmeyle izler (baret salınımı), pil azaldıkça koni daralıp kısılır, %10'un altında titrer. Diğer oyuncuların lambaları da koni olarak görünür. Otelde lamba kapalıdır.
+- **Karanlık mağara \[Karar, Uygulandı: Prototip 0\]:** Mağarada ortam ışığı, sis ve yansımalar neredeyse sıfıra iner; ışık yalnızca lambadan, glow stick'lerden, parlayan kristal ve mantarlardan gelir. Karanlık seviyesi tek bir değerdir (`CaveLightingProfile.caveDarkness`, 0-1, varsayılan 0,85) ve Inspector'dan, oyun sırasında da ayarlanır; lamba koni açısı, menzil, parlaklık ve takip hızı aynı dosyadadır. Otel her zaman aydınlıktır. Karanlık ayarının ileride oyuncu parlaklık seçeneğiyle birleşmesi gerekir \[Öneri\].
 - Lamba ışığı canavarlara karşı bir araçtır (örümcek ışıktan kaçar) ve değiştiricilerle etkileşir (Candlelight Experience, 3.19).
 - **Hotbar \[Karar, Uygulandı: Prototip 0\]:** 4 slot. Slot 1 kalıcı olarak kazma; diğer slotlarda yığılabilir ekipman durur (Glow Stick x5'e kadar, günlük 2'ye tamamlanır). 1-4 tuşları ya da fare tekerleği seçer, **Q** önceki slota döner, **sol tık elindeki eşyayı kullanır** (kazma yalnızca slot 1 seçiliyken savrulur). Taş atma sağ tıkta bedava kalır. Numuneler (yosun, kristal) ve mekanik parçalar hotbar'a girmez. Daha fazla slot ileride ücretli satın alınır \[Öneri\]. **Ölünce kazma dışındaki tüm hotbar eşyaları kayıp çantaya düşer** \[Karar, Uygulandı\]; çantayı alan kişinin hotbar'ına sığmayanlar çantada kalır. Minibar ürünleri: Spare Lamp Battery $12 (lambayı doldurur, yığın 2), Glow Stick $6 (yığın 5), Granola Bar $5 (+20 enerji, yığın 3), Resort Lunch Tray $14 (+55 enerji, yığın 2); sol tıkla kullanılır, dolu lamba/enerjide kullanılmaz \[Placeholder fiyatlar\].
 - Ekipmanlara sağlık/dayanıklılık eklenebilir \[Karar\]. Resepsiyonda yedek pil, ip, fişek gibi ekipmanlar satılır \[Öneri\].
@@ -143,7 +146,7 @@
 - **Sabah:** herkes kabine girip kolu çekerek katı seçer (açık katlar arasında döner; herkes kullanabilir), listeler seçilen kata göre görünür. Herkes kabinin içindeyken düğmeye basan olursa **kapı kapanır, kabin yaklaşık 3,5 sn "iner"** (hafif sarsıntı, uğultu); ışınlanma kapalı kapının ardında olur, **ekran kararmaz.** Mağarada kapı açılır ve saat başlar. (Host [Enter] ile zorlayabilir: AFK oyuncu için yedek.)
 - **Akşam:** 18:00 penceresindeki kalkış kuralları aynen geçerlidir; kabinde olanlar kapı kapanınca otele taşınır. Yere düşenler ve geride kalanlar lobide uyanır. Gün sonu sayımı otelde açılır; oyuncular odadaki **yatağa** gidip [E] ile yatar, **herkes yatınca** ertesi sabah olur (host [Enter] yedek).
 - Kabinden çıkan canavarlar ışınlanmaz; yalnızca oyuncular taşınır. Gün ortasında katılan oyuncu mağara kabininde doğar.
-- Otelde şimdilik: lobi (pano: gün, tur, çubuk, fiyatlar, Buck satırı), **Resepsiyon** (her konuğa bir kerelik $20 "complimentary resort credit", [E]), **Minibar** (ürüne bakıp [E] ile satın al, hotbar'a girer; yalnızca sabah/akşam, yer yoksa/para yoksa alınmaz; fiyatlar 3.3'te) \[Uygulandı: Otel Dilim 2\], Spa için yer tutucu tezgâh ("coming soon") ve konuk odası.
+- Otelde şimdilik: lobi (pano: gün, tur, çubuk, fiyatlar, Buck satırı), **Resepsiyon** (her konuğa bir kerelik $20 "complimentary resort credit", [E]), **Minibar** (ürüne bakıp [E] ile satın al, hotbar'a girer; yalnızca sabah/akşam, yer yoksa/para yoksa alınmaz; fiyatlar 3.3'te) \[Uygulandı: Otel Dilim 2\], Spa için yer tutucu tezgâh ("coming soon"), konuk odası ve **boş havuz** (içinde fizik oynayan bir plaj topu; sol tıkla vurulur; ayrıntı ve gelecek planı: Fikirler F.2) \[Uygulandı\].
 
 - Bir oyun günü 08:00-18:00'dir ve **15-20 gerçek dakika** sürer (prototip: 16 dk); saat gerçek zamanlıdır \[Karar\].
 - **Alarm 16:00'da başlar ve her 30 dakikada bir çalar** (16:00, 16:30, 17:00, 17:30); her alarmda Buck kısa bir anons yapar ve canavar baskısı artar \[Karar, Uygulandı\].
@@ -964,7 +967,9 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Mantar halüsinasyonu (yalnızca yiyen oyuncunun ekranında, 30-60 sn: renk kayması ve titreyen ekran kenarı, nefes alan görüş açısı, gerçeğiyle aynı görünen sahte örümcekler (yana doğru doğup oyuncuya saldırır gibi koşar, hasar vermez; kazmayla vurunca ya da yaklaşınca dağılır) ve gerçeğiyle aynı görünen, "[E] Pick up" yazan ama kaybolan hayalet yosun/kristal; ekran rengi ve kenar titremesi güçlü; şans beyaz %10, kırmızı %35, mavi %20; F5 ile test) | Bitti (editörde tek oyuncuyla test edildi; ses ve yönetmen etkileşimi yok) |
 | Yönetmen Kademe 2-3 (dört durumlu döngü, gizli stres, yanlış alarm, pusu, merhamet) | Bitti (editörde tek oyuncuyla açılış doğrulandı; çok oyunculu ayar testi bekliyor) |
 | Hotbar (4 slot, 1-4/tekerlek/Q, sol tık kullanır; kazma slot 1; Glow Stick yığını) | Bitti (editörde doğrulandı) |
-| Otel Dilim 2: resepsiyon kredisi + minibar (4 ürün, hotbar'a) + ölünce hotbar eşyaları kayıp çantaya | Bitti (editörde doğrulandı) |
+| Otel Dilim 2: resepsiyon kredisi + minibar (4 ürün, hotbar'a) + ölünce hotbar eşyaları kayıp çantaya | Bitti (kullanıcı denedi) |
+| Baret lambası (koni, uzak oyuncularda da) + karanlık mağara (Inspector'dan ayarlı) + parlayan kristal/mantar | Bitti (editörde doğrulandı) |
+| Otel havuzu (boş) + fizikli plaj topu | Bitti (editörde doğrulandı) |
 | Otel Dilim 1: otel lobisi, iki asansör kabini (kol, düğme, kat paneli, kapı), sabah/iniş/gün/akşam akışı, yatakla gün bitirme | Bitti (editörde tek oyuncuyla tam döngü doğrulandı; çok oyunculu test bekliyor) |
 
 **Kapsam dışı (dikey dilim ve sonrası):** Takas paneli, istek çarkı, kiosk, takviyeler, değiştirici kataloğu, Subject Report, reveal, hapis (Quiet Wing), mekanik parçalar ve taşıma, gardiyan, Günün Çalışanı, karakterler, tekne/lobi sahneleri, ada molası ve ara sahneler, ana ekran ve mağara seçimi, Steam lobi/davet ve yakınlık sesi, sanat ve ses cilası, Hall of Fame.
@@ -988,6 +993,26 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 Not: Lansman artık 3 mağara içerdiği için eski "2 maden" planından daha büyüktür; en büyük belirsizlikler çok oyunculu, sanat/ses ve ara sahne üretimidir.
 
 ---
+
+## Fikirler \[Öneri; henüz karar değil, uygulama sırası belirsiz\]
+
+Burası yeni oyun/pazarlama fikirlerinin ilk durağıdır. Bir fikir onaylanıp tasarlandığında ilgili bölüme taşınır ve burada yalnızca bağlantısı kalır.
+
+### F.1 Buck'ı gerçek dünyaya taşımak: sosyal medya \[Fikir; kullanıcı önerisi\]
+
+- **Fikir:** Rock Bottom Resort ve Mr. Buck Vale için gerçek sosyal medya hesapları açılır; Buck oyunun dışında da karakterinde konuşur. Amaç pazarlama, dikkat çekme ve oyun çıkmadan önce wishlist toplamaktır.
+- **Neden iyi:** Oyunun mizahı zaten bir şirket sesine dayanıyor (anonslar, "Enjoy your stay. Indefinitely.", Cave Johnson/Portal tarzı kurumsal ton). Bu ses kısa metinlerde ve videolarda tek başına işe yarar; ekstra bir kampanya fikri gerekmez. Marka sesi hazır olduğu için içerik üretmek ucuzdur.
+- **İçerik örnekleri \[Öneri\]:** Günlük "otel duyurusu" paylaşımları (oyundaki Buck satırlarının aynısı), "misafir şikâyetlerine" cevaplar, Hall of Fame (3.23) ve oyuncu başarılarının "resmi tebrikleri", güncelleme notlarının Buck ağzından yazılması, oyun içi olaylara (havuz, minibar fiyatları) göndermeler.
+- **Kurallar \[Öneri\]:** (1) Buck'ın ses rehberi tek bir yerde yazılı olsun (üslup, yasak konular), oyundaki ve dışarıdaki metin aynı kalemden çıksın. (2) Hesap biyografisinde oyunun reklamı olduğu açık yazsın; gerçek bir otel ya da gerçek bir şirket sanılmasın. (3) Gerçek trajedilere, gerçek maden kazalarına ya da gerçek kişilere gönderme yapılmasın; mizah kurgusal şirketin kendisiyle dalga geçer. (4) Yalnızca 2-3 platformla başlanır; tek geliştirici için içerik haftalık toplu hazırlanıp zamanlanır. (5) Her paylaşımın bir yönlendirmesi olsun: Steam sayfası ve wishlist.
+- **Risk:** Zaman. Tek geliştiricinin en pahalı kaynağı oyun geliştirme saatidir; sosyal medya bunun önüne geçmemeli. Hesaplar oyun vitrin sayfası hazır olduğunda açılır; öncesinde yalnızca ses rehberi ve birkaç hazır içerik biriktirilir.
+
+### F.2 Otel havuzu: boş havuz, dolu havuz, piranhalar \[Aşama 1 Uygulandı: Prototip 0; aşama 2-3 Fikir\]
+
+- **Aşama 1 \[Uygulandı\]:** Lobide boş bir havuz durur (sığ ucu eğimli, kolayca çıkılır; derin ucu düz). İçinde bir plaj topu vardır. Topa sol tıkla vurulur, yürürken hafifçe itilir. Top fizik oyuncağıdır, işlevsizdir; tabelada "Temporarily drained for your enjoyment" yazar. Top havuzdan ya da otelden çıkarsa kendi yerine döner.
+- **Aşama 2 \[Fikir\]:** İlerleyen bir noktada (örneğin 2. mağaranın sonunda) Buck havuzu "müşterilerimiz için" doldurur ve bunun hicivli bir anonsu olur ("Pool is now open! Water quality is... enthusiastic."). Havuz dolunca top suyun üstünde yüzer.
+- **Aşama 3 \[Fikir\]:** Havuzda piranhalar vardır. Girmek mümkündür ama piranhalar ısırır (saniyede hasar, ısırık sesi, kan yerine Buck'ın tabelası: "Swim at your own risk. Risk is included."). Otel güvenli bölge olduğundan öneri: ısırıklar oyuncuyu öldürmez, canı belli bir alt sınıra kadar düşürür ve geceyle iyileşir.
+- **Oynanış fikirleri \[Fikir\]:** Dolu havuza düşen top "topu kurtar" cesaret görevi olur (ısırığı göze alıp alırsın); piranhalar takımın otel içi tek tehlikesidir ve oyunun "otel de güvenli değil" mesajını verir; havuz kenarına yerleştirilen bir şamandıra duyuru panosu olabilir. Piranha adı ve davranışı, ana canavar tasarımından bağımsız bir şaka olarak kalır.
+- **Mizah bağı:** Havuz, "Enjoy your stay. Indefinitely." sözünün otel içindeki en küçük örneğidir: otel her zaman bir şey vaat eder, vaat edilen şey çalışmaz ya da ısırır.
 
 ## Ek A. Yedek Yönler, Fikir Havuzu ve Arşiv \[Kapsam Dışı\]
 

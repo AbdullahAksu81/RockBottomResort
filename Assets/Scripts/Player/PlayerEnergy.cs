@@ -20,8 +20,6 @@ namespace RockBottom.Player
         public NetworkVariable<int> Lamp = new NetworkVariable<int>(Max);
 
         float energyAcc = Max, lampAcc = Max;
-        Light lamp;
-        float baseIntensity = 3f;
         PlayerHealth health;
 
         public bool Exhausted => Energy.Value <= 0;
@@ -29,8 +27,6 @@ namespace RockBottom.Player
         void Awake()
         {
             health = GetComponent<PlayerHealth>();
-            lamp = transform.Find("CameraPivot/Lamp") != null ? transform.Find("CameraPivot/Lamp").GetComponent<Light>() : null;
-            if (lamp != null) baseIntensity = lamp.intensity;
         }
 
         public void ServerReset()
@@ -72,8 +68,6 @@ namespace RockBottom.Player
                 if (e != Energy.Value) Energy.Value = e;
                 if (l != Lamp.Value) Lamp.Value = l;
             }
-            // Everyone sees every lamp dim as its battery runs low.
-            if (lamp != null) lamp.intensity = baseIntensity * Mathf.Lerp(0.12f, 1f, Mathf.Clamp01(Lamp.Value / 40f));
         }
     }
 }

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5e4edd350613d849be3dc724670eaba, type: 3}
+  m_Name: CaveLightingProfile
+  m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Core.CaveLightingProfile
+  caveDarkness: 0.85
+  brightAmbient: {r: 0.45, g: 0.42, b: 0.5, a: 1}
+  brightFog: {r: 0.55, g: 0.5, b: 0.6, a: 1}
+  brightFogDensity: 0.022
+  darkAmbient: {r: 0.012, g: 0.012, b: 0.02, a: 1}
+  darkFog: {r: 0.012, g: 0.012, b: 0.02, a: 1}
+  darkFogDensity: 0.04
+  lampIntensity: 22
+  lampRange: 24
+  lampOuterAngle: 60
+  lampInnerAngle: 28
+  lampFollowSpeed: 14
+  lampFlickerBelow: 10

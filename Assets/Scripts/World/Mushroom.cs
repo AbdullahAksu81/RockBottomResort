@@ -45,7 +45,15 @@ namespace RockBottom.World
                 default: c = new Color(0.92f, 0.92f, 0.85f); break;
             }
             if (r != null) { var mpb = new MaterialPropertyBlock(); r.GetPropertyBlock(mpb); mpb.SetColor("_BaseColor", c); mpb.SetColor("_Color", c); r.SetPropertyBlock(mpb); }
-            if (light != null) light.enabled = (MushroomKind)Kind.Value == MushroomKind.Blue;
+            if (light != null)
+            {
+                // The dark cave: every mushroom glows a little in its own colour; the blue one the most.
+                bool blue = (MushroomKind)Kind.Value == MushroomKind.Blue;
+                light.enabled = true;
+                light.color = c;
+                light.intensity = blue ? 1.5f : 0.7f;
+                light.range = blue ? 6f : 4f;
+            }
         }
 
         /// <summary>Host only: apply the meal and remove the mushroom.</summary>
