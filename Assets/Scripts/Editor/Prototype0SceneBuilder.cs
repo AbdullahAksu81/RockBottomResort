@@ -57,6 +57,18 @@ namespace RockBottom.EditorTools
             return mat;
         }
 
+        static SupplementProfile GetSupplementProfile()
+        {
+            EnsureFolder("Assets/Settings");
+            var p = AssetDatabase.LoadAssetAtPath<SupplementProfile>("Assets/Settings/SupplementProfile.asset");
+            if (p == null)
+            {
+                p = ScriptableObject.CreateInstance<SupplementProfile>();
+                AssetDatabase.CreateAsset(p, "Assets/Settings/SupplementProfile.asset");
+            }
+            return p;
+        }
+
         static CaveLightingProfile GetLightingProfile()
         {
             EnsureFolder("Assets/Settings");
@@ -98,6 +110,9 @@ namespace RockBottom.EditorTools
             root.AddComponent<PlayerEnergy>();
             var thrower = root.AddComponent<PlayerThrower>();
             root.AddComponent<PlayerBallPlay>();
+            var supSo = new SerializedObject(root.AddComponent<PlayerSupplement>());
+            supSo.FindProperty("profile").objectReferenceValue = GetSupplementProfile();
+            supSo.ApplyModifiedPropertiesWithoutUndo();
             var fp = root.AddComponent<FirstPersonPlayer>();
 
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
@@ -327,6 +342,7 @@ namespace RockBottom.EditorTools
             hotelSo.FindProperty("bedMat").objectReferenceValue = GetMaterial("HotelBed", new Color(0.55f, 0.35f, 0.3f));
             hotelSo.FindProperty("boardMat").objectReferenceValue = GetMaterial("HotelBoard", new Color(0.18f, 0.24f, 0.3f));
             hotelSo.FindProperty("ballPrefab").objectReferenceValue = ballPrefab;
+            hotelSo.FindProperty("supplementProfile").objectReferenceValue = GetSupplementProfile();
             hotelSo.ApplyModifiedPropertiesWithoutUndo();
             BuildCabin("CabinHotel", Hotel.CabinCenter, true);
             BuildCabin("CabinCave", Vector3.zero, false);

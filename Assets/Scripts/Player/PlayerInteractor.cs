@@ -180,8 +180,8 @@ namespace RockBottom.Player
                 var shop = hit.collider.GetComponentInParent<ShopInteractable>();
                 if (shop != null)
                 {
-                    PromptText = shop.PromptFor(GetComponent<PlayerLedger>(), GetComponent<PlayerHotbar>());
-                    if (PromptText.StartsWith("[E]") && interact.WasPressedThisFrame()) ShopRpc(shop.credit, (byte)shop.kind);
+                    PromptText = shop.PromptFor(GetComponent<PlayerLedger>(), GetComponent<PlayerHotbar>(), GetComponent<PlayerSupplement>());
+                    if (PromptText.StartsWith("[E]") && interact.WasPressedThisFrame()) ShopRpc(shop.credit, (byte)shop.kind, (byte)shop.supplement);
                     return;
                 }
                 var cluster = hit.collider.GetComponentInParent<CrystalCluster>();
@@ -304,7 +304,7 @@ namespace RockBottom.Player
 
         /// <summary>Hotel shop: buy a minibar item onto the hotbar, or claim the reception credit. Everything is checked on the host.</summary>
         [Rpc(SendTo.Server)]
-        void ShopRpc(bool credit, byte kindByte)
+        void ShopRpc(bool credit, byte kindByte, byte supplementByte)
         {
             if (health != null && health.IsDown) return;
             var clock = DayClock.Instance;
@@ -318,6 +318,17 @@ namespace RockBottom.Player
                 led.CreditClaimed.Value = true;
                 led.Money.Value += ShopInteractable.StartCredit;
                 NoticeRpc($"Reception: ${ShopInteractable.StartCredit} resort credit. Enjoy your stay.");
+                return;
+            }
+            if (supplementByte != 0)
+            {
+                var sup = GetComponent<PlayerSupplement>();
+                var which = (Supplement)supplementByte;
+                if (sup == null || sup.Profile == null) return;
+                int sPrice = sup.Profile.Price(which);
+                if (sPrice <= 0 || led.Money.Value < sPrice || !sup.ServerDrink(which)) return;
+                led.Money.Value -= sPrice;
+                NoticeRpc($"You drank {PlayerSupplement.Name(which)} (-${sPrice}). Results may vary.");
                 return;
             }
             var kind = (GearKind)kindByte;

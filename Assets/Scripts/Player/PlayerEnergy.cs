@@ -21,12 +21,14 @@ namespace RockBottom.Player
 
         float energyAcc = Max, lampAcc = Max;
         PlayerHealth health;
+        PlayerSupplement supplement;
 
         public bool Exhausted => Energy.Value <= 0;
 
         void Awake()
         {
             health = GetComponent<PlayerHealth>();
+            supplement = GetComponent<PlayerSupplement>();
         }
 
         public void ServerReset()
@@ -62,7 +64,7 @@ namespace RockBottom.Player
             if (IsServer && DayClock.Instance != null && DayClock.Instance.Running && (health == null || !health.IsDown))
             {
                 float dt = Time.deltaTime;
-                energyAcc = Mathf.Max(0f, energyAcc - passiveDrainPerSecond * RunModifiers.EnergyDrain * dt);
+                energyAcc = Mathf.Max(0f, energyAcc - passiveDrainPerSecond * RunModifiers.EnergyDrain * (supplement != null ? supplement.EnergyDrainMult : 1f) * dt);
                 lampAcc = Mathf.Max(0f, lampAcc - lampDrainPerSecond * RunModifiers.LampDrain * dt);
                 int e = Mathf.RoundToInt(energyAcc), l = Mathf.RoundToInt(lampAcc);
                 if (e != Energy.Value) Energy.Value = e;

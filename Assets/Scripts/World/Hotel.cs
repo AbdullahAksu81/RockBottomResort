@@ -19,6 +19,7 @@ namespace RockBottom.World
 
         [SerializeField] Material floorMat, wallMat, ceilingMat, accentMat, deskMat, bedMat, boardMat;
         [SerializeField] GameObject ballPrefab;
+        [SerializeField] SupplementProfile supplementProfile;
         bool ballSpawned;
 
         TextMesh boardText;
@@ -146,13 +147,29 @@ namespace RockBottom.World
 
             // shop desks along the south wall: placeholders for what comes next
             string[] names = { "RECEPTION", "MINIBAR", "SPA" };
-            string[] subs = { "Complimentary resort credit\n(once per guest)", "Look at an item, press [E]\nIt goes on your hotbar", "(coming soon)" };
+            string[] subs = { "Complimentary resort credit\n(once per guest)", "Look at an item, press [E]\nIt goes on your hotbar", "Look at a bottle, press [E] to drink\nOne supplement per day" };
             float[] xs = { -5f, 0f, 5f };
             for (int i = 0; i < 3; i++)
             {
                 var desk = Box(names[i] + "Desk", new Vector3(xs[i], 0.55f, -7.0f), new Vector3(3.4f, 1.1f, 1.0f), deskMat);
-                Label(names[i] + "Sign", new Vector3(xs[i], 2.6f, -7.95f), 180f, names[i] + "\n" + subs[i], 0.05f, new Color(1f, 0.9f, 0.5f));
+                Label(names[i] + "Sign", new Vector3(xs[i], 3.15f, -7.95f), 180f, names[i] + "\n" + subs[i], 0.05f, new Color(1f, 0.9f, 0.5f));
                 if (i == 0) desk.AddComponent<ShopInteractable>().credit = true;
+            }
+
+            // spa bottles on the desk: one supplement per guest per day (GDD 3.14)
+            if (supplementProfile != null)
+            {
+                Supplement[] bottles = { Supplement.Vitality, Supplement.NightSight, Supplement.GlowGel };
+                Color[] bottleTint = { new Color(1f, 0.55f, 0.2f), new Color(0.5f, 0.7f, 1f), new Color(0.5f, 1f, 0.55f) };
+                string[] bottleLabel = { "Vitality\nShot", "Night Sight\nDrops", "Glow\nGel" };
+                for (int i = 0; i < bottles.Length; i++)
+                {
+                    float x = 5f + (i - 1) * 1.05f;
+                    var bottle = Box("Spa_" + bottles[i], new Vector3(x, 1.4f, -7.0f), new Vector3(0.28f, 0.6f, 0.28f), accentMat);
+                    if (accentMat != null) bottle.GetComponent<Renderer>().material = new Material(accentMat) { color = bottleTint[i] };
+                    bottle.AddComponent<ShopInteractable>().supplement = bottles[i];
+                    Label("SpaLabel_" + bottles[i], new Vector3(x, 2.0f, -7.0f), 180f, bottleLabel[i] + "\n$" + supplementProfile.Price(bottles[i]), 0.024f, Color.white);
+                }
             }
 
             // minibar items on the desk: look at one and press [E] to buy it onto the hotbar

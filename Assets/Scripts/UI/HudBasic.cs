@@ -59,6 +59,7 @@ namespace RockBottom.UI
             var health = player.GetComponent<PlayerHealth>();
             var hotbar = player.GetComponent<PlayerHotbar>();
             var energy = player.GetComponent<PlayerEnergy>();
+            var sup = player.GetComponent<PlayerSupplement>();
 
             if (style == null)
             {
@@ -130,6 +131,7 @@ namespace RockBottom.UI
                           (inv.OrderComplete ? "\nComplete" : "") +
                           $"\n\nHealth {(health != null ? health.Health.Value : 0)}{(health != null && health.Invulnerable.Value ? " (test: invulnerable)" : "")}   Money ${led.Money.Value}   Debt ${led.Debt.Value}" +
                           $"\nEnergy {(energy != null ? energy.Energy.Value : 0)}   Lamp {(energy != null ? energy.Lamp.Value : 0)}%" +
+                          (sup != null && sup.Current != Supplement.None ? $"\nSupplement: {PlayerSupplement.Name(sup.Current)} (until tomorrow morning)" : "") +
                           "\nRock: right click   Hotbar: [1-4] / wheel, [Q] last, left click uses";
             GUI.Label(new Rect(10, 80, 420, 220), list, style);
 

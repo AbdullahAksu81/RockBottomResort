@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4461c7fa1fd5c82428a1591346776a7c, type: 3}
+  m_Name: SupplementProfile
+  m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Core.SupplementProfile
+  vitalityPrice: 15
+  vitalityRunSpeed: 1.25
+  vitalityEnergyDrain: 1.5
+  nightSightPrice: 15
+  nightSightLightRange: 7
+  nightSightLightIntensity: 1.2
+  nightSightLampAngle: 0.7
+  glowGelPrice: 12
+  glowGelLightRange: 9
+  glowGelLightIntensity: 1.6
+  glowGelSpiderDetect: 1.5

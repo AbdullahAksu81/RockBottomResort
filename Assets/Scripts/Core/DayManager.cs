@@ -199,6 +199,8 @@ namespace RockBottom.Core
                 if (energy != null) energy.ServerReset();
                 var ledger = client.PlayerObject.GetComponent<PlayerLedger>();
                 if (ledger != null) ledger.Asleep.Value = false;
+                var sup = client.PlayerObject.GetComponent<PlayerSupplement>();
+                if (sup != null) sup.ServerClear();   // a supplement lasts until the next morning
             }
             AssignLists();
         }

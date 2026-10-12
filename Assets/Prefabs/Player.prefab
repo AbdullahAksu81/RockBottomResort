@@ -271,6 +271,7 @@ GameObject:
   - component: {fileID: 5302917704420437013}
   - component: {fileID: 3181809513498854547}
   - component: {fileID: 7225146683028062949}
+  - component: {fileID: 3140298586749957720}
   - component: {fileID: 3242871355136404615}
   - component: {fileID: 1803117714739991176}
   m_Layer: 0
@@ -334,7 +335,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 130775841
+  GlobalObjectIdHash: 921457113
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -656,6 +657,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Player.PlayerBallPlay
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &3140298586749957720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3046835715457134949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3e2566a19e061849ab09a0bc41a3c3a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RockBottom.Player.PlayerSupplement
+  ShowTopMostFoldoutHeaderGroup: 1
+  profile: {fileID: 11400000, guid: 58d0a6a956869784aa7d6a245253a577, type: 2}
+  Active:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
 --- !u!114 &3242871355136404615
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -115,7 +115,9 @@ namespace RockBottom.Monsters
             }
 
             PlayerHealth nearest = FindNearestAlivePlayer(out float dist);
-            bool sees = nearest != null && ((dist < detectRange && HasLineOfSight(nearest)) || dist < closeSenseRange);
+            var nearSup = nearest != null ? nearest.GetComponent<RockBottom.Player.PlayerSupplement>() : null;
+            float detect = detectRange * (nearSup != null ? nearSup.SpiderDetectMult : 1f);
+            bool sees = nearest != null && ((dist < detect && HasLineOfSight(nearest)) || dist < closeSenseRange);
 
             if (state == State.Chase)
             {

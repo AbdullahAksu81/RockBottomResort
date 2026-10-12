@@ -20,11 +20,12 @@ namespace RockBottom.Player
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         PlayerEnergy energy;
+        PlayerSupplement supplement;
         Quaternion smooth;
         bool init;
         float seed;
 
-        void Awake() { energy = GetComponent<PlayerEnergy>(); seed = Random.value * 100f; }
+        void Awake() { energy = GetComponent<PlayerEnergy>(); supplement = GetComponent<PlayerSupplement>(); seed = Random.value * 100f; }
 
         void LateUpdate()
         {
@@ -55,9 +56,9 @@ namespace RockBottom.Player
             lamp.type = LightType.Spot;
             lamp.intensity = (profile != null ? profile.lampIntensity : 8f) * Mathf.Lerp(0.1f, 1f, frac) * flicker;
             lamp.range = (profile != null ? profile.lampRange : 24f) * Mathf.Lerp(0.6f, 1f, frac);
-            float outer = (profile != null ? profile.lampOuterAngle : 60f) * Mathf.Lerp(0.65f, 1f, frac);
+            float outer = (profile != null ? profile.lampOuterAngle : 60f) * Mathf.Lerp(0.65f, 1f, frac) * (supplement != null ? supplement.LampAngleMult : 1f);
             lamp.spotAngle = outer;
-            lamp.innerSpotAngle = Mathf.Min((profile != null ? profile.lampInnerAngle : 28f) * Mathf.Lerp(0.65f, 1f, frac), outer - 1f);
+            lamp.innerSpotAngle = Mathf.Min((profile != null ? profile.lampInnerAngle : 28f) * Mathf.Lerp(0.65f, 1f, frac) * (supplement != null ? supplement.LampAngleMult : 1f), outer - 1f);
             // The hotel has its own lighting; the lamp stays off there.
             lamp.enabled = transform.position.x < Hotel.Origin.x - 100f;
         }

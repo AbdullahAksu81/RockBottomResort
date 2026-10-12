@@ -297,17 +297,18 @@ Gemi sütunu oyuncuya reveal'a kadar gösterilmez; reveal sonrası Buck's Market
 
 | Takviye | Fayda | Yan etki | Sistem |
 | --- | --- | --- | --- |
-| Vitality Shot | Koşu dayanıklılığı uzar | Adımlar iki kat gürültülü | Gürültü |
-| Night Sight Drops | Karanlıkta uzağı görürsün | Lamba ışığı gözünü bulanıklaştırır | Işık |
+| Vitality Shot | Koşu hızı +%25 | Gün boyunca enerjin %50 daha hızlı düşer (koşmak enerji harcamadığı için yan etki pasif düşüşe bağlandı) | Enerji |
+| Night Sight Drops | Etrafında hafif bir ortam ışığı belirir | Baret lambası konisi %30 daralır | Işık |
 | Calm Blend | Panik efektleri bastırılır | Tehdit uyarı sesleri kısılır | Ses |
 | Strongman Smoothie | Taşıma kapasitesi artar | Taşırken yavaşlarsın | Taşıma |
-| Glow Gel | Takım arkadaşları seni karanlıkta görür | Canavarlar da görür | Işık |
+| Glow Gel | Takım arkadaşları seni karanlıkta uzaktan görür | Örümcekler seni %50 daha uzaktan fark eder | Işık |
 | Second Wind Capsule | Ölümcül hasarda bir kez 1 can kalır | Ertesi gün zayıf başlarsın | Enerji |
 
 - İki takviye birlikte alınabilir; ince yazıda "interaction warning" olur, bazı çiftler birbirini güçlendirir, bazıları komik yan reaksiyon yaratır \[Öneri\].
 - **Reveal sonrası:** Menü "Experimental Series" olur (daha güçlü, daha riskli, "Compound X-14" gibi adlar); sabahları rastgele bir oyuncuya "ücretsiz" zorunlu doz verilebilir (test grubu / kontrol grubu) \[Öneri\]. Takviyeler gemiden sızan maddeyle üretilmiş olabilir \[Öneri\].
 - İleride \[Açık\]: plasebo, birikimli doz, kozmetik mutasyonlar.
-- Teknik: her takviye bir `SupplementDefinition` ScriptableObject; ilk sürüm için 3 takviye yeter (Vitality, Night Sight, Glow Gel). Yönetmen takviyelerin toplam gücünü bütçeye hafifçe yansıtır \[Öneri\].
+- **Prototip 0 \[Karar, Uygulandı: Otel Dilim 3\]:** Spa tezgâhında 3 şişe (Vitality $15, Night Sight $15, Glow Gel $12). Ürüne bakıp [E] ile içilir, hemen etki eder, oyuncu başına günde 1 takviye, ertesi sabah biter; hotbar'a girmez. Bakınca fayda ve "ince yazı" yan etkisi görünür; HUD'da "Supplement: ..." satırı çıkar. Bütün sayılar tek bir Inspector asset'indedir (`Assets/Settings/SupplementProfile.asset`).
+- Teknik: ilk sürüm 3 takviye (Vitality, Night Sight, Glow Gel); ileride her takviye ayrı bir `SupplementDefinition` ScriptableObject olabilir. Yönetmen takviyelerin toplam gücünü bütçeye hafifçe yansıtır \[Öneri\].
 
 ### 3.15 Yönetmen (Director) ve Okunabilir İpuçları \[Karar\]
 
@@ -970,6 +971,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Otel Dilim 2: resepsiyon kredisi + minibar (4 ürün, hotbar'a) + ölünce hotbar eşyaları kayıp çantaya | Bitti (kullanıcı denedi) |
 | Baret lambası (koni, uzak oyuncularda da) + karanlık mağara (Inspector'dan ayarlı) + parlayan kristal/mantar | Bitti (iki pencereyle kullanıcı denedi) |
 | Otel havuzu (boş) + fizikli plaj topu | Bitti (iki pencereyle kullanıcı denedi) |
+| Otel Dilim 3: spa takviyeleri (3 şişe, günde 1, Inspector'dan ayarlı) | Bitti (editörde doğrulandı; çok oyunculu test bekliyor) |
 | Otel Dilim 1: otel lobisi, iki asansör kabini (kol, düğme, kat paneli, kapı), sabah/iniş/gün/akşam akışı, yatakla gün bitirme | Bitti (tek oyuncuyla ve iki pencereyle 12 Ekim'de kullanıcı denedi) |
 
 **Kapsam dışı (dikey dilim ve sonrası):** Takas paneli, istek çarkı, kiosk, takviyeler, değiştirici kataloğu, Subject Report, reveal, hapis (Quiet Wing), mekanik parçalar ve taşıma, gardiyan, Günün Çalışanı, karakterler, tekne/lobi sahneleri, ada molası ve ara sahneler, ana ekran ve mağara seçimi, Steam lobi/davet ve yakınlık sesi, sanat ve ses cilası, Hall of Fame.
