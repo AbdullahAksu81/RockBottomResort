@@ -67,6 +67,7 @@ namespace RockBottom.World
                 case MushroomKind.Red: energy.ServerRestore(RockBottom.Core.Balance.P.redEnergy); health.ServerHeal(RockBottom.Core.Balance.P.redHeal); chance = RockBottom.Core.Balance.P.redHallucinationChance; break;
                 case MushroomKind.Blue: energy.ServerRestore(RockBottom.Core.Balance.P.blueEnergy); health.ServerHeal(RockBottom.Core.Balance.P.blueHeal); chance = RockBottom.Core.Balance.P.blueHallucinationChance; break;
             }
+            chance = Mathf.Clamp01(chance * RockBottom.Core.RunModifiers.Hallucination);
             if (hallucination != null && Random.value < chance)
             {
                 float seconds = Random.Range(PlayerHallucination.MinSeconds, PlayerHallucination.MaxSeconds);

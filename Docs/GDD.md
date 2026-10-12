@@ -38,6 +38,7 @@
 | v0.19 | **Baret lambası ve karanlık mağara, otel Dilim 2, havuz:** lamba koni ışığı oldu, mağara karardı (3.3); resepsiyon kredisi, minibar ve ölünce hotbar eşyalarının kayıp çantaya düşmesi (3.3, 3.8); otelde boş havuz ve plaj topu; yeni "Fikirler" bölümü (Buck sosyal medyası, havuzun piranhalı geleceği). |
 | v0.20 | **Geliştirici paneli (F1) ve denge profili:** test tuşları (F5-F10) kaldırıldı; açılır kapanır panel (Cheats/Balance/Director/Light/Supplements sekmeleri) oyun sırasında sayıları ve hileleri yönetir (+$100, günün listesini tamamla, parça hedefini karşıla vb.). Dağınık denge sayıları tek `GameBalanceProfile` asset'inde toplandı; panel değişiklikleri yalnız oturum boyunca geçerli. HUD sadeleştirildi. |
 | v0.21 | **Koşma bedelli ve gürültülü:** Shift ile koşmak saniyede ~0,5 enerji harcar, aralıklı gürültü (8 m) çıkarır; enerji bitince koşulmaz (3.2, 3.15). |
+| v0.22 | **Günlük modifier (activity) sistemi, ilk dilim:** 5 modifier (Candlelight Experience, Acoustic Wellness, Cardio Challenge, Mushroom Festival, Float Therapy) kodlandı; host seed + gün ile seçer, ilk 2 gün yok, art arda aynısı gelmez, zor günü hafif gün izler; sabah Buck anonsu, lobi panosu, HUD satırı; sayılar `ModifierProfile`'da; Deney Bonusu şimdilik yok (3.19). |
 | v0.18 | **Otel ve asansör kabini Prototip 0'da:** sabah/akşam otelde, gün mağarada; asansör iki yerde de fiziksel bir kabin (tek kapı, kol, düğme, kat paneli); kapı kapanınca ışınlanma (3.6, 3.7, 8.1). |
 | v0.17 | **Kat yapısı Prototip 0'da:** asansör çubuğu, derinlik/mağara seviyesine göre büyüyen liste, kat başına ayrı düzen, kat seçimi ve mağara sonu ekranı (3.7, 3.16). |
 | v0.16 | **Kira sistemi sipariş listesiyle birleştirildi:** ayrı para kirası ve gün bazlı kira artışı kalktı; kira = listenin değeri, artış kat/mağara derinliğine göre (3.5). |
@@ -465,6 +466,8 @@ Kat başına mantar sayısı liste toplamına göre üretilir (prototip: 2 + yos
 - **Zorluk ortalaması ~0:** zor günün ardından hafif gün gelir. Takım zorlanıyorsa hafif değiştirici seçilir.
 - Değiştirici listeyi **asla imkânsız** yapmaz (arz ≥ talep × 1,2).
 - Her sabah duyurulur: Buck'ın anonsu, lobi panosu ve HUD simgesi.
+
+**Prototip durumu \[Uygulandı: ilk dilim\]:** Katalogdan beş modifier var (Candlelight Experience +2, Acoustic Wellness +2, Cardio Challenge +1, Mushroom Festival 0, Float Therapy -1), `DayModifierState` (host seçer, kimlik `NetworkVariable`, her eş çarpanları `RunModifiers`'a uygular), sayılar `Assets/Settings/ModifierProfile.asset`'te ve F1 panelinde "Activities" sekmesinde (modifier'ı zorlama düğmeleri dahil). Kampanyanın 3. gününden itibaren, art arda aynısı gelmez, zor (+2) günün ardından hafif (≤0) gün gelir. Duyuru: Buck anonsu (banner), lobi panosunda "ACTIVITY", HUD'da "Activity" satırı. Float Therapy'de zıplama fırlatma hızı korunur, yerçekimi %35'e iner (zıplar daha yükseğe çıkar). Diğer katalog girdileri ve Deney Bonusu henüz yok.
 
 **Deney Bonusu \[Öneri\]:** Zor günlerde liste fiyatları +%10-20 artar. (Ücretle değiştirici atlama, "Premium Experience Waiver", şimdilik kapsam dışı \[Açık\].)
 
@@ -976,6 +979,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Otel Dilim 3: spa takviyeleri (3 şişe, günde 1, Inspector'dan ayarlı) | Bitti (editörde doğrulandı; çok oyunculu test bekliyor) |
 | Geliştirici paneli (F1): açılır kapanır IMGUI paneli; Cheats (+$100, borcu sil, günün listesini tamamla, yenile, canlandır, halüsinasyon, parça hedefini karşıla, çubuk %90, 18:00'e atla, inişe zorla, sabaha geç, büyük parça/örümcek doğur, ölümsüzlük, hedef oyuncu seçimi), Balance (tüm denge sayıları `GameBalanceProfile`'da), Director, Light, Supplements sekmeleri; değerler yalnız oturum boyu, sekme başına sıfırla düğmesi | Bitti (editörde tek pencereyle test edildi) |
 | Koşma: Shift + hareket enerji harcar (0,5/sn), ~0,6 sn'de bir 8 m gürültü yayar (yalnızca mağara günü), enerji bitince yürümeye düşer; sayılar `GameBalanceProfile`'da | Bitti (derlendi; iki pencerede test edilmeli) |
+| Günlük modifier (activity): beş modifier, host seçimi, duyuru (Buck anonsu, pano, HUD), F1 "Activities" sekmesi, `ModifierProfile` | Bitti (editörde doğrulandı; iki pencerede test edilmeli) |
 | Otel Dilim 1: otel lobisi, iki asansör kabini (kol, düğme, kat paneli, kapı), sabah/iniş/gün/akşam akışı, yatakla gün bitirme | Bitti (tek oyuncuyla ve iki pencereyle 12 Ekim'de kullanıcı denedi) |
 
 **Kapsam dışı (dikey dilim ve sonrası):** Takas paneli, istek çarkı, kiosk, takviyeler, değiştirici kataloğu, Subject Report, reveal, hapis (Quiet Wing), mekanik parçalar ve taşıma, gardiyan, Günün Çalışanı, karakterler, tekne/lobi sahneleri, ada molası ve ara sahneler, ana ekran ve mağara seçimi, Steam lobi/davet ve yakınlık sesi, sanat ve ses cilası, Hall of Fame.

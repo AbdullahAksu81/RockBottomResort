@@ -125,7 +125,8 @@ namespace RockBottom.UI
                           (inv.OrderComplete ? "\nComplete" : "") +
                           $"\n\nHealth {(health != null ? health.Health.Value : 0)}{(health != null && health.Invulnerable.Value ? " (test: invulnerable)" : "")}   Money ${led.Money.Value}   Debt ${led.Debt.Value}" +
                           $"\nEnergy {(energy != null ? energy.Energy.Value : 0)}   Lamp {(energy != null ? energy.Lamp.Value : 0)}%" +
-                          (sup != null && sup.Current != Supplement.None ? $"\nSupplement: {PlayerSupplement.Name(sup.Current)}" : "");
+                          (sup != null && sup.Current != Supplement.None ? $"\nSupplement: {PlayerSupplement.Name(sup.Current)}" : "") +
+                          (DayModifierState.Instance != null && DayModifierState.Instance.Current != DayModifier.None ? $"\nActivity: {DayModifierState.Name(DayModifierState.Instance.Current)}" : "");
             int listLines = 1 + list.Split('\n').Length;
             GUI.Box(new Rect(6, 40, 380, listLines * 25f + 8f), GUIContent.none);
             Lbl(new Rect(14, 44, 366, listLines * 25f), list, style);

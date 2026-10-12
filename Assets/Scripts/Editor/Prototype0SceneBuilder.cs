@@ -81,6 +81,18 @@ namespace RockBottom.EditorTools
             return p;
         }
 
+        static ModifierProfile GetModifierProfile()
+        {
+            EnsureFolder("Assets/Settings");
+            var p = AssetDatabase.LoadAssetAtPath<ModifierProfile>("Assets/Settings/ModifierProfile.asset");
+            if (p == null)
+            {
+                p = ScriptableObject.CreateInstance<ModifierProfile>();
+                AssetDatabase.CreateAsset(p, "Assets/Settings/ModifierProfile.asset");
+            }
+            return p;
+        }
+
         static SupplementProfile GetSupplementProfile()
         {
             EnsureFolder("Assets/Settings");
@@ -354,6 +366,9 @@ namespace RockBottom.EditorTools
             clockGo.AddComponent<Elevator>();
             clockGo.AddComponent<CaveProgress>();
             clockGo.AddComponent<CabinController>();
+            var modSo = new SerializedObject(clockGo.AddComponent<DayModifierState>());
+            modSo.FindProperty("profile").objectReferenceValue = GetModifierProfile();
+            modSo.ApplyModifiedPropertiesWithoutUndo();
 
             // The hotel and the two elevator cabins are built at runtime from these components (greybox).
             var hotelGo = new GameObject("Hotel");
@@ -400,6 +415,7 @@ namespace RockBottom.EditorTools
             devSo.FindProperty("directorProfile").objectReferenceValue = GetDirectorProfile();
             devSo.FindProperty("lightingProfile").objectReferenceValue = GetLightingProfile();
             devSo.FindProperty("supplementProfile").objectReferenceValue = GetSupplementProfile();
+            devSo.FindProperty("modifierProfile").objectReferenceValue = GetModifierProfile();
             devSo.ApplyModifiedPropertiesWithoutUndo();
 
             var nmGo = new GameObject("NetworkManager");

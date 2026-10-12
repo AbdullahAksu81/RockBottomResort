@@ -24,9 +24,10 @@ namespace RockBottom.UI
         [SerializeField] DirectorProfile directorProfile;
         [SerializeField] CaveLightingProfile lightingProfile;
         [SerializeField] SupplementProfile supplementProfile;
+        [SerializeField] ModifierProfile modifierProfile;
 
-        enum Tab { Cheats, Balance, Director, Light, Supplements }
-        static readonly string[] TabNames = { "Cheats", "Balance", "Director", "Light", "Supplements" };
+        enum Tab { Cheats, Balance, Director, Light, Supplements, Activities }
+        static readonly string[] TabNames = { "Cheats", "Balance", "Director", "Light", "Supplements", "Activities" };
 
         Tab tab;
         Vector2 scroll;
@@ -50,7 +51,7 @@ namespace RockBottom.UI
 
         void Snapshot()
         {
-            foreach (var so in new ScriptableObject[] { balanceProfile, directorProfile, lightingProfile, supplementProfile })
+            foreach (var so in new ScriptableObject[] { balanceProfile, directorProfile, lightingProfile, supplementProfile, modifierProfile })
                 if (so != null && !snapshots.ContainsKey(so)) snapshots[so] = JsonUtility.ToJson(so);
         }
 
@@ -90,10 +91,27 @@ namespace RockBottom.UI
                 case Tab.Director: DrawProfile(directorProfile, "Director (host-side numbers)"); break;
                 case Tab.Light: DrawProfile(lightingProfile, "Cave darkness and helmet lamp (this window only)"); break;
                 case Tab.Supplements: DrawProfile(supplementProfile, "Spa supplements (this window only)"); break;
+                case Tab.Activities: DrawActivities(); break;
             }
             GUILayout.EndScrollView();
             if (!string.IsNullOrEmpty(status)) GUILayout.Label(status, header);
             GUILayout.EndArea();
+        }
+
+        void DrawActivities()
+        {
+            var state = DayModifierState.Instance;
+            GUILayout.Label("Today's activity (host forces it; all peers apply the numbers below)", header);
+            GUILayout.Label("Now: " + (state != null ? DayModifierState.Name(state.Current) : "n/a"), label);
+            if (state != null)
+            {
+                GUILayout.BeginHorizontal();
+                foreach (DayModifier m in System.Enum.GetValues(typeof(DayModifier)))
+                    if (Btn(m == DayModifier.None ? "None" : DayModifierState.Name(m))) { state.ServerForce(m); status = "Activity: " + DayModifierState.Name(m); }
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Space(8f);
+            DrawProfile(modifierProfile, "Activity numbers");
         }
 
         // ------------------------------------------------------------------ cheats

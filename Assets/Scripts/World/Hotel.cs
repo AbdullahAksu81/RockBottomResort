@@ -205,11 +205,14 @@ namespace RockBottom.World
             if (clock == null || prog == null) return;
             string phase = clock.DayOver.Value ? "Evening" : (clock.Started.Value ? "Cave day" : "Morning");
             string line = BuckLines[(clock.Day.Value - 1 + BuckLines.Length) % BuckLines.Length];
+            var mod = DayModifierState.Instance != null ? DayModifierState.Instance.Current : DayModifier.None;
+            string activity = mod == DayModifier.None ? "" : $"ACTIVITY: {DayModifierState.Name(mod)}\n{Wrap(DayModifierState.Description(mod), 34)}\n";
             string text =
                 "ROCK BOTTOM RESORT\n" +
                 $"Day {clock.Day.Value} - {phase}\n\n" +
                 $"TODAY'S TOUR: Cave {prog.Cave.Value}, Floor {prog.SelectedFloor.Value}\n" +
                 $"Elevator bar {prog.Bar.Value:0}%   (floors open: {prog.OpenFloors.Value})\n\n" +
+                activity + (activity.Length > 0 ? "\n" : "") +
                 "BUCK'S MARKET\n" +
                 $"Moss ${GameRules.MossPrice}   Crystal ${GameRules.CrystalPrice}   Part unit ${GameRules.PartPrice}\n\n" +
                 "\"" + Wrap(line, 34) + "\"";

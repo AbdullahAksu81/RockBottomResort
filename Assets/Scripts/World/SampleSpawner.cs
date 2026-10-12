@@ -167,6 +167,7 @@ namespace RockBottom.World
         void SpawnMushrooms(int count)
         {
             if (mushroomPrefab == null) return;
+            count = Mathf.CeilToInt(count * RockBottom.Core.RunModifiers.MushroomCount);
             for (int i = 0; i < count; i++)
             {
                 Vector3 pos = CaveGenerator.Instance != null && CaveGenerator.Instance.IsGenerated

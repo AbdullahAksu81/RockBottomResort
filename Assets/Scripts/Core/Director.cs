@@ -24,6 +24,9 @@ namespace RockBottom.Core
         public static string LastAnnouncement { get; private set; }
         public static float LastAnnouncementTime { get; private set; } = -99f;
 
+        /// <summary>Show a Buck announcement banner on this peer (used by the day modifier).</summary>
+        public static void Announce(string line) { LastAnnouncement = line; LastAnnouncementTime = Time.time; }
+
         static readonly string[] Lines =
         {
             "Dinner approaches, dear guests. Late arrivals may find the buffet closed, and the staff... hungry. Enjoy your stay. Indefinitely.",

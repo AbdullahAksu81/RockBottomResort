@@ -128,7 +128,7 @@ namespace RockBottom.Player
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
             if (jumpAction.WasPressedThisFrame() && controller.isGrounded)
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
-            verticalVelocity += gravity * Time.deltaTime;
+            verticalVelocity += gravity * RunModifiers.Gravity * Time.deltaTime; // Float Therapy lowers gravity (the jump launch speed stays, so jumps get higher)
 
             controller.Move((dir * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
         }
