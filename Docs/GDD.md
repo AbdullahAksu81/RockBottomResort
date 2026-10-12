@@ -966,11 +966,11 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Mekanik parçalar, takımın ortak hedefi: küçük (1 birim) / orta (2 birim, yavaşlatır, alet kullandırmaz) / büyük (4 birim, iki oyuncu birlikte kaldırır, ayrılırlarsa düşer); E tut, F bırak, lobi asansör platformuna taşıyınca ortak havuza teslim olur; günlük hedef = 1 + oyuncu sayısı + seviye/2 birim, 1 birim = 30 değer, çubuk payına dahil; 2+ oyuncuda her gün bir büyük parça; F6 (host) test için büyük parça verir | Bitti (editörde tek oyuncuyla test edildi; büyük parça ve iki kişilik taşıma elle test edilmeli) |
 | Mantar halüsinasyonu (yalnızca yiyen oyuncunun ekranında, 30-60 sn: renk kayması ve titreyen ekran kenarı, nefes alan görüş açısı, gerçeğiyle aynı görünen sahte örümcekler (yana doğru doğup oyuncuya saldırır gibi koşar, hasar vermez; kazmayla vurunca ya da yaklaşınca dağılır) ve gerçeğiyle aynı görünen, "[E] Pick up" yazan ama kaybolan hayalet yosun/kristal; ekran rengi ve kenar titremesi güçlü; şans beyaz %10, kırmızı %35, mavi %20; F5 ile test) | Bitti (editörde tek oyuncuyla test edildi; ses ve yönetmen etkileşimi yok) |
 | Yönetmen Kademe 2-3 (dört durumlu döngü, gizli stres, yanlış alarm, pusu, merhamet) | Bitti (editörde tek oyuncuyla açılış doğrulandı; çok oyunculu ayar testi bekliyor) |
-| Hotbar (4 slot, 1-4/tekerlek/Q, sol tık kullanır; kazma slot 1; Glow Stick yığını) | Bitti (editörde doğrulandı) |
+| Hotbar (4 slot, 1-4/tekerlek/Q, sol tık kullanır; kazma slot 1; Glow Stick yığını) | Bitti (iki pencereyle kullanıcı denedi) |
 | Otel Dilim 2: resepsiyon kredisi + minibar (4 ürün, hotbar'a) + ölünce hotbar eşyaları kayıp çantaya | Bitti (kullanıcı denedi) |
-| Baret lambası (koni, uzak oyuncularda da) + karanlık mağara (Inspector'dan ayarlı) + parlayan kristal/mantar | Bitti (editörde doğrulandı) |
-| Otel havuzu (boş) + fizikli plaj topu | Bitti (editörde doğrulandı) |
-| Otel Dilim 1: otel lobisi, iki asansör kabini (kol, düğme, kat paneli, kapı), sabah/iniş/gün/akşam akışı, yatakla gün bitirme | Bitti (editörde tek oyuncuyla tam döngü doğrulandı; çok oyunculu test bekliyor) |
+| Baret lambası (koni, uzak oyuncularda da) + karanlık mağara (Inspector'dan ayarlı) + parlayan kristal/mantar | Bitti (iki pencereyle kullanıcı denedi) |
+| Otel havuzu (boş) + fizikli plaj topu | Bitti (iki pencereyle kullanıcı denedi) |
+| Otel Dilim 1: otel lobisi, iki asansör kabini (kol, düğme, kat paneli, kapı), sabah/iniş/gün/akşam akışı, yatakla gün bitirme | Bitti (tek oyuncuyla ve iki pencereyle 12 Ekim'de kullanıcı denedi) |
 
 **Kapsam dışı (dikey dilim ve sonrası):** Takas paneli, istek çarkı, kiosk, takviyeler, değiştirici kataloğu, Subject Report, reveal, hapis (Quiet Wing), mekanik parçalar ve taşıma, gardiyan, Günün Çalışanı, karakterler, tekne/lobi sahneleri, ada molası ve ara sahneler, ana ekran ve mağara seçimi, Steam lobi/davet ve yakınlık sesi, sanat ve ses cilası, Hall of Fame.
 
