@@ -32,6 +32,8 @@ namespace RockBottom.Player
         PlayerHealth health;
         PlayerLedger ledger;
         PlayerSupplement supplement;
+        PlayerEnergy energy;
+        float runTimer;
         InputAction moveAction, lookAction, jumpAction, sprintAction;
         float pitch;
         float verticalVelocity;
@@ -42,6 +44,7 @@ namespace RockBottom.Player
             health = GetComponent<PlayerHealth>();
             ledger = GetComponent<PlayerLedger>();
             supplement = GetComponent<PlayerSupplement>();
+            energy = GetComponent<PlayerEnergy>();
         }
 
         public override void OnNetworkSpawn()
@@ -112,8 +115,15 @@ namespace RockBottom.Player
 
             Vector2 input = moveAction.ReadValue<Vector2>();
             Vector3 dir = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
-            float speed = (sprintAction.IsPressed() ? sprintSpeed : walkSpeed) * RockBottom.World.PartItem.SpeedMultiplierFor(OwnerClientId)
-                          * (supplement != null && sprintAction.IsPressed() ? supplement.RunSpeedMult : 1f);
+            bool running = sprintAction.IsPressed() && input.sqrMagnitude > 0.01f && (energy == null || !energy.Exhausted);
+            float speed = (running ? sprintSpeed : walkSpeed) * RockBottom.World.PartItem.SpeedMultiplierFor(OwnerClientId)
+                          * (supplement != null && running ? supplement.RunSpeedMult : 1f);
+            if (running && energy != null && controller.isGrounded)
+            {
+                runTimer += Time.deltaTime;
+                if (runTimer >= Balance.P.runNoiseInterval) { runTimer = 0f; energy.RunTickRpc(); }
+            }
+            else runTimer = 0f;
 
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
             if (jumpAction.WasPressedThisFrame() && controller.isGrounded)

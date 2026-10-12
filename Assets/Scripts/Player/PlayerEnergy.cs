@@ -45,6 +45,21 @@ namespace RockBottom.Player
             lampAcc = Max; Lamp.Value = Max;
         }
 
+        float lastRunTick;
+
+        /// <summary>Owner reports a running step; host charges energy and emits noise (cave day only).</summary>
+        [Rpc(SendTo.Server)]
+        public void RunTickRpc()
+        {
+            var clock = DayClock.Instance;
+            if (clock == null || !clock.Running || Exhausted || (health != null && health.IsDown)) return;
+            float interval = Balance.P.runNoiseInterval;
+            if (Time.time - lastRunTick < interval * 0.5f) return; // rate limit
+            lastRunTick = Time.time;
+            ServerSpend(Balance.P.runEnergyPerSecond * interval * (supplement != null ? supplement.EnergyDrainMult : 1f));
+            NoiseEvents.Emit(transform.position, Balance.P.runNoiseRadius);
+        }
+
         public void ServerSpend(float amount)
         {
             if (!IsServer) return;

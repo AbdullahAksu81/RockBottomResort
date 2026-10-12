@@ -60,6 +60,14 @@ namespace RockBottom.Core
         [Tooltip("Glow Sticks topped up to this amount every morning.")]
         public int dailyGlowSticks = 2;
 
+        [Header("Running")]
+        [Tooltip("Energy spent per second while running (hold Shift and move).")]
+        public float runEnergyPerSecond = 0.5f;
+        [Tooltip("Radius of the noise a runner makes (pickaxe is 12, thrown rock 22).")]
+        public float runNoiseRadius = 8f;
+        [Tooltip("Seconds between run noises (and energy charges).")]
+        public float runNoiseInterval = 0.6f;
+
         [Header("Pickaxe and throwing")]
         public float pickaxeReach = 2.8f;
         public float pickaxeCooldown = 0.45f;
