@@ -49,15 +49,18 @@ namespace RockBottom.World
         }
 
         /// <summary>Host only: apply the meal and remove the mushroom.</summary>
-        public void ServerEat(PlayerEnergy energy, PlayerHealth health)
+        public void ServerEat(PlayerEnergy energy, PlayerHealth health, PlayerHallucination hallucination = null)
         {
             if (!IsServer || !IsSpawned) return;
+            float chance = 0f;
             switch ((MushroomKind)Kind.Value)
             {
-                case MushroomKind.White: energy.ServerRestore(20f); break;
-                case MushroomKind.Red: energy.ServerRestore(45f); health.ServerHeal(25); break;
-                case MushroomKind.Blue: energy.ServerRestore(10f); health.ServerHeal(40); break;
+                case MushroomKind.White: energy.ServerRestore(20f); chance = 0.10f; break;
+                case MushroomKind.Red: energy.ServerRestore(45f); health.ServerHeal(25); chance = 0.35f; break;
+                case MushroomKind.Blue: energy.ServerRestore(10f); health.ServerHeal(40); chance = 0.20f; break;
             }
+            if (hallucination != null && Random.value < chance)
+                hallucination.TriggerRpc(Random.Range(PlayerHallucination.MinSeconds, PlayerHallucination.MaxSeconds));
             NetworkObject.Despawn(true);
         }
     }

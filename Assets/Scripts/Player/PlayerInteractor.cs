@@ -15,6 +15,7 @@ namespace RockBottom.Player
         PlayerInventory inventory;
         Camera cam;
         PlayerHealth health;
+        PlayerHallucination hallucination;
         InputAction interact;
 
         public string PromptText { get; private set; } = "";
@@ -28,6 +29,7 @@ namespace RockBottom.Player
         {
             inventory = GetComponent<PlayerInventory>();
             health = GetComponent<PlayerHealth>();
+            hallucination = GetComponent<PlayerHallucination>();
             cam = GetComponentInChildren<Camera>(true);
         }
 
@@ -134,6 +136,12 @@ namespace RockBottom.Player
             if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame && PartItem.HeldPartOf(OwnerClientId) != null) DropPartRpc();
             if (cam == null || (health != null && health.IsDown)) return;
 
+            if (hallucination != null && hallucination.TryPhantom(out var phantomPrompt))
+            {
+                PromptText = phantomPrompt; // looks like a real pickup...
+                if (interact.WasPressedThisFrame()) { hallucination.PopPhantom(); NoticeText = "It was never there..."; noticeTimer = 3f; }
+                return;
+            }
             var mateH = LookedAtMate(false);
             var mate = mateH != null ? mateH.GetComponent<PlayerInventory>() : null;
             if (mate != null)
@@ -275,7 +283,7 @@ namespace RockBottom.Player
             if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
             var m = no.GetComponent<Mushroom>();
             if (m == null || Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
-            m.ServerEat(GetComponent<PlayerEnergy>(), health);
+            m.ServerEat(GetComponent<PlayerEnergy>(), health, GetComponent<PlayerHallucination>());
         }
 
         public void RequestPickup(Pickup pickup)

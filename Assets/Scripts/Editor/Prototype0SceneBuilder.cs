@@ -70,6 +70,7 @@ namespace RockBottom.EditorTools
             root.AddComponent<PlayerInventory>();
             root.AddComponent<PlayerLedger>();
             root.AddComponent<PlayerHealth>();
+            root.AddComponent<PlayerHallucination>();
             root.AddComponent<PlayerInteractor>();
             root.AddComponent<PlayerPickaxe>();
             root.AddComponent<PlayerEnergy>();

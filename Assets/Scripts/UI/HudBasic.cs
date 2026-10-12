@@ -109,7 +109,7 @@ namespace RockBottom.UI
 
             var cave = CaveGenerator.Instance;
             if (cave != null && cave.IsGenerated)
-                GUI.Label(new Rect(10, Screen.height - 54, 700, 24), $"[test] F7 safe lobby: {(TestOptions.SafeLobby ? "ON" : "off")}   F8 god mode   F9 skip to 18:00   F10 bar 90%   F6 large part", style);
+                GUI.Label(new Rect(10, Screen.height - 54, 700, 24), $"[test] F7 safe lobby: {(TestOptions.SafeLobby ? "ON" : "off")}   F8 god mode   F9 skip to 18:00   F10 bar 90%   F6 large part   F5 hallucination", style);
             if (cave != null && cave.IsGenerated)
                 GUI.Label(new Rect(10, Screen.height - 30, 600, 24), $"Cave seed {cave.CurrentSeed}  rooms {cave.RoomTotal}  check {cave.Checksum}", style);
 

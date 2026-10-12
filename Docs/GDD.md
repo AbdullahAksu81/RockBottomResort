@@ -391,7 +391,7 @@ Para bireysel olduğu için başarılı oyuncunun hem kendini hem takımı ödü
 | Kırmızı benekli | +45 enerji, +25 can | Yüksek (~%35) | %30 | Benekler |
 | Parlayan mavi | +10 enerji, +40 can | Orta (~%20), kısa | %15 | Karanlıkta parlar |
 
-Kat başına mantar sayısı liste toplamına göre üretilir (prototip: 2 + yosun talebinin yarısı) \[Uygulandı\]. Halüsinasyon henüz kodlanmadı.
+Kat başına mantar sayısı liste toplamına göre üretilir (prototip: 2 + yosun talebinin yarısı) \[Uygulandı\]. Halüsinasyon kodlandı (ses hariç).
 
 **Halüsinasyon neler yapar? \[Öneri\]** Yalnızca o oyuncuya özeldir (ağ senkronu gerekmez), zararsız ama yanıltıcıdır:
 
@@ -950,7 +950,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Kayıp çanta (aynı gün; ertesi güne kalma sonra) | Bitti |
 | Kat yapısı: asansör çubuğu, kat seçimi, kata özgü düzen ve liste, 5. katta mağara sonu ekranı, sonraki mağaraya geçiş (F10: çubuğu %90 yap) | Bitti (editörde test edildi) |
 | Mekanik parçalar, takımın ortak hedefi: küçük (1 birim) / orta (2 birim, yavaşlatır, alet kullandırmaz) / büyük (4 birim, iki oyuncu birlikte kaldırır, ayrılırlarsa düşer); E tut, F bırak, lobi asansör platformuna taşıyınca ortak havuza teslim olur; günlük hedef = 1 + oyuncu sayısı + seviye/2 birim, 1 birim = 30 değer, çubuk payına dahil; 2+ oyuncuda her gün bir büyük parça; F6 (host) test için büyük parça verir | Bitti (editörde tek oyuncuyla test edildi; büyük parça ve iki kişilik taşıma elle test edilmeli) |
-| Mantar halüsinasyonu | Sonra |
+| Mantar halüsinasyonu (yalnızca yiyen oyuncunun ekranında, 30-60 sn: renk kayması ve titreyen ekran kenarı, nefes alan görüş açısı, gözün ucunda sahte örümcek siluetleri, "[E] Pick up" yazan ama kaybolan hayalet yosun/kristal; şans beyaz %10, kırmızı %35, mavi %20; F5 ile test) | Bitti (editörde tek oyuncuyla test edildi; ses ve yönetmen etkileşimi yok) |
 | Yönetmen Kademe 2-3 | Sonra |
 
 **Kapsam dışı (dikey dilim ve sonrası):** Takas paneli, istek çarkı, kiosk, takviyeler, değiştirici kataloğu, Subject Report, reveal, hapis (Quiet Wing), mekanik parçalar ve taşıma, gardiyan, Günün Çalışanı, karakterler, tekne/lobi sahneleri, ada molası ve ara sahneler, ana ekran ve mağara seçimi, Steam lobi/davet ve yakınlık sesi, sanat ve ses cilası, Hall of Fame.
