@@ -14,7 +14,7 @@ namespace RockBottom.Core
     /// </summary>
     public class CaveWrapUp : NetworkBehaviour
     {
-        public const byte None = 0, Evaluation = 1, Interlude = 2, Boat = 3;
+        public const byte None = 0, Evaluation = 1, Interlude = 2, Boat = 3, Select = 4;
         public static CaveWrapUp Instance { get; private set; }
         public static bool Active => Instance != null && Instance.Phase.Value != None;
 
@@ -45,15 +45,45 @@ namespace RockBottom.Core
             phaseStart = Time.time;
             if (cur == Interlude) BuildStudio();
             else if (cur == Boat) { Cleanup(); BoatScene.Ensure(baseMat, glowMat).Show(); }
-            else Cleanup();
+            else if (cur == Select)
+            {
+                Cleanup();
+                BoatScene.Ensure(baseMat, glowMat).Show(); // the resort backdrop again, now behind the cave list
+                Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+            }
+            else
+            {
+                Cleanup();
+                if (cur == None && !RockBottom.UI.PauseMenu.Open) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+            }
         }
 
         // ---------------- server ----------------
+
+        /// <summary>Host: the cave picked on the selection screen (read by DayManager when the next morning starts).</summary>
+        public int ChosenCave { get; private set; } = 1;
+
+        int DefaultNextCave()
+        {
+            var prog = CaveProgress.Instance;
+            if (prog == null) return 1;
+            for (int c = 1; c <= CaveProgress.PlayableCaves; c++) if (prog.IsUnlocked(c) && !prog.IsCompleted(c)) return c;
+            return Mathf.Clamp(prog.Cave.Value, 1, CaveProgress.PlayableCaves);
+        }
+
+        void ChooseCave(int cave)
+        {
+            var prog = CaveProgress.Instance;
+            if (!IsServer || Phase.Value != Select || prog == null || !prog.IsUnlocked(cave)) return;
+            ChosenCave = cave;
+            Advance();
+        }
 
         public void ServerBegin()
         {
             if (!IsServer || Phase.Value != None) return;
             CaveNo.Value = CaveProgress.Instance != null ? CaveProgress.Instance.Cave.Value : 1;
+            ChosenCave = DefaultNextCave();
             serverPhaseStart = Time.time;
             Phase.Value = Evaluation;
         }
@@ -63,7 +93,8 @@ namespace RockBottom.Core
             serverPhaseStart = Time.time;
             if (Phase.Value == Evaluation) Phase.Value = Interlude;
             else if (Phase.Value == Interlude) Phase.Value = Boat;
-            else if (Phase.Value == Boat)
+            else if (Phase.Value == Boat) Phase.Value = Select;
+            else if (Phase.Value == Select)
             {
                 Phase.Value = None;
                 if (DayManager.Instance != null) DayManager.Instance.ServerWrapUpDone();
@@ -81,6 +112,7 @@ namespace RockBottom.Core
             if (Phase.Value == Evaluation && (enter || t > EvalAutoSeconds)) Advance();
             else if (Phase.Value == Interlude && (enter || t > SceneSeconds() + 3f)) Advance();
             else if (Phase.Value == Boat && (enter || t > BoatSeconds + 2f)) Advance();
+            else if (Phase.Value == Select && t > 300f) { ChosenCave = DefaultNextCave(); Advance(); } // nobody chose: take the default
         }
 
         // ---------------- evaluation ----------------
@@ -312,6 +344,44 @@ namespace RockBottom.Core
             studio = null; studioCam = null; machine = null; machineLight = null;
         }
 
+
+        // ---------------- cave selection (host picks, everyone watches) ----------------
+
+        void DrawSelect(bool host)
+        {
+            var prog = CaveProgress.Instance;
+            if (prog == null) return;
+            float x = 70f, y = 50f, w = 640f;
+            var prev = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.5f);
+            GUI.DrawTexture(new Rect(x - 25f, y - 20f, w + 50f, Screen.height - 60f), Texture2D.whiteTexture);
+            GUI.color = prev;
+            var head = new GUIStyle(titleStyle) { alignment = TextAnchor.UpperLeft, fontSize = 38 };
+            GUI.Label(new Rect(x, y, w, 50f), "CHOOSE YOUR NEXT CAVE", head);
+            GUI.Label(new Rect(x, y + 52f, w, 30f), $"Resort Renovation Progress: {prog.CompletedCount}/{CaveProgress.TotalCaves} wings", smallStyle);
+            var btn = new GUIStyle(GUI.skin.button) { fontSize = 20 };
+            float yy = y + 95f;
+            for (int c = 1; c <= CaveProgress.TotalCaves; c++)
+            {
+                bool playable = c <= CaveProgress.PlayableCaves;
+                bool open = prog.IsUnlocked(c), done = prog.IsCompleted(c);
+                string status = !playable ? "coming later" : done ? "completed" : open ? "open" : "locked";
+                GUI.color = new Color(1f, 1f, 1f, open ? 0.14f : 0.06f);
+                GUI.DrawTexture(new Rect(x, yy, w, 56f), Texture2D.whiteTexture);
+                GUI.color = prev;
+                var st = new GUIStyle(textStyle) { alignment = TextAnchor.MiddleLeft };
+                st.normal.textColor = open ? Color.white : new Color(0.65f, 0.68f, 0.72f);
+                GUI.Label(new Rect(x + 14f, yy, w - 200f, 56f), $"{c}. {CaveProgress.CaveNames[c - 1]}   ({status})", st);
+                if (open && host && GUI.Button(new Rect(x + w - 170f, yy + 8f, 160f, 40f), done ? "Revisit" : "Descend", btn)) ChooseCave(c);
+                yy += 64f;
+            }
+            string foot = prog.CompletedCount >= CaveProgress.PlayableCaves
+                ? "More wings are being renovated. To be continued. Enjoy your stay. Indefinitely."
+                : "Debt and money come with you. The elevator bar starts over.";
+            GUI.Label(new Rect(x, yy + 6f, w, 60f), foot, smallStyle);
+            GUI.Label(new Rect(x, Screen.height - 70f, w, 30f), host ? "Pick a cave to start the next morning." : "Waiting for the host to choose the next cave...", smallStyle);
+        }
+
         // ---------------- GUI ----------------
 
         void EnsureStyles()
@@ -336,6 +406,7 @@ namespace RockBottom.Core
             bool host = nm.IsServer;
             if (Phase.Value == Evaluation) DrawEvaluation(nm, host);
             else if (Phase.Value == Interlude) DrawInterlude(host);
+            else if (Phase.Value == Select) DrawSelect(host);
             else DrawBoat(host);
         }
 

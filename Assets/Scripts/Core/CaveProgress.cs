@@ -17,12 +17,22 @@ namespace RockBottom.Core
 
         public static CaveProgress Instance { get; private set; }
 
+        /// <summary>Launch content: three caves (GDD 3.22); the others are listed as "coming later".</summary>
+        public const int PlayableCaves = 3, TotalCaves = 5;
+        public static readonly string[] CaveNames = { "Lagoon Caves", "Crystal Grotto", "Flooded Galleries", "Research Annex", "The Below" };
+
+        public bool IsCompleted(int cave) => cave >= 1 && cave <= TotalCaves && (CompletedMask.Value & (1 << (cave - 1))) != 0;
+        public int CompletedCount { get { int n = 0; for (int c = 1; c <= TotalCaves; c++) if (IsCompleted(c)) n++; return n; } }
+        /// <summary>A cave can be chosen when it is playable and either the first, completed already, or right after a completed one.</summary>
+        public bool IsUnlocked(int cave) => cave >= 1 && cave <= PlayableCaves && (cave == 1 || IsCompleted(cave) || IsCompleted(cave - 1));
+
         public NetworkVariable<int> Cave = new NetworkVariable<int>(1);
         public NetworkVariable<int> Floor = new NetworkVariable<int>(1);          // floor worked today
         public NetworkVariable<int> OpenFloors = new NetworkVariable<int>(1);     // deepest unlocked floor
         public NetworkVariable<int> SelectedFloor = new NetworkVariable<int>(1);  // host's pick for tomorrow
         public NetworkVariable<float> Bar = new NetworkVariable<float>(0f);       // 0-100
         public NetworkVariable<bool> CaveComplete = new NetworkVariable<bool>(false);
+        public NetworkVariable<int> CompletedMask = new NetworkVariable<int>(0);   // bit (cave-1) set = that cave was completed
         // Last settlement, for the end-of-day screen.
         public NetworkVariable<float> LastShare = new NetworkVariable<float>(0f);
         public NetworkVariable<float> LastGain = new NetworkVariable<float>(0f);
@@ -53,6 +63,25 @@ namespace RockBottom.Core
         {
             Instance = this;
             CampaignSeed = Random.Range(1, int.MaxValue);
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            if (IsServer) SaveSystem.ApplyCampaign(this);
+        }
+
+        /// <summary>Host: load a saved campaign (saves are only taken in the hotel in the morning).</summary>
+        public void ServerApplySave(SaveData d)
+        {
+            if (!IsServer) return;
+            CampaignSeed = d.campaignSeed != 0 ? d.campaignSeed : CampaignSeed;
+            Cave.Value = Mathf.Max(1, d.cave);
+            Floor.Value = Mathf.Clamp(d.floor, 1, FloorsPerCave);
+            OpenFloors.Value = Mathf.Clamp(d.openFloors, 1, FloorsPerCave);
+            SelectedFloor.Value = Mathf.Clamp(d.selectedFloor, 1, OpenFloors.Value);
+            Bar.Value = d.bar;
+            CompletedMask.Value = d.completedMask;
+            CaveComplete.Value = false;
         }
 
         public int CurrentFloorSeed() => FloorSeed(Cave.Value, Floor.Value);
@@ -98,6 +127,7 @@ namespace RockBottom.Core
                 {
                     Bar.Value = 100f;
                     CaveComplete.Value = true;
+                    CompletedMask.Value |= 1 << (Cave.Value - 1);
                 }
             }
         }
@@ -117,10 +147,10 @@ namespace RockBottom.Core
         }
 
         /// <summary>Host: the next cave starts (Prototype 0 loops straight back to floor 1 instead of the boat and menu).</summary>
-        public void ServerStartNextCave()
+        public void ServerStartCave(int cave)
         {
             if (!IsServer) return;
-            Cave.Value += 1;
+            Cave.Value = Mathf.Clamp(cave, 1, TotalCaves);
             Floor.Value = 1;
             OpenFloors.Value = 1;
             SelectedFloor.Value = 1;
@@ -135,6 +165,7 @@ namespace RockBottom.Core
             if (!IsServer) return;
             OpenFloors.Value = FloorsPerCave; Floor.Value = FloorsPerCave; SelectedFloor.Value = FloorsPerCave;
             Bar.Value = 100f; CaveComplete.Value = true;
+            CompletedMask.Value |= 1 << (Cave.Value - 1);
         }
 
         /// <summary>Debug (F10): push the bar close to full so the next count opens a floor.</summary>

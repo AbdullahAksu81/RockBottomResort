@@ -49,6 +49,8 @@ namespace RockBottom.Core
                 return;
             }
             nm.OnClientDisconnectCallback += OnDisconnected;
+            nm.NetworkConfig.ConnectionApproval = true;          // lets the host tell guests apart (save slots)
+            nm.ConnectionApprovalCallback = SaveSystem.Approve;
 
             var args = Environment.GetCommandLineArgs();
             if (args.Contains("-client")) { StartClient("127.0.0.1", DefaultPort); return; }
@@ -63,6 +65,7 @@ namespace RockBottom.Core
         {
             var nm = NetworkManager.Singleton;
             var utp = nm.GetComponent<UnityTransport>();
+            nm.NetworkConfig.ConnectionData = System.Text.Encoding.UTF8.GetBytes(SaveSystem.LocalGuid());
             utp.SetConnectionData("127.0.0.1", port, lan ? "0.0.0.0" : "127.0.0.1");
             JoinHint = lan ? "Friends join with:\n" + string.Join("\n", LocalAddresses().Select(a => a + ":" + port)) : "";
             return nm.StartHost();
@@ -72,6 +75,7 @@ namespace RockBottom.Core
         {
             var nm = NetworkManager.Singleton;
             var utp = nm.GetComponent<UnityTransport>();
+            nm.NetworkConfig.ConnectionData = System.Text.Encoding.UTF8.GetBytes(SaveSystem.LocalGuid());
             utp.ConnectTimeoutMS = 1000;
             utp.MaxConnectAttempts = 5;
             utp.SetConnectionData(ip, port);

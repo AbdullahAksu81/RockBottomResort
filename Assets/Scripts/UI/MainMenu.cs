@@ -7,7 +7,9 @@ namespace RockBottom.UI
     /// <summary>Title screen over the boat backdrop: Play Solo, Host Co-op (direct IP), Join, Quit.</summary>
     public class MainMenu : MonoBehaviour
     {
-        enum Page { Main, Host, Join, Connecting }
+        enum Page { Main, Host, Join, Slots, Connecting }
+        bool lanHost;
+        int confirmDelete = -1;
         Page page = Page.Main;
         string message, ip = "127.0.0.1", port = "7777";
         float connectStart;
@@ -77,7 +79,7 @@ namespace RockBottom.UI
             switch (page)
             {
                 case Page.Main:
-                    if (GUI.Button(new Rect(x, by, w, 56f), "Play Solo", button)) Begin(Page.Connecting, () => GameBootstrap.StartHost(Port(), false));
+                    if (GUI.Button(new Rect(x, by, w, 56f), "Play Solo", button)) { lanHost = false; confirmDelete = -1; page = Page.Slots; message = null; }
                     if (GUI.Button(new Rect(x, by + 68f, w, 56f), "Host Co-op", button)) { page = Page.Host; message = null; }
                     if (GUI.Button(new Rect(x, by + 136f, w, 56f), "Join Co-op", button)) { page = Page.Join; message = null; }
                     if (GUI.Button(new Rect(x, by + 204f, w, 56f), "Quit", button)) Quit();
@@ -89,7 +91,7 @@ namespace RockBottom.UI
                     Shadow(new Rect(x, by + 80f, w, 120f),
                         "Friends join with one of:\n" + (addrs.Length > 0 ? string.Join("\n", addrs) : "(no network address found)") +
                         "\nOver the internet: forward the UDP port on your router, or use a VPN (Radmin, ZeroTier, Hamachi).", small);
-                    if (GUI.Button(new Rect(x, by + 215f, w, 56f), "Start Hosting", button)) Begin(Page.Connecting, () => GameBootstrap.StartHost(Port(), true));
+                    if (GUI.Button(new Rect(x, by + 215f, w, 56f), "Choose Save", button)) { lanHost = true; confirmDelete = -1; PlayerPrefs.SetString("lastPort", port); page = Page.Slots; message = null; }
                     if (GUI.Button(new Rect(x, by + 283f, w, 46f), "Back", button)) page = Page.Main;
                     break;
                 case Page.Join:
@@ -102,6 +104,26 @@ namespace RockBottom.UI
                         Begin(Page.Connecting, () => GameBootstrap.StartClient(ip.Trim(), Port()));
                     }
                     if (GUI.Button(new Rect(x, by + 158f, w, 46f), "Back", button)) page = Page.Main;
+                    break;
+                case Page.Slots:
+                    Shadow(new Rect(x, by - 6f, w, 30f), lanHost ? "Co-op save slot:" : "Save slot:", text);
+                    for (int s = 0; s < SaveSystem.Slots; s++)
+                    {
+                        var d = SaveSystem.Read(s);
+                        float sy = by + 30f + s * 96f;
+                        Shadow(new Rect(x, sy, w, 28f), $"Slot {s + 1}:  {SaveSystem.Summary(d)}", small);
+                        if (GUI.Button(new Rect(x, sy + 30f, d != null ? w - 130f : w, 46f), d != null ? "Continue" : "New Game", button))
+                        {
+                            int slot = s; bool isNew = d == null;
+                            Begin(Page.Connecting, () => { if (isNew) SaveSystem.NewGame(slot); else SaveSystem.Load(slot); return GameBootstrap.StartHost(Port(), lanHost); });
+                        }
+                        if (d != null)
+                        {
+                            bool sure = confirmDelete == s;
+                            if (GUI.Button(new Rect(x + w - 120f, sy + 30f, 120f, 46f), sure ? "Sure?" : "Delete", button)) { if (sure) { SaveSystem.Delete(s); confirmDelete = -1; } else confirmDelete = s; }
+                        }
+                    }
+                    if (GUI.Button(new Rect(x, by + 30f + SaveSystem.Slots * 96f, w, 46f), "Back", button)) page = lanHost ? Page.Host : Page.Main;
                     break;
                 case Page.Connecting:
                     Shadow(new Rect(x, by, w, 40f), "Connecting...", text);
@@ -121,10 +143,11 @@ namespace RockBottom.UI
         void Begin(Page next, System.Func<bool> start)
         {
             message = null;
+            confirmDelete = -1;
             page = next;
             connectStart = Time.time;
             PlayerPrefs.SetString("lastPort", port);
-            if (!start()) { message = "Could not start (is the port already in use?)."; page = Page.Main; }
+            if (!start()) { message = "Could not start (is the port already in use?)."; SaveSystem.None(); page = Page.Main; }
         }
 
         static void Quit()

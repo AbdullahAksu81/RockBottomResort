@@ -98,10 +98,10 @@ namespace RockBottom.Player
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
             if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked && !RockBottom.UI.DevPanel.Open
-                && !RockBottom.UI.PauseMenu.Open && !SessionFlow.PlayerBlocked)
+                && !RockBottom.UI.PauseMenu.Open && !SessionFlow.PlayerBlocked && !CaveWrapUp.Active)
                 SetCursorLocked(true);
             if (RockBottom.UI.DevPanel.Open) return; // the developer panel is open: no movement while typing
-            if (RockBottom.UI.PauseMenu.Open || SessionFlow.PlayerBlocked) return; // pause menu, or still on the boat
+            if (RockBottom.UI.PauseMenu.Open || SessionFlow.PlayerBlocked || CaveWrapUp.Active) return; // pause menu, still on the boat, or in the cave wrap-up
 
             if (health != null && health.IsDown) return; // down: no movement or looking
             if (ledger != null && ledger.Asleep.Value) return; // asleep in bed

@@ -1,3 +1,4 @@
+using RockBottom.Core;
 using Unity.Netcode;
 
 namespace RockBottom.Player
@@ -5,6 +6,8 @@ namespace RockBottom.Player
     /// <summary>Personal money, debt and the last end-of-day settlement (GDD 3.5: rent is personal).</summary>
     public class PlayerLedger : NetworkBehaviour
     {
+        public override void OnNetworkSpawn() { if (IsServer) SaveSystem.RestorePlayer(this); }
+
         public NetworkVariable<int> Money = new NetworkVariable<int>();
         public NetworkVariable<int> Debt = new NetworkVariable<int>();
 

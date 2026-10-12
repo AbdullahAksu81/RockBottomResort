@@ -272,7 +272,8 @@ namespace RockBottom.Core
             wrapDone = false;
             if (progress != null && progress.CaveComplete.Value)
             {
-                progress.ServerStartNextCave(); // Prototype 0: straight into the next cave
+                int next = CaveWrapUp.Instance != null ? CaveWrapUp.Instance.ChosenCave : progress.Cave.Value + 1;
+                progress.ServerStartCave(next); // the team chose the next cave on the selection screen
                 foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
                 {
                     if (client.PlayerObject == null) continue;
@@ -297,6 +298,7 @@ namespace RockBottom.Core
                 if (sup != null) sup.ServerClear();   // a supplement lasts until the next morning
             }
             AssignLists();
+            SaveSystem.ServerSave(); // the morning in the hotel is the save point
         }
     }
 }
