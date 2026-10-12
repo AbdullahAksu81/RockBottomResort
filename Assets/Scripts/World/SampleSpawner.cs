@@ -58,23 +58,34 @@ namespace RockBottom.World
         void SpawnParts(int totalUnitsAsked)
         {
             if (partPrefab == null || totalUnitsAsked <= 0 || CaveGenerator.Instance == null || !CaveGenerator.Instance.IsGenerated) return;
+            if (rng == null) rng = new System.Random(55);
             int players = NetworkManager.Singleton != null ? NetworkManager.Singleton.ConnectedClientsList.Count : 1;
+            bool largeExists = false;
+            foreach (var p in PartItem.All) if (p.Size == PartSize.Large) { largeExists = true; break; }
             int target = Mathf.CeilToInt(totalUnitsAsked * 1.25f) + 1, units = 0;
             while (units < target)
             {
-                double roll = rng.NextDouble();
-                PartSize size = (players >= 2 && target - units >= 4 && roll < 0.25) ? PartSize.Large
-                              : roll < 0.5 ? PartSize.Medium : PartSize.Small;
-                Vector3 pos = CaveGenerator.Instance.RandomSamplePoint(rng, 14f);
-                var go = Instantiate(partPrefab, pos, Quaternion.Euler(0f, rng.Next(0, 360), 0f));
-                var part = go.GetComponent<PartItem>();
-                part.SizeValue.Value = (byte)size;
-                part.RestPos.Value = new Vector3(pos.x, part.Height * 0.5f, pos.z);
-                var no = go.GetComponent<NetworkObject>();
-                no.Spawn(true);
-                spawned.Add(no);
-                units += part.Units;
+                // With a team there is always one heavy two-person part (the co-op moment); otherwise small/medium.
+                PartSize size = (players >= 2 && !largeExists) ? PartSize.Large : rng.NextDouble() < 0.5 ? PartSize.Medium : PartSize.Small;
+                if (size == PartSize.Large) largeExists = true;
+                SpawnPartAt(size, CaveGenerator.Instance.RandomSamplePoint(rng, 14f));
+                PartItem last = PartItem.All.Count > 0 ? PartItem.All[PartItem.All.Count - 1] : null;
+                units += last != null ? last.Units : 1;
             }
+        }
+
+        /// <summary>Host: spawn one part of a given size at a floor point (also used by the F6 test key).</summary>
+        public PartItem SpawnPartAt(PartSize size, Vector3 pos)
+        {
+            if (!IsServer || partPrefab == null) return null;
+            var go = Instantiate(partPrefab, pos, Quaternion.Euler(0f, rng != null ? rng.Next(0, 360) : 0, 0f));
+            var part = go.GetComponent<PartItem>();
+            part.SizeValue.Value = (byte)size;
+            part.RestPos.Value = new Vector3(pos.x, part.Height * 0.5f, pos.z);
+            var no = go.GetComponent<NetworkObject>();
+            no.Spawn(true);
+            spawned.Add(no);
+            return part;
         }
 
         /// <summary>Extra supply when a player joins mid-day.</summary>

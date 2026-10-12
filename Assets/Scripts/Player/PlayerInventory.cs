@@ -14,8 +14,7 @@ namespace RockBottom.Player
         public NetworkVariable<int> Crystal = new NetworkVariable<int>();
         public NetworkVariable<int> OrderMoss = new NetworkVariable<int>();
         public NetworkVariable<int> OrderCrystal = new NetworkVariable<int>();
-        public NetworkVariable<int> OrderParts = new NetworkVariable<int>();  // mechanical part units asked
-        public NetworkVariable<int> Parts = new NetworkVariable<int>();       // part units delivered today
+        public NetworkVariable<int> Parts = new NetworkVariable<int>();       // part units THIS player delivered today (team goal contribution)
 
         public override void OnNetworkSpawn()
         {
@@ -40,11 +39,10 @@ namespace RockBottom.Player
             return true;
         }
 
-        public void ServerNewDay(int orderMoss, int orderCrystal, int orderParts = 0)
+        public void ServerNewDay(int orderMoss, int orderCrystal)
         {
             if (!IsServer) return;
             Parts.Value = 0;
-            OrderParts.Value = orderParts;
             Moss.Value = 0;      // leftovers are consumed by the end-of-day count
             Crystal.Value = 0;
             OrderMoss.Value = orderMoss;
@@ -60,6 +58,6 @@ namespace RockBottom.Player
             return lost;
         }
 
-        public bool OrderComplete => Moss.Value >= OrderMoss.Value && Crystal.Value >= OrderCrystal.Value && Parts.Value >= OrderParts.Value;
+        public bool OrderComplete => Moss.Value >= OrderMoss.Value && Crystal.Value >= OrderCrystal.Value;
     }
 }

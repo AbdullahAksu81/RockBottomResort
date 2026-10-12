@@ -166,6 +166,8 @@ namespace RockBottom.World
             if (CarrierA.Value != None) ids.Add(CarrierA.Value);
             if (CarrierB.Value != None) ids.Add(CarrierB.Value);
             int each = Mathf.Max(1, Units / Mathf.Max(1, ids.Count));
+            var prog = CaveProgress.Instance;
+            if (prog != null) prog.ServerAddPartUnits(Units);
             foreach (var id in ids)
             {
                 var po = NetworkManager.Singleton.SpawnManager.GetPlayerNetworkObject(id);
@@ -173,7 +175,7 @@ namespace RockBottom.World
                 var inv = po.GetComponent<PlayerInventory>();
                 if (inv != null) inv.ServerAddParts(each);
                 var inter = po.GetComponent<PlayerInteractor>();
-                if (inter != null) inter.NoticeRpc($"Delivered {DisplayName}: +{each} part value" + (ids.Count > 1 ? " (shared)" : ""));
+                if (inter != null) inter.NoticeRpc($"Delivered {DisplayName}: +{Units} for the team" + (prog != null ? $" ({prog.PartsDelivered.Value}/{prog.PartsGoal.Value})" : ""));
             }
             NetworkObject.Despawn(true);
         }

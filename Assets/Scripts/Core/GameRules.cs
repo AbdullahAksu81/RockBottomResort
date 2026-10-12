@@ -18,10 +18,13 @@ namespace RockBottom.Core
         public const int ListValueStep = 25;
         public static int ListTarget(int level) => ListValueBase + ListValueStep * level;
         public static int OrderCrystal(int level) => 1 + level / 2;
-        /// <summary>Mechanical part units on each personal list (1 at the start, +1 every 3 levels).</summary>
-        public static int OrderParts(int level) => 1 + level / 3;
+        /// <summary>
+        /// Team goal of mechanical part units per day (GDD 3.16): shared by everyone, fills the elevator bar,
+        /// never touches personal rent. Solo 2, duo 3, trio 4, quad 5 at the start, +1 every 2 levels.
+        /// </summary>
+        public static int TeamPartGoal(int level, int players) => 1 + Mathf.Max(1, players) + level / 2;
         public static int OrderMoss(int level, int day) =>
-            Mathf.Max(1, Mathf.RoundToInt((ListTarget(level) - OrderCrystal(level) * CrystalPrice - OrderParts(level) * PartPrice) / (float)MossPrice)) + (day - 1) / 3;
+            Mathf.Max(1, Mathf.RoundToInt((ListTarget(level) - OrderCrystal(level) * CrystalPrice) / (float)MossPrice)) + (day - 1) / 3;
 
         public static int SpiderCount(int level, int players) => 1 + level / 2 + (players >= 3 ? 1 : 0);
 

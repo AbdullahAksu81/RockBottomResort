@@ -40,6 +40,12 @@ namespace RockBottom.UI
             // Debug: F10 pushes the elevator bar to 90% so the next count opens a floor.
             if (progress != null && Keyboard.current != null && Keyboard.current.f10Key.wasPressedThisFrame)
                 progress.ServerDebugBar(90f);
+            // Test: F6 (host) puts a large two-person part about 3 m in front of the host player.
+            if (Keyboard.current != null && Keyboard.current.f6Key.wasPressedThisFrame && SampleSpawner.Instance != null)
+            {
+                var hp = NetworkManager.Singleton.LocalClient.PlayerObject;
+                if (hp != null) SampleSpawner.Instance.SpawnPartAt(PartSize.Large, hp.transform.position + hp.transform.forward * 3f);
+            }
             // Debug: F9 jumps to 18:00.
             if (!clock.DayOver.Value && Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame)
                 clock.ServerForceDayEnd();
@@ -103,7 +109,7 @@ namespace RockBottom.UI
 
             var cave = CaveGenerator.Instance;
             if (cave != null && cave.IsGenerated)
-                GUI.Label(new Rect(10, Screen.height - 54, 700, 24), $"[test] F7 safe lobby: {(TestOptions.SafeLobby ? "ON" : "off")}   F8 god mode   F9 skip to 18:00   F10 bar 90%", style);
+                GUI.Label(new Rect(10, Screen.height - 54, 700, 24), $"[test] F7 safe lobby: {(TestOptions.SafeLobby ? "ON" : "off")}   F8 god mode   F9 skip to 18:00   F10 bar 90%   F6 large part", style);
             if (cave != null && cave.IsGenerated)
                 GUI.Label(new Rect(10, Screen.height - 30, 600, 24), $"Cave seed {cave.CurrentSeed}  rooms {cave.RoomTotal}  check {cave.Checksum}", style);
 
@@ -116,12 +122,14 @@ namespace RockBottom.UI
                     GUI.Label(new Rect(0, 52, Screen.width, 26),
                         $"Cave {prog.Cave.Value}  -  Floor {prog.Floor.Value}/{CaveProgress.FloorsPerCave}   |   Elevator bar {prog.Bar.Value:0}%" +
                         (prog.Floor.Value == prog.OpenFloors.Value ? "" : "  (frozen: work your deepest floor to extend)"), centered);
+                if (prog != null)
+                    GUI.Label(new Rect(0, 76, Screen.width, 26),
+                        $"Team parts {prog.PartsDelivered.Value}/{prog.PartsGoal.Value}   (you: {inv.Parts.Value})", centered);
             }
 
             string list = "ORDER LIST\n" +
                           $"Moss sample   {inv.Moss.Value}/{inv.OrderMoss.Value}\n" +
                           $"Crystal       {inv.Crystal.Value}/{inv.OrderCrystal.Value}" +
-                          $"\nMech. parts   {inv.Parts.Value}/{inv.OrderParts.Value}" +
                           (inv.OrderComplete ? "\nComplete" : "") +
                           $"\n\nHealth {(health != null ? health.Health.Value : 0)}{(health != null && health.Invulnerable.Value ? " (test: invulnerable)" : "")}   Money ${led.Money.Value}   Debt ${led.Debt.Value}" +
                           $"\nEnergy {(energy != null ? energy.Energy.Value : 0)}   Lamp {(energy != null ? energy.Lamp.Value : 0)}%" +
@@ -179,7 +187,8 @@ namespace RockBottom.UI
                 $"Money ${led.Money.Value}     Debt ${led.Debt.Value}\n\n";
             if (prog != null)
             {
-                text += $"TEAM: delivered {prog.LastShare.Value * 100f:0}% of all lists\n";
+                text += $"TEAM: delivered {prog.LastShare.Value * 100f:0}% of all lists and parts\n";
+                text += $"Team parts {prog.LastPartsDelivered.Value}/{prog.LastPartsGoal.Value}   (you carried {NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<PlayerInventory>().Parts.Value})\n";
                 text += prog.LastCounted.Value
                     ? $"Elevator bar +{prog.LastGain.Value:0}%  ->  {prog.Bar.Value:0}%\n"
                     : "Not your deepest floor: the elevator bar did not move.\n";

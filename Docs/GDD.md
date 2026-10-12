@@ -79,7 +79,7 @@
 
 1. **Sabah (lobi):** Buck'ın anonsu günün protokolünü (ve varsa değiştiricisini) duyurur. Her oyuncuya **kendi sipariş listesi** verilir. İsteyen spa tezgâhından takviye, resepsiyondan ekipman alır.
 2. Oyuncular topluca asansöre biner ve açılmış katlardan birlikte seçtikleri kata iner.
-3. **Gün içi:** Numune toplanır, gerekirse **pazarlıkla takas** edilir; canavarlar ve tehlikelerle uğraşılır; listedeki **mekanik parçalar** bulunup asansöre taşınır.
+3. **Gün içi:** Numune toplanır, gerekirse **pazarlıkla takas** edilir; canavarlar ve tehlikelerle uğraşılır; takımın ortak hedefi olan **mekanik parçalar** bulunup asansör platformuna taşınır.
 4. 16:00'dan itibaren her 30 dakikada bir alarm çalar ve canavar baskısı artar; 18:00'de asansör penceresi açılır.
 5. **Gün sonu:** Her oyuncunun listesi sayılır. **Liste kira demektir: tamamlandıysa kira ödenmiş sayılır; eksik kalan değer açık borca eklenir.** Liste dışı fazlalık satılır. Gün Subject Report ekranı ve odada dinlenmeyle kapanır.
 
@@ -319,10 +319,11 @@ Gemi sütunu oyuncuya reveal'a kadar gösterilmez; reveal sonrası Buck's Market
 
 Alt katlara inmenin tek yolu asansörü uzatmaktır. Uzatma, ekibin **teslim ettiği liste değerinin** toplam liste değerine oranıyla ilerler.
 
-**Listelerde mekanik parçalar \[Karar\]**
+**Mekanik parçalar: takımın ortak hedefi \[Karar\]**
 
-- Listelerde numunelerin yanında **mekanik parçalar** da yer alır: kablo makarası, dişli, motor bobini, fren, ray, kontrol kartı.
-- **Parça teslim edilince** oyuncunun listesi (yani kirası) ilerler ve ekibin **asansör uzatma çubuğu** dolar.
+- Mekanik parçalar (kablo makarası, dişli, motor bobini, fren, ray, kontrol kartı) **bireysel listede değil, takımın ortak günlük hedefindedir**: ekranda "Team parts 3/5". Kişisel liste yalnızca yosun, kristal gibi numunelerdir ve kira/borç yalnızca ondan hesaplanır.
+- Teslim edilen parça birimleri (1 birim = 30 değer) ortak havuza yazılır; gün sonunda bu değer asansör çubuğuna giden payın içinde sayılır (takımın teslim ettiği toplam değer / tüm liste ve parça hedefi). Parça eksik kalırsa ceza çubuktan gider, kimsenin borcu artmaz. Hedefin üstü çubuğa fazladan bir şey katmaz.
+- Gün sonu raporunda "kim kaç birim taşıdı" görünür (ileride Günün Çalışanı ölçütü, 3.17).
 - Parçalar eski kamplarda, enkaz alanlarında ve terk edilmiş asansör yedeklerinde bulunur \[Öneri\].
 
 **Çubuk \[Karar: oran ve birikim\]**
@@ -948,7 +949,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 | Canlandırma (5 sn) | Bitti |
 | Kayıp çanta (aynı gün; ertesi güne kalma sonra) | Bitti |
 | Kat yapısı: asansör çubuğu, kat seçimi, kata özgü düzen ve liste, 5. katta mağara sonu ekranı, sonraki mağaraya geçiş (F10: çubuğu %90 yap) | Bitti (editörde test edildi) |
-| Mekanik parçalar: küçük (1 birim) / orta (2 birim, yavaşlatır, alet kullandırmaz) / büyük (4 birim, iki oyuncu birlikte kaldırır, ayrılırlarsa düşer); E tut, F bırak, lobi asansör platformuna taşıyınca teslim olur ve taşıyanın listesine yazılır (büyükte pay eşit bölünür); listede kişi başı 1 birim (+3 seviyede bir), 1 birim = 30 | Bitti (editörde tek oyuncuyla test edildi; büyük parça ve iki kişilik taşıma elle test edilmeli) |
+| Mekanik parçalar, takımın ortak hedefi: küçük (1 birim) / orta (2 birim, yavaşlatır, alet kullandırmaz) / büyük (4 birim, iki oyuncu birlikte kaldırır, ayrılırlarsa düşer); E tut, F bırak, lobi asansör platformuna taşıyınca ortak havuza teslim olur; günlük hedef = 1 + oyuncu sayısı + seviye/2 birim, 1 birim = 30 değer, çubuk payına dahil; 2+ oyuncuda her gün bir büyük parça; F6 (host) test için büyük parça verir | Bitti (editörde tek oyuncuyla test edildi; büyük parça ve iki kişilik taşıma elle test edilmeli) |
 | Mantar halüsinasyonu | Sonra |
 | Yönetmen Kademe 2-3 | Sonra |
 

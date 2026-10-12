@@ -29,6 +29,17 @@ namespace RockBottom.Core
         public NetworkVariable<bool> LastUnlocked = new NetworkVariable<bool>(false);
         public NetworkVariable<bool> LastCounted = new NetworkVariable<bool>(true);
 
+        // Team mechanical-part goal of the day (units), GDD 3.16. Shared; counts toward the elevator bar.
+        public NetworkVariable<int> PartsGoal = new NetworkVariable<int>(0);
+        public NetworkVariable<int> PartsDelivered = new NetworkVariable<int>(0);
+        public NetworkVariable<int> LastPartsGoal = new NetworkVariable<int>(0);
+        public NetworkVariable<int> LastPartsDelivered = new NetworkVariable<int>(0);
+
+        public void ServerSetPartsGoal(int goal) { if (IsServer) PartsGoal.Value = goal; }
+        public void ServerAddPartUnits(int units) { if (IsServer && units > 0) PartsDelivered.Value += units; }
+        public void ServerResetParts(int goal) { if (!IsServer) return; PartsDelivered.Value = 0; PartsGoal.Value = goal; }
+
+
         /// <summary>Per-campaign seed (host only is meaningful); each floor derives its own cave from it.</summary>
         public int CampaignSeed { get; private set; }
 
