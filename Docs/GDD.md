@@ -1020,6 +1020,15 @@ Burası yeni oyun/pazarlama fikirlerinin ilk durağıdır. Bir fikir onaylanıp 
 - **Oynanış fikirleri \[Fikir\]:** Dolu havuza düşen top "topu kurtar" cesaret görevi olur (ısırığı göze alıp alırsın); piranhalar takımın otel içi tek tehlikesidir ve oyunun "otel de güvenli değil" mesajını verir; havuz kenarına yerleştirilen bir şamandıra duyuru panosu olabilir. Piranha adı ve davranışı, ana canavar tasarımından bağımsız bir şaka olarak kalır.
 - **Mizah bağı:** Havuz, "Enjoy your stay. Indefinitely." sözünün otel içindeki en küçük örneğidir: otel her zaman bir şey vaat eder, vaat edilen şey çalışmaz ya da ısırır.
 
+### F.3 Hapis (Quiet Wing) yeniden tasarım notları \[Fikir; ertelendi, kullanıcı henüz istediği etkiyi bulamadı\]
+
+Ham hâli (3.9, 3.21) kodlanmadı: "bir odada bekle" hissi ceza değil boş zaman gibi, ayrıca gecikmeli. Kullanıcının istediği etki: hapisteki oyuncu boş durmasın, takıma yardım etsin ya da hapisten kurtulmak için bir şeyler yapsın; yokluğu takımda hissedilsin. Konuşulan yönler:
+
+- **Kendini kurtar mı, takıma yardım mı:** Kanat işlerinden "Wing kredisi" kazanılır; kredi ya kendi rest fee'sini tamamlar ya da takıma harcanır (telsiz/kameralar, mağara girişine oda servisi sandığı). Aynı kredi iki işe yarar, seçim gerilim yaratır.
+- **Yokluk hissi:** hedef oyuncu sayısına göre hesaplanmaya devam eder (eleman azalır), büyük parça iki kişi ister, bileklikte "Quiet Wing" herkese görünür.
+- **Diğer yönler:** borç arttıkça gün içinde hissedilen kademeli baskı ("tahsildar" kadrosu), kurtarmanın gerçek bir sefer olması, sosyal baskı (herkese görünen borç).
+- **Öneri sayılar (kesin değil):** eşik = liste değerinin 2 katı borç (1 katında uyarı), süre en fazla 2 gün, rest fee ≈ hapistekinin liste değerinin %40'ı, hapiste kira işlemez.
+
 ## Ek A. Yedek Yönler, Fikir Havuzu ve Arşiv \[Kapsam Dışı\]
 
 ### A.1 Ada Keşfi \[Yedek\]
