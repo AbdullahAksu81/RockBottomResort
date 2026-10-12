@@ -62,8 +62,20 @@ namespace RockBottom.World
         {
             var nm = NetworkManager.Singleton;
             if (nm == null) return null;
-            var po = nm.SpawnManager.GetPlayerNetworkObject(id);
+            var po = FindPlayerObject(id);
             return po != null ? po.transform : null;
+        }
+
+        /// <summary>GetPlayerNetworkObject only works for other clients on the host, so clients search the spawned objects.</summary>
+        static NetworkObject FindPlayerObject(ulong id)
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm == null || id == None) return null;
+            if (nm.IsServer) return nm.SpawnManager.GetPlayerNetworkObject(id);
+            if (nm.LocalClient != null && nm.LocalClientId == id) return nm.LocalClient.PlayerObject;
+            foreach (var no in nm.SpawnManager.SpawnedObjectsList)
+                if (no != null && no.IsPlayerObject && no.OwnerClientId == id) return no;
+            return null;
         }
 
         Vector3 HeldPosition()
