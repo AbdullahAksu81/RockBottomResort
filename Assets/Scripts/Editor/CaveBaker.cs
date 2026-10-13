@@ -22,6 +22,7 @@ namespace RockBottom.EditorTools
             public Vector3 n;       // tunnel floor plane normal
             public float lift;
             public bool post;
+            public Vector3 bmin, bmax;
         }
 
         static List<Shape> shapes;
@@ -83,10 +84,58 @@ namespace RockBottom.EditorTools
             Tunnel(new Vector3(2, -6, -56), new Vector3(16, -1, -64), 2.4f, 3.4f, true);
             // D3: west side chamber
             Room(new Vector3(-22, -6, -72), new Vector3(9, 8, 9), -6f);
+            // B: east cavern with a pit, off the A->D corridor; B2: ledge above it
+            Tunnel(new Vector3(6, -0.5f, -24), new Vector3(14, -1, -27), 2.2f, 3.5f);
+            Tunnel(new Vector3(14, -1, -27), new Vector3(21, -1, -30), 2.2f, 3.5f);
+            Room(new Vector3(26, -1, -30), new Vector3(12, 8, 11), -1f);
+            Pit(new Vector3(32, 0.5f, -24), new Vector3(6, 6, 6));
+            Room(new Vector3(42, 3.5f, -36), new Vector3(8, 6, 9), 3.5f);
+            Wedge(new Vector3(22, -1, -35), new Vector3(38, 3.5f, -36), 2.4f, 6f);
+            // C: west grotto
+            Tunnel(new Vector3(-4, -2.5f, -34), new Vector3(-12, -3, -36), 2.2f, 3.5f);
+            Tunnel(new Vector3(-12, -3, -36), new Vector3(-21, -3, -38), 2.2f, 3.5f);
+            Room(new Vector3(-30, -3, -38), new Vector3(10, 7, 9), -3f);
+            // E: lower cavern beyond the lake hall
+            Vector3[] pe =
+            {
+                new Vector3(-12, -6, -80), new Vector3(-12, -7.5f, -90), new Vector3(-18, -9.5f, -98), new Vector3(-16, -12, -106)
+            };
+            for (int i = 0; i < pe.Length - 1; i++) Tunnel(pe[i], pe[i + 1], 2.2f, 3.5f);
+            Room(new Vector3(-16, -12, -118), new Vector3(14, 9, 12), -12f);
+            Pillar(-22, -116, 1.8f);
+            Pillar(-10, -122, 1.6f);
+            // F: far east cavern via the D2 plateau; F2 ledge above it
+            Tunnel(new Vector3(21, -1, -68), new Vector3(30, -1, -70), 2.2f, 3.5f);
+            Tunnel(new Vector3(30, -1, -70), new Vector3(40, 2, -72), 2.2f, 3.5f);
+            Tunnel(new Vector3(40, 2, -72), new Vector3(46, 2, -72), 2.2f, 3.5f);
+            Room(new Vector3(52, 2, -72), new Vector3(11, 8, 10), 2f);
+            Room(new Vector3(56, 6, -62), new Vector3(8, 6, 8), 6f);
+            Wedge(new Vector3(47, 2, -76), new Vector3(55.5f, 6, -61), 2.4f, 6f);
+            // H: hidden chamber closing the loop B2 -> H -> F2
+            Room(new Vector3(58, 5, -42), new Vector3(6, 5, 6), 5f);
+            Tunnel(new Vector3(46, 3.5f, -36), new Vector3(54, 4.5f, -40), 2.0f, 3.2f);
+            Tunnel(new Vector3(58, 5, -46), new Vector3(58, 6, -56), 2.0f, 3.2f);
             // pillars
             Pillar(10, -76, 2.0f);
             Pillar(-16, -60, 1.8f);
             Pillar(-14, -82, 1.6f);
+
+            for (int i = 0; i < shapes.Count; i++)
+            {
+                var s = shapes[i];
+                Vector3 lo, hi; const float m = 8f;
+                switch (s.kind)
+                {
+                    case 0: lo = s.a - s.r; hi = s.a + s.r; break;
+                    case 3: lo = s.a - s.r; hi = s.a + s.r; break;
+                    case 2: lo = new Vector3(s.a.x - s.r.x, -1000, s.a.z - s.r.x); hi = new Vector3(s.a.x + s.r.x, 1000, s.a.z + s.r.x); break;
+                    default:
+                        float ext = Mathf.Max(s.r.x, s.r.y) + s.lift + 2f;
+                        lo = Vector3.Min(s.a, s.b) - Vector3.one * ext; hi = Vector3.Max(s.a, s.b) + Vector3.one * ext; break;
+                }
+                s.bmin = lo - Vector3.one * m; s.bmax = hi + Vector3.one * m;
+                shapes[i] = s;
+            }
         }
 
         static float SMin(float a, float b, float k)
@@ -106,6 +155,7 @@ namespace RockBottom.EditorTools
 
         static float ShapeD(in Shape s, Vector3 p)
         {
+            if (p.x < s.bmin.x || p.y < s.bmin.y || p.z < s.bmin.z || p.x > s.bmax.x || p.y > s.bmax.y || p.z > s.bmax.z) return 1000f;
             if (s.kind == 0)
             {
                 float d = Ellipsoid(p, s.a, s.r);
@@ -173,7 +223,6 @@ namespace RockBottom.EditorTools
         static float Field(Vector3 p)
         {
             float d = 1000f, pillar = 1000f, plateau = 1000f, post = 1000f;
-            bool first = true;
             for (int i = 0; i < shapes.Count; i++)
             {
                 var s = shapes[i];
@@ -181,8 +230,7 @@ namespace RockBottom.EditorTools
                 if (s.kind == 2) { pillar = Mathf.Min(pillar, sd); continue; }
                 if (s.kind == 3 || s.kind == 4) { plateau = Mathf.Min(plateau, sd); continue; }
                 if (s.post) { post = post > 999f ? sd : SMin(post, sd, 1.0f); continue; }
-                d = first ? sd : SMin(d, sd, 1.5f);
-                first = false;
+                d = SMin(d, sd, 1.5f);
             }
             d = Mathf.Max(d, -plateau);
             if (post < 999f) d = SMin(d, post, 1.0f);
@@ -209,7 +257,7 @@ namespace RockBottom.EditorTools
         public static void Bake()
         {
             BuildShapes();
-            Vector3 min = new Vector3(-34, -14, -92), max = new Vector3(30, 16, 14);
+            Vector3 min = new Vector3(-50, -18, -136), max = new Vector3(68, 22, 14);
             int nx = Mathf.RoundToInt((max.x - min.x) / Cell), ny = Mathf.RoundToInt((max.y - min.y) / Cell), nz = Mathf.RoundToInt((max.z - min.z) / Cell);
             int gx = nx + 1, gy = ny + 1, gz = nz + 1;
             float[] f = new float[gx * gy * gz];
@@ -349,7 +397,7 @@ namespace RockBottom.EditorTools
                 bool far = true;
                 foreach (var s in samples) if ((s - c).sqrMagnitude < 16f) { far = false; break; }
                 if (far) samples.Add(c);
-                if (samples.Count >= 140) break;
+                if (samples.Count >= 260) break;
             }
 
             var layout = ScriptableObject.CreateInstance<CaveLayout>();
@@ -361,6 +409,13 @@ namespace RockBottom.EditorTools
                 new CaveLayout.RoomInfo { name = "D2", center = new Vector3(19, -1, -66) },
                 new CaveLayout.RoomInfo { name = "A2", center = new Vector3(-14, 3.5f, -4) },
                 new CaveLayout.RoomInfo { name = "D3", center = new Vector3(-22, -6, -72) },
+                new CaveLayout.RoomInfo { name = "B", center = new Vector3(26, -1, -30) },
+                new CaveLayout.RoomInfo { name = "B2", center = new Vector3(42, 3.5f, -36) },
+                new CaveLayout.RoomInfo { name = "C", center = new Vector3(-30, -3, -38) },
+                new CaveLayout.RoomInfo { name = "E", center = new Vector3(-16, -12, -118) },
+                new CaveLayout.RoomInfo { name = "F", center = new Vector3(52, 2, -72) },
+                new CaveLayout.RoomInfo { name = "F2", center = new Vector3(56, 6, -62) },
+                new CaveLayout.RoomInfo { name = "H", center = new Vector3(58, 5, -42) },
             };
             layout.water = new List<CaveLayout.WaterInfo>
             {
