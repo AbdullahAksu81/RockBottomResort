@@ -125,7 +125,7 @@ namespace RockBottom.Core
             new[] { new E(PartKind.Relay, 2), new E(PartKind.Gear, 3), new E(PartKind.MotorCoil, 1), new E(PartKind.GuideRail, 1) },
             new[] { new E(PartKind.Fuse, 3), new E(PartKind.BrakePad, 2), new E(PartKind.CableDrum, 1), new E(PartKind.EnergyCrystal, 2), new E(PartKind.ControlPanel, 1) },
             new[] { new E(PartKind.MotorCoil, 2), new E(PartKind.Gear, 4), new E(PartKind.Counterweight, 1), new E(PartKind.Circuit, 2), new E(PartKind.Relay, 2) },
-            new[] { new E(PartKind.GuideRail, 2), new E(PartKind.Shaft, 1), new E(PartKind.ControlPanel, 2), new E(PartKind.BrakePad, 2), new E(PartKind.Fuse, 3) },
+            new[] { new E(PartKind.GuideRail, 1), new E(PartKind.Shaft, 1), new E(PartKind.ControlPanel, 2), new E(PartKind.BrakePad, 2), new E(PartKind.Fuse, 3) },
         };
 
         /// <summary>List of a floor, in tally units. Caves without their own table yet reuse cave 1's lists with one more of everything per cave.</summary>
@@ -177,6 +177,18 @@ namespace RockBottom.Core
                     case PartKind.Relay: return new[] { "Mess Tent", "Storage" };
                     case PartKind.MotorCoil: return new[] { "Workshop" };
                     case PartKind.Counterweight: return new[] { "Spider Nest" };
+                }
+            }
+            if (cave == 1 && floor == 5)
+            {
+                // Machine Room: the drive shaft at the bottom, rail in the dark nest, fuses along the pipes, brake pads in the mid galleries, panels at the controls.
+                switch (k)
+                {
+                    case PartKind.Shaft: return new[] { "Shaft Bottom" };
+                    case PartKind.GuideRail: return new[] { "Flywheel Cave" };
+                    case PartKind.Fuse: return new[] { "Pipe Gallery", "Boiler Room", "Coolant Sump" };
+                    case PartKind.BrakePad: return new[] { "Gear Gallery", "Piston Hall" };
+                    case PartKind.ControlPanel: return new[] { "Control Gallery", "Drive Room" };
                 }
             }
             return defs[(int)k].rooms;

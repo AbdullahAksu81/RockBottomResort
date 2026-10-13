@@ -71,7 +71,7 @@ namespace RockBottom.EditorTools
         {
             shapes = new List<Shape>();
             pillars = new List<Vector3>();
-            if (curFloor == 4) BuildFloor4Shapes(); else if (curFloor == 3) BuildFloor3Shapes(); else if (curFloor == 2) BuildFloor2Shapes(); else BuildFloor1Shapes();
+            if (curFloor == 5) BuildFloor5Shapes(); else if (curFloor == 4) BuildFloor4Shapes(); else if (curFloor == 3) BuildFloor3Shapes(); else if (curFloor == 2) BuildFloor2Shapes(); else BuildFloor1Shapes();
             FinishShapes();
         }
 
@@ -358,6 +358,59 @@ namespace RockBottom.EditorTools
             Tunnel(new Vector3(44, -4f, -33), new Vector3(48, -4f, -32), 1.3f, 2.7f);
         }
 
+        // ---- Floor 5: Machine Room (GDD 3.24). Great Shaft around (0,-56); ring ramp spirals down its wall. ----
+        static void BuildFloor5Shapes()
+        {
+            const float tw = 2.2f, th = 3.5f;
+            Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);                        // Lobby Cavern
+            Room(new Vector3(0, -1f, -20), new Vector3(5f, 5f, 5f), -1f);                   // Service Corridor
+            Room(new Vector3(-28, -3f, -34), new Vector3(9f, 6f, 7f), -3f);                 // Boiler Room
+            Room(new Vector3(28, -3f, -34), new Vector3(9f, 6f, 7f), -3f);                  // Generator Room
+            Room(new Vector3(50, -4f, -30), new Vector3(5f, 4f, 4.5f), -4f);                // Cable Vault (secret)
+            Room(new Vector3(-30, -6f, -52), new Vector3(9f, 6f, 7f), -6f);                 // Control Gallery
+            Room(new Vector3(30, -6f, -52), new Vector3(9f, 6f, 7f), -6f);                  // Pipe Gallery
+            Room(new Vector3(0, -6f, -56), new Vector3(16f, 8f, 11f), -6f);                 // Engine Hall
+            Pit(new Vector3(0, -9f, -56), new Vector3(6.5f, 11.5f, 6.5f));                  // the Great Shaft
+            Room(new Vector3(0, -20f, -58), new Vector3(11f, 5f, 9f), -20f);                // Shaft Bottom
+            Room(new Vector3(-30, -11f, -80), new Vector3(8f, 6f, 6f), -11f);               // Gear Gallery
+            Room(new Vector3(30, -11f, -80), new Vector3(8f, 6f, 6f), -11f);                // Piston Hall
+            Room(new Vector3(-34, -17f, -96), new Vector3(9f, 6f, 7f), -17f);               // Flywheel Cave (nest, dark)
+            Room(new Vector3(34, -17f, -96), new Vector3(9f, 6f, 7f), -17f);                // Coolant Sump (dark)
+            Room(new Vector3(0, -6f, -78), new Vector3(9f, 6f, 8f), -6f);                   // Catwalk Landing
+            Room(new Vector3(0, -9.5f, -92), new Vector3(10f, 8f, 5.5f), -9.5f);              // Upper Catwalk (the chasm under the weak plank walk)
+            Room(new Vector3(0, -6f, -104), new Vector3(10f, 6.5f, 7f), -6f);               // Drive Room
+            // --- ring ramp down the shaft wall: 8 segments of 45 deg, 1.75 m each ---
+            for (int k = 0; k < 8; k++)
+            {
+                float a0 = (90f + 45f * k) * Mathf.Deg2Rad, a1 = (90f + 45f * (k + 1)) * Mathf.Deg2Rad;
+                Tunnel(new Vector3(9f * Mathf.Cos(a0), -6f - 1.75f * k, -56f + 9f * Mathf.Sin(a0)),
+                       new Vector3(9f * Mathf.Cos(a1), -6f - 1.75f * (k + 1), -56f + 9f * Mathf.Sin(a1)), tw, th);
+            }
+            Tunnel(new Vector3(0, -20f, -47f), new Vector3(0, -20f, -54f), tw, th);           // ring end -> Shaft Bottom
+            // --- upper level ---
+            Tunnel(new Vector3(0, 0, -11), new Vector3(0, -1f, -17), tw, th);                // Lobby -> Service
+            Tunnel(new Vector3(-4, -1f, -23), new Vector3(-22, -3f, -31), tw, th);           // Service -> Boiler
+            Tunnel(new Vector3(4, -1f, -23), new Vector3(22, -3f, -31), tw, th);             // Service -> Generator
+            Tunnel(new Vector3(-28, -3f, -36), new Vector3(-30, -6f, -47), tw, th);          // Boiler -> Control Gallery
+            Tunnel(new Vector3(28, -3f, -36), new Vector3(30, -6f, -47), tw, th);            // Generator -> Pipe Gallery
+            Tunnel(new Vector3(-24, -6f, -54), new Vector3(-17, -6f, -55), tw, th);          // Control Gallery -> Engine Hall
+            Tunnel(new Vector3(24, -6f, -54), new Vector3(17, -6f, -55), tw, th);            // Pipe Gallery -> Engine Hall
+            Tunnel(new Vector3(36, -3f, -32), new Vector3(46, -4f, -30), 1.3f, 2.7f);        // Generator -> Cable Vault (hidden crawl)
+            // --- down to the mid galleries and the bottom ---
+            Tunnel(new Vector3(-30, -6f, -57), new Vector3(-30, -11f, -77), tw, th);         // Control Gallery -> Gear Gallery
+            Tunnel(new Vector3(30, -6f, -57), new Vector3(30, -11f, -77), tw, th);           // Pipe Gallery -> Piston Hall
+            Tunnel(new Vector3(-26, -11f, -79), new Vector3(-10, -20f, -60), tw, th);        // Gear Gallery -> Shaft Bottom
+            Tunnel(new Vector3(26, -11f, -79), new Vector3(10, -20f, -60), tw, th);          // Piston Hall -> Shaft Bottom
+            Tunnel(new Vector3(-8, -20f, -62), new Vector3(-28.5f, -17f, -92), tw, th);        // Shaft Bottom -> Flywheel Cave
+            Tunnel(new Vector3(8, -20f, -62), new Vector3(28.5f, -17f, -92), tw, th);          // Shaft Bottom -> Coolant Sump
+            Tunnel(new Vector3(-26, -17f, -95), new Vector3(-8, -9.5f, -92), tw, th);         // Flywheel Cave -> Upper Catwalk floor
+            Tunnel(new Vector3(26, -17f, -95), new Vector3(8, -9.5f, -92), tw, th);           // Coolant Sump -> Upper Catwalk floor
+            // --- the catwalk shortcut ---
+            Tunnel(new Vector3(0, -6f, -66), new Vector3(0, -6f, -73), tw, th);              // Engine Hall -> Catwalk Landing
+            Tunnel(new Vector3(4, -9.5f, -87.2f), new Vector3(6, -6f, -79), tw, th);               // chasm floor -> Landing (the way out)
+            Tunnel(new Vector3(-26, -17f, -100f), new Vector3(-9, -6f, -104f), tw, th);        // Flywheel Cave -> Drive Room (the long way round)
+        }
+
         static void FinishShapes()
         {
             for (int i = 0; i < shapes.Count; i++)
@@ -493,7 +546,7 @@ namespace RockBottom.EditorTools
             return -g.normalized; // toward air
         }
 
-        static bool IsSecretRoom(string name) { return name.StartsWith("Staff") || name == "Cistern" || name.StartsWith("Foreman"); }
+        static bool IsSecretRoom(string name) { return name.StartsWith("Staff") || name == "Cistern" || name.StartsWith("Foreman") || name.StartsWith("Cable Vault"); }
 
         [MenuItem("Rock Bottom/Bake Cave 1 Floor 1")]
         public static void Bake() { BakeFloor(1); }
@@ -504,6 +557,9 @@ namespace RockBottom.EditorTools
         [MenuItem("Rock Bottom/Bake Cave 1 Floor 3")]
         public static void BakeFloor3() { BakeFloor(3); }
 
+        [MenuItem("Rock Bottom/Bake Cave 1 Floor 5")]
+        public static void BakeFloor5() { BakeFloor(5); }
+
         [MenuItem("Rock Bottom/Bake Cave 1 Floor 4")]
         public static void BakeFloor4() { BakeFloor(4); }
 
@@ -513,8 +569,8 @@ namespace RockBottom.EditorTools
             sampleMinY = floor >= 2 ? -20f : -7f;
             decorMinY = floor >= 2 ? -20f : -7.2f;
             BuildShapes();
-            Vector3 min = floor == 4 ? new Vector3(-68, -22, -114) : floor == 3 ? new Vector3(-62, -16, -112) : floor == 2 ? new Vector3(-62, -24, -100) : new Vector3(-50, -18, -136);
-            Vector3 max = floor == 4 ? new Vector3(68, 14, 14) : floor == 3 ? new Vector3(66, 14, 14) : floor == 2 ? new Vector3(70, 16, 14) : new Vector3(68, 22, 14);
+            Vector3 min = floor == 5 ? new Vector3(-72, -30, -124) : floor == 4 ? new Vector3(-68, -22, -114) : floor == 3 ? new Vector3(-62, -16, -112) : floor == 2 ? new Vector3(-62, -24, -100) : new Vector3(-50, -18, -136);
+            Vector3 max = floor == 5 ? new Vector3(72, 14, 14) : floor == 4 ? new Vector3(68, 14, 14) : floor == 3 ? new Vector3(66, 14, 14) : floor == 2 ? new Vector3(70, 16, 14) : new Vector3(68, 22, 14);
             int nx = Mathf.RoundToInt((max.x - min.x) / Cell), ny = Mathf.RoundToInt((max.y - min.y) / Cell), nz = Mathf.RoundToInt((max.z - min.z) / Cell);
             int gx = nx + 1, gy = ny + 1, gz = nz + 1;
             float[] f = new float[gx * gy * gz];
@@ -690,7 +746,48 @@ namespace RockBottom.EditorTools
 
             var layout = ScriptableObject.CreateInstance<CaveLayout>();
             layout.shell = mesh;
-            if (floor == 4)
+            if (floor == 5)
+            {
+                layout.rooms = new List<CaveLayout.RoomInfo>
+                {
+                    new CaveLayout.RoomInfo { name = "Lobby Cavern", center = new Vector3(0, 0, -2) },
+                    new CaveLayout.RoomInfo { name = "Service Corridor", center = new Vector3(0, -1, -20) },
+                    new CaveLayout.RoomInfo { name = "Boiler Room", center = new Vector3(-28, -3, -34) },
+                    new CaveLayout.RoomInfo { name = "Generator Room", center = new Vector3(28, -3, -34) },
+                    new CaveLayout.RoomInfo { name = "Cable Vault", center = new Vector3(50, -4, -30) },
+                    new CaveLayout.RoomInfo { name = "Control Gallery", center = new Vector3(-30, -6, -52) },
+                    new CaveLayout.RoomInfo { name = "Pipe Gallery", center = new Vector3(30, -6, -52) },
+                    new CaveLayout.RoomInfo { name = "Engine Hall", center = new Vector3(0, -6, -56) },
+                    new CaveLayout.RoomInfo { name = "Shaft Bottom", center = new Vector3(0, -20, -58) },
+                    new CaveLayout.RoomInfo { name = "Gear Gallery", center = new Vector3(-30, -11, -80) },
+                    new CaveLayout.RoomInfo { name = "Piston Hall", center = new Vector3(30, -11, -80) },
+                    new CaveLayout.RoomInfo { name = "Flywheel Cave", center = new Vector3(-34, -17, -96) },
+                    new CaveLayout.RoomInfo { name = "Coolant Sump", center = new Vector3(34, -17, -96) },
+                    new CaveLayout.RoomInfo { name = "Catwalk Landing", center = new Vector3(0, -6, -78) },
+                    new CaveLayout.RoomInfo { name = "Upper Catwalk", center = new Vector3(0, -9.5f, -92) },
+                    new CaveLayout.RoomInfo { name = "Drive Room", center = new Vector3(0, -6, -104) },
+                };
+                layout.water = new List<CaveLayout.WaterInfo>();
+                // rope from Shaft Bottom up to the rim of Engine Hall (small parts only)
+                layout.ropes = new List<CaveLayout.RopeInfo> { new CaveLayout.RopeInfo { bottom = new Vector3(0, -20, -50.6f), top = new Vector3(0, -5.4f, -50.6f) } };
+                var deckA = SnapToFloor(new Vector3(0, -6f, -84.6f));
+                var deckB = SnapToFloor(new Vector3(0, -6f, -98.9f));
+                Debug.Log($"[CaveBaker] catwalk deck {deckA} -> {deckB}");
+                layout.collapses = new List<CaveLayout.CollapseInfo> { new CaveLayout.CollapseInfo { a = deckA, b = deckB, halfWidth = 1.2f } };
+                layout.bridges = new List<CaveLayout.BridgeInfo> { new CaveLayout.BridgeInfo { center = (deckA + deckB) * 0.5f, half = new Vector3(1.4f, 1.5f, 7.2f) } };
+                layout.darkZones = new List<CaveLayout.DarkInfo>
+                {
+                    new CaveLayout.DarkInfo { center = new Vector3(-34, -14, -96), size = new Vector3(22, 12, 18) },   // Flywheel Cave
+                    new CaveLayout.DarkInfo { center = new Vector3(34, -14, -96), size = new Vector3(22, 12, 18) },    // Coolant Sump
+                    new CaveLayout.DarkInfo { center = new Vector3(0, -8, -93), size = new Vector3(24, 14, 30) },      // Upper Catwalk + Drive Room
+                };
+                layout.nestPoints = new List<Vector3>
+                {
+                    SnapToFloor(new Vector3(-37, -17, -93)), SnapToFloor(new Vector3(-30, -17, -100))
+                };
+                layout.suitcasePoints = new List<Vector3>();
+            }
+            else if (floor == 4)
             {
                 layout.rooms = new List<CaveLayout.RoomInfo>
                 {
