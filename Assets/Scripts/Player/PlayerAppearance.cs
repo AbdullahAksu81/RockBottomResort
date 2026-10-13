@@ -100,13 +100,8 @@ namespace RockBottom.Player
         /// <summary>A player's display name, or "Player N" if the look has not arrived yet.</summary>
         public static string NameOf(ulong clientId)
         {
-            var nm = NetworkManager.Singleton;
-            if (nm != null && nm.SpawnManager != null)
-            {
-                var po = nm.SpawnManager.GetPlayerNetworkObject(clientId);
-                var a = po != null ? po.GetComponent<PlayerAppearance>() : null;
-                if (a != null && a.Name.Value.Length > 0) return a.Name.Value.ToString();
-            }
+            foreach (var a in FindObjectsByType<PlayerAppearance>(FindObjectsSortMode.None))
+                if (a.IsSpawned && a.OwnerClientId == clientId && a.Name.Value.Length > 0) return a.Name.Value.ToString();
             return "Player " + clientId;
         }
     }
