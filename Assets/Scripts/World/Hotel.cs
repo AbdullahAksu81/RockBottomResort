@@ -157,8 +157,8 @@ namespace RockBottom.World
             Light("BoardLight", new Vector3(-8f, 3.6f, 0f), 9f, 1.2f, new Color(1f, 0.95f, 0.85f));
 
             // notice board on the west wall (text updates live)
-            Box("BoardBack", new Vector3(-9.95f, 2.4f, 0f), new Vector3(0.12f, 3.2f, 6.4f), boardMat, false);
-            boardText = Label("BoardText", new Vector3(-9.85f, 2.4f, 0f), -90f, "", 0.034f, new Color(1f, 0.97f, 0.88f));
+            Box("BoardBack", new Vector3(-9.95f, 2.3f, 0f), new Vector3(0.12f, 4.2f, 6.4f), boardMat, false);
+            boardText = Label("BoardText", new Vector3(-9.85f, 2.3f, 0f), -90f, "", 0.026f, new Color(1f, 0.97f, 0.88f));
 
             // shop desks along the south wall: placeholders for what comes next
             string[] names = { "RECEPTION", "MINIBAR", "SPA" };
@@ -248,6 +248,7 @@ namespace RockBottom.World
                 "BUCK'S MARKET (sell at reception)\n" +
                 $"Moss ${Market.Price(ItemType.Moss)}{Market.DemandTag(ItemType.Moss)}\nCrystal ${Market.Price(ItemType.Crystal)}{Market.DemandTag(ItemType.Crystal)}\n" +
                 $"Tonight's rent: ${Market.RentTonight()}\n\n" +
+                "GUEST LOANS (not our business)\n" + (prog.DebtText.Value.Length > 0 ? prog.DebtText.Value.ToString() : "None. Suspiciously trusting.") + "\n\n" +
                 "\"" + Wrap(line, 34) + "\"";
             boardText.text = text;
         }

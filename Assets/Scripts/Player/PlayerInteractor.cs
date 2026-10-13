@@ -158,12 +158,13 @@ namespace RockBottom.Player
             var mate = mateH != null ? mateH.GetComponent<PlayerInventory>() : null;
             if (mate != null)
             {
-                PromptText = $"Give to {PlayerAppearance.NameOf(mate.OwnerClientId)}:  [G] moss   [H] crystal   [J] ${MoneyStep} (hold)";
+                PromptText = $"Give to {PlayerAppearance.NameOf(mate.OwnerClientId)}:  [G] moss   [H] crystal   [J] ${MoneyStep} (hold)   [K] forgive their debt";
                 var kb = Keyboard.current;
                 if (kb != null)
                 {
                     if (kb.gKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 0);
                     else if (kb.hKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 1);
+                    else if (kb.kKey.wasPressedThisFrame) ForgiveRpc(new NetworkObjectReference(mate.NetworkObject));
                     else if (kb.jKey.wasPressedThisFrame) { moneyHold = 0.45f; GiveRpc(new NetworkObjectReference(mate.NetworkObject), 2); }
                     else if (kb.jKey.isPressed) { moneyHold -= Time.deltaTime; if (moneyHold <= 0f) { moneyHold = 0.15f; GiveRpc(new NetworkObjectReference(mate.NetworkObject), 2); } }
                 }
@@ -250,6 +251,18 @@ namespace RockBottom.Player
             }
         }
 
+        /// <summary>The creditor forgives everything the other guest owes (the loan book forgets it).</summary>
+        [Rpc(SendTo.Server)]
+        void ForgiveRpc(NetworkObjectReference target)
+        {
+            if (!target.TryGet(out NetworkObject no) || !no.IsSpawned || no.OwnerClientId == OwnerClientId) return;
+            int n = DebtBook.ServerForgive(OwnerClientId, no.OwnerClientId);
+            if (n <= 0) { NoticeRpc($"{PlayerAppearance.NameOf(no.OwnerClientId)} does not owe you anything."); return; }
+            NoticeRpc($"You forgave {PlayerAppearance.NameOf(no.OwnerClientId)}'s debt of ${n}.");
+            var other = no.GetComponent<PlayerInteractor>();
+            if (other != null) other.NoticeRpc($"{PlayerAppearance.NameOf(OwnerClientId)} forgave your debt of ${n}.");
+        }
+
         /// <summary>Host: one atomic transfer (take from the giver, add to the receiver); nothing is copied or lost (GDD 3.12).</summary>
         [Rpc(SendTo.Server)]
         void GiveRpc(NetworkObjectReference target, byte kind)
@@ -276,7 +289,9 @@ namespace RockBottom.Player
                 if (mine == null || theirs == null || mine.Money.Value < MoneyStep) return;
                 mine.Money.Value -= MoneyStep;
                 theirs.Money.Value += MoneyStep;
-                what = $"${MoneyStep}";
+                DebtBook.ServerLend(OwnerClientId, other.OwnerClientId, MoneyStep);
+                int owes = DebtBook.Owed(other.OwnerClientId, OwnerClientId);
+                what = $"${MoneyStep}" + (owes > 0 ? $" (they owe you ${owes} now)" : "");
             }
             var gs = GetComponent<PlayerStats>();
             if (gs != null) gs.ServerAddGift();

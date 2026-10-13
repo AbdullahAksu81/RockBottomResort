@@ -39,6 +39,9 @@ namespace RockBottom.Core
         public NetworkVariable<byte> Demand = new NetworkVariable<byte>(0);
         int marketDay = -1;
 
+        /// <summary>Notice-board text of the guests' loan book (GDD 3.12); built on the host by DebtBook.</summary>
+        public NetworkVariable<Unity.Collections.FixedString512Bytes> DebtText = new NetworkVariable<Unity.Collections.FixedString512Bytes>();
+
         /// <summary>Host: a new day's market (prices reset, Buck picks the item in demand). Safe to call repeatedly for the same day.</summary>
         public void ServerNewMarketDay(int day)
         {
@@ -88,7 +91,7 @@ namespace RockBottom.Core
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer) SaveSystem.ApplyCampaign(this);
+            if (IsServer) { DebtBook.Load(null); SaveSystem.ApplyCampaign(this); }
         }
 
         /// <summary>Host: load a saved campaign (saves are only taken in the hotel in the morning).</summary>
@@ -96,6 +99,7 @@ namespace RockBottom.Core
         {
             if (!IsServer) return;
             CampaignSeed = d.campaignSeed != 0 ? d.campaignSeed : CampaignSeed;
+            DebtBook.Load(d.debts);
             Cave.Value = Mathf.Max(1, d.cave);
             Floor.Value = Mathf.Clamp(d.floor, 1, FloorsPerCave);
             OpenFloors.Value = Mathf.Clamp(d.openFloors, 1, FloorsPerCave);

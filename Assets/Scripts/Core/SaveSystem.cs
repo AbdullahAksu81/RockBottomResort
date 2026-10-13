@@ -21,6 +21,8 @@ namespace RockBottom.Core
         public int pCircuit, pCrystal, pShaft, pCable; // old saves only; read when 'parts' is empty
         /// <summary>Delivered parts per PartKind id (large parts in half-units).</summary>
         public int[] parts;
+        /// <summary>The guests' loan book (who owes whom).</summary>
+        public List<DebtEntry> debts = new List<DebtEntry>();
         public List<PlayerSave> players = new List<PlayerSave>();
     }
 
@@ -161,6 +163,7 @@ namespace RockBottom.Core
             Current.selectedFloor = prog.SelectedFloor.Value; Current.completedMask = prog.CompletedMask.Value;
             var ph = prog.PartsHave.Value; Current.parts = new int[FloorParts.MaxKinds]; for (int i = 0; i < FloorParts.MaxKinds; i++) Current.parts[i] = ph.Get((PartKind)i);
             Current.campaignSeed = prog.CampaignSeed; Current.day = clock.Day.Value;
+            Current.debts = new List<DebtEntry>(DebtBook.Entries);
             foreach (var client in nm.ConnectedClientsList)
             {
                 if (client.PlayerObject == null) continue;
