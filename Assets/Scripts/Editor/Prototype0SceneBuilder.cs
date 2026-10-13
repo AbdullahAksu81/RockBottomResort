@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 #if UNITY_EDITOR
 using RockBottom.Core;
 using RockBottom.Monsters;
@@ -350,6 +351,7 @@ namespace RockBottom.EditorTools
             caveSo.FindProperty("ceilingMaterial").objectReferenceValue = GetMaterial("CaveCeiling", new Color(0.52f, 0.58f, 0.72f));
             caveSo.FindProperty("pillarMaterial").objectReferenceValue = GetMaterial("CavePillar", new Color(0.96f, 0.76f, 0.66f));
             caveSo.FindProperty("waterMaterial").objectReferenceValue = GetMaterial("CaveWater", new Color(0.25f, 0.62f, 0.72f));
+            BuildDecorPrefabs(caveSo);
             caveSo.ApplyModifiedPropertiesWithoutUndo();
 
             // Sample prefabs (spawned by the host at runtime) + day clock/manager (in-scene network object).
@@ -528,6 +530,82 @@ namespace RockBottom.EditorTools
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/Spider.prefab");
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        static Mesh ConeMesh()
+        {
+            const string path = "Assets/Prefabs/Decor/DecorCone.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing != null) return existing;
+            int sides = 8;
+            var v = new List<Vector3>(); var t = new List<int>();
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = i * Mathf.PI * 2f / sides, a1 = (i + 1) * Mathf.PI * 2f / sides;
+                int s = v.Count;
+                v.Add(new Vector3(Mathf.Cos(a0) * 0.5f, 0f, Mathf.Sin(a0) * 0.5f));
+                v.Add(new Vector3(Mathf.Cos(a1) * 0.5f, 0f, Mathf.Sin(a1) * 0.5f));
+                v.Add(new Vector3(0f, 1f, 0f));
+                t.Add(s); t.Add(s + 2); t.Add(s + 1);
+            }
+            var m = new Mesh { name = "DecorCone" };
+            m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        static GameObject DecorPrefab(string name, System.Action<Transform> fill)
+        {
+            var root = new GameObject(name);
+            fill(root.transform);
+            foreach (var c in root.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"Assets/Prefabs/Decor/{name}.prefab");
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        static GameObject DecorPart(Transform parent, PrimitiveType type, Material mat, Vector3 pos, Vector3 scale, Vector3 euler)
+        {
+            var g = GameObject.CreatePrimitive(type);
+            g.transform.SetParent(parent, false);
+            g.transform.localPosition = pos; g.transform.localScale = scale; g.transform.localEulerAngles = euler;
+            g.GetComponent<Renderer>().sharedMaterial = mat;
+            return g;
+        }
+
+        static GameObject DecorCone(Transform parent, Material mat, Vector3 pos, Vector3 scale, Vector3 euler)
+        {
+            var g = new GameObject("Cone");
+            g.transform.SetParent(parent, false);
+            g.transform.localPosition = pos; g.transform.localScale = scale; g.transform.localEulerAngles = euler;
+            g.AddComponent<MeshFilter>().sharedMesh = ConeMesh();
+            g.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            return g;
+        }
+
+        /// <summary>Placeholder decor (rocks, stalagmites, plants). Visual only; swap the prefabs in the CaveGenerator lists for real art.</summary>
+        static void BuildDecorPrefabs(SerializedObject caveSo)
+        {
+            EnsureFolder("Assets/Prefabs/Decor");
+            var rock = GetMaterial("CaveWall", new Color(0.62f, 0.82f, 0.82f));
+            var plant = GetMaterial("DecorPlant", new Color(0.3f, 0.7f, 0.4f));
+            ConeMesh();
+            var rockA = DecorPrefab("DecorRockA", t => DecorPart(t, PrimitiveType.Sphere, rock, new Vector3(0, 0.15f, 0), new Vector3(0.6f, 0.4f, 0.5f), new Vector3(0, 20, 8)));
+            var rockB = DecorPrefab("DecorRockB", t => { DecorPart(t, PrimitiveType.Sphere, rock, new Vector3(0, 0.2f, 0), new Vector3(0.8f, 0.55f, 0.7f), new Vector3(5, 70, 0)); DecorPart(t, PrimitiveType.Sphere, rock, new Vector3(0.45f, 0.1f, 0.2f), new Vector3(0.35f, 0.25f, 0.3f), new Vector3(0, 10, 0)); });
+            var spike = DecorPrefab("DecorStalagmite", t => { DecorCone(t, rock, Vector3.zero, new Vector3(0.7f, 1.8f, 0.7f), Vector3.zero); DecorCone(t, rock, new Vector3(0.45f, 0, 0.1f), new Vector3(0.35f, 0.8f, 0.35f), new Vector3(0, 0, 6)); });
+            var hang = DecorPrefab("DecorStalactite", t => { DecorCone(t, rock, Vector3.zero, new Vector3(0.6f, 2.2f, 0.6f), Vector3.zero); DecorCone(t, rock, new Vector3(-0.4f, 0, 0.2f), new Vector3(0.3f, 1.0f, 0.3f), new Vector3(0, 0, -5)); });
+            var tuft = DecorPrefab("DecorPlant", t => { for (int i = 0; i < 5; i++) DecorCone(t, plant, new Vector3(Mathf.Cos(i * 1.3f) * 0.15f, 0, Mathf.Sin(i * 1.3f) * 0.15f), new Vector3(0.12f, 0.5f + 0.1f * i, 0.12f), new Vector3(Mathf.Sin(i * 2f) * 18f, 0, Mathf.Cos(i * 2f) * 18f)); });
+            var wallRock = DecorPrefab("DecorWallRock", t => DecorPart(t, PrimitiveType.Sphere, rock, new Vector3(0, 0.05f, 0), new Vector3(1.0f, 0.35f, 0.8f), new Vector3(0, 35, 0)));
+
+            void Set(string field, GameObject[] arr)
+            {
+                var prop = caveSo.FindProperty(field);
+                prop.arraySize = arr.Length;
+                for (int i = 0; i < arr.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = arr[i];
+            }
+            Set("decorFloor", new[] { rockA, rockA, rockB, spike, tuft });
+            Set("decorWall", new[] { wallRock, tuft });
+            Set("decorCeiling", new[] { hang });
         }
 
         static GameObject BuildClusterPrefab(GameObject crystalPickupPrefab, Material mat)

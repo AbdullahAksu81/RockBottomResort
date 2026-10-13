@@ -26,6 +26,7 @@ namespace RockBottom.EditorTools
         }
 
         static List<Shape> shapes;
+        static List<Vector3> pillars; // x, z, radius
         const float Cell = 0.5f;
 
         static void Room(Vector3 center, Vector3 radii, float floorY)
@@ -58,11 +59,13 @@ namespace RockBottom.EditorTools
         static void Pillar(float x, float z, float radius)
         {
             shapes.Add(new Shape { kind = 2, a = new Vector3(x, -30, z), b = new Vector3(x, 40, z), r = new Vector3(radius, 0, 0) });
+            pillars.Add(new Vector3(x, z, radius));
         }
 
         static void BuildShapes()
         {
             shapes = new List<Shape>();
+            pillars = new List<Vector3>();
             // A: elevator cavern (flat floor y=0 around the cabin)
             Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);
             // A2: ledge above A (west) + ramp up
@@ -306,7 +309,7 @@ namespace RockBottom.EditorTools
             var normals = new Vector3[verts.Count];
             Parallel.For(0, verts.Count, v => { normals[v] = Normal(verts[v]); });
 
-            var tris = new List<int>[] { new List<int>(), new List<int>(), new List<int>() };
+            var tris = new List<int>[] { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
             Func<int, int, int, int> V = (i, j, k) => vmap[(k * ny + j) * nx + i];
             Action<int, int, int, int> Quad = (a, b, c, d) =>
             {
@@ -319,6 +322,12 @@ namespace RockBottom.EditorTools
                 {
                     Vector3 n = (normals[t[q, 0]] + normals[t[q, 1]] + normals[t[q, 2]]).normalized;
                     int sm = n.y > 0.6f ? 0 : (n.y < -0.5f ? 2 : 1);
+                    if (sm == 1)
+                    {
+                        Vector3 cen = (verts[t[q, 0]] + verts[t[q, 1]] + verts[t[q, 2]]) / 3f;
+                        foreach (var pl in pillars)
+                            if (new Vector2(cen.x - pl.x, cen.z - pl.y).magnitude < pl.z + 0.9f) { sm = 3; break; }
+                    }
                     tris[sm].Add(t[q, 0]); tris[sm].Add(t[q, 1]); tris[sm].Add(t[q, 2]);
                 }
             };
@@ -351,8 +360,8 @@ namespace RockBottom.EditorTools
             mesh.SetVertices(verts);
             mesh.SetNormals(normals);
             mesh.SetUVs(0, uvs);
-            mesh.subMeshCount = 3;
-            for (int s = 0; s < 3; s++) mesh.SetTriangles(tris[s], s);
+            mesh.subMeshCount = 4;
+            for (int s = 0; s < 4; s++) mesh.SetTriangles(tris[s], s);
             mesh.RecalculateBounds();
 
             // sample points
@@ -400,6 +409,30 @@ namespace RockBottom.EditorTools
                 if (samples.Count >= 260) break;
             }
 
+            // decor points (visual-only rocks / stalagmites / plants), spread by minimum spacing per kind
+            var decor = new List<CaveLayout.DecorPoint>();
+            float[] spacing = { 1.7f, 2.3f, 2.8f };
+            int[] cap = { 900, 600, 350 };
+            var order = new List<int>();
+            for (int v = 0; v < verts.Count; v++) order.Add(v);
+            for (int i = order.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); int t = order[i]; order[i] = order[j]; order[j] = t; }
+            var placed = new List<Vector3>[] { new List<Vector3>(), new List<Vector3>(), new List<Vector3>() };
+            foreach (int v in order)
+            {
+                Vector3 p = verts[v], n = normals[v];
+                int kind = n.y > 0.85f ? 0 : (n.y < -0.7f ? 2 : (Mathf.Abs(n.y) < 0.5f ? 1 : -1));
+                if (kind < 0 || placed[kind].Count >= cap[kind]) continue;
+                if (new Vector2(p.x, p.z).magnitude < 5f) continue; // keep the elevator pad clear
+                if (kind == 0 && p.y < -7.2f) continue;           // lake bed
+                if (kind == 1 && (p.y < -7.2f)) continue;
+                bool far = true;
+                float sp2 = spacing[kind] * spacing[kind];
+                foreach (var q in placed[kind]) if ((q - p).sqrMagnitude < sp2) { far = false; break; }
+                if (!far) continue;
+                placed[kind].Add(p);
+                decor.Add(new CaveLayout.DecorPoint { pos = p, normal = n, kind = (byte)kind });
+            }
+
             var layout = ScriptableObject.CreateInstance<CaveLayout>();
             layout.shell = mesh;
             layout.rooms = new List<CaveLayout.RoomInfo>
@@ -422,6 +455,7 @@ namespace RockBottom.EditorTools
                 new CaveLayout.WaterInfo { center = new Vector3(-6, -7.4f, -70), size = new Vector2(12, 10) }
             };
             layout.samplePoints = samples;
+            layout.decor = decor;
 
             System.IO.Directory.CreateDirectory("Assets/Resources/Caves");
             string path = "Assets/Resources/Caves/Cave_1_1.asset";
@@ -430,7 +464,7 @@ namespace RockBottom.EditorTools
             AssetDatabase.AddObjectToAsset(mesh, layout);
             EditorUtility.SetDirty(layout);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[CaveBaker] verts={verts.Count} tris floor={tris[0].Count / 3} wall={tris[1].Count / 3} ceil={tris[2].Count / 3} samples={samples.Count}");
+            Debug.Log($"[CaveBaker] verts={verts.Count} tris floor={tris[0].Count / 3} wall={tris[1].Count / 3} ceil={tris[2].Count / 3} samples={samples.Count} decor={decor.Count} pillar tris={tris[3].Count / 3}");
         }
     }
 }

@@ -37,6 +37,8 @@ namespace RockBottom.World
         [SerializeField] Material ceilingMaterial;
         [SerializeField] Material pillarMaterial;
         [SerializeField] Material waterMaterial;
+        [Tooltip("Visual-only decor prefabs for fixed caves (no colliders). Replace with real art.")]
+        [SerializeField] GameObject[] decorFloor, decorWall, decorCeiling;
 
         [Header("Size (grows with depth)")]
         [SerializeField] int baseRooms = 28;
@@ -344,7 +346,9 @@ namespace RockBottom.World
             var shell = new GameObject("CaveShell");
             shell.transform.SetParent(root, false);
             shell.AddComponent<MeshFilter>().sharedMesh = fixedLayout.shell;
-            shell.AddComponent<MeshRenderer>().sharedMaterials = new[] { floorMaterialA, wallMaterial, ceilingMaterial };
+            shell.AddComponent<MeshRenderer>().sharedMaterials = fixedLayout.shell.subMeshCount >= 4
+                ? new[] { floorMaterialA, wallMaterial, ceilingMaterial, pillarMaterial != null ? pillarMaterial : wallMaterial }
+                : new[] { floorMaterialA, wallMaterial, ceilingMaterial };
             shell.AddComponent<MeshCollider>().sharedMesh = fixedLayout.shell;
             shell.isStatic = true;
 
@@ -359,11 +363,38 @@ namespace RockBottom.World
                 if (waterMaterial != null) plane.GetComponent<Renderer>().sharedMaterial = waterMaterial;
             }
 
+            SpawnDecor();
+
             Checksum = fixedLayout.shell.vertexCount;
             IsGenerated = true;
 
             var nm = NetworkManager.Singleton;
             if (nm != null && nm.IsServer) BuildNav();
+        }
+
+        /// <summary>Visual-only rocks, stalagmites and plants placed on the baked decor points (same on every client; no colliders).</summary>
+        void SpawnDecor()
+        {
+            if (fixedLayout.decor == null || fixedLayout.decor.Count == 0) return;
+            var decorRoot = new GameObject("Decor");
+            decorRoot.transform.SetParent(root, false);
+            var rng = new System.Random(12345);
+            foreach (var d in fixedLayout.decor)
+            {
+                var arr = d.kind == 0 ? decorFloor : d.kind == 1 ? decorWall : decorCeiling;
+                float r1 = (float)rng.NextDouble(), r2 = (float)rng.NextDouble(), r3 = (float)rng.NextDouble();
+                if (arr == null || arr.Length == 0) continue;
+                var prefab = arr[Mathf.Min((int)(r1 * arr.Length), arr.Length - 1)];
+                if (prefab == null) continue;
+                float scale = Mathf.Lerp(0.6f, 1.6f, r2);
+                Vector3 up = d.kind == 0 ? Vector3.Slerp(Vector3.up, d.normal, 0.5f).normalized : d.normal;
+                var rot = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, r3 * 360f, 0f);
+                var go = Instantiate(prefab, d.pos - d.normal * (0.1f * scale), rot, decorRoot.transform);
+                go.transform.localScale = prefab.transform.localScale * scale;
+                go.isStatic = true;
+                foreach (var t in go.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
+            }
+            StaticBatchingUtility.Combine(decorRoot);
         }
 
         void BuildNav()
