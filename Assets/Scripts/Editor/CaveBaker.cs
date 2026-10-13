@@ -455,6 +455,26 @@ namespace RockBottom.EditorTools
                 new CaveLayout.WaterInfo { center = new Vector3(-6, -7.4f, -70), size = new Vector2(12, 10) }
             };
             layout.samplePoints = samples;
+            // marked candidate spots for the floor's mechanical parts: up to 3 per room (not the elevator cavern), well apart
+            var partPts = new List<Vector3>();
+            for (int r = 1; r < layout.rooms.Count; r++)
+            {
+                var rc = layout.rooms[r].center;
+                var near = new List<Vector3>();
+                foreach (var s in samples)
+                    if (Mathf.Abs(s.y - rc.y) < 5f && new Vector2(s.x - rc.x, s.z - rc.z).magnitude < 12f) near.Add(s);
+                near.Sort((a, b) => new Vector2(a.x - rc.x, a.z - rc.z).sqrMagnitude.CompareTo(new Vector2(b.x - rc.x, b.z - rc.z).sqrMagnitude));
+                int got = 0;
+                foreach (var s in near)
+                {
+                    bool apart = true;
+                    foreach (var q in partPts) if ((q - s).sqrMagnitude < 49f) { apart = false; break; }
+                    if (!apart) continue;
+                    partPts.Add(s);
+                    if (++got >= 3) break;
+                }
+            }
+            layout.partPoints = partPts;
             layout.decor = decor;
 
             System.IO.Directory.CreateDirectory("Assets/Resources/Caves");
@@ -464,7 +484,7 @@ namespace RockBottom.EditorTools
             AssetDatabase.AddObjectToAsset(mesh, layout);
             EditorUtility.SetDirty(layout);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[CaveBaker] verts={verts.Count} tris floor={tris[0].Count / 3} wall={tris[1].Count / 3} ceil={tris[2].Count / 3} samples={samples.Count} decor={decor.Count} pillar tris={tris[3].Count / 3}");
+            Debug.Log($"[CaveBaker] verts={verts.Count} tris floor={tris[0].Count / 3} wall={tris[1].Count / 3} ceil={tris[2].Count / 3} samples={samples.Count} parts={partPts.Count} decor={decor.Count} pillar tris={tris[3].Count / 3}");
         }
     }
 }

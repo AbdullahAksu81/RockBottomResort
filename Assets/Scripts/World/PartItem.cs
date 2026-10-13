@@ -21,16 +21,20 @@ namespace RockBottom.World
 
         public static readonly List<PartItem> All = new List<PartItem>();
 
-        public NetworkVariable<byte> SizeValue = new NetworkVariable<byte>(0);
+        public NetworkVariable<byte> KindValue = new NetworkVariable<byte>(0);
         public NetworkVariable<ulong> CarrierA = new NetworkVariable<ulong>(None);
         public NetworkVariable<ulong> CarrierB = new NetworkVariable<ulong>(None);
         public NetworkVariable<Vector3> RestPos = new NetworkVariable<Vector3>();
 
-        public PartSize Size => (PartSize)SizeValue.Value;
+        public PartKind Kind => (PartKind)KindValue.Value;
+        /// <summary>Circuit and cable bundle are small, energy crystal and shaft segment medium, the shaft large (two players).</summary>
+        public PartSize Size => Kind == PartKind.Shaft ? PartSize.Large
+                              : Kind == PartKind.EnergyCrystal || Kind == PartKind.ShaftSegment ? PartSize.Medium : PartSize.Small;
+        /// <summary>Carry credit for the Subject Report (not money): small 1, medium 2, large 4.</summary>
         public int Units => Size == PartSize.Small ? 1 : Size == PartSize.Medium ? 2 : 4;
         public int CarriersNeeded => Size == PartSize.Large ? 2 : 1;
         public float Height => Size == PartSize.Small ? 0.3f : Size == PartSize.Medium ? 0.55f : 0.9f;
-        public string DisplayName => Size == PartSize.Small ? "Gear" : Size == PartSize.Medium ? "Motor coil" : "Control unit";
+        public string DisplayName => FloorParts.Name(Kind);
         public bool HeldBy(ulong id) => CarrierA.Value == id || CarrierB.Value == id;
         public bool AnyoneHolds => CarrierA.Value != None || CarrierB.Value != None;
         public bool Lifted => CarriersNeeded == 1 ? CarrierA.Value != None : (CarrierA.Value != None && CarrierB.Value != None);
@@ -51,8 +55,10 @@ namespace RockBottom.World
                           : Size == PartSize.Medium ? new Vector3(0.6f, h, 0.45f)
                           : new Vector3(1.3f, h, 0.8f);
             transform.localScale = scale;
-            Color c = Size == PartSize.Small ? new Color(0.7f, 0.7f, 0.75f)
-                    : Size == PartSize.Medium ? new Color(0.95f, 0.55f, 0.15f)
+            Color c = Kind == PartKind.Circuit ? new Color(0.2f, 0.7f, 0.35f)
+                    : Kind == PartKind.Cable ? new Color(0.95f, 0.5f, 0.15f)
+                    : Kind == PartKind.EnergyCrystal ? new Color(0.35f, 0.9f, 1f)
+                    : Kind == PartKind.ShaftSegment ? new Color(0.6f, 0.65f, 0.78f)
                     : new Color(0.35f, 0.4f, 0.6f);
             var r = GetComponent<Renderer>();
             if (r != null) r.material.color = c;
@@ -167,7 +173,8 @@ namespace RockBottom.World
             if (CarrierB.Value != None) ids.Add(CarrierB.Value);
             int each = Mathf.Max(1, Units / Mathf.Max(1, ids.Count));
             var prog = CaveProgress.Instance;
-            if (prog != null) prog.ServerAddPartUnits(Units);
+            bool counted = prog != null && prog.ServerDeliverPart(Kind);
+            string status = prog == null ? "" : counted ? $" ({FloorParts.Progress(Kind, prog.PartsHave.Value, prog.PartsNeed)})" : " (not needed any more)";
             foreach (var id in ids)
             {
                 var po = NetworkManager.Singleton.SpawnManager.GetPlayerNetworkObject(id);
@@ -175,7 +182,7 @@ namespace RockBottom.World
                 var inv = po.GetComponent<PlayerInventory>();
                 if (inv != null) inv.ServerAddParts(each);
                 var inter = po.GetComponent<PlayerInteractor>();
-                if (inter != null) inter.NoticeRpc($"Delivered {DisplayName}: +{Units} for the team" + (prog != null ? $" ({prog.PartsDelivered.Value}/{prog.PartsGoal.Value})" : ""));
+                if (inter != null) inter.NoticeRpc($"Delivered {DisplayName}{status}" + (prog != null && counted && prog.PartsComplete ? " - FLOOR LIST COMPLETE!" : ""));
             }
             NetworkObject.Despawn(true);
         }

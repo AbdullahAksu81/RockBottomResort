@@ -43,7 +43,7 @@ namespace RockBottom.World
         }
 
         /// <summary>Supply per GDD: more than demand so that trading and surplus are possible.</summary>
-        public void SpawnDay(int day, int totalOrderMoss, int totalOrderCrystal, int seedSalt = 0, int totalOrderParts = 0)
+        public void SpawnDay(int day, int totalOrderMoss, int totalOrderCrystal, int seedSalt = 0)
         {
             if (!IsServer) return;
             if (CaveGenerator.Instance != null) CaveGenerator.Instance.ServerEnsureGenerated();
@@ -51,36 +51,47 @@ namespace RockBottom.World
             SpawnMany(mossPrefab, totalOrderMoss * 2 + 4);
             SpawnMany(crystalClusterPrefab, Mathf.CeilToInt((totalOrderCrystal * 3 + 1) / 2f)); // each cluster yields 1-2 crystals
             SpawnMushrooms(2 + Mathf.CeilToInt(totalOrderMoss / 2f));
-            SpawnParts(totalOrderParts);
+            SpawnFloorParts();
         }
 
-        /// <summary>Mechanical parts (GDD 3.16): about 25% more part units than the lists ask for, in mixed sizes.</summary>
-        void SpawnParts(int totalUnitsAsked)
+        /// <summary>
+        /// The deepest open floor's fixed part list (GDD 3.24): exactly what is still missing is placed at random
+        /// candidate points. Solo play gets two shaft segments instead of the heavy shaft. Parts already delivered persist.
+        /// </summary>
+        void SpawnFloorParts()
         {
-            if (partPrefab == null || totalUnitsAsked <= 0 || CaveGenerator.Instance == null || !CaveGenerator.Instance.IsGenerated) return;
+            var prog = CaveProgress.Instance;
+            var cave = CaveGenerator.Instance;
+            if (partPrefab == null || prog == null || cave == null || !cave.IsGenerated) return;
+            if (prog.Floor.Value != prog.OpenFloors.Value || prog.PartsComplete) return; // cleared floors have no parts
             if (rng == null) rng = new System.Random(55);
-            int players = NetworkManager.Singleton != null ? NetworkManager.Singleton.ConnectedClientsList.Count : 1;
-            bool largeExists = false;
-            foreach (var p in PartItem.All) if (p.Size == PartSize.Large) { largeExists = true; break; }
-            int target = Mathf.CeilToInt(totalUnitsAsked * 1.25f) + 1, units = 0;
-            while (units < target)
+            var need = prog.PartsNeed; var have = prog.PartsHave.Value;
+            var taken = new List<Vector3>();
+            int shaftHalves = Mathf.Max(0, need.shaft - have.shaft);
+            SpawnKind(PartKind.Circuit, need.circuit - have.circuit, cave, taken);
+            SpawnKind(PartKind.EnergyCrystal, need.crystal - have.crystal, cave, taken);
+            SpawnKind(PartKind.Cable, need.cable - have.cable, cave, taken);
+            if (prog.PartsSolo.Value) SpawnKind(PartKind.ShaftSegment, shaftHalves, cave, taken);
+            else SpawnKind(PartKind.Shaft, (shaftHalves + 1) / 2, cave, taken);
+        }
+
+        void SpawnKind(PartKind kind, int count, CaveGenerator cave, List<Vector3> taken)
+        {
+            for (int i = 0; i < count; i++)
             {
-                // With a team there is always one heavy two-person part (the co-op moment); otherwise small/medium.
-                PartSize size = (players >= 2 && !largeExists) ? PartSize.Large : rng.NextDouble() < 0.5 ? PartSize.Medium : PartSize.Small;
-                if (size == PartSize.Large) largeExists = true;
-                SpawnPartAt(size, CaveGenerator.Instance.RandomSamplePoint(rng, 14f));
-                PartItem last = PartItem.All.Count > 0 ? PartItem.All[PartItem.All.Count - 1] : null;
-                units += last != null ? last.Units : 1;
+                var p = cave.PartPoint(rng, taken);
+                taken.Add(p);
+                SpawnPartAt(kind, p);
             }
         }
 
-        /// <summary>Host: spawn one part of a given size at a floor point (also used by the F6 test key).</summary>
-        public PartItem SpawnPartAt(PartSize size, Vector3 pos)
+        /// <summary>Host: spawn one part of a given kind at a floor point (also used by the F6 test key).</summary>
+        public PartItem SpawnPartAt(PartKind kind, Vector3 pos)
         {
             if (!IsServer || partPrefab == null) return null;
             var go = Instantiate(partPrefab, pos, Quaternion.Euler(0f, rng != null ? rng.Next(0, 360) : 0, 0f));
             var part = go.GetComponent<PartItem>();
-            part.SizeValue.Value = (byte)size;
+            part.KindValue.Value = (byte)kind;
             part.RestPos.Value = new Vector3(pos.x, pos.y + part.Height * 0.5f, pos.z);
             var no = go.GetComponent<NetworkObject>();
             no.Spawn(true);
@@ -89,7 +100,7 @@ namespace RockBottom.World
         }
 
         /// <summary>Extra supply when a player joins mid-day.</summary>
-        public void AddSupply(int orderMoss, int orderCrystal, int orderParts = 0)
+        public void AddSupply(int orderMoss, int orderCrystal)
         {
             if (!IsServer) return;
             if (CaveGenerator.Instance != null) CaveGenerator.Instance.ServerEnsureGenerated();
@@ -97,7 +108,6 @@ namespace RockBottom.World
             SpawnMany(mossPrefab, orderMoss * 2);
             SpawnMany(crystalClusterPrefab, Mathf.CeilToInt(orderCrystal * 3 / 2f));
             SpawnMushrooms(1 + orderMoss / 2);
-            SpawnParts(orderParts);
         }
 
         /// <summary>Host only: spawn one spider at an exact point (used by the director).</summary>

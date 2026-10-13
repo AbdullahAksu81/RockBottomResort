@@ -114,11 +114,11 @@ namespace RockBottom.UI
                 Lbl(new Rect(0, 10, Screen.width, 50), $"Day {clock.Day.Value}   {DayClock.Format(clock.Minutes.Value)}", big);
                 if (prog != null)
                     Lbl(new Rect(0, 52, Screen.width, 26),
-                        $"Cave {prog.Cave.Value}  -  Floor {prog.Floor.Value}/{CaveProgress.FloorsPerCave}   |   Elevator bar {prog.Bar.Value:0}%" +
-                        (prog.Floor.Value == prog.OpenFloors.Value ? "" : "  (frozen: work your deepest floor to extend)"), centered);
-                if (prog != null)
+                        $"Cave {prog.Cave.Value}  -  Floor {prog.Floor.Value}/{CaveProgress.FloorsPerCave}" +
+                        (prog.Floor.Value == prog.OpenFloors.Value ? "" : "   (cleared floor: no parts here)"), centered);
+                if (prog != null && prog.Floor.Value == prog.OpenFloors.Value)
                     Lbl(new Rect(0, 76, Screen.width, 26),
-                        $"Team parts {prog.PartsDelivered.Value}/{prog.PartsGoal.Value}   (you: {inv.Parts.Value})", centered);
+                        "Floor parts:  " + FloorParts.Line(prog.PartsNeed, prog.PartsHave.Value, "  |  "), centered);
             }
 
             string list = "ORDER LIST\n" +
@@ -225,11 +225,12 @@ namespace RockBottom.UI
                 $"Money ${led.Money.Value}     Debt ${led.Debt.Value}\n\n";
             if (prog != null)
             {
-                text += $"TEAM: delivered {prog.LastShare.Value * 100f:0}% of all lists and parts\n";
-                text += $"Team parts {prog.LastPartsDelivered.Value}/{prog.LastPartsGoal.Value}   (you carried {local.GetComponent<PlayerInventory>().Parts.Value})\n";
-                text += prog.LastCounted.Value
-                    ? $"Elevator bar +{prog.LastGain.Value:0}%  ->  {prog.Bar.Value:0}%\n"
-                    : "Not your deepest floor: the elevator bar did not move.\n";
+                text += prog.Floor.Value != prog.OpenFloors.Value && !prog.LastUnlocked.Value
+                    ? "Cleared floor: no mechanical parts to deliver here.\n"
+                    : prog.LastPartsComplete.Value
+                        ? "TEAM: the floor's mechanical part list is complete!\n"
+                        : "Floor parts:  " + FloorParts.Line(prog.PartsNeed, prog.PartsHave.Value, "  |  ") + "\n";
+                text += $"(you carried {local.GetComponent<PlayerInventory>().Parts.Value} part units today)\n";
                 if (prog.CaveComplete.Value)
                     text += $"\n*** CAVE {prog.Cave.Value} COMPLETE ***\nThe boat is waiting. (Prototype: Cave {prog.Cave.Value + 1} starts after you sleep.)\n";
                 else

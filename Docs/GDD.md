@@ -50,6 +50,7 @@
 | v0.31 | **Kat 1 mağarası, ilk parça (sabit, elle tasarlanmış):** asansör mağarası A (+ yukarı çıkıntı A2, rampalı), A→D kıvrımlı dar koridor, Büyük Göl Salonu D (yüksek tavan, göl çukuru, sütunlar, yan oda D3, yükseltilmiş plato D2 + rampa). Yöntem: editörde SDF + Surface Nets ile `CaveLayout` (mesh + oda/su/eşya noktaları) olarak fırınlanır (`Rock Bottom/Bake Cave 1 Floor 1`), `Resources/Caves/Cave_C_F.asset`; asset yoksa kat prosedürel kalır. Örümcek yol bulma sunucuda NavMesh ile. |
 | v0.32 | **Kat 1 mağarası tamamlandı (12 oda):** A (asansör) + A2 çıkıntı; B (çukurlu doğu mağarası) + B2 çıkıntı; C (batı mağarası, çıkmaz); D göl salonu + D2 plato + D3; E (göl salonunun ötesinde alt mağara, sütunlu, çıkmaz); F (uzak doğu) + F2 çıkıntı; H (gizli oda). Döngü: A→B→B2→H→F2→F→D2→D→A. Koridorlar dar/kıvrımlı, rampalar ≤~28°. Şaft/ip, düşme hasarı, köprüler sonraki dilimde. |
 | v0.33 | **Mağara sanat altyapısı:** zemin/duvar/tavan için yer tutucu kaya dokuları (albedo + normal, gerçek sanatla değiştirilebilir); sütunlar ayrı alt mesh + materyal; baker her kat için dekor noktaları (zemin/duvar/tavan) üretir, `CaveGenerator` bunlara yer tutucu kaya, sarkıt/dikit, bitki prefab'larını yerleştirir (yalnızca görsel, çarpıştırıcı yok, static batching). Gerçek dekor için `decorFloor/decorWall/decorCeiling` prefab listeleri değiştirilir. |
+| v0.34 | **Sabit parça listesi uygulandı (3.24 madde 1):** her kat sabit listeyle ilerler (`FloorParts`, sayılar `GameBalanceProfile.parts*`; seviye arttıkça uzar), çubuk yüzdesi kalktı; parçalar değersiz (devre, enerji kristali, şaft, kablo demeti), yerleri baker'ın işaretli `partPoints` noktalarından seçilir, teslim edilenler kat tamamlanana dek korunur, tek kişide şaft yerine iki şaft parçası; liste ertesi gün alt katı açar, 5. kat mağarayı bitirir. HUD/otel panosu/akşam raporu ve kayıt (`pCircuit/pCrystal/pShaft/pCable`) güncellendi. Kira ve yatak cezası (madde 2-3) sırada. |
 | v0.18 | **Otel ve asansör kabini Prototip 0'da:** sabah/akşam otelde, gün mağarada; asansör iki yerde de fiziksel bir kabin (tek kapı, kol, düğme, kat paneli); kapı kapanınca ışınlanma (3.6, 3.7, 8.1). |
 | v0.17 | **Kat yapısı Prototip 0'da:** asansör çubuğu, derinlik/mağara seviyesine göre büyüyen liste, kat başına ayrı düzen, kat seçimi ve mağara sonu ekranı (3.7, 3.16). |
 | v0.16 | **Kira sistemi sipariş listesiyle birleştirildi:** ayrı para kirası ve gün bazlı kira artışı kalktı; kira = listenin değeri, artış kat/mağara derinliğine göre (3.5). |
@@ -345,6 +346,8 @@ Gemi sütunu oyuncuya reveal'a kadar gösterilmez; reveal sonrası Buck's Market
 - Eylemler **gürültü** üretir (kırma 12 m, taş 22 m, koşma (8 m, ~0,6 sn'de bir, yürümek sessiz), eşya düşürme); gürültü canavarları çeker \[Uygulandı: gürültü olay sistemi ve değiştirici çarpanı\]. Büyük odalarda yankı yarıçapı artırır \[Öneri\].
 
 ### 3.16 Asansör Uzatma ve Mekanik Parçalar \[Karar: yön; ayrıntılar Öneri\]
+
+> **Not (v0.34):** Çubuk yüzdesi ve parça birimi/değeri anlatımı aşağıda **geçersizdir;** yerine 3.24'teki sabit kat parça listesi uygulanmıştır. Boyut ve taşıma kuralları geçerlidir.
 
 Alt katlara inmenin tek yolu asansörü uzatmaktır. Uzatma, ekibin **teslim ettiği liste değerinin** toplam liste değerine oranıyla ilerler.
 
@@ -658,7 +661,7 @@ HUD'da zorluk değeri gösterilmez.
 
 Üç bağlı karar; hapis sarmalının yerini alır ve 3.5, 3.9, 3.16'nın ilgili maddelerini **geçersiz kılar**.
 
-**1. Her katın sabit mekanik parça listesi \[Karar\]**
+**1. Her katın sabit mekanik parça listesi \[Karar; Uygulandı v0.34\]**
 
 - Her mağara katı, bir alt kata inebilmek için **sabit bir parça listesi** ister. Örnek (1. mağara, 1. kat): 1 elektronik devre, 2 enerji kristali, 1 şaft, 3 kablo demeti. Derin katlarda liste uzar; listeler `FloorPartsProfile` benzeri bir asset'te tutulur \[Öneri\].
 - Parçaların **maddi değeri yoktur;** satılmazlar. Tek işlevleri kat ilerlemesidir. Asansör çubuğu yüzdesi (3.16) **kalkar;** yerini "liste tamamlandı" alır. Liste tamamlanınca alt kat **ertesi gün** açılır; 5. katın listesi bitince mağara tamamlanır (3.22).

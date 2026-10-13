@@ -175,13 +175,13 @@ namespace RockBottom.UI
             var prog = CaveProgress.Instance;
             var clock = DayClock.Instance;
             GUILayout.BeginHorizontal();
-            if (Btn("Meet parts goal") && prog != null) { prog.PartsDelivered.Value = prog.PartsGoal.Value; status = "Parts goal met"; }
+            if (Btn("Floor parts: all") && prog != null) { prog.ServerDebugPartsAll(); status = "Floor part list delivered"; }
             if (Btn("Complete cave (evening: wrap-up)") && prog != null)
             {
                 if (clock.DayOver.Value) { prog.ServerDebugComplete(); DayManager.Instance.RequestNextDay(); status = "Cave wrap-up started"; }
                 else status = "Only in the evening";
             }
-            if (Btn("Elevator bar 90%") && prog != null) { prog.ServerDebugBar(90f); status = "Bar at 90%"; }
+            if (Btn("Floor parts: all but one") && prog != null) { prog.ServerDebugPartsAlmost(); status = "One cable bundle missing"; }
             if (Btn("Skip to 18:00") && clock != null) { if (clock.Running) { clock.ServerForceDayEnd(); status = "Skipped to 18:00"; } else status = "The cave day is not running"; }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
@@ -218,8 +218,8 @@ namespace RockBottom.UI
         {
             if (local == null || clock == null || !clock.Running || SampleSpawner.Instance == null) { status = "Only during the cave day"; return; }
             var pos = local.transform.position + local.transform.forward * (part ? 3f : 8f);
-            if (part) SampleSpawner.Instance.SpawnPartAt(PartSize.Large, pos); else SampleSpawner.Instance.SpawnSpiderAt(pos);
-            status = part ? "Large part spawned" : "Spider spawned";
+            if (part) SampleSpawner.Instance.SpawnPartAt(PartKind.Shaft, pos); else SampleSpawner.Instance.SpawnSpiderAt(pos);
+            status = part ? "Shaft spawned" : "Spider spawned";
         }
 
         // ------------------------------------------------------------------ generic profile editor

@@ -62,11 +62,7 @@ namespace RockBottom.Core
             int day = clock.Day.Value;
             int moss = GameRules.OrderMoss(Level, day), crystal = GameRules.OrderCrystal(Level);
             inv.ServerNewDay(moss, crystal);
-            int joined = Mathf.Max(1, NetworkManager.Singleton.ConnectedClientsList.Count);
-            int newGoal = GameRules.TeamPartGoal(Level, joined);
-            int oldGoal = prog != null ? prog.PartsGoal.Value : 0;
-            if (prog != null) prog.ServerSetPartsGoal(newGoal);
-            spawner.AddSupply(moss, crystal, Mathf.Max(0, newGoal - oldGoal)); // a joiner raises the team goal
+            spawner.AddSupply(moss, crystal); // the floor's part list does not change when someone joins mid-day
         }
 
         int PlayerCountNow()
@@ -91,7 +87,6 @@ namespace RockBottom.Core
                 var inv = client.PlayerObject.GetComponent<PlayerInventory>();
                 if (inv != null) inv.ServerNewDay(moss, crystal);
             }
-            prog.ServerResetParts(GameRules.TeamPartGoal(level, PlayerCountNow()));
         }
 
         /// <summary>Lever pulled in the hotel cabin: the lists change with the floor.</summary>
@@ -115,8 +110,8 @@ namespace RockBottom.Core
             int day = DayClock.Instance.Day.Value;
             int moss = GameRules.OrderMoss(Level, day), crystal = GameRules.OrderCrystal(Level);
             int players = PlayerCountNow();
-            int partGoal = progress != null ? progress.PartsGoal.Value : GameRules.TeamPartGoal(Level, players);
-            spawner.SpawnDay(day, moss * players, crystal * players, Salt, partGoal);
+            if (progress != null) progress.ServerSetSolo(players <= 1); // solo play: shaft comes as two segments (GDD 3.24)
+            spawner.SpawnDay(day, moss * players, crystal * players, Salt);
         }
 
         /// <summary>Cabin arrived and opened below: the monsters come out with the clock.</summary>
@@ -135,19 +130,9 @@ namespace RockBottom.Core
                 if (client.PlayerObject == null) continue;
                 Settle(client.PlayerObject.GetComponent<PlayerInventory>(), client.PlayerObject.GetComponent<PlayerLedger>(), ref deliveredSum, ref listSum);
             }
-            // Team mechanical parts count toward the shared share (never toward personal rent or debt).
-            if (CaveProgress.Instance != null)
-            {
-                int goal = CaveProgress.Instance.PartsGoal.Value;
-                int got = Mathf.Min(CaveProgress.Instance.PartsDelivered.Value, goal);
-                CaveProgress.Instance.LastPartsGoal.Value = goal;
-                CaveProgress.Instance.LastPartsDelivered.Value = CaveProgress.Instance.PartsDelivered.Value;
-                deliveredSum += got * GameRules.PartPrice;
-                listSum += goal * GameRules.PartPrice;
-            }
             PickAwards();
-            // The team's delivered share of all lists fills the elevator bar (GDD 3.16).
-            if (CaveProgress.Instance != null) CaveProgress.Instance.ServerApplyDay(deliveredSum, listSum);
+            // A complete mechanical-part list on the deepest open floor opens the next floor tomorrow (GDD 3.24).
+            if (CaveProgress.Instance != null) CaveProgress.Instance.ServerSettleDay();
         }
 
         /// <summary>Subject Report: each category goes to its strict leader (above a small minimum); one award per guest.</summary>

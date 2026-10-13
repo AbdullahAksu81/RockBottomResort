@@ -20,6 +20,13 @@ namespace RockBottom.Core
         [Tooltip("Order list value added per level (floor and cave depth).")]
         public int listValueStep = 25;
 
+        [Header("Floor parts (GDD 3.24): list of cave 1 floor 1; deeper levels add more")]
+        public int partsCircuit = 1;
+        public int partsCrystal = 2;
+        [Tooltip("Whole shafts (heavy, two players; solo play gets two segments instead).")]
+        public int partsShaft = 1;
+        public int partsCable = 3;
+
         [Header("Day")]
         [Tooltip("Real minutes for the 08:00-18:00 cave day.")]
         public float realMinutesPerDay = 16f;

@@ -211,10 +211,10 @@ namespace RockBottom.World
                 "ROCK BOTTOM RESORT\n" +
                 $"Day {clock.Day.Value} - {phase}\n\n" +
                 $"TODAY'S TOUR: Cave {prog.Cave.Value}, Floor {prog.SelectedFloor.Value}\n" +
-                $"Elevator bar {prog.Bar.Value:0}%   (floors open: {prog.OpenFloors.Value})\n\n" +
+                $"Floors open: {prog.OpenFloors.Value}   FLOOR {prog.OpenFloors.Value} PARTS\n" + FloorParts.Lines(prog.PartsNeed, prog.PartsHave.Value) + "\n\n" +
                 activity + (activity.Length > 0 ? "\n" : "") +
                 "BUCK'S MARKET\n" +
-                $"Moss ${GameRules.MossPrice}   Crystal ${GameRules.CrystalPrice}   Part unit ${GameRules.PartPrice}\n\n" +
+                $"Moss ${GameRules.MossPrice}   Crystal ${GameRules.CrystalPrice}\n\n" +
                 "\"" + Wrap(line, 34) + "\"";
             boardText.text = text;
         }

@@ -20,6 +20,8 @@ namespace RockBottom.World
         public List<WaterInfo> water = new List<WaterInfo>();
         /// <summary>Walkable floor points where items, parts and spiders may be placed.</summary>
         public List<Vector3> samplePoints = new List<Vector3>();
+        /// <summary>Marked candidate spots for the floor's mechanical parts (GDD 3.24): a few per room; the day's seed picks which are used.</summary>
+        public List<Vector3> partPoints = new List<Vector3>();
         /// <summary>Visual-only placement points for rocks, stalagmites, plants (see CaveGenerator.decor* prefab lists).</summary>
         public List<DecorPoint> decor = new List<DecorPoint>();
     }

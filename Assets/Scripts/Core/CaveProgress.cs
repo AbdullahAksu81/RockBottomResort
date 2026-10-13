@@ -6,15 +6,12 @@ namespace RockBottom.Core
     /// <summary>
     /// Campaign progress inside one cave (GDD 3.16 / 3.22): 5 floors, a cumulative elevator-extension bar,
     /// the floor the team works on today and the end of the cave. Host writes, everyone reads.
-    /// Bar: the team's delivered list value (as a share of all lists) fills it on the deepest open floor;
-    /// a full bar opens the next floor tomorrow; a full bar on floor 5 completes the cave.
+    /// Each floor has a fixed mechanical-part list (GDD 3.24); delivered parts persist until the list is complete.
+    /// A complete list on the deepest open floor opens the next floor tomorrow; on floor 5 it completes the cave.
     /// </summary>
     public class CaveProgress : NetworkBehaviour
     {
         public const int FloorsPerCave = 5;
-        /// <summary>Placeholder balance: a perfect day adds this much to the 0-100 bar (tuned in playtests).</summary>
-        public const float BarPerPerfectDay = 125f;
-
         public static CaveProgress Instance { get; private set; }
 
         /// <summary>Launch content: three caves (GDD 3.22); the others are listed as "coming later".</summary>
@@ -30,24 +27,38 @@ namespace RockBottom.Core
         public NetworkVariable<int> Floor = new NetworkVariable<int>(1);          // floor worked today
         public NetworkVariable<int> OpenFloors = new NetworkVariable<int>(1);     // deepest unlocked floor
         public NetworkVariable<int> SelectedFloor = new NetworkVariable<int>(1);  // host's pick for tomorrow
-        public NetworkVariable<float> Bar = new NetworkVariable<float>(0f);       // 0-100
         public NetworkVariable<bool> CaveComplete = new NetworkVariable<bool>(false);
         public NetworkVariable<int> CompletedMask = new NetworkVariable<int>(0);   // bit (cave-1) set = that cave was completed
         // Last settlement, for the end-of-day screen.
-        public NetworkVariable<float> LastShare = new NetworkVariable<float>(0f);
-        public NetworkVariable<float> LastGain = new NetworkVariable<float>(0f);
         public NetworkVariable<bool> LastUnlocked = new NetworkVariable<bool>(false);
-        public NetworkVariable<bool> LastCounted = new NetworkVariable<bool>(true);
+        public NetworkVariable<bool> LastPartsComplete = new NetworkVariable<bool>(false);
 
-        // Team mechanical-part goal of the day (units), GDD 3.16. Shared; counts toward the elevator bar.
-        public NetworkVariable<int> PartsGoal = new NetworkVariable<int>(0);
-        public NetworkVariable<int> PartsDelivered = new NetworkVariable<int>(0);
-        public NetworkVariable<int> LastPartsGoal = new NetworkVariable<int>(0);
-        public NetworkVariable<int> LastPartsDelivered = new NetworkVariable<int>(0);
+        // Mechanical parts of the deepest open floor (GDD 3.24): the list is fixed per floor, delivered parts persist until it is complete.
+        public NetworkVariable<PartTally> PartsHave = new NetworkVariable<PartTally>();
+        /// <summary>Today's list was set for a solo player: the shaft comes as two shaft segments instead of one heavy part.</summary>
+        public NetworkVariable<bool> PartsSolo = new NetworkVariable<bool>(false);
 
-        public void ServerSetPartsGoal(int goal) { if (IsServer) PartsGoal.Value = goal; }
-        public void ServerAddPartUnits(int units) { if (IsServer && units > 0) PartsDelivered.Value += units; }
-        public void ServerResetParts(int goal) { if (!IsServer) return; PartsDelivered.Value = 0; PartsGoal.Value = goal; }
+        public PartTally PartsNeed => FloorParts.Need(Cave.Value, OpenFloors.Value);
+        public bool PartsComplete => PartsHave.Value.Covers(PartsNeed);
+
+        public void ServerSetSolo(bool solo) { if (IsServer) PartsSolo.Value = solo; }
+
+        /// <summary>Host: a part was delivered to the elevator pad. Returns false when the list did not need it (already full).</summary>
+        public bool ServerDeliverPart(PartKind kind)
+        {
+            if (!IsServer) return false;
+            var have = PartsHave.Value; var need = PartsNeed;
+            switch (kind)
+            {
+                case PartKind.Circuit: if (have.circuit >= need.circuit) return false; have.circuit++; break;
+                case PartKind.EnergyCrystal: if (have.crystal >= need.crystal) return false; have.crystal++; break;
+                case PartKind.Cable: if (have.cable >= need.cable) return false; have.cable++; break;
+                case PartKind.Shaft: if (have.shaft >= need.shaft) return false; have.shaft = Mathf.Min(need.shaft, have.shaft + 2); break;
+                default: if (have.shaft >= need.shaft) return false; have.shaft++; break;
+            }
+            PartsHave.Value = have;
+            return true;
+        }
 
 
         /// <summary>Per-campaign seed (host only is meaningful); each floor derives its own cave from it.</summary>
@@ -79,7 +90,7 @@ namespace RockBottom.Core
             Floor.Value = Mathf.Clamp(d.floor, 1, FloorsPerCave);
             OpenFloors.Value = Mathf.Clamp(d.openFloors, 1, FloorsPerCave);
             SelectedFloor.Value = Mathf.Clamp(d.selectedFloor, 1, OpenFloors.Value);
-            Bar.Value = d.bar;
+            PartsHave.Value = new PartTally { circuit = d.pCircuit, crystal = d.pCrystal, shaft = d.pShaft, cable = d.pCable };
             CompletedMask.Value = d.completedMask;
             CaveComplete.Value = false;
         }
@@ -100,35 +111,25 @@ namespace RockBottom.Core
             }
         }
 
-        /// <summary>Host: end of day. <paramref name="delivered"/> / <paramref name="listed"/> is the team's list value share.</summary>
-        public void ServerApplyDay(float delivered, float listed)
+        /// <summary>Host: end of day. A complete list on the deepest open floor opens the next floor (or completes the cave).</summary>
+        public void ServerSettleDay()
         {
             if (!IsServer) return;
-            float share = listed > 0f ? Mathf.Clamp01(delivered / listed) : 0f;
-            bool frontier = Floor.Value == OpenFloors.Value; // only the deepest open floor extends the elevator
-            float gain = frontier ? share * BarPerPerfectDay : 0f;
-            LastShare.Value = share;
-            LastGain.Value = gain;
-            LastCounted.Value = frontier;
             LastUnlocked.Value = false;
-            if (!frontier) return;
-
-            Bar.Value += gain;
-            if (Bar.Value >= 100f)
+            LastPartsComplete.Value = false;
+            if (Floor.Value != OpenFloors.Value || !PartsComplete) return; // only the deepest open floor takes parts
+            LastPartsComplete.Value = true;
+            if (OpenFloors.Value < FloorsPerCave)
             {
-                Bar.Value = Mathf.Min(Bar.Value - 100f, 50f); // carry the overflow, but never start the next floor nearly full
-                if (OpenFloors.Value < FloorsPerCave)
-                {
-                    OpenFloors.Value += 1;
-                    SelectedFloor.Value = OpenFloors.Value; // default: go down
-                    LastUnlocked.Value = true;
-                }
-                else
-                {
-                    Bar.Value = 100f;
-                    CaveComplete.Value = true;
-                    CompletedMask.Value |= 1 << (Cave.Value - 1);
-                }
+                OpenFloors.Value += 1;
+                SelectedFloor.Value = OpenFloors.Value; // default: go down
+                PartsHave.Value = default;
+                LastUnlocked.Value = true;
+            }
+            else
+            {
+                CaveComplete.Value = true;
+                CompletedMask.Value |= 1 << (Cave.Value - 1);
             }
         }
 
@@ -154,7 +155,7 @@ namespace RockBottom.Core
             Floor.Value = 1;
             OpenFloors.Value = 1;
             SelectedFloor.Value = 1;
-            Bar.Value = 0f;
+            PartsHave.Value = default;
             CaveComplete.Value = false;
             LastUnlocked.Value = false;
         }
@@ -164,14 +165,19 @@ namespace RockBottom.Core
         {
             if (!IsServer) return;
             OpenFloors.Value = FloorsPerCave; Floor.Value = FloorsPerCave; SelectedFloor.Value = FloorsPerCave;
-            Bar.Value = 100f; CaveComplete.Value = true;
+            PartsHave.Value = PartsNeed; CaveComplete.Value = true;
             CompletedMask.Value |= 1 << (Cave.Value - 1);
         }
 
-        /// <summary>Debug (F10): push the bar close to full so the next count opens a floor.</summary>
-        public void ServerDebugBar(float value)
+        /// <summary>Debug (F1 panel): everything on the list except one cable bundle is already delivered.</summary>
+        public void ServerDebugPartsAlmost()
         {
-            if (IsServer) Bar.Value = value;
+            if (!IsServer) return;
+            var n = PartsNeed; n.cable = Mathf.Max(0, n.cable - 1);
+            PartsHave.Value = n;
         }
+
+        /// <summary>Debug (F1 panel): the whole list is delivered.</summary>
+        public void ServerDebugPartsAll() { if (IsServer) PartsHave.Value = PartsNeed; }
     }
 }

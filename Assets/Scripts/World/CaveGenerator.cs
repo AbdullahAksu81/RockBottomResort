@@ -175,6 +175,24 @@ namespace RockBottom.World
             return p;
         }
 
+        /// <summary>A spot for one mechanical part: a marked candidate point (fixed caves) away from the lobby and from parts already placed.</summary>
+        public Vector3 PartPoint(System.Random rng, List<Vector3> taken)
+        {
+            if (fixedLayout != null && fixedLayout.partPoints != null && fixedLayout.partPoints.Count > 0)
+            {
+                var pts = fixedLayout.partPoints;
+                for (int attempt = 0; attempt < 40; attempt++)
+                {
+                    var p = pts[rng.Next(pts.Count)];
+                    if (new Vector2(p.x, p.z).magnitude < 14f) continue;
+                    bool free = true;
+                    foreach (var t in taken) if ((t - p).sqrMagnitude < 36f) { free = false; break; }
+                    if (free) return p;
+                }
+            }
+            return RandomSamplePoint(rng, 14f);
+        }
+
         public Vector3 RoomCenterByIndex(int index) { if (fixedLayout != null) return fixedLayout.rooms[Mathf.Clamp(index, 0, fixedLayout.rooms.Count - 1)].center; var c = RoomCenter(rooms[index]); c.y = FloorY(index); return c; }
 
         /// <summary>Room index containing a world position, or -1 outside the cave.</summary>
