@@ -46,6 +46,7 @@
 | v0.27 | **Kayıt sistemi ve mağara seçim ekranı uygulandı:** 3 kayıt yuvası (host makinede JSON), **her sabah otelde** otomatik kayıt (gün ortası kayıt yok); kaydedilenler: gün, mağara/kat/açık katlar/çubuk, tamamlanan mağaralar (maske), kampanya seed'i, oyuncu başına para/borç/resepsiyon kredisi. Co-op konukları kurulum başına bir kimlikle (GUID, bağlanırken gönderilir; Steam kimliği sonra yerini alır) tanınır; aynı kampanyaya dönen konuk kendi para/borcunu geri alır. Menüde yuva ekranı (Continue/New Game/Delete). Mağara sonu sekansının son adımı **mağara seçim ekranı:** host seçer (açılmış her mağara, tamamlananlar tekrar oynanabilir; çubuk sıfırlanır, para/borç korunur), Resort Renovation Progress görünür; lansman 3 mağara, 4-5 "coming later" kilitli, 3 bitince "To be continued". Komut satırı test koşuları (`-host`/`-client`) kayda dokunmaz. |
 | v0.28 | **Karakter özelleştirme uygulandı (yalnız kozmetik):** oyuncu bindirme lobisinde Ready'den önce isim (≤16, İngilizce/ASCII), ten, tişört rengi, ayakkabı rengi, şapka (Cap/Straw/Sun) ve gözlük (Sunglasses/Round) seçer; dönen 3B önizleme. Seçim yerel bilgisayarda (PlayerPrefs) saklanır ve her oturuma taşınır; Esc menüsünde "Customize" (mağara günü dışında) ile sonradan değiştirilir (geç katılanlar için). Diğer oyuncular modeli görür, isimler başın üstünde ve tüm listelerde (Evaluation, Subject Report, lobi, bildirimler) "Player N" yerine görünür. Arketip seçimi (bölüm 7) hâlâ park. |
 | v0.29 | **Mağara boyutu ve yükseklik kararı (Dilim 1 uygulandı):** mağaralar derinliğe göre büyür (seviye = kat-1 + mağara-1; 28 oda + seviye başına 4, en çok 50) ve artık tek düzlemde değildir: odalar farklı yüksekliktedir (1 seviye = 3,5 m; lobiden 1 seviye yukarı, 2-4 aşağı), farklı yükseklikteki bağlı odalar rampayla (~25°) birleşir, tavan komşu yüksek zemine göre yükselir. Lobi (asansör kabini) yalnız aynı yükseklikteki odalara açılır. **Sonraki dilimler (onaylı):** dikey şaftlar (halat/merdiven ile çıkış), çıkıntılar ve çukurlar, küçük düşme hasarı + geri çıkış yolu (öldürücü düşme yok); özel el yapımı odalar (hedef odası vb.) sonra. |
+| v0.30 | **Sabit parça listesi, para kirası, yatak cezası kararları (3.24):** her kat sabit mekanik parça listesiyle ilerler (değersiz, çubuk yüzdesi kalkar; sayılar sabit, yerler işaretli noktalardan seed'le seçilir; tek kişide büyük parça yerine iki orta parça); günlük kişisel liste kalkar, kira doğrudan para olur (derinlik + 3 günde bir yenilik ücreti), eşya satılarak ödenir; ödeyemeyen oyuncunun yatağı kalkar, yerde uyur, ertesi gün ~%30 düşük enerji, borç yok. Hapis borçtan çıkarıldı. Mağara yapısı: sabit elle tasarlanmış, organik, çok seviyeli mağaralar (SDF tabanlı mesh, NavMesh) — plan aşamasında (Kat 1 taslağı). |
 | v0.18 | **Otel ve asansör kabini Prototip 0'da:** sabah/akşam otelde, gün mağarada; asansör iki yerde de fiziksel bir kabin (tek kapı, kol, düğme, kat paneli); kapı kapanınca ışınlanma (3.6, 3.7, 8.1). |
 | v0.17 | **Kat yapısı Prototip 0'da:** asansör çubuğu, derinlik/mağara seviyesine göre büyüyen liste, kat başına ayrı düzen, kat seçimi ve mağara sonu ekranı (3.7, 3.16). |
 | v0.16 | **Kira sistemi sipariş listesiyle birleştirildi:** ayrı para kirası ve gün bazlı kira artışı kalktı; kira = listenin değeri, artış kat/mağara derinliğine göre (3.5). |
@@ -649,6 +650,37 @@ HUD'da zorluk değeri gösterilmez.
 | 0 (lansman sonrası ilk aylar) | Resmî etiket + geliştirici seçimi, 6-12 ekranlı salon, Steam başarımı |
 | 1 | Oyun içi aday gösterme (Steam kimlikli kod) ve oylama |
 | 2 | İsteğe bağlı otomatik "komik an" yakalama / tekrar tamponu \[Açık, teknik maliyet yüksek\] |
+
+### 3.24 Sabit Parça Listesi, Para Kirası ve Yatak Cezası \[Karar: yön v0.30; ayrıntılar Öneri\]
+
+Üç bağlı karar; hapis sarmalının yerini alır ve 3.5, 3.9, 3.16'nın ilgili maddelerini **geçersiz kılar**.
+
+**1. Her katın sabit mekanik parça listesi \[Karar\]**
+
+- Her mağara katı, bir alt kata inebilmek için **sabit bir parça listesi** ister. Örnek (1. mağara, 1. kat): 1 elektronik devre, 2 enerji kristali, 1 şaft, 3 kablo demeti. Derin katlarda liste uzar; listeler `FloorPartsProfile` benzeri bir asset'te tutulur \[Öneri\].
+- Parçaların **maddi değeri yoktur;** satılmazlar. Tek işlevleri kat ilerlemesidir. Asansör çubuğu yüzdesi (3.16) **kalkar;** yerini "liste tamamlandı" alır. Liste tamamlanınca alt kat **ertesi gün** açılır; 5. katın listesi bitince mağara tamamlanır (3.22).
+- Teslim edilen parçalar günler arasında **korunur** (kat tamamlanana kadar). Parça kaybolursa (çukur, göl) başlangıç noktasına döner \[Öneri\].
+- **Sayılar sabit, yerler seçilen noktalardan rastgele:** her kat için elle işaretlenmiş aday noktalar vardır (önemli odalarda); gün seed'i hangisinin dolacağını seçer \[Karar\].
+- Boyutlar (küçük/orta/büyük, taşıma kuralları) 3.16'daki gibidir: devre ve kablo küçük, kristal orta, şaft büyük (iki kişi) \[Öneri\].
+- **Tek kişilik oyunda** liste farklıdır: büyük parça (şaft) yerine iki orta parça gelir \[Karar\].
+- Kaydedilecek: teslim edilen parçalar (kat başına) \[Öneri\].
+
+**2. Kira doğrudan paradır \[Karar\]**
+
+- **Günlük kişisel sipariş listesi kalkar.** Konaklama bedeli (kira) her gece **sabit bir para tutarıdır;** her oyuncu kendi bedelini öder.
+- Tutar derinliğe göre artar (3.5'teki seviye formülü) ve **3 günde bir yenilik ücreti** eklenir (3.5) \[Karar: kira artışı korunur\].
+- Oyuncular topladıkları numuneleri (yosun, kristal, mantar vb.) satarak parayı kazanır. Aynı eşyayı çok satmak fiyatı düşürür ve Buck'ın günlük "talep" ilanı bazı eşyaları pahalı yapar, böylece herkes tek bir pahalı eşyaya yönelmez \[Öneri\].
+- Oyuncular birbirine para verebilir (3.12); kirası yetmeyen arkadaşın bedelini ödemek bir ekip anıdır \[Öneri\].
+
+**3. Kirasını ödeyemeyen yerde uyur \[Karar\]**
+
+- Her oyuncunun **kendi oteli odası** vardır (lobide ayrı kapı, yatak, kişisel eşya). Bedelini ödeyemeyen oyuncunun odasından **yatağı kaldırılır;** o gece yerde uyur (komik bir an).
+- Ceza **hafiftir ve tek geceliktir \[Karar\]:** ertesi gün yaklaşık **%30 düşük enerjiyle** başlar, borç oluşmaz/birikmez; ertesi akşam kira ödenirse yatak geri gelir. Böylece sarmal oluşmaz.
+- **Hapis (Quiet Wing) artık borç sonucu değildir;** 3.9 ve 3.21'deki borçtan hapse düşme maddeleri geçersizdir. Quiet Wing'in ölü oyuncu bölümü ayrıca değerlendirilir \[Açık\].
+
+**Etkilenen mevcut kod (uygulama zamanı):** `DayManager` (liste/borç/ödeme), `PlayerLedger` (borç), `CaveProgress` (çubuk), `SampleSpawner` (parçalar), `SaveSystem`, HUD ve Subject Report, otel lobisi (oda ve yatak).
+
+---
 
 ---
 

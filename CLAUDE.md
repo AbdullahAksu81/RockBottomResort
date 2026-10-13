@@ -22,6 +22,7 @@ Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.17). Çelişki olursa G
 - Wellness takviyeleri (ayrı spa tezgâhı): fayda + yan etki.
 - Savunma (GDD 3.20): kazma kalır (vur-sersemlet; küçük canavarlar zor ama öldürülebilir ve 60 sn sonra yeniden doğar), kılıç yok; Safety Amenities (Glow Stick, Air Horn, Pest Control Spray, taş, bagaj arabası). Ateşli silahlar şimdilik tasarımda.
 - Test kolaylıkları (tasarım değil): hepsi F1 geliştirici panelinde (`UI/DevPanel.cs`); eski F5-F10 tuşları kaldırıldı. Tüm denge sayıları `Assets/Settings/GameBalanceProfile.asset` (kodda `Balance.P`).
+- KARAR (GDD 3.24, henüz kodlanmadı): sabit kat parça listesi (çubuk yüzdesi kalkar), günlük liste kalkar ve kira doğrudan para olur, ödeyemeyen yerde uyur (~%30 düşük enerji), her oyuncunun kendi odası; hapis borçtan çıkarıldı. Mağaralar sabit/elle tasarlanıp SDF ile organik mesh olacak (NavMesh).
 - Hapis "Quiet Wing" (GDD 3.21): Kanat işleri + isteğe bağlı telsiz görevi; ölü oyuncu da kullanır.
 - Gizli yönetmen: stres HUD'da görünmez, host'ta çalışır; Sakin → Birikim → Tepe → Rahatlama.
 - Kampanya (GDD 3.22): 5 mağara × 5 kat; mağara sonu akışı: tekne ara sahnesi → Buck'ın makineyi tamir ettiği sahne (gemi olduğu 3. mağaraya kadar anlaşılmaz) → ana ekranda sonraki mağara ve karakter seçimi (aynı karakterle devam ya da değiştir). Sonlar: gemiyle kaç / gemiyi Buck'a ver; 5 mağara sonrası gerçek sonlar; Employee Evaluation rengi belirler. En fazla 4 oyuncu.
