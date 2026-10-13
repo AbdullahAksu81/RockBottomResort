@@ -138,6 +138,25 @@ namespace RockBottom.Core
             return t;
         }
 
+        /// <summary>
+        /// Room-name prefixes where a kind belongs on a hand-designed floor (GDD floor plans). Null = use the kind's general preference.
+        /// Floor 2 (Scenic Overlook): gears in the gallery and alcove, relays in the garden and deck, motor coil in the far guest cave, rail at the pit bottom.
+        /// </summary>
+        public static string[] PreferredRooms(int cave, int floor, PartKind k)
+        {
+            if (cave == 1 && floor == 2)
+            {
+                switch (k)
+                {
+                    case PartKind.Gear: return new[] { "Souvenir", "Photo" };
+                    case PartKind.Relay: return new[] { "Crystal Garden", "Observation" };
+                    case PartKind.MotorCoil: return new[] { "Guest" };
+                    case PartKind.GuideRail: return new[] { "Pit Bottom" };
+                }
+            }
+            return defs[(int)k].rooms;
+        }
+
         static string Whole(int units, PartKind k)
         {
             if (UnitsOf(k) == 1) return units.ToString();

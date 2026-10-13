@@ -9,6 +9,11 @@ namespace RockBottom.Player
     {
         public const int MaxHealth = 100;
 
+        /// <summary>Landing speed (m/s) above which a fall hurts: a ~4 m drop. Jumps and small steps are safe.</summary>
+        public const float FallSafeSpeed = 9f;
+        public const int FallMaxDamage = 30;
+        const float FallDamagePerSpeed = 6f;
+
         public NetworkVariable<int> Health = new NetworkVariable<int>(MaxHealth);
 
         /// <summary>
@@ -44,6 +49,16 @@ namespace RockBottom.Player
             var st = GetComponent<PlayerStats>();
             if (st != null) st.ServerAddDamage(before - Health.Value);
             if (Health.Value <= 0) DropBag();
+        }
+
+        /// <summary>Owner reports a hard landing; the host applies non-lethal damage (at most 30, always leaves 1 HP).</summary>
+        [Rpc(SendTo.Server)]
+        public void FallDamageRpc(float impactSpeed)
+        {
+            if (IsDown || Invulnerable.Value) return;
+            int dmg = Mathf.Min(FallMaxDamage, Mathf.RoundToInt((impactSpeed - FallSafeSpeed) * FallDamagePerSpeed));
+            dmg = Mathf.Min(dmg, Health.Value - 1);
+            if (dmg > 0) ServerDamage(dmg);
         }
 
         void DropBag()

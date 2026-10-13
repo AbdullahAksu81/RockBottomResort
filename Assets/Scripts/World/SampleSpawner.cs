@@ -52,6 +52,27 @@ namespace RockBottom.World
             SpawnMany(crystalClusterPrefab, Mathf.CeilToInt((totalOrderCrystal * 3 + 1) / 2f)); // each cluster yields 1-2 crystals
             SpawnMushrooms(2 + Mathf.CeilToInt(totalOrderMoss / 2f));
             SpawnFloorParts();
+            SpawnStashes();
+        }
+
+        /// <summary>
+        /// Secret-room stashes (GDD floor plans): money plus a few samples, restocked every day. Placeholder amounts that grow with the floor.
+        /// </summary>
+        void SpawnStashes()
+        {
+            var cave = CaveGenerator.Instance; var prog = CaveProgress.Instance;
+            if (bagPrefab == null || cave == null || prog == null) return;
+            foreach (var pt in cave.StashPoints)
+            {
+                int floor = prog.Floor.Value;
+                var go = Instantiate(bagPrefab, new Vector3(pt.x, pt.y + 0.25f, pt.z), Quaternion.Euler(0f, 20f, 0f));
+                var no = go.GetComponent<NetworkObject>();
+                no.Spawn(true);
+                var bag = go.GetComponent<LostBag>();
+                bag.Cash.Value = 30 * floor; bag.Moss.Value = 2 + floor / 2; bag.Crystal.Value = 1 + floor / 3;
+                bag.OriginalOwner.Value = LostBag.StashOwner;
+                spawned.Add(no);
+            }
         }
 
         /// <summary>
@@ -75,18 +96,18 @@ namespace RockBottom.World
                 if (FloorParts.UnitsOf(kind) == 2)
                 {
                     // Large part: whole in a team, two medium halves when playing alone.
-                    if (prog.PartsSolo.Value) SpawnKind(kind, missing, true, cave, taken);
-                    else SpawnKind(kind, (missing + 1) / 2, false, cave, taken);
+                    if (prog.PartsSolo.Value) SpawnKind(kind, missing, true, cave, taken, prog);
+                    else SpawnKind(kind, (missing + 1) / 2, false, cave, taken, prog);
                 }
-                else SpawnKind(kind, missing, false, cave, taken);
+                else SpawnKind(kind, missing, false, cave, taken, prog);
             }
         }
 
-        void SpawnKind(PartKind kind, int count, bool half, CaveGenerator cave, List<Vector3> taken)
+        void SpawnKind(PartKind kind, int count, bool half, CaveGenerator cave, List<Vector3> taken, CaveProgress prog)
         {
             for (int i = 0; i < count; i++)
             {
-                var p = cave.PartPoint(rng, taken, FloorParts.Def(kind).rooms);
+                var p = cave.PartPoint(rng, taken, FloorParts.PreferredRooms(prog.Cave.Value, prog.Floor.Value, kind));
                 taken.Add(p);
                 SpawnPartAt(kind, p, half);
             }

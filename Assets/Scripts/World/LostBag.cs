@@ -14,6 +14,11 @@ namespace RockBottom.World
         public NetworkVariable<int> Crystal = new NetworkVariable<int>();
         public NetworkVariable<ulong> Gear = new NetworkVariable<ulong>(); // one byte per GearKind (index = kind)
         public NetworkVariable<ulong> OriginalOwner = new NetworkVariable<ulong>();
+        /// <summary>Money inside (only secret-room stashes carry any).</summary>
+        public NetworkVariable<int> Cash = new NetworkVariable<int>();
+        /// <summary>A forgotten staff stash found in a secret room, not a downed player's bag.</summary>
+        public const ulong StashOwner = ulong.MaxValue;
+        public bool IsStash => OriginalOwner.Value == StashOwner;
 
         public int GearCount(GearKind k) => (int)((Gear.Value >> (8 * (int)k)) & 0xFF);
         public int GearTotal { get { int n = 0; for (int k = 1; k <= 7; k++) n += GearCount((GearKind)k); return n; } }
@@ -25,6 +30,12 @@ namespace RockBottom.World
             if (Moss.Value > 0) taker.ServerAdd(ItemType.Moss, Moss.Value);
             if (Crystal.Value > 0) taker.ServerAdd(ItemType.Crystal, Crystal.Value);
             Moss.Value = 0; Crystal.Value = 0;
+            if (Cash.Value > 0)
+            {
+                var led = taker.GetComponent<PlayerLedger>();
+                if (led != null) led.Money.Value += Cash.Value;
+                Cash.Value = 0;
+            }
             ulong left = Gear.Value;
             if (hotbar != null)
             {

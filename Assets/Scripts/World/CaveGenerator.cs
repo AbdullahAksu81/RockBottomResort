@@ -65,6 +65,8 @@ namespace RockBottom.World
         public bool IsGenerated { get; private set; }
         public int RoomTotal => fixedLayout != null ? fixedLayout.rooms.Count : rooms.Count;
         public bool IsFixed => fixedLayout != null;
+        /// <summary>Secret-room stash spots of a hand-designed floor.</summary>
+        public IReadOnlyList<Vector3> StashPoints => fixedLayout != null && fixedLayout.stashPoints != null ? (IReadOnlyList<Vector3>)fixedLayout.stashPoints : System.Array.Empty<Vector3>();
         public int Checksum { get; private set; }
         public int CurrentSeed { get; private set; }
         public int CurrentLevel { get; private set; }
@@ -183,20 +185,28 @@ namespace RockBottom.World
                 var pts = fixedLayout.partPoints;
                 if (preferredRooms != null && preferredRooms.Length > 0)
                 {
-                    for (int attempt = 0; attempt < 60; attempt++)
+                    // Spread over the preferred rooms: among free matching points take one in the room that holds the fewest parts so far.
+                    var best = new List<Vector3>(); int bestLoad = int.MaxValue;
+                    foreach (var p in pts)
                     {
-                        var p = pts[rng.Next(pts.Count)];
                         if (new Vector2(p.x, p.z).magnitude < 14f) continue;
-                        int ri = RoomIndexAt(p);
+                        int ri = RoomIndexAtWithHeight(p);
                         if (ri < 0) continue;
                         string rn = fixedLayout.rooms[ri].name;
                         bool match = false;
                         foreach (var pre in preferredRooms) if (rn.StartsWith(pre)) { match = true; break; }
                         if (!match) continue;
-                        bool free = true;
-                        foreach (var t in taken) if ((t - p).sqrMagnitude < 36f) { free = false; break; }
-                        if (free) return p;
+                        bool free = true; int load = 0;
+                        foreach (var t in taken)
+                        {
+                            if ((t - p).sqrMagnitude < 36f) { free = false; break; }
+                            if (RoomIndexAtWithHeight(t) == ri) load++;
+                        }
+                        if (!free) continue;
+                        if (load < bestLoad) { bestLoad = load; best.Clear(); }
+                        if (load == bestLoad) best.Add(p);
                     }
+                    if (best.Count > 0) return best[rng.Next(best.Count)];
                 }
                 for (int attempt = 0; attempt < 40; attempt++)
                 {
@@ -208,6 +218,20 @@ namespace RockBottom.World
                 }
             }
             return RandomSamplePoint(rng, 14f);
+        }
+
+        /// <summary>Like RoomIndexAt but height counts too, so stacked rooms (pit bottom under a hall) are told apart. Fixed layouts only.</summary>
+        int RoomIndexAtWithHeight(Vector3 position)
+        {
+            int best = -1; float bd = float.MaxValue;
+            for (int i = 0; i < fixedLayout.rooms.Count; i++)
+            {
+                var c = fixedLayout.rooms[i].center;
+                float dy = (c.y - position.y) * 1.6f;
+                float d = new Vector2(c.x - position.x, c.z - position.z).sqrMagnitude + dy * dy;
+                if (d < bd) { bd = d; best = i; }
+            }
+            return best;
         }
 
         public Vector3 RoomCenterByIndex(int index) { if (fixedLayout != null) return fixedLayout.rooms[Mathf.Clamp(index, 0, fixedLayout.rooms.Count - 1)].center; var c = RoomCenter(rooms[index]); c.y = FloorY(index); return c; }
@@ -399,6 +423,8 @@ namespace RockBottom.World
             }
 
             SpawnDecor();
+            if (fixedLayout.ropes != null)
+                foreach (var r in fixedLayout.ropes) RopeZone.Build(root, r.bottom, r.top);
 
             Checksum = fixedLayout.shell.vertexCount;
             IsGenerated = true;

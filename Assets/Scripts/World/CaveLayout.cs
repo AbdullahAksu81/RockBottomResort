@@ -22,6 +22,11 @@ namespace RockBottom.World
         public List<Vector3> samplePoints = new List<Vector3>();
         /// <summary>Marked candidate spots for the floor's mechanical parts (GDD 3.24): a few per room; the day's seed picks which are used.</summary>
         public List<Vector3> partPoints = new List<Vector3>();
+        /// <summary>Spots of the secret-room stashes (money and materials), refilled each day by the SampleSpawner.</summary>
+        public List<Vector3> stashPoints = new List<Vector3>();
+        /// <summary>Climbing ropes (bottom and top point), spawned by the CaveGenerator as RopeZone.</summary>
+        [Serializable] public struct RopeInfo { public Vector3 bottom, top; }
+        public List<RopeInfo> ropes = new List<RopeInfo>();
         /// <summary>Visual-only placement points for rocks, stalagmites, plants (see CaveGenerator.decor* prefab lists).</summary>
         public List<DecorPoint> decor = new List<DecorPoint>();
     }

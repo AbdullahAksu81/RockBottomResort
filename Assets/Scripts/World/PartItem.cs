@@ -244,6 +244,13 @@ namespace RockBottom.World
             return false;
         }
 
+        /// <summary>Ropes need both hands: a carried medium or large part blocks climbing (GDD floor 2).</summary>
+        public static bool BlocksRopeFor(ulong clientId)
+        {
+            foreach (var p in All) if (p.HeldBy(clientId) && p.Lifted && p.Size != PartSize.Small) return true;
+            return false;
+        }
+
         /// <summary>Medium and large parts need both hands: no pickaxe, no throwing.</summary>
         public static bool BlocksToolsFor(ulong clientId)
         {

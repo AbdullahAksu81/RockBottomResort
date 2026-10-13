@@ -37,6 +37,13 @@ namespace RockBottom.Player
         InputAction moveAction, lookAction, jumpAction, sprintAction;
         float pitch;
         float verticalVelocity;
+        bool wasGrounded = true;
+        bool onRope;
+        const float RopeClimbSpeed = 2.6f;
+        /// <summary>HUD hint shown when a rope is within reach but cannot be used (null otherwise).</summary>
+        public static string RopeNotice;
+        /// <summary>Test hook (editor automation): when set, replaces the WASD move input.</summary>
+        public static Vector2? DebugMoveInput;
 
         void Awake()
         {
@@ -114,7 +121,7 @@ namespace RockBottom.Player
                 cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             }
 
-            Vector2 input = moveAction.ReadValue<Vector2>();
+            Vector2 input = DebugMoveInput ?? moveAction.ReadValue<Vector2>();
             Vector3 dir = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
             bool running = sprintAction.IsPressed() && input.sqrMagnitude > 0.01f && (energy == null || !energy.Exhausted) && !RockBottom.World.PartItem.BlocksRunFor(OwnerClientId);
             float speed = (running ? sprintSpeed : walkSpeed) * RockBottom.World.PartItem.SpeedMultiplierFor(OwnerClientId)
@@ -126,12 +133,37 @@ namespace RockBottom.Player
             }
             else runTimer = 0f;
 
-            if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-            if (jumpAction.WasPressedThisFrame() && controller.isGrounded)
-                verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
-            verticalVelocity += gravity * RunModifiers.Gravity * Time.deltaTime; // Float Therapy lowers gravity (the jump launch speed stays, so jumps get higher)
+            // Rope (GDD floor 2): W/S climb while near a rope; blocked while carrying a medium or large part.
+            var rope = RockBottom.World.RopeZone.Near(transform.position);
+            bool ropeBlocked = rope != null && RockBottom.World.PartItem.BlocksRopeFor(OwnerClientId);
+            RopeNotice = ropeBlocked ? "The rope needs both hands. Put the part down to climb." : null;
+            if (rope != null && !ropeBlocked && (onRope || Mathf.Abs(input.y) > 0.1f && !(controller.isGrounded && input.y > 0f && transform.position.y > rope.top.y - 0.4f)))
+            {
+                onRope = true;
+                verticalVelocity = Mathf.Clamp(input.y, -1f, 1f) * RopeClimbSpeed;
+                dir = Vector3.zero;
+                if (jumpAction.WasPressedThisFrame()) { onRope = false; verticalVelocity = 4f; }
+                else if (transform.position.y >= rope.top.y - 0.15f && input.y > 0f) { onRope = false; verticalVelocity = 6f; } // over the lip
+                else if (controller.isGrounded && input.y < 0f) onRope = false;
+            }
+            else
+            {
+                onRope = false;
+                if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+                if (jumpAction.WasPressedThisFrame() && controller.isGrounded)
+                    verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+                verticalVelocity += gravity * RunModifiers.Gravity * Time.deltaTime; // Float Therapy lowers gravity (the jump launch speed stays, so jumps get higher)
+            }
 
+            float impactSpeed = -verticalVelocity;
             controller.Move((dir * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+
+            // Fall damage (GDD floor 2): landing faster than FallSafeSpeed hurts, never lethal.
+            bool grounded = controller.isGrounded;
+            if (onRope) wasGrounded = true;
+            else if (grounded && !wasGrounded && impactSpeed > PlayerHealth.FallSafeSpeed && health != null)
+                health.FallDamageRpc(impactSpeed);
+            if (!onRope) wasGrounded = grounded;
         }
 
         /// <summary>Host asks the owning client to return to the lobby spawn (start of a new day).</summary>
@@ -142,6 +174,7 @@ namespace RockBottom.Player
             GetComponent<ClientNetworkTransform>().Teleport(position, transform.rotation, transform.localScale);
             controller.enabled = true;
             verticalVelocity = 0f;
+            wasGrounded = true;
         }
 
         static void SetCursorLocked(bool locked)

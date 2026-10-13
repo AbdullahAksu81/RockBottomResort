@@ -164,6 +164,8 @@ namespace RockBottom.UI
             Lbl(new Rect(Screen.width / 2f - 4, Screen.height / 2f - 12, 20, 24), "+", style);
             if (interactor != null && !string.IsNullOrEmpty(interactor.PromptText))
                 Lbl(new Rect(0, Screen.height / 2f + 20, Screen.width, 30), interactor.PromptText, centered);
+            if (!string.IsNullOrEmpty(RockBottom.Player.FirstPersonPlayer.RopeNotice))
+                Lbl(new Rect(0, Screen.height / 2f + 90, Screen.width, 30), RockBottom.Player.FirstPersonPlayer.RopeNotice, centered);
             if (interactor != null && !string.IsNullOrEmpty(interactor.NoticeText))
                 Lbl(new Rect(0, Screen.height / 2f + 56, Screen.width, 30), interactor.NoticeText, centered);
             var carried = RockBottom.World.PartItem.HeldPartOf(player.OwnerClientId);

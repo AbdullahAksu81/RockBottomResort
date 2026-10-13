@@ -62,10 +62,21 @@ namespace RockBottom.EditorTools
             pillars.Add(new Vector3(x, z, radius));
         }
 
+        // Per-floor bake settings (set by BakeFloor)
+        static int curFloor = 1;
+        static float sampleMinY = -7f, decorMinY = -7.2f;
+        static Vector3 bakeMin, bakeMax;
+
         static void BuildShapes()
         {
             shapes = new List<Shape>();
             pillars = new List<Vector3>();
+            if (curFloor == 2) BuildFloor2Shapes(); else BuildFloor1Shapes();
+            FinishShapes();
+        }
+
+        static void BuildFloor1Shapes()
+        {
             // A: elevator cavern (flat floor y=0 around the cabin)
             Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);
             // A2: ledge above A (west) + ramp up
@@ -122,7 +133,45 @@ namespace RockBottom.EditorTools
             Pillar(10, -76, 2.0f);
             Pillar(-16, -60, 1.8f);
             Pillar(-14, -82, 1.6f);
+        }
 
+        /// <summary>Floor 2, Scenic Overlook (GDD 3.24): a tourist path around the Great Pit. Schematic plan x*0.14, z*0.2.</summary>
+        static void BuildFloor2Shapes()
+        {
+            const float tw = 2.2f, th = 3.5f;
+            Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);                       // Lobby Cavern
+            Room(new Vector3(-31, -2, -18), new Vector3(10, 6.5f, 7.5f), -2f);            // Souvenir Gallery
+            Room(new Vector3(-17, -3, -38), new Vector3(8, 5.5f, 6f), -3f);               // Tour Path
+            Room(new Vector3(4, -4, -52), new Vector3(17, 8, 11), -4f);                   // Overlook Hall
+            Pit(new Vector3(4, -7.5f, -52), new Vector3(6.5f, 6.5f, 6.5f));               // the Great Pit
+            Room(new Vector3(4, -14, -56), new Vector3(13, 5.5f, 10), -14f);              // Pit Bottom
+            Room(new Vector3(35, -2, -20), new Vector3(10, 6.5f, 7.5f), -2f);             // Crystal Garden
+            Room(new Vector3(20, -3, -34), new Vector3(6.5f, 5f, 5f), -3f);               // Wishing Well
+            Room(new Vector3(39, -4, -54), new Vector3(10, 6.5f, 7.5f), -4f);             // Observation Deck
+            Room(new Vector3(-46, -8, -42), new Vector3(7.5f, 5.5f, 6f), -8f);            // Photo Alcove
+            Room(new Vector3(-41, -11, -70), new Vector3(8.5f, 6f, 7f), -11f);            // Guest Cave
+            Room(new Vector3(-21, -14, -84), new Vector3(10, 4.5f, 5f), -14f);            // Drain Tunnel
+            Room(new Vector3(31, -14, -84), new Vector3(9, 6f, 7f), -14f);                // Echo Room
+            Room(new Vector3(51, -14, -84), new Vector3(5f, 4f, 4f), -14f);               // Staff Closet (secret)
+            // links
+            Tunnel(new Vector3(-8, 0, -8), new Vector3(-24, -2, -16), tw, th);            // lobby -> Souvenir
+            Tunnel(new Vector3(8, 0, -8), new Vector3(27, -2, -18), tw, th);              // lobby -> Crystal Garden
+            Tunnel(new Vector3(-28, -2, -24), new Vector3(-19, -3, -35), tw, th);         // Souvenir -> Tour Path
+            Tunnel(new Vector3(-14, -3, -41), new Vector3(-6, -4, -47), tw, th);          // Tour Path -> Overlook Hall
+            Tunnel(new Vector3(28, -2, -24), new Vector3(14, -4, -45), tw, th);           // Crystal Garden -> Hall (ramp)
+            Tunnel(new Vector3(30, -2, -22), new Vector3(22, -3, -31), tw, th);           // Crystal Garden -> Wishing Well
+            Tunnel(new Vector3(18, -4, -52), new Vector3(32, -4, -54), 1.6f, 3.2f);       // Hall -> Observation Deck (narrow ledge path)
+            Tunnel(new Vector3(-35, -2, -22), new Vector3(-44, -8, -38), tw, th);         // Souvenir -> Photo Alcove
+            Tunnel(new Vector3(-46, -8, -47), new Vector3(-42, -11, -64), tw, th);        // Photo Alcove -> Guest Cave
+            Tunnel(new Vector3(-38, -11, -74), new Vector3(-26, -14, -82), tw, th);       // Guest Cave -> Drain Tunnel
+            Tunnel(new Vector3(-14, -14, -82), new Vector3(-4, -14, -66), tw, th);        // Drain Tunnel -> Pit Bottom
+            Tunnel(new Vector3(10, -14, -64), new Vector3(24, -14, -80), tw, th);         // Pit Bottom -> Echo Room
+            Tunnel(new Vector3(40, -4, -58), new Vector3(34, -14, -78), tw, th);          // Observation Deck -> Echo Room (ramp)
+            Tunnel(new Vector3(37, -14, -84), new Vector3(46, -14, -84), 1.2f, 2.6f);     // Echo Room -> Staff Closet (hidden crawl)
+        }
+
+        static void FinishShapes()
+        {
             for (int i = 0; i < shapes.Count; i++)
             {
                 var s = shapes[i];
@@ -257,10 +306,19 @@ namespace RockBottom.EditorTools
         }
 
         [MenuItem("Rock Bottom/Bake Cave 1 Floor 1")]
-        public static void Bake()
+        public static void Bake() { BakeFloor(1); }
+
+        [MenuItem("Rock Bottom/Bake Cave 1 Floor 2")]
+        public static void BakeFloor2() { BakeFloor(2); }
+
+        public static void BakeFloor(int floor)
         {
+            curFloor = floor;
+            sampleMinY = floor == 2 ? -20f : -7f;
+            decorMinY = floor == 2 ? -20f : -7.2f;
             BuildShapes();
-            Vector3 min = new Vector3(-50, -18, -136), max = new Vector3(68, 22, 14);
+            Vector3 min = floor == 2 ? new Vector3(-62, -24, -100) : new Vector3(-50, -18, -136);
+            Vector3 max = floor == 2 ? new Vector3(70, 16, 14) : new Vector3(68, 22, 14);
             int nx = Mathf.RoundToInt((max.x - min.x) / Cell), ny = Mathf.RoundToInt((max.y - min.y) / Cell), nz = Mathf.RoundToInt((max.z - min.z) / Cell);
             int gx = nx + 1, gy = ny + 1, gz = nz + 1;
             float[] f = new float[gx * gy * gz];
@@ -356,7 +414,7 @@ namespace RockBottom.EditorTools
                 else uvs[v] = new Vector2(p.x, p.y) * 0.25f;
             }
 
-            var mesh = new Mesh { name = "Cave_1_1_Shell", indexFormat = IndexFormat.UInt32 };
+            var mesh = new Mesh { name = $"Cave_1_{floor}_Shell", indexFormat = IndexFormat.UInt32 };
             mesh.SetVertices(verts);
             mesh.SetNormals(normals);
             mesh.SetUVs(0, uvs);
@@ -384,7 +442,7 @@ namespace RockBottom.EditorTools
                                 if (Field(new Vector3(px, mid, pz)) >= 0) lo = mid; else hi = mid;
                             }
                             Vector3 fp = new Vector3(px, hi, pz);
-                            if (fp.y < -7f) { prev = d; continue; }
+                            if (fp.y < sampleMinY) { prev = d; continue; }
                             if (Normal(fp).y < 0.93f) { prev = d; continue; }
                             bool ok = true;
                             for (float h = 0.6f; h <= 3.6f; h += 0.6f)
@@ -423,8 +481,8 @@ namespace RockBottom.EditorTools
                 int kind = n.y > 0.85f ? 0 : (n.y < -0.7f ? 2 : (Mathf.Abs(n.y) < 0.5f ? 1 : -1));
                 if (kind < 0 || placed[kind].Count >= cap[kind]) continue;
                 if (new Vector2(p.x, p.z).magnitude < 5f) continue; // keep the elevator pad clear
-                if (kind == 0 && p.y < -7.2f) continue;           // lake bed
-                if (kind == 1 && (p.y < -7.2f)) continue;
+                if (kind == 0 && p.y < decorMinY) continue;           // lake bed
+                if (kind == 1 && (p.y < decorMinY)) continue;
                 bool far = true;
                 float sp2 = spacing[kind] * spacing[kind];
                 foreach (var q in placed[kind]) if ((q - p).sqrMagnitude < sp2) { far = false; break; }
@@ -435,7 +493,31 @@ namespace RockBottom.EditorTools
 
             var layout = ScriptableObject.CreateInstance<CaveLayout>();
             layout.shell = mesh;
-            layout.rooms = new List<CaveLayout.RoomInfo>
+            if (floor == 2)
+            {
+                layout.rooms = new List<CaveLayout.RoomInfo>
+                {
+                    new CaveLayout.RoomInfo { name = "Lobby Cavern", center = new Vector3(0, 0, -2) },
+                    new CaveLayout.RoomInfo { name = "Souvenir Gallery", center = new Vector3(-31, -2, -18) },
+                    new CaveLayout.RoomInfo { name = "Tour Path", center = new Vector3(-17, -3, -38) },
+                    new CaveLayout.RoomInfo { name = "Overlook Hall", center = new Vector3(4, -4, -52) },
+                    new CaveLayout.RoomInfo { name = "Pit Bottom", center = new Vector3(4, -14, -56) },
+                    new CaveLayout.RoomInfo { name = "Crystal Garden", center = new Vector3(35, -2, -20) },
+                    new CaveLayout.RoomInfo { name = "Wishing Well", center = new Vector3(20, -3, -34) },
+                    new CaveLayout.RoomInfo { name = "Observation Deck", center = new Vector3(39, -4, -54) },
+                    new CaveLayout.RoomInfo { name = "Photo Alcove", center = new Vector3(-46, -8, -42) },
+                    new CaveLayout.RoomInfo { name = "Guest Cave", center = new Vector3(-41, -11, -70) },
+                    new CaveLayout.RoomInfo { name = "Drain Tunnel", center = new Vector3(-21, -14, -84) },
+                    new CaveLayout.RoomInfo { name = "Echo Room", center = new Vector3(31, -14, -84) },
+                    new CaveLayout.RoomInfo { name = "Staff Closet", center = new Vector3(51, -14, -84) },
+                };
+                layout.water = new List<CaveLayout.WaterInfo>();
+                // rope from Pit Bottom up to the lip of Overlook Hall (needs both hands: small parts only)
+                layout.ropes = new List<CaveLayout.RopeInfo> { new CaveLayout.RopeInfo { bottom = new Vector3(4, -14, -47.6f), top = new Vector3(4, -3.4f, -47.6f) } };
+            }
+            else
+            {
+                layout.rooms = new List<CaveLayout.RoomInfo>
             {
                 new CaveLayout.RoomInfo { name = "A", center = new Vector3(0, 0, 0) },
                 new CaveLayout.RoomInfo { name = "D", center = new Vector3(-2, -6, -68) },
@@ -454,11 +536,13 @@ namespace RockBottom.EditorTools
             {
                 new CaveLayout.WaterInfo { center = new Vector3(-6, -7.4f, -70), size = new Vector2(12, 10) }
             };
+            }
             layout.samplePoints = samples;
             // marked candidate spots for the floor's mechanical parts: up to 3 per room (not the elevator cavern), well apart
             var partPts = new List<Vector3>();
             for (int r = 1; r < layout.rooms.Count; r++)
             {
+                if (layout.rooms[r].name.StartsWith("Staff")) continue; // secret rooms hold no parts
                 var rc = layout.rooms[r].center;
                 var near = new List<Vector3>();
                 foreach (var s in samples)
@@ -475,10 +559,23 @@ namespace RockBottom.EditorTools
                 }
             }
             layout.partPoints = partPts;
+            // secret-room stash: floor point under the room centre
+            layout.stashPoints = new List<Vector3>();
+            foreach (var room in layout.rooms)
+            {
+                if (!room.name.StartsWith("Staff")) continue;
+                float prevD = Field(new Vector3(room.center.x, room.center.y + 4f, room.center.z));
+                for (float y = room.center.y + 4f; y > room.center.y - 4f; y -= 0.1f)
+                {
+                    float dd = Field(new Vector3(room.center.x, y, room.center.z));
+                    if (prevD < 0 && dd >= 0) { layout.stashPoints.Add(new Vector3(room.center.x, y, room.center.z)); break; }
+                    prevD = dd;
+                }
+            }
             layout.decor = decor;
 
             System.IO.Directory.CreateDirectory("Assets/Resources/Caves");
-            string path = "Assets/Resources/Caves/Cave_1_1.asset";
+            string path = $"Assets/Resources/Caves/Cave_1_{floor}.asset";
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(layout, path);
             AssetDatabase.AddObjectToAsset(mesh, layout);

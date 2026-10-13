@@ -237,7 +237,8 @@ namespace RockBottom.Player
                 if (bag != null && bag.IsSpawned)
                 {
                     string gearNote = bag.GearTotal > 0 ? $", {bag.GearTotal} gear" : "";
-                    PromptText = $"[E] Take lost bag of {PlayerAppearance.NameOf(bag.OriginalOwner.Value)} ({bag.Moss.Value} moss, {bag.Crystal.Value} crystal{gearNote})";
+                    if (bag.IsStash) PromptText = $"[E] Open the staff stash (${bag.Cash.Value}, {bag.Moss.Value} moss, {bag.Crystal.Value} crystal)";
+                    else PromptText = $"[E] Take lost bag of {PlayerAppearance.NameOf(bag.OriginalOwner.Value)} ({bag.Moss.Value} moss, {bag.Crystal.Value} crystal{gearNote})";
                     if (interact.WasPressedThisFrame()) BagRpc(new NetworkObjectReference(bag.NetworkObject));
                     return;
                 }
@@ -332,9 +333,11 @@ namespace RockBottom.Player
             if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
             var bag = no.GetComponent<LostBag>();
             if (bag == null || Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
-            int m = bag.Moss.Value, c = bag.Crystal.Value, g = bag.GearTotal;
+            int m = bag.Moss.Value, c = bag.Crystal.Value, g = bag.GearTotal, cash = bag.Cash.Value;
+            bool stash = bag.IsStash;
             bag.ServerTakeAll(inventory, GetComponent<PlayerHotbar>());
             int leftover = bag.IsSpawned ? bag.GearTotal : 0;
+            if (stash) { NoticeRpc($"Staff stash: ${cash}, {m} moss, {c} crystal. \"Property of Management. Finders keepers is not policy.\""); return; }
             NoticeRpc($"You took the lost bag: {m} moss, {c} crystal" + (g > 0 ? $", {g - leftover} gear" : "") + (leftover > 0 ? $" ({leftover} gear left behind: hotbar full)" : ""));
         }
 
