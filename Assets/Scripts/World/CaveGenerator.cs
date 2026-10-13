@@ -69,6 +69,8 @@ namespace RockBottom.World
         /// <summary>Shallow-water spots for Welcome Crabs (empty on floors without wading water); fords first.</summary>
         public IReadOnlyList<Vector3> CrabFordPoints => fixedLayout != null && fixedLayout.crabFordPoints != null ? (IReadOnlyList<Vector3>)fixedLayout.crabFordPoints : System.Array.Empty<Vector3>();
         public IReadOnlyList<Vector3> CrabPoints => fixedLayout != null && fixedLayout.crabPoints != null ? (IReadOnlyList<Vector3>)fixedLayout.crabPoints : System.Array.Empty<Vector3>();
+        public IReadOnlyList<Vector3> NestPoints => fixedLayout != null && fixedLayout.nestPoints != null ? (IReadOnlyList<Vector3>)fixedLayout.nestPoints : System.Array.Empty<Vector3>();
+        public IReadOnlyList<Vector3> SuitcasePoints => fixedLayout != null && fixedLayout.suitcasePoints != null ? (IReadOnlyList<Vector3>)fixedLayout.suitcasePoints : System.Array.Empty<Vector3>();
         public IReadOnlyList<Vector3> StashPoints => fixedLayout != null && fixedLayout.stashPoints != null ? (IReadOnlyList<Vector3>)fixedLayout.stashPoints : System.Array.Empty<Vector3>();
         public int Checksum { get; private set; }
         public int CurrentSeed { get; private set; }
@@ -432,6 +434,10 @@ namespace RockBottom.World
                 foreach (var w in fixedLayout.wading) WaterZone.Build(root, w, waterMaterial);
             if (fixedLayout.bridges != null)
                 foreach (var b in fixedLayout.bridges) CreakZone.Build(root, b);
+            if (fixedLayout.collapses != null)
+                foreach (var c in fixedLayout.collapses) CollapseZone.Build(root, c);
+            if (fixedLayout.darkZones != null)
+                foreach (var d in fixedLayout.darkZones) DarkZone.Build(root, d);
 
             Checksum = fixedLayout.shell.vertexCount;
             IsGenerated = true;

@@ -99,7 +99,7 @@ namespace RockBottom.Player
             {
                 float dt = Time.deltaTime;
                 energyAcc = Mathf.Max(0f, energyAcc - passiveDrainPerSecond * RunModifiers.EnergyDrain * (supplement != null ? supplement.EnergyDrainMult : 1f) * dt);
-                lampAcc = Mathf.Max(0f, lampAcc - lampDrainPerSecond * RunModifiers.LampDrain * dt);
+                lampAcc = Mathf.Max(0f, lampAcc - lampDrainPerSecond * RunModifiers.LampDrain * (RockBottom.World.DarkZone.At(transform.position + Vector3.up) ? Balance.P.darkLampDrainMult : 1f) * dt);
                 int e = Mathf.RoundToInt(energyAcc), l = Mathf.RoundToInt(lampAcc);
                 if (e != Energy.Value) Energy.Value = e;
                 if (l != Lamp.Value) Lamp.Value = l;

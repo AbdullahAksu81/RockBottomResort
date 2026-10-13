@@ -166,6 +166,19 @@ namespace RockBottom.Core
                     case PartKind.ControlPanel: return new[] { "Pump Chamber" };
                 }
             }
+            if (cave == 1 && floor == 4)
+            {
+                // Abandoned Staff Camp: circuits in the bunks, gears in the tool cave and on the mine cart track, relays in the tents,
+                // motor coils in the workshop, the counterweight in the spider nest.
+                switch (k)
+                {
+                    case PartKind.Circuit: return new[] { "Bunk Room" };
+                    case PartKind.Gear: return new[] { "Tool Cave", "Mine Cart" };
+                    case PartKind.Relay: return new[] { "Mess Tent", "Storage" };
+                    case PartKind.MotorCoil: return new[] { "Workshop" };
+                    case PartKind.Counterweight: return new[] { "Spider Nest" };
+                }
+            }
             return defs[(int)k].rooms;
         }
 

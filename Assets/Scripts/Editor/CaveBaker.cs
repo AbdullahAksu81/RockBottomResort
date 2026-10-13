@@ -71,7 +71,7 @@ namespace RockBottom.EditorTools
         {
             shapes = new List<Shape>();
             pillars = new List<Vector3>();
-            if (curFloor == 3) BuildFloor3Shapes(); else if (curFloor == 2) BuildFloor2Shapes(); else BuildFloor1Shapes();
+            if (curFloor == 4) BuildFloor4Shapes(); else if (curFloor == 3) BuildFloor3Shapes(); else if (curFloor == 2) BuildFloor2Shapes(); else BuildFloor1Shapes();
             FinishShapes();
         }
 
@@ -312,6 +312,52 @@ namespace RockBottom.EditorTools
             for (int i = 0; i < sec.Length - 1; i++) Tunnel(sec[i], sec[i + 1], 1.3f, 2.7f);
         }
 
+        // ---- Floor 4: Abandoned Staff Camp (GDD 3.24). Plan schematic x*0.14, z*0.2. ----
+        static void BuildFloor4Shapes()
+        {
+            const float tw = 2.2f, th = 3.5f;
+            Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);                        // A  Lobby Cavern
+            Room(new Vector3(0, -0.5f, -18), new Vector3(5.5f, 5f, 5f), -0.5f);             // B  Cold Corridor
+            Room(new Vector3(0, -3f, -42), new Vector3(14.6f, 8f, 11.2f), -3f);             // C  Old Camp (hub)
+            Pillar(-8, -35, 1.5f);
+            Pillar(9, -47, 1.6f);
+            Room(new Vector3(-27, -3.5f, -36), new Vector3(8.7f, 6f, 6.4f), -3.5f);         // D  Mess Tent
+            Room(new Vector3(29, -3.5f, -36), new Vector3(8.7f, 6f, 6.4f), -3.5f);          // E  Storage
+            Room(new Vector3(50.5f, -4f, -32), new Vector3(7.3f, 4.5f, 5.6f), -4f);         // M  Foreman's Office (secret)
+            Room(new Vector3(-21, -5f, -62), new Vector3(8.4f, 6f, 6.4f), -5f);             // L  Bunk Room
+            Room(new Vector3(17, -5f, -62), new Vector3(8.4f, 6f, 6f), -5f);                // N  Tool Cave
+            Room(new Vector3(39, -6f, -64), new Vector3(9.2f, 7f, 7.6f), -6f);              // J  Workshop
+            Room(new Vector3(-33, -6f, -78), new Vector3(11.8f, 8f, 10f), -6f);             // F  Collapse Hall
+            Room(new Vector3(-36, -11f, -93), new Vector3(12f, 9f, 6f), -11f);              // P  Mine Cart Track (the chasm under the weak bridge)
+            Room(new Vector3(-36, -6f, -104), new Vector3(7.3f, 6f, 5.6f), -6f);            // G  Far Ledge
+            Room(new Vector3(0, -10f, -86), new Vector3(12.6f, 9f, 10.8f), -10f);           // H  Spider Nest
+            Pillar(-5, -82, 1.7f);
+            Pillar(5, -91, 1.6f);
+            Room(new Vector3(49, -8f, -90), new Vector3(7.8f, 6f, 6f), -8f);                // Q  Shaft Overlook
+            Room(new Vector3(27, -11f, -100), new Vector3(8.7f, 6f, 5.6f), -11f);           // K  Dark Drift
+            // --- links ---
+            Tunnel(new Vector3(0, 0, -11), new Vector3(0, -0.5f, -21), tw, th);             // A -> B
+            Tunnel(new Vector3(0, -0.5f, -21), new Vector3(0, -3f, -33), tw, th);           // B -> C
+            Tunnel(new Vector3(-13, -3f, -39), new Vector3(-22, -3.5f, -37), tw, th);       // C -> D
+            Tunnel(new Vector3(13, -3f, -39), new Vector3(24, -3.5f, -37), tw, th);         // C -> E
+            Tunnel(new Vector3(-27, -3.5f, -41), new Vector3(-23, -5f, -57), tw, th);       // D -> L
+            Tunnel(new Vector3(-26, -5f, -65), new Vector3(-30, -6f, -72), tw, th);         // L -> F
+            Tunnel(new Vector3(7, -3f, -49), new Vector3(12, -5f, -58), tw, th);            // C -> N
+            Tunnel(new Vector3(33, -3.5f, -41), new Vector3(37, -6f, -58), tw, th);         // E -> J
+            Tunnel(new Vector3(15, -5f, -67), new Vector3(6, -10f, -80), tw, th);           // N -> H
+            Tunnel(new Vector3(43, -6f, -70), new Vector3(48, -8f, -86), tw, th);           // J -> Q
+            Tunnel(new Vector3(43, -8f, -92), new Vector3(33, -11f, -98), tw, th);          // Q -> K
+            Tunnel(new Vector3(20, -11f, -98), new Vector3(8, -10f, -92), tw, th);          // K -> H
+            Tunnel(new Vector3(-27, -11f, -93), new Vector3(-8, -10f, -90), tw, th);        // P -> H
+            Tunnel(new Vector3(-41, -6f, -103.5f), new Vector3(-48, -8.3f, -101f), tw, th); // G -> P (down the west side)
+            Room(new Vector3(-50f, -8.3f, -100.5f), new Vector3(3f, 2.8f, 3f), -8.3f);   // landing at the switchback
+            Tunnel(new Vector3(-50, -8.3f, -99.5f), new Vector3(-45, -11f, -95), tw, th);
+            Wedge(new Vector3(-31, -11f, -92), new Vector3(-25, -6f, -82), 3f, 5f);          // P -> F: the way out of the chasm
+            // E -> M: the hidden crawl to the Foreman's Office
+            Tunnel(new Vector3(36, -3.5f, -36), new Vector3(44, -4f, -33), 1.3f, 2.7f);
+            Tunnel(new Vector3(44, -4f, -33), new Vector3(48, -4f, -32), 1.3f, 2.7f);
+        }
+
         static void FinishShapes()
         {
             for (int i = 0; i < shapes.Count; i++)
@@ -447,7 +493,7 @@ namespace RockBottom.EditorTools
             return -g.normalized; // toward air
         }
 
-        static bool IsSecretRoom(string name) { return name.StartsWith("Staff") || name == "Cistern"; }
+        static bool IsSecretRoom(string name) { return name.StartsWith("Staff") || name == "Cistern" || name.StartsWith("Foreman"); }
 
         [MenuItem("Rock Bottom/Bake Cave 1 Floor 1")]
         public static void Bake() { BakeFloor(1); }
@@ -458,14 +504,17 @@ namespace RockBottom.EditorTools
         [MenuItem("Rock Bottom/Bake Cave 1 Floor 3")]
         public static void BakeFloor3() { BakeFloor(3); }
 
+        [MenuItem("Rock Bottom/Bake Cave 1 Floor 4")]
+        public static void BakeFloor4() { BakeFloor(4); }
+
         public static void BakeFloor(int floor)
         {
             curFloor = floor;
             sampleMinY = floor >= 2 ? -20f : -7f;
             decorMinY = floor >= 2 ? -20f : -7.2f;
             BuildShapes();
-            Vector3 min = floor == 3 ? new Vector3(-62, -16, -112) : floor == 2 ? new Vector3(-62, -24, -100) : new Vector3(-50, -18, -136);
-            Vector3 max = floor == 3 ? new Vector3(66, 14, 14) : floor == 2 ? new Vector3(70, 16, 14) : new Vector3(68, 22, 14);
+            Vector3 min = floor == 4 ? new Vector3(-68, -22, -114) : floor == 3 ? new Vector3(-62, -16, -112) : floor == 2 ? new Vector3(-62, -24, -100) : new Vector3(-50, -18, -136);
+            Vector3 max = floor == 4 ? new Vector3(68, 14, 14) : floor == 3 ? new Vector3(66, 14, 14) : floor == 2 ? new Vector3(70, 16, 14) : new Vector3(68, 22, 14);
             int nx = Mathf.RoundToInt((max.x - min.x) / Cell), ny = Mathf.RoundToInt((max.y - min.y) / Cell), nz = Mathf.RoundToInt((max.z - min.z) / Cell);
             int gx = nx + 1, gy = ny + 1, gz = nz + 1;
             float[] f = new float[gx * gy * gz];
@@ -641,7 +690,49 @@ namespace RockBottom.EditorTools
 
             var layout = ScriptableObject.CreateInstance<CaveLayout>();
             layout.shell = mesh;
-            if (floor == 3)
+            if (floor == 4)
+            {
+                layout.rooms = new List<CaveLayout.RoomInfo>
+                {
+                    new CaveLayout.RoomInfo { name = "Lobby Cavern", center = new Vector3(0, 0, -2) },
+                    new CaveLayout.RoomInfo { name = "Cold Corridor", center = new Vector3(0, -0.5f, -18) },
+                    new CaveLayout.RoomInfo { name = "Old Camp", center = new Vector3(0, -3, -42) },
+                    new CaveLayout.RoomInfo { name = "Mess Tent", center = new Vector3(-27, -3.5f, -36) },
+                    new CaveLayout.RoomInfo { name = "Storage", center = new Vector3(29, -3.5f, -36) },
+                    new CaveLayout.RoomInfo { name = "Foreman's Office", center = new Vector3(50.5f, -4, -32) },
+                    new CaveLayout.RoomInfo { name = "Bunk Room", center = new Vector3(-21, -5, -62) },
+                    new CaveLayout.RoomInfo { name = "Tool Cave", center = new Vector3(17, -5, -62) },
+                    new CaveLayout.RoomInfo { name = "Workshop", center = new Vector3(39, -6, -64) },
+                    new CaveLayout.RoomInfo { name = "Collapse Hall", center = new Vector3(-33, -6, -78) },
+                    new CaveLayout.RoomInfo { name = "Mine Cart Track", center = new Vector3(-36, -11, -93) },
+                    new CaveLayout.RoomInfo { name = "Far Ledge", center = new Vector3(-36, -6, -104) },
+                    new CaveLayout.RoomInfo { name = "Spider Nest", center = new Vector3(0, -10, -86) },
+                    new CaveLayout.RoomInfo { name = "Shaft Overlook", center = new Vector3(49, -8, -90) },
+                    new CaveLayout.RoomInfo { name = "Dark Drift", center = new Vector3(27, -11, -100) },
+                };
+                layout.water = new List<CaveLayout.WaterInfo>();
+                layout.ropes = new List<CaveLayout.RopeInfo>();
+                // The weak plank bridge over the chasm: deck end points on the real rims (snapped), a creak area for slow walkers.
+                var deckA = SnapToFloor(new Vector3(-36, -6f, -86.4f));
+                var deckB = SnapToFloor(new Vector3(-36, -6f, -99.6f));
+                Debug.Log($"[CaveBaker] weak bridge deck {deckA} -> {deckB}");
+                layout.collapses = new List<CaveLayout.CollapseInfo> { new CaveLayout.CollapseInfo { a = deckA, b = deckB, halfWidth = 1.2f } };
+                layout.bridges = new List<CaveLayout.BridgeInfo> { new CaveLayout.BridgeInfo { center = (deckA + deckB) * 0.5f, half = new Vector3(1.4f, 1.5f, 7f) } };
+                layout.darkZones = new List<CaveLayout.DarkInfo>
+                {
+                    new CaveLayout.DarkInfo { center = new Vector3(0, -6, -86), size = new Vector3(26, 14, 23) },    // Spider Nest
+                    new CaveLayout.DarkInfo { center = new Vector3(27, -8, -100), size = new Vector3(18, 12, 12) },  // Dark Drift
+                };
+                layout.nestPoints = new List<Vector3>
+                {
+                    SnapToFloor(new Vector3(-7, -10, -88)), SnapToFloor(new Vector3(6, -10, -82)), SnapToFloor(new Vector3(2, -10, -94))
+                };
+                layout.suitcasePoints = new List<Vector3>
+                {
+                    SnapToFloor(new Vector3(-10, -3, -44)), SnapToFloor(new Vector3(4, -3, -36)), SnapToFloor(new Vector3(10, -3, -40))
+                };
+            }
+            else if (floor == 3)
             {
                 layout.rooms = new List<CaveLayout.RoomInfo>
                 {

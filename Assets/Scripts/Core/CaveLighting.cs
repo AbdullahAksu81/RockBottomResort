@@ -19,7 +19,7 @@ namespace RockBottom.Core
             if (profile == null || nm == null || !nm.IsClient || nm.LocalClient == null || nm.LocalClient.PlayerObject == null) return;
             var po = nm.LocalClient.PlayerObject;
             bool inHotel = po.transform.position.x > Hotel.Origin.x - 100f;
-            float target = inHotel ? 0f : profile.caveDarkness;
+            float target = inHotel ? 0f : (DarkZone.At(po.transform.position + Vector3.up) ? 1f : profile.caveDarkness);
             current = current < 0f ? target : Mathf.MoveTowards(current, target, Time.deltaTime * 1.5f);
 
             // Brightness is perceived roughly cubically: a cubic ramp makes the darkness slider feel even across its range.

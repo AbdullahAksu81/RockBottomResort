@@ -17,7 +17,7 @@ namespace RockBottom.Monsters
     [RequireComponent(typeof(CharacterController))]
     public class SpiderAI : NetworkBehaviour
     {
-        enum State { Wander, Investigate, Chase, Stunned }
+        enum State { Wander, Investigate, Chase, Stunned, Sleep }
 
         float walkSpeed => Balance.P.spiderWalkSpeed;
         float chaseSpeed => Balance.P.spiderChaseSpeed;
@@ -37,6 +37,8 @@ namespace RockBottom.Monsters
         float stateTimer, attackTimer, idleTimer, stuckTimer, sidestepTimer, knockTimer, verticalVel;
         Vector3 lastPos, sidestepDir, knock;
         System.Random rng;
+        bool hasHome; Vector3 home;
+        static readonly List<SpiderAI> nestSpiders = new List<SpiderAI>();
 
         void Awake() { cc = GetComponent<CharacterController>(); }
 
@@ -55,11 +57,30 @@ namespace RockBottom.Monsters
             PickWanderGoal();
         }
 
-        public override void OnNetworkDespawn() { NoiseEvents.Emitted -= OnNoise; }
+        public override void OnNetworkDespawn() { NoiseEvents.Emitted -= OnNoise; nestSpiders.Remove(this); }
+
+        /// <summary>Host: this spider belongs to a nest (floor 4): it sleeps at home, wakes with its nest-mates on noise or when someone comes very close, and goes back to sleep afterwards.</summary>
+        public void ServerSetNest(Vector3 homePos)
+        {
+            if (!IsServer) return;
+            hasHome = true; home = homePos; state = State.Sleep; goal = homePos;
+            if (!nestSpiders.Contains(this)) nestSpiders.Add(this);
+        }
+
+        static void WakeNest(Vector3 where, bool chase = false)
+        {
+            foreach (var s in nestSpiders)
+                if (s != null && s.state == State.Sleep) { s.state = chase ? State.Chase : State.Investigate; s.stateTimer = 3f; s.goal = where; }
+        }
 
         void OnNoise(Vector3 position, float radius)
         {
             if (!IsServer || state == State.Chase || state == State.Stunned) return;
+            if (state == State.Sleep)
+            {
+                if ((position - transform.position).magnitude <= radius) WakeNest(position);
+                return;
+            }
             if ((position - transform.position).magnitude <= radius)
             {
                 state = State.Investigate;
@@ -98,6 +119,14 @@ namespace RockBottom.Monsters
                 if (knockTimer > 0f) { cc.Move(knock * dt); knockTimer -= dt; }
                 else Settle(dt);
                 if (stateTimer <= 0f) { state = State.Wander; PickWanderGoal(); }
+                return;
+            }
+
+            if (state == State.Sleep)
+            {
+                Settle(dt);
+                var close = FindNearestAlivePlayer(out float closeDist);
+                if (close != null && closeDist < Balance.P.nestWakeClose) WakeNest(close.transform.position, true);
                 return;
             }
 
@@ -150,7 +179,11 @@ namespace RockBottom.Monsters
                 default: // Wander
                     if (idleTimer > 0f) { idleTimer -= dt; Settle(dt); break; }
                     Move(goal, walkSpeed, dt);
-                    if (Flat(goal - transform.position).magnitude < 1.5f) { idleTimer = 2f + (float)rng.NextDouble() * 3f; PickWanderGoal(); }
+                    if (Flat(goal - transform.position).magnitude < 1.5f)
+                    {
+                        if (hasHome) { state = State.Sleep; break; }
+                        idleTimer = 2f + (float)rng.NextDouble() * 3f; PickWanderGoal();
+                    }
                     break;
             }
         }
@@ -159,6 +192,7 @@ namespace RockBottom.Monsters
 
         void PickWanderGoal()
         {
+            if (hasHome) { goal = home; return; }
             var cave = CaveGenerator.Instance;
             if (cave == null || !cave.IsGenerated || cave.RoomTotal < 2) { goal = transform.position; return; }
             int r = 1 + rng.Next(cave.RoomTotal - 1); // never the lobby

@@ -33,7 +33,8 @@ namespace RockBottom.Player
         PlayerLedger ledger;
         PlayerSupplement supplement;
         PlayerEnergy energy;
-        float runTimer, stepTimer, deepTimer;
+        float runTimer, stepTimer, deepTimer, bridgeTimer;
+        bool crackSent;
         float sweepT = -1f, sweepDuration;
         Vector3 sweepFrom, sweepTo;
         InputAction moveAction, lookAction, jumpAction, sprintAction;
@@ -170,6 +171,17 @@ namespace RockBottom.Player
             }
             else runTimer = 0f;
 
+            // Weak bridge (GDD floor 4): running or carrying a medium/large part cracks the boards (warning noise first), then the deck falls.
+            var weakDeck = RockBottom.World.CollapseZone.At(feet, out int weakIndex);
+            bool tooHeavy = weakDeck != null && controller.isGrounded && (running || RockBottom.World.PartItem.BlocksRopeFor(OwnerClientId));
+            if (tooHeavy)
+            {
+                if (!crackSent && energy != null) { crackSent = true; energy.StepNoiseRpc(Balance.P.bridgeCrackRadius); }
+                bridgeTimer += Time.deltaTime;
+                if (bridgeTimer >= Balance.P.bridgeCollapseDelay) { bridgeTimer = 0f; crackSent = false; CollapseBridgeRpc(weakIndex); }
+            }
+            else { bridgeTimer = 0f; crackSent = false; }
+
             // Quiet footsteps that still make noise: wading (as loud as running) and bridge boards.
             float stepRadius = 0f, stepInterval = 0f;
             if (!running && controller.isGrounded && input.sqrMagnitude > 0.01f)
@@ -216,6 +228,21 @@ namespace RockBottom.Player
                      && RockBottom.World.WaterZone.DepthAt(transform.position) < 0.5f) // landing in water is soft
                 health.FallDamageRpc(impactSpeed);
             if (!onRope) wasGrounded = grounded;
+        }
+
+        /// <summary>Owner broke a weak bridge: the host checks and tells everyone to drop the deck.</summary>
+        [Rpc(SendTo.Server)]
+        void CollapseBridgeRpc(int index)
+        {
+            if (index < 0 || index >= RockBottom.World.CollapseZone.All.Count || RockBottom.World.CollapseZone.All[index].Collapsed) return;
+            NoiseEvents.Emit(RockBottom.World.CollapseZone.All[index].Center, 14f);   // the crash carries
+            BridgeCollapsedRpc(index);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void BridgeCollapsedRpc(int index)
+        {
+            if (index >= 0 && index < RockBottom.World.CollapseZone.All.Count) RockBottom.World.CollapseZone.All[index].Collapse(Balance.P.bridgeRebuildSeconds);
         }
 
         /// <summary>Owner swept into deep water: the host takes the carried parts (they float back to where they started).</summary>

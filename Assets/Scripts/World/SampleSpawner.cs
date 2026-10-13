@@ -74,6 +74,18 @@ namespace RockBottom.World
                 bag.OriginalOwner.Value = LostBag.StashOwner;
                 spawned.Add(no);
             }
+            // Lost suitcases (floor 4 Old Camp): small, refilled every day.
+            foreach (var pt in cave.SuitcasePoints)
+            {
+                int floor = prog.Floor.Value;
+                var go = Instantiate(bagPrefab, new Vector3(pt.x, pt.y + 0.25f, pt.z), Quaternion.Euler(0f, 20f + pt.x * 37f, 0f));
+                var no = go.GetComponent<NetworkObject>();
+                no.Spawn(true);
+                var bag = go.GetComponent<LostBag>();
+                bag.Cash.Value = Balance.P.suitcaseCashPerFloor * floor; bag.Moss.Value = 1; bag.Crystal.Value = 0;
+                bag.OriginalOwner.Value = LostBag.StashOwner;
+                spawned.Add(no);
+            }
         }
 
         /// <summary>
@@ -149,6 +161,23 @@ namespace RockBottom.World
             var no = go.GetComponent<NetworkObject>();
             no.Spawn(true);
             spawned.Add(no);
+        }
+
+        /// <summary>Host: the sleeping spiders of the Spider Nest (floor 4).</summary>
+        public void SpawnNestSpiders()
+        {
+            var cave = CaveGenerator.Instance;
+            if (!IsServer || spiderPrefab == null || cave == null || !cave.IsGenerated) return;
+            if (rng == null) rng = new System.Random(66);
+            foreach (var pt in cave.NestPoints)
+            {
+                var go = Instantiate(spiderPrefab, pt, Quaternion.Euler(0f, rng.Next(0, 360), 0f));
+                var no = go.GetComponent<NetworkObject>();
+                no.Spawn(true);
+                spawned.Add(no);
+                var ai = go.GetComponent<RockBottom.Monsters.SpiderAI>();
+                if (ai != null) ai.ServerSetNest(pt);
+            }
         }
 
         public void SpawnSpiders(int count)

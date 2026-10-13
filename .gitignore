@@ -62,3 +62,6 @@ desktop.ini
 
 # Local player builds
 /Builds/
+
+# Editor tests rewrite this
+ProjectSettings/NavMeshAreas.asset

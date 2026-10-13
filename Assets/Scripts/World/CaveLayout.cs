@@ -44,6 +44,16 @@ namespace RockBottom.World
         /// <summary>Shallow-water spots where Welcome Crabs live; the first list is the stone fords (a crab always waits there).</summary>
         public List<Vector3> crabFordPoints = new List<Vector3>();
         public List<Vector3> crabPoints = new List<Vector3>();
+        /// <summary>Weak plank bridges (floor 4): a runtime deck between two rim points (top surface); running or carrying a heavy part breaks it.</summary>
+        [Serializable] public struct CollapseInfo { public Vector3 a, b; public float halfWidth; }
+        public List<CollapseInfo> collapses = new List<CollapseInfo>();
+        /// <summary>Pitch-dark volumes (floor 4): weaker lamp and faster battery drain inside.</summary>
+        [Serializable] public struct DarkInfo { public Vector3 center; public Vector3 size; }
+        public List<DarkInfo> darkZones = new List<DarkInfo>();
+        /// <summary>Where the sleeping nest spiders lie (floor 4).</summary>
+        public List<Vector3> nestPoints = new List<Vector3>();
+        /// <summary>Lost suitcases with a little money (floor 4 Old Camp), refilled each day.</summary>
+        public List<Vector3> suitcasePoints = new List<Vector3>();
         /// <summary>Visual-only placement points for rocks, stalagmites, plants (see CaveGenerator.decor* prefab lists).</summary>
         public List<DecorPoint> decor = new List<DecorPoint>();
     }

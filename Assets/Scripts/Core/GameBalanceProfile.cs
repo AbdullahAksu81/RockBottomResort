@@ -124,6 +124,25 @@ namespace RockBottom.Core
         public int crabHealth = 4;
         public float crabRespawnSeconds = 60f;
 
+        [Header("Weak bridge (floor 4)")]
+        [Tooltip("Seconds of running / carrying a heavy part on the deck before the boards give way.")]
+        public float bridgeCollapseDelay = 0.35f;
+        public float bridgeRebuildSeconds = 25f;
+        [Tooltip("Noise radius of the cracking boards (the warning).")]
+        public float bridgeCrackRadius = 10f;
+
+        [Header("Dark zones (floor 4)")]
+        public float darkLampRangeMult = 0.5f;
+        public float darkLampDrainMult = 2f;
+
+        [Header("Spider Nest (floor 4)")]
+        [Tooltip("A sleeping nest spider wakes the whole nest when a player comes this close.")]
+        public float nestWakeClose = 2.5f;
+
+        [Header("Lost suitcases (floor 4)")]
+        [Tooltip("Cash in each suitcase = this x floor number.")]
+        public int suitcaseCashPerFloor = 6;
+
         [Header("Crystal clusters")]
         public int crystalHitsNeeded = 3;
         [Tooltip("Hits spaced at least this far apart keep the crystals intact (2 drops).")]

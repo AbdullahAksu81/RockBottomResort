@@ -23,7 +23,7 @@ namespace RockBottom.Player
         PlayerSupplement supplement;
         Quaternion smooth;
         bool init;
-        float seed;
+        float seed, darkT;
 
         void Awake() { energy = GetComponent<PlayerEnergy>(); supplement = GetComponent<PlayerSupplement>(); seed = Random.value * 100f; }
 
@@ -59,6 +59,9 @@ namespace RockBottom.Player
             float outer = (profile != null ? profile.lampOuterAngle : 60f) * Mathf.Lerp(0.65f, 1f, frac) * (supplement != null ? supplement.LampAngleMult : 1f);
             lamp.spotAngle = outer;
             lamp.innerSpotAngle = Mathf.Min((profile != null ? profile.lampInnerAngle : 28f) * Mathf.Lerp(0.65f, 1f, frac) * (supplement != null ? supplement.LampAngleMult : 1f), outer - 1f);
+            // Pitch-dark zones (floor 4): the beam falls short.
+            darkT = Mathf.MoveTowards(darkT, DarkZone.At(transform.position + Vector3.up) ? 1f : 0f, Time.deltaTime * 1.5f);
+            lamp.range *= Mathf.Lerp(1f, Balance.P.darkLampRangeMult, darkT);
             // The hotel has its own lighting; the lamp stays off there.
             lamp.enabled = transform.position.x < Hotel.Origin.x - 100f;
         }
