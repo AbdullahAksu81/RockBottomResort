@@ -218,12 +218,12 @@ namespace RockBottom.UI
             string text =
                 $"18:00 - ELEVATOR   (Day {clock.Day.Value} count)\n\n" +
                 (led.LeftBehind.Value ? $"LEFT BEHIND: you missed the elevator and lost {led.LostSamples.Value} samples.\n" : "") +
-                $"Tonight's rent: ${Market.RentTonight()}  (paid when the evening ends)\n" +
+                $"Tonight's rent: ${Market.RentTonight()}  (pay at the front desk to unlock your room, door {led.Room.Value % 4 + 1})\n" +
                 $"Money ${led.Money.Value}\n" +
                 (local != null ? $"Samples: {local.GetComponent<PlayerInventory>().Moss.Value} moss, {local.GetComponent<PlayerInventory>().Crystal.Value} crystal (worth ~${Market.Worth(local.GetComponent<PlayerInventory>())})\n" : "") +
                 (led.Money.Value + (local != null ? Market.Worth(local.GetComponent<PlayerInventory>()) : 0) < Market.RentTonight()
-                    ? "Not enough to cover the rent, even if you sell everything: you will sleep on the floor.\n"
-                    : "Sell samples at the reception desk before bed. Prices fall with every unit sold.\n") + "\n";
+                    ? "Not enough to cover the rent, even if you sell everything: ask a friend ([J] gives $10, hold to repeat) or sleep on the floor.\n"
+                    : "Sell samples at the reception desk, then pay the rent at the front desk. Prices fall with every unit sold.\n") + "\n";
             if (prog != null)
             {
                 text += prog.Floor.Value != prog.OpenFloors.Value && !prog.LastUnlocked.Value
@@ -249,7 +249,7 @@ namespace RockBottom.UI
                 var aw = (Award)st.AwardWon.Value;
                 if (aw != Award.None) text += $"   * {PlayerStats.Title(aw)}: \"{PlayerStats.BuckLine(aw)}\" - Mr. Vale\n";
             }
-            text += $"\nGo to bed: the guest room is east of the lobby, press [E] on the bed.   Asleep {(ctl != null ? ctl.Sleepers.Value : 0)}/{(ctl != null ? ctl.PlayerCount.Value : 0)}\n";
+            text += $"\nGo to bed: your room is behind door {led.Room.Value % 4 + 1} on the east side, press [E] on the bed.   Asleep {(ctl != null ? ctl.Sleepers.Value : 0)}/{(ctl != null ? ctl.PlayerCount.Value : 0)}\n";
             if (isHost) text += "Host: [Enter] skips to the morning.";
             Lbl(new Rect(x + 15f, 80, w - 30f, Screen.height - 160f), text, style);
         }

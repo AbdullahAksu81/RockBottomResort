@@ -14,13 +14,20 @@ namespace RockBottom.World
     {
         public static readonly Vector3 Origin = new Vector3(600f, 0f, 0f);
         public static readonly Vector3 CabinCenter = Origin + new Vector3(0f, 0f, 5.5f);
-        public static readonly Vector3 BedCenter = Origin + new Vector3(16f, 0f, -4f);
+        /// <summary>Four guest rooms in the east wing, one per guest (4 m wide each along z).</summary>
+        public static Vector3 BedCenterFor(int room) => Origin + new Vector3(16.4f, 0f, -6f + 4f * Mathf.Clamp(room, 0, 3));
         public static Hotel Instance { get; private set; }
 
         [SerializeField] Material floorMat, wallMat, ceilingMat, accentMat, deskMat, bedMat, boardMat;
         [SerializeField] GameObject ballPrefab;
         [SerializeField] SupplementProfile supplementProfile;
         bool ballSpawned;
+        readonly GameObject[] doors = new GameObject[4];
+        readonly GameObject[] bedRoots = new GameObject[4];
+        readonly TextMesh[] roomLabels = new TextMesh[4];
+        readonly float[] doorOpen = new float[4];
+        readonly bool[] doorTarget = new bool[4];
+        float roomTimer;
 
         TextMesh boardText;
         float boardTimer;
@@ -112,28 +119,36 @@ namespace RockBottom.World
             Box("WallNorth", new Vector3(0f, H / 2f, 8.15f), new Vector3(20.6f, H, T), wallMat);
             Box("WallSouth", new Vector3(0f, H / 2f, -8.15f), new Vector3(20.6f, H, T), wallMat);
             Box("WallWest", new Vector3(-10.15f, H / 2f, 0f), new Vector3(T, H, 16.6f), wallMat);
-            // east wall with a 3 m opening to the guest room at z -5..-2
-            Box("WallEastA", new Vector3(10.15f, H / 2f, 3.15f), new Vector3(T, H, 10.3f), wallMat);         // z -2 .. 8.3
-            Box("WallEastB", new Vector3(10.15f, H / 2f, -6.575f), new Vector3(T, H, 3.15f), wallMat);       // z -8.15 .. -5
-            Box("WallEastTop", new Vector3(10.15f, 3.7f + (H - 3.7f) / 2f, -3.5f), new Vector3(T, H - 3.7f, 3.0f), wallMat);
-
-            // guest room: x 10..18, z -8..0
-            Box("RoomFloor", new Vector3(14f, -0.1f, -4f), new Vector3(8.3f, 0.2f, 8.3f), floorMat);
-            Box("RoomCeiling", new Vector3(14f, 3.6f, -4f), new Vector3(8.3f, 0.2f, 8.3f), ceilingMat);
-            Box("RoomWallNorth", new Vector3(14f, 1.75f, 0.15f), new Vector3(8.3f, 3.5f, T), wallMat);
+            // east wing: four guest rooms (x 10..18, 4 m wide each, z -8..8), one per guest, each behind its own door in the hall's east wall (GDD 3.24)
+            Box("RoomFloor", new Vector3(14f, -0.1f, 0f), new Vector3(8.3f, 0.2f, 16.6f), floorMat);
+            Box("RoomCeiling", new Vector3(14f, 3.6f, 0f), new Vector3(8.3f, 0.2f, 16.6f), ceilingMat);
+            Box("RoomWallNorth", new Vector3(14f, 1.75f, 8.15f), new Vector3(8.3f, 3.5f, T), wallMat);
             Box("RoomWallSouth", new Vector3(14f, 1.75f, -8.15f), new Vector3(8.3f, 3.5f, T), wallMat);
-            Box("RoomWallEast", new Vector3(18.15f, 1.75f, -4f), new Vector3(T, 3.5f, 8.6f), wallMat);
+            Box("RoomWallEast", new Vector3(18.15f, 1.75f, 0f), new Vector3(T, 3.5f, 16.6f), wallMat);
+            for (int d = 1; d < 4; d++) Box("RoomDivider" + d, new Vector3(14f, 1.75f, -8f + 4f * d), new Vector3(8.3f, 3.5f, T), wallMat);
+            for (int i = 0; i < 4; i++)
+            {
+                float zc = -6f + 4f * i;
+                // door frame in the hall's east wall: two jambs, a lintel and the sliding door
+                Box("DoorJambA" + i, new Vector3(10.15f, H / 2f, zc - 1.45f), new Vector3(T, H, 1.1f), wallMat);
+                Box("DoorJambB" + i, new Vector3(10.15f, H / 2f, zc + 1.45f), new Vector3(T, H, 1.1f), wallMat);
+                Box("DoorLintel" + i, new Vector3(10.15f, 2.6f + (H - 2.6f) / 2f, zc), new Vector3(T, H - 2.6f, 1.8f), wallMat);
+                doors[i] = Box("RoomDoor" + i, new Vector3(10.15f, 1.3f, zc), new Vector3(0.2f, 2.6f, 1.8f), deskMat);
 
-            // bed (the whole thing is the interaction target)
-            Box("BedFrame", new Vector3(16f, 0.25f, -4f), new Vector3(2.2f, 0.5f, 3.2f), bedMat, false);
-            Box("Mattress", new Vector3(16f, 0.6f, -4f), new Vector3(2.0f, 0.25f, 3.0f), accentMat, false);
-            Box("Pillow", new Vector3(16f, 0.85f, -5.1f), new Vector3(1.2f, 0.2f, 0.5f), wallMat, false);
-            Box("Headboard", new Vector3(16f, 1.0f, -5.7f), new Vector3(2.2f, 1.2f, 0.2f), bedMat, false);
-            var bedHit = Box("BedHit", new Vector3(16f, 0.8f, -4f), new Vector3(2.6f, 1.4f, 3.6f), null, true);
-            Destroy(bedHit.GetComponent<Renderer>());
-            var bi = bedHit.AddComponent<CabinInteractable>(); bi.part = CabinPart.Bed; bi.inHotel = true;
-            Label("RoomSign", new Vector3(10.5f, 3.3f, -3.5f), 90f, "GUEST ROOM", 0.07f, new Color(1f, 0.9f, 0.5f)); // above the doorway, read from the hall
-            Light("RoomLight", new Vector3(14f, 3.0f, -4f), 9f, 1.4f, new Color(1f, 0.85f, 0.7f));
+                // bed (removed when the rent was not paid); the invisible BedHit stays as the sleeping spot (the floor)
+                var root = new GameObject("Bed" + i);
+                root.transform.SetParent(transform, false);
+                bedRoots[i] = root;
+                Box("BedFrame", new Vector3(16.4f, 0.25f, zc), new Vector3(2.0f, 0.5f, 3.0f), bedMat, false, root.transform);
+                Box("Mattress", new Vector3(16.4f, 0.6f, zc), new Vector3(1.8f, 0.25f, 2.8f), accentMat, false, root.transform);
+                Box("Pillow", new Vector3(16.4f, 0.85f, zc - 1.0f), new Vector3(1.1f, 0.2f, 0.5f), wallMat, false, root.transform);
+                Box("Headboard", new Vector3(16.4f, 1.0f, zc - 1.45f), new Vector3(2.0f, 1.2f, 0.2f), bedMat, false, root.transform);
+                var bedHit = Box("BedHit" + i, new Vector3(16.4f, 0.8f, zc), new Vector3(2.4f, 1.4f, 3.4f), null, true);
+                Destroy(bedHit.GetComponent<Renderer>());
+                var bi = bedHit.AddComponent<CabinInteractable>(); bi.part = CabinPart.Bed; bi.inHotel = true; bi.room = i;
+                roomLabels[i] = Label("RoomSign" + i, new Vector3(9.85f, 3.3f, zc), 90f, "ROOM " + (i + 1), 0.05f, new Color(1f, 0.9f, 0.5f)); // above the door, read from the hall
+                Light("RoomLight" + i, new Vector3(14f, 3.0f, zc), 7f, 1.2f, new Color(1f, 0.85f, 0.7f));
+            }
 
             // lobby lights and decor
             Light("LobbyLightA", new Vector3(-6f, 3.9f, 3f), 14f, 1.6f, new Color(1f, 0.92f, 0.8f));
@@ -159,12 +174,18 @@ namespace RockBottom.World
             // sell spots on the reception desk (Buck's Market, GDD 3.24): look at one and press [E] to sell one unit
             for (int i = 0; i < 2; i++)
             {
-                float sx = -5.7f + i * 1.4f;
+                float sx = -6.1f + i * 2.2f;
                 var spot = Box(i == 0 ? "SellMoss" : "SellCrystal", new Vector3(sx, 1.3f, -7.0f), new Vector3(0.45f, 0.4f, 0.45f), accentMat);
                 if (accentMat != null) spot.GetComponent<Renderer>().material = new Material(accentMat) { color = i == 0 ? new Color(0.45f, 0.8f, 0.35f) : new Color(0.4f, 0.85f, 1f) };
                 spot.AddComponent<SellInteractable>().type = i == 0 ? ItemType.Moss : ItemType.Crystal;
                 Label(i == 0 ? "SellMossLabel" : "SellCrystalLabel", new Vector3(sx, 1.85f, -7.0f), 180f, i == 0 ? "SELL\nMOSS" : "SELL\nCRYSTAL", 0.024f, Color.white);
             }
+
+            // front desk button: settle tonight's rent and unlock the room door (GDD 3.24)
+            var payBox = Box("PayRent", new Vector3(-5f, 1.3f, -7.0f), new Vector3(0.7f, 0.4f, 0.45f), accentMat);
+            if (accentMat != null) payBox.GetComponent<Renderer>().material = new Material(accentMat) { color = new Color(1f, 0.8f, 0.25f) };
+            payBox.AddComponent<PayRentInteractable>();
+            Label("PayRentLabel", new Vector3(-5f, 1.85f, -7.0f), 180f, "FRONT DESK\nPAY RENT", 0.024f, Color.white);
 
             // spa bottles on the desk: one supplement per guest per day (GDD 3.14)
             if (supplementProfile != null)
@@ -207,6 +228,7 @@ namespace RockBottom.World
                 var ball = Instantiate(ballPrefab, Origin + new Vector3(6f, 0.7f, 0.9f), Quaternion.identity);
                 ball.GetComponent<NetworkObject>().Spawn(true);
             }
+            UpdateRooms();
             boardTimer -= Time.deltaTime;
             if (boardTimer > 0f || boardText == null) return;
             boardTimer = 0.4f;
@@ -228,6 +250,38 @@ namespace RockBottom.World
                 $"Tonight's rent: ${Market.RentTonight()}\n\n" +
                 "\"" + Wrap(line, 34) + "\"";
             boardText.text = text;
+        }
+
+        /// <summary>Doors open or closed and beds present or removed, following each guest's ledger (replicated, so every peer sees it).</summary>
+        void UpdateRooms()
+        {
+            roomTimer -= Time.deltaTime;
+            if (roomTimer <= 0f)
+            {
+                roomTimer = 0.25f;
+                for (int i = 0; i < 4; i++)
+                {
+                    doorTarget[i] = false;
+                    if (bedRoots[i] != null && !bedRoots[i].activeSelf) bedRoots[i].SetActive(true);
+                    if (roomLabels[i] != null) roomLabels[i].text = $"ROOM {i + 1}";
+                }
+                foreach (var led in FindObjectsByType<PlayerLedger>(FindObjectsSortMode.None))
+                {
+                    int r = Mathf.Clamp(led.Room.Value % 4, 0, 3);
+                    doorTarget[r] = led.RoomOpen.Value;
+                    if (bedRoots[r] != null) bedRoots[r].SetActive(led.HasBed.Value);
+                    if (roomLabels[r] != null) roomLabels[r].text = $"ROOM {r + 1}\n{PlayerAppearance.NameOf(led.OwnerClientId)}";
+                }
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                if (doors[i] == null) continue;
+                doorOpen[i] = Mathf.MoveTowards(doorOpen[i], doorTarget[i] ? 1f : 0f, Time.deltaTime * 2.5f);
+                float zc = -6f + 4f * i;
+                doors[i].transform.position = Origin + new Vector3(10.15f, 1.3f + 2.55f * doorOpen[i], zc);
+                var col = doors[i].GetComponent<Collider>();
+                if (col != null) col.enabled = doorOpen[i] < 0.5f;
+            }
         }
 
         static string Wrap(string s, int width)

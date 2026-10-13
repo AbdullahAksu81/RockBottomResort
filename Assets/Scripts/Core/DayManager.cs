@@ -125,6 +125,12 @@ namespace RockBottom.Core
         void OnDayOverChanged(bool previous, bool current)
         {
             if (!current) return;
+            foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+            {
+                if (client.PlayerObject == null) continue;
+                var l = client.PlayerObject.GetComponent<PlayerLedger>();
+                if (l != null) l.RoomOpen.Value = false;   // room doors lock when the elevator brings everyone back (GDD 3.24)
+            }
             PickAwards();
             // A complete mechanical-part list on the deepest open floor opens the next floor tomorrow (GDD 3.24).
             if (CaveProgress.Instance != null) CaveProgress.Instance.ServerSettleDay();
@@ -195,26 +201,19 @@ namespace RockBottom.Core
         bool rentCharged;
 
         /// <summary>
-        /// Host, when the evening ends (everyone slept or the host skipped): every guest pays tonight's rent in money (GDD 3.24).
-        /// A guest who cannot pay pays nothing, gets no debt, and starts the next day with less energy.
+        /// Host, when the evening ends (everyone slept or the host skipped): a guest who never settled the rent at the front desk
+        /// counts as unpaid: no bed next time, less energy tomorrow, no debt (GDD 3.24).
         /// </summary>
-        void ChargeRent()
+        void SettleUnpaidRooms()
         {
             int rent = Market.RentTonight();
             foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
             {
                 if (client.PlayerObject == null) continue;
                 var led = client.PlayerObject.GetComponent<PlayerLedger>();
-                if (led == null) continue;
+                if (led == null || led.RoomOpen.Value) continue;
                 led.LastRent.Value = rent;
-                bool paid = led.Money.Value >= rent;
-                if (paid)
-                {
-                    led.Money.Value -= rent;
-                    var st = client.PlayerObject.GetComponent<PlayerStats>();
-                    if (st != null) st.ServerRentPaid();
-                }
-                led.Unpaid.Value = !paid;
+                led.Unpaid.Value = true; led.HasBed.Value = false; led.RoomOpen.Value = true;
             }
         }
 
@@ -236,7 +235,7 @@ namespace RockBottom.Core
         {
             if (!IsServer || !DayClock.Instance.DayOver.Value) return;
             if (CabinController.Instance != null && CabinController.Instance.Busy.Value) return;
-            if (!rentCharged) { ChargeRent(); rentCharged = true; }
+            if (!rentCharged) { SettleUnpaidRooms(); rentCharged = true; }
 
             var progress = CaveProgress.Instance;
             // A finished cave first goes through the wrap-up (evaluation + Buck interlude); it calls ServerWrapUpDone().
@@ -273,11 +272,10 @@ namespace RockBottom.Core
                 if (ledger != null)
                 {
                     ledger.Asleep.Value = false;
+                    ledger.RoomOpen.Value = true;   // doors are open in the morning
                     var inter = client.PlayerObject.GetComponent<PlayerInteractor>();
-                    if (inter != null && ledger.LastRent.Value > 0)
-                        inter.NoticeRpc(unpaid
-                            ? $"You could not pay ${ledger.LastRent.Value} rent last night. You slept badly: energy {Mathf.RoundToInt(Balance.P.unpaidEnergyFraction * 100f)}% today."
-                            : $"Rent paid: ${ledger.LastRent.Value}.");
+                    if (inter != null && unpaid)
+                        inter.NoticeRpc($"You slept on the floor last night (rent ${ledger.LastRent.Value} unpaid). Energy {Mathf.RoundToInt(Balance.P.unpaidEnergyFraction * 100f)}% today.");
                 }
                 var sup = client.PlayerObject.GetComponent<PlayerSupplement>();
                 if (sup != null) sup.ServerClear();   // a supplement lasts until the next morning

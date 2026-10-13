@@ -73,6 +73,18 @@ namespace RockBottom.Core
 
         // ---------------- prompts (client side, from synced state) ----------------
 
+        /// <summary>Bed prompt for the local guest: own room only, locked until the rent is settled, floor when the bed is gone (GDD 3.24).</summary>
+        public static string BedPrompt(PlayerLedger led, int room)
+        {
+            var ctl = Instance;
+            if (led == null || ctl == null) return "";
+            if (Current != DayPhase.Evening) return "You are not tired yet. Work first, sleep after 18:00.";
+            if (led.Room.Value % 4 != room) return "This is not your room.";
+            if (!led.RoomOpen.Value) return "Your room is locked. Settle tonight's rent at the front desk.";
+            if (ctl.Busy.Value) return "";
+            return (led.HasBed.Value ? "[E] Go to bed" : "[E] Sleep on the floor (the bed was removed)") + $" ({ctl.Sleepers.Value}/{ctl.PlayerCount.Value} asleep)";
+        }
+
         public static string PromptFor(CabinPart part, bool inHotel)
         {
             var ctl = Instance; var prog = CaveProgress.Instance;
@@ -102,7 +114,7 @@ namespace RockBottom.Core
         // ---------------- use (any player, validated on the host) ----------------
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        public void UseRpc(int part, bool inHotel, RpcParams rpcParams = default)
+        public void UseRpc(int part, bool inHotel, int room = 0, RpcParams rpcParams = default)
         {
             ulong id = rpcParams.Receive.SenderClientId;
             if (!NetworkManager.ConnectedClients.TryGetValue(id, out var cc) || cc.PlayerObject == null) return;
@@ -142,7 +154,8 @@ namespace RockBottom.Core
                     if (ledger == null || stage != Stage.None) return;
                     if (ledger.Asleep.Value) { ledger.Asleep.Value = false; return; } // get up
                     if (phase != DayPhase.Evening || (health != null && health.IsDown)) return;
-                    if (Vector3.Distance(pos, Hotel.BedCenter) > UseReach + 1.5f) return;
+                    if (ledger.Room.Value % 4 != room || !ledger.RoomOpen.Value) return;   // only your own, unlocked room
+                    if (Vector3.Distance(pos, Hotel.BedCenterFor(room)) > UseReach + 1.5f) return;
                     ledger.Asleep.Value = true;
                     break;
             }

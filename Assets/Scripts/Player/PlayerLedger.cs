@@ -1,12 +1,43 @@
 using RockBottom.Core;
 using Unity.Netcode;
+using UnityEngine;
 
 namespace RockBottom.Player
 {
     /// <summary>Personal money and rent status (GDD 3.24: rent is a personal nightly money amount, no debt).</summary>
     public class PlayerLedger : NetworkBehaviour
     {
-        public override void OnNetworkSpawn() { if (IsServer) SaveSystem.RestorePlayer(this); }
+        public override void OnNetworkSpawn()
+        {
+            if (!IsServer) return;
+            AssignRoom();
+            SaveSystem.RestorePlayer(this);
+            HasBed.Value = !Unpaid.Value;
+            var clock = DayClock.Instance;
+            RoomOpen.Value = clock == null || !clock.DayOver.Value;   // joining in the evening: the door is locked like everyone's
+        }
+
+        /// <summary>Each guest gets the lowest free hotel room (0-3 in the east wing).</summary>
+        void AssignRoom()
+        {
+            var used = new bool[8];
+            foreach (var o in FindObjectsByType<PlayerLedger>(FindObjectsSortMode.None))
+            {
+                if (o == this || !o.IsSpawned) continue;
+                int r = o.Room.Value;
+                if (r >= 0 && r < used.Length) used[r] = true;
+            }
+            int pick = 0;
+            while (pick < used.Length - 1 && used[pick]) pick++;
+            Room.Value = pick;
+        }
+
+        /// <summary>The guest's own hotel room (GDD 3.24).</summary>
+        public NetworkVariable<int> Room = new NetworkVariable<int>(0);
+        /// <summary>The door is locked in the evening until the rent is settled at the front desk; open in the morning.</summary>
+        public NetworkVariable<bool> RoomOpen = new NetworkVariable<bool>(true);
+        /// <summary>The bed is missing from the room after a night the rent was not paid.</summary>
+        public NetworkVariable<bool> HasBed = new NetworkVariable<bool>(true);
 
         public NetworkVariable<int> Money = new NetworkVariable<int>();
 

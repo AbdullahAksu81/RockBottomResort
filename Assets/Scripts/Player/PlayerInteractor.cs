@@ -22,6 +22,7 @@ namespace RockBottom.Player
 
         // Hand-to-hand giving (GDD 3.12, first step): look at a teammate, [G] moss, [H] crystal, [J] money.
         public const int MoneyStep = 10;
+        float moneyHold;
         public string NoticeText { get; private set; } = "";
         float noticeTimer;
 
@@ -139,7 +140,7 @@ namespace RockBottom.Player
             if (ledger != null && ledger.Asleep.Value)
             {
                 PromptText = "[E] Get up";
-                if (interact.WasPressedThisFrame() && CabinController.Instance != null) CabinController.Instance.UseRpc((int)CabinPart.Bed, true);
+                if (interact.WasPressedThisFrame() && CabinController.Instance != null) CabinController.Instance.UseRpc((int)CabinPart.Bed, true, ((GetComponent<PlayerLedger>() != null) ? GetComponent<PlayerLedger>().Room.Value % 4 : 0));
                 return;
             }
             if (noticeTimer > 0f) { noticeTimer -= Time.deltaTime; if (noticeTimer <= 0f) NoticeText = ""; }
@@ -157,13 +158,14 @@ namespace RockBottom.Player
             var mate = mateH != null ? mateH.GetComponent<PlayerInventory>() : null;
             if (mate != null)
             {
-                PromptText = $"Give to {PlayerAppearance.NameOf(mate.OwnerClientId)}:  [G] moss   [H] crystal   [J] ${MoneyStep}";
+                PromptText = $"Give to {PlayerAppearance.NameOf(mate.OwnerClientId)}:  [G] moss   [H] crystal   [J] ${MoneyStep} (hold)";
                 var kb = Keyboard.current;
                 if (kb != null)
                 {
                     if (kb.gKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 0);
                     else if (kb.hKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 1);
-                    else if (kb.jKey.wasPressedThisFrame) GiveRpc(new NetworkObjectReference(mate.NetworkObject), 2);
+                    else if (kb.jKey.wasPressedThisFrame) { moneyHold = 0.45f; GiveRpc(new NetworkObjectReference(mate.NetworkObject), 2); }
+                    else if (kb.jKey.isPressed) { moneyHold -= Time.deltaTime; if (moneyHold <= 0f) { moneyHold = 0.15f; GiveRpc(new NetworkObjectReference(mate.NetworkObject), 2); } }
                 }
                 return;
             }
@@ -174,9 +176,9 @@ namespace RockBottom.Player
                 var cabinPart = hit.collider.GetComponentInParent<CabinInteractable>();
                 if (cabinPart != null && CabinController.Instance != null)
                 {
-                    PromptText = CabinController.PromptFor(cabinPart.part, cabinPart.inHotel);
+                    PromptText = cabinPart.part == CabinPart.Bed ? CabinController.BedPrompt(GetComponent<PlayerLedger>(), cabinPart.room) : CabinController.PromptFor(cabinPart.part, cabinPart.inHotel);
                     if (!string.IsNullOrEmpty(PromptText) && PromptText.StartsWith("[E]") && interact.WasPressedThisFrame())
-                        CabinController.Instance.UseRpc((int)cabinPart.part, cabinPart.inHotel);
+                        CabinController.Instance.UseRpc((int)cabinPart.part, cabinPart.inHotel, cabinPart.room);
                     return;
                 }
                 var ball = hit.collider.GetComponentInParent<BeachBall>();
@@ -186,6 +188,13 @@ namespace RockBottom.Player
                 {
                     PromptText = shop.PromptFor(GetComponent<PlayerLedger>(), GetComponent<PlayerHotbar>(), GetComponent<PlayerSupplement>());
                     if (PromptText.StartsWith("[E]") && interact.WasPressedThisFrame()) ShopRpc(shop.credit, (byte)shop.kind, (byte)shop.supplement);
+                    return;
+                }
+                var pay = hit.collider.GetComponentInParent<PayRentInteractable>();
+                if (pay != null)
+                {
+                    PromptText = pay.PromptFor(GetComponent<PlayerLedger>());
+                    if (PromptText.StartsWith("[E]") && interact.WasPressedThisFrame()) PayRentRpc();
                     return;
                 }
                 var sell = hit.collider.GetComponentInParent<SellInteractable>();
@@ -246,7 +255,6 @@ namespace RockBottom.Player
         void GiveRpc(NetworkObjectReference target, byte kind)
         {
             if (health != null && health.IsDown) return;
-            if (DayClock.Instance != null && DayClock.Instance.DayOver.Value) return;
             if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
             var other = no.GetComponent<PlayerInventory>();
             var otherHealth = no.GetComponent<PlayerHealth>();
@@ -313,6 +321,35 @@ namespace RockBottom.Player
             bag.ServerTakeAll(inventory, GetComponent<PlayerHotbar>());
             int leftover = bag.IsSpawned ? bag.GearTotal : 0;
             NoticeRpc($"You took the lost bag: {m} moss, {c} crystal" + (g > 0 ? $", {g - leftover} gear" : "") + (leftover > 0 ? $" ({leftover} gear left behind: hotbar full)" : ""));
+        }
+
+        /// <summary>
+        /// Front desk (GDD 3.24): settle tonight's rent and unlock the room. Enough money: pay and the bed stays.
+        /// Not enough: nothing is paid, the door still opens, but the bed is gone (the floor is complimentary).
+        /// </summary>
+        [Rpc(SendTo.Server)]
+        void PayRentRpc()
+        {
+            if (health != null && health.IsDown) return;
+            if (CabinController.Current != CabinController.DayPhase.Evening) return;
+            var led = GetComponent<PlayerLedger>();
+            if (led == null || led.Asleep.Value || led.RoomOpen.Value) return;
+            if (Vector3.Distance(transform.position, Hotel.Origin) > 25f) return;
+            int rent = Market.RentTonight();
+            led.LastRent.Value = rent;
+            if (led.Money.Value >= rent)
+            {
+                led.Money.Value -= rent;
+                led.HasBed.Value = true; led.Unpaid.Value = false; led.RoomOpen.Value = true;
+                var st = GetComponent<PlayerStats>();
+                if (st != null) st.ServerRentPaid();
+                NoticeRpc($"Rent paid: ${rent}. Your room is unlocked. Enjoy your stay. Indefinitely.");
+            }
+            else
+            {
+                led.HasBed.Value = false; led.Unpaid.Value = true; led.RoomOpen.Value = true;
+                NoticeRpc("Insufficient funds. Your room is unlocked; your bed is not. The floor is complimentary.");
+            }
         }
 
         /// <summary>Reception: sell one carried sample at Buck's Market (host checks everything).</summary>
