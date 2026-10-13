@@ -81,7 +81,7 @@ namespace RockBottom.World
             var go = Instantiate(partPrefab, pos, Quaternion.Euler(0f, rng != null ? rng.Next(0, 360) : 0, 0f));
             var part = go.GetComponent<PartItem>();
             part.SizeValue.Value = (byte)size;
-            part.RestPos.Value = new Vector3(pos.x, part.Height * 0.5f, pos.z);
+            part.RestPos.Value = new Vector3(pos.x, pos.y + part.Height * 0.5f, pos.z);
             var no = go.GetComponent<NetworkObject>();
             no.Spawn(true);
             spawned.Add(no);
