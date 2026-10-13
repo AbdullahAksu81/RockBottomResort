@@ -22,19 +22,23 @@ namespace RockBottom.World
         public static readonly List<PartItem> All = new List<PartItem>();
 
         public NetworkVariable<byte> KindValue = new NetworkVariable<byte>(0);
+        /// <summary>Solo-play half of a large part: medium size, worth one half-unit.</summary>
+        public NetworkVariable<bool> Half = new NetworkVariable<bool>(false);
+        /// <summary>Host only: where the part started (a shattered fuse returns here).</summary>
+        public Vector3 ServerOrigin;
+        float glowNoiseTimer;
         public NetworkVariable<ulong> CarrierA = new NetworkVariable<ulong>(None);
         public NetworkVariable<ulong> CarrierB = new NetworkVariable<ulong>(None);
         public NetworkVariable<Vector3> RestPos = new NetworkVariable<Vector3>();
 
         public PartKind Kind => (PartKind)KindValue.Value;
         /// <summary>Circuit and cable bundle are small, energy crystal and shaft segment medium, the shaft large (two players).</summary>
-        public PartSize Size => Kind == PartKind.Shaft ? PartSize.Large
-                              : Kind == PartKind.EnergyCrystal || Kind == PartKind.ShaftSegment ? PartSize.Medium : PartSize.Small;
+        public PartSize Size => Half.Value ? PartSize.Medium : (PartSize)(byte)FloorParts.SizeOf(Kind);
         /// <summary>Carry credit for the Subject Report (not money): small 1, medium 2, large 4.</summary>
         public int Units => Size == PartSize.Small ? 1 : Size == PartSize.Medium ? 2 : 4;
         public int CarriersNeeded => Size == PartSize.Large ? 2 : 1;
         public float Height => Size == PartSize.Small ? 0.3f : Size == PartSize.Medium ? 0.55f : 0.9f;
-        public string DisplayName => FloorParts.Name(Kind);
+        public string DisplayName => FloorParts.Name(Kind) + (Half.Value ? " (half)" : "");
         public bool HeldBy(ulong id) => CarrierA.Value == id || CarrierB.Value == id;
         public bool AnyoneHolds => CarrierA.Value != None || CarrierB.Value != None;
         public bool Lifted => CarriersNeeded == 1 ? CarrierA.Value != None : (CarrierA.Value != None && CarrierB.Value != None);
@@ -55,13 +59,18 @@ namespace RockBottom.World
                           : Size == PartSize.Medium ? new Vector3(0.6f, h, 0.45f)
                           : new Vector3(1.3f, h, 0.8f);
             transform.localScale = scale;
-            Color c = Kind == PartKind.Circuit ? new Color(0.2f, 0.7f, 0.35f)
-                    : Kind == PartKind.Cable ? new Color(0.95f, 0.5f, 0.15f)
-                    : Kind == PartKind.EnergyCrystal ? new Color(0.35f, 0.9f, 1f)
-                    : Kind == PartKind.ShaftSegment ? new Color(0.6f, 0.65f, 0.78f)
-                    : new Color(0.35f, 0.4f, 0.6f);
+            Color c = FloorParts.Def(Kind).color;
+            if (Half.Value) c = Color.Lerp(c, Color.white, 0.25f);
             var r = GetComponent<Renderer>();
             if (r != null) r.material.color = c;
+            if (Kind == PartKind.EnergyCrystal && GetComponentInChildren<Light>() == null)
+            {
+                // Glows in the dark (and gives a carrier away: see the noise tick in Update).
+                var lg = new GameObject("CrystalGlow");
+                lg.transform.SetParent(transform, false);
+                var l = lg.AddComponent<Light>();
+                l.type = LightType.Point; l.color = c; l.range = 7f; l.intensity = 1.6f; l.shadows = LightShadows.None;
+            }
         }
 
         static Transform PlayerTransform(ulong id)
@@ -107,6 +116,11 @@ namespace RockBottom.World
         {
             if (!IsServer || !IsSpawned || !AnyoneHolds) return;
             if (!ValidateCarriers()) return;
+            if (Kind == PartKind.EnergyCrystal && Lifted)
+            {
+                glowNoiseTimer += Time.deltaTime;
+                if (glowNoiseTimer >= 3f) { glowNoiseTimer = 0f; NoiseEvents.Emit(transform.position, 8f); }
+            }
             if (Lifted && Elevator.IsOnPad(transform.position)) Deliver();
         }
 
@@ -123,7 +137,7 @@ namespace RockBottom.World
                 else if (CarriersNeeded == 2 && ta != null && tb == null) badA = (ta.position - RestPos.Value).magnitude > MaxCarrierGap;
                 else if (CarriersNeeded == 2 && tb != null && ta == null) badB = (tb.position - RestPos.Value).magnitude > MaxCarrierGap;
             }
-            if (badA || badB) { ServerDropNow(); return false; }
+            if (badA || badB) { ServerDropNow(true); return false; }
             return true;
         }
 
@@ -135,15 +149,42 @@ namespace RockBottom.World
         }
 
         /// <summary>Host: put the part on the floor where it is and free the carriers.</summary>
-        public void ServerDropNow()
+        public void ServerDropNow(bool involuntary = false)
         {
             if (!IsServer) return;
+            var carriers = new List<ulong>();
+            if (CarrierA.Value != None) carriers.Add(CarrierA.Value);
+            if (CarrierB.Value != None) carriers.Add(CarrierB.Value);
             Vector3 p = Lifted ? HeldPosition() : RestPos.Value;
-            float floorY = 0f;
-            if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore)) floorY = hit.point.y;
-            RestPos.Value = new Vector3(p.x, floorY + Height * 0.5f, p.z);
             CarrierA.Value = None;
             CarrierB.Value = None;
+            if (involuntary && Kind == PartKind.Fuse)
+            {
+                // Fragile: a fuse dropped by accident (downed or dragged away) returns to where it started.
+                RestPos.Value = new Vector3(ServerOrigin.x, ServerOrigin.y + Height * 0.5f, ServerOrigin.z);
+                foreach (var id in carriers)
+                {
+                    var po = FindPlayerObject(id);
+                    var inter = po != null ? po.GetComponent<PlayerInteractor>() : null;
+                    if (inter != null) inter.NoticeRpc("The fuse shattered - a new one is back where it started");
+                }
+                return;
+            }
+            float floorY = 0f;
+            if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                floorY = hit.point.y;
+                if (Kind == PartKind.CableDrum && hit.normal.y < 0.99f)
+                {
+                    // A cable drum rolls downhill before it settles.
+                    Vector3 dir = Vector3.ProjectOnPlane(Vector3.down, hit.normal).normalized;
+                    float dist = 3f;
+                    if (Physics.Raycast(p + Vector3.up * 0.5f, dir, out var wall, dist + 0.5f, ~0, QueryTriggerInteraction.Ignore)) dist = Mathf.Max(0f, wall.distance - 0.5f);
+                    Vector3 q = p + dir * dist;
+                    if (Physics.Raycast(q + Vector3.up * 1.0f, Vector3.down, out var h2, 6f, ~0, QueryTriggerInteraction.Ignore)) { p = q; floorY = h2.point.y; }
+                }
+            }
+            RestPos.Value = new Vector3(p.x, floorY + Height * 0.5f, p.z);
         }
 
         public bool ServerTryGrab(ulong clientId)
@@ -155,15 +196,15 @@ namespace RockBottom.World
             return false;
         }
 
-        public void ServerRelease(ulong clientId)
+        public void ServerRelease(ulong clientId, bool involuntary = false)
         {
             if (!IsServer || !HeldBy(clientId)) return;
-            ServerDropNow();
+            ServerDropNow(involuntary);
         }
 
         public static void ServerReleaseAllFor(ulong clientId)
         {
-            foreach (var p in new List<PartItem>(All)) p.ServerRelease(clientId);
+            foreach (var p in new List<PartItem>(All)) p.ServerRelease(clientId, true);
         }
 
         void Deliver()
@@ -173,7 +214,7 @@ namespace RockBottom.World
             if (CarrierB.Value != None) ids.Add(CarrierB.Value);
             int each = Mathf.Max(1, Units / Mathf.Max(1, ids.Count));
             var prog = CaveProgress.Instance;
-            bool counted = prog != null && prog.ServerDeliverPart(Kind);
+            bool counted = prog != null && prog.ServerDeliverPart(Kind, Half.Value);
             string status = prog == null ? "" : counted ? $" ({FloorParts.Progress(Kind, prog.PartsHave.Value, prog.PartsNeed)})" : " (not needed any more)";
             foreach (var id in ids)
             {
@@ -192,8 +233,15 @@ namespace RockBottom.World
         public static float SpeedMultiplierFor(ulong clientId)
         {
             foreach (var p in All)
-                if (p.HeldBy(clientId) && p.Lifted) return p.Size == PartSize.Medium ? 0.6f : p.Size == PartSize.Large ? 0.5f : 1f;
+                if (p.HeldBy(clientId) && p.Lifted) return p.Kind == PartKind.MotorCoil ? 0.5f : p.Size == PartSize.Medium ? 0.6f : p.Size == PartSize.Large ? 0.5f : 1f;
             return 1f;
+        }
+
+        /// <summary>The motor coil is too heavy to run with.</summary>
+        public static bool BlocksRunFor(ulong clientId)
+        {
+            foreach (var p in All) if (p.HeldBy(clientId) && p.Lifted && p.Kind == PartKind.MotorCoil) return true;
+            return false;
         }
 
         /// <summary>Medium and large parts need both hands: no pickaxe, no throwing.</summary>

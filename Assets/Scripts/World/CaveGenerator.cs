@@ -176,11 +176,28 @@ namespace RockBottom.World
         }
 
         /// <summary>A spot for one mechanical part: a marked candidate point (fixed caves) away from the lobby and from parts already placed.</summary>
-        public Vector3 PartPoint(System.Random rng, List<Vector3> taken)
+        public Vector3 PartPoint(System.Random rng, List<Vector3> taken, string[] preferredRooms = null)
         {
             if (fixedLayout != null && fixedLayout.partPoints != null && fixedLayout.partPoints.Count > 0)
             {
                 var pts = fixedLayout.partPoints;
+                if (preferredRooms != null && preferredRooms.Length > 0)
+                {
+                    for (int attempt = 0; attempt < 60; attempt++)
+                    {
+                        var p = pts[rng.Next(pts.Count)];
+                        if (new Vector2(p.x, p.z).magnitude < 14f) continue;
+                        int ri = RoomIndexAt(p);
+                        if (ri < 0) continue;
+                        string rn = fixedLayout.rooms[ri].name;
+                        bool match = false;
+                        foreach (var pre in preferredRooms) if (rn.StartsWith(pre)) { match = true; break; }
+                        if (!match) continue;
+                        bool free = true;
+                        foreach (var t in taken) if ((t - p).sqrMagnitude < 36f) { free = false; break; }
+                        if (free) return p;
+                    }
+                }
                 for (int attempt = 0; attempt < 40; attempt++)
                 {
                     var p = pts[rng.Next(pts.Count)];

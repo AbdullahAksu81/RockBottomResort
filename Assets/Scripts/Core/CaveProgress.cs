@@ -44,18 +44,13 @@ namespace RockBottom.Core
         public void ServerSetSolo(bool solo) { if (IsServer) PartsSolo.Value = solo; }
 
         /// <summary>Host: a part was delivered to the elevator pad. Returns false when the list did not need it (already full).</summary>
-        public bool ServerDeliverPart(PartKind kind)
+        public bool ServerDeliverPart(PartKind kind, bool half = false)
         {
             if (!IsServer) return false;
-            var have = PartsHave.Value; var need = PartsNeed;
-            switch (kind)
-            {
-                case PartKind.Circuit: if (have.circuit >= need.circuit) return false; have.circuit++; break;
-                case PartKind.EnergyCrystal: if (have.crystal >= need.crystal) return false; have.crystal++; break;
-                case PartKind.Cable: if (have.cable >= need.cable) return false; have.cable++; break;
-                case PartKind.Shaft: if (have.shaft >= need.shaft) return false; have.shaft = Mathf.Min(need.shaft, have.shaft + 2); break;
-                default: if (have.shaft >= need.shaft) return false; have.shaft++; break;
-            }
+            var have = PartsHave.Value.Clone(); var need = PartsNeed;
+            int cur = have.Get(kind), n = need.Get(kind);
+            if (cur >= n) return false;
+            have.Set(kind, Mathf.Min(n, cur + (half ? 1 : FloorParts.UnitsOf(kind))));
             PartsHave.Value = have;
             return true;
         }
@@ -90,7 +85,15 @@ namespace RockBottom.Core
             Floor.Value = Mathf.Clamp(d.floor, 1, FloorsPerCave);
             OpenFloors.Value = Mathf.Clamp(d.openFloors, 1, FloorsPerCave);
             SelectedFloor.Value = Mathf.Clamp(d.selectedFloor, 1, OpenFloors.Value);
-            PartsHave.Value = new PartTally { circuit = d.pCircuit, crystal = d.pCrystal, shaft = d.pShaft, cable = d.pCable };
+            var loaded = new PartTally().Clone();
+            if (d.parts != null && d.parts.Length > 0)
+                for (int i = 0; i < d.parts.Length && i < FloorParts.MaxKinds; i++) loaded.c[i] = (byte)Mathf.Clamp(d.parts[i], 0, 255);
+            else
+            {
+                loaded.Set(PartKind.Circuit, d.pCircuit); loaded.Set(PartKind.EnergyCrystal, d.pCrystal);
+                loaded.Set(PartKind.Shaft, d.pShaft); loaded.Set(PartKind.Cable, d.pCable);
+            }
+            PartsHave.Value = loaded;
             CompletedMask.Value = d.completedMask;
             CaveComplete.Value = false;
         }
@@ -169,11 +172,13 @@ namespace RockBottom.Core
             CompletedMask.Value |= 1 << (Cave.Value - 1);
         }
 
-        /// <summary>Debug (F1 panel): everything on the list except one cable bundle is already delivered.</summary>
+        /// <summary>Debug (F1 panel): everything on the list except one part (or half part) is already delivered.</summary>
         public void ServerDebugPartsAlmost()
         {
             if (!IsServer) return;
-            var n = PartsNeed; n.cable = Mathf.Max(0, n.cable - 1);
+            var n = PartsNeed.Clone();
+            for (int i = FloorParts.MaxKinds - 1; i >= 0; i--)
+                if (n.Get((PartKind)i) > 0) { n.Set((PartKind)i, n.Get((PartKind)i) - 1); break; }
             PartsHave.Value = n;
         }
 

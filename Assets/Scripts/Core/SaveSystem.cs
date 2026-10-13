@@ -18,7 +18,9 @@ namespace RockBottom.Core
         public long savedUtcTicks;
         public int campaignSeed, cave = 1, floor = 1, openFloors = 1, selectedFloor = 1, day = 1, completedMask;
         /// <summary>Delivered mechanical parts of the deepest open floor (GDD 3.24; shaft in half-units).</summary>
-        public int pCircuit, pCrystal, pShaft, pCable;
+        public int pCircuit, pCrystal, pShaft, pCable; // old saves only; read when 'parts' is empty
+        /// <summary>Delivered parts per PartKind id (large parts in half-units).</summary>
+        public int[] parts;
         public List<PlayerSave> players = new List<PlayerSave>();
     }
 
@@ -154,7 +156,7 @@ namespace RockBottom.Core
             if (Current == null || nm == null || !nm.IsServer || prog == null || clock == null) return;
             Current.cave = prog.Cave.Value; Current.floor = prog.Floor.Value; Current.openFloors = prog.OpenFloors.Value;
             Current.selectedFloor = prog.SelectedFloor.Value; Current.completedMask = prog.CompletedMask.Value;
-            var ph = prog.PartsHave.Value; Current.pCircuit = ph.circuit; Current.pCrystal = ph.crystal; Current.pShaft = ph.shaft; Current.pCable = ph.cable;
+            var ph = prog.PartsHave.Value; Current.parts = new int[FloorParts.MaxKinds]; for (int i = 0; i < FloorParts.MaxKinds; i++) Current.parts[i] = ph.Get((PartKind)i);
             Current.campaignSeed = prog.CampaignSeed; Current.day = clock.Day.Value;
             foreach (var client in nm.ConnectedClientsList)
             {

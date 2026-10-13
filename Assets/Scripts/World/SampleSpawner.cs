@@ -67,31 +67,40 @@ namespace RockBottom.World
             if (rng == null) rng = new System.Random(55);
             var need = prog.PartsNeed; var have = prog.PartsHave.Value;
             var taken = new List<Vector3>();
-            int shaftHalves = Mathf.Max(0, need.shaft - have.shaft);
-            SpawnKind(PartKind.Circuit, need.circuit - have.circuit, cave, taken);
-            SpawnKind(PartKind.EnergyCrystal, need.crystal - have.crystal, cave, taken);
-            SpawnKind(PartKind.Cable, need.cable - have.cable, cave, taken);
-            if (prog.PartsSolo.Value) SpawnKind(PartKind.ShaftSegment, shaftHalves, cave, taken);
-            else SpawnKind(PartKind.Shaft, (shaftHalves + 1) / 2, cave, taken);
+            for (int i = 0; i < FloorParts.MaxKinds; i++)
+            {
+                var kind = (PartKind)i;
+                int missing = need.Get(kind) - have.Get(kind);
+                if (missing <= 0) continue;
+                if (FloorParts.UnitsOf(kind) == 2)
+                {
+                    // Large part: whole in a team, two medium halves when playing alone.
+                    if (prog.PartsSolo.Value) SpawnKind(kind, missing, true, cave, taken);
+                    else SpawnKind(kind, (missing + 1) / 2, false, cave, taken);
+                }
+                else SpawnKind(kind, missing, false, cave, taken);
+            }
         }
 
-        void SpawnKind(PartKind kind, int count, CaveGenerator cave, List<Vector3> taken)
+        void SpawnKind(PartKind kind, int count, bool half, CaveGenerator cave, List<Vector3> taken)
         {
             for (int i = 0; i < count; i++)
             {
-                var p = cave.PartPoint(rng, taken);
+                var p = cave.PartPoint(rng, taken, FloorParts.Def(kind).rooms);
                 taken.Add(p);
-                SpawnPartAt(kind, p);
+                SpawnPartAt(kind, p, half);
             }
         }
 
         /// <summary>Host: spawn one part of a given kind at a floor point (also used by the F6 test key).</summary>
-        public PartItem SpawnPartAt(PartKind kind, Vector3 pos)
+        public PartItem SpawnPartAt(PartKind kind, Vector3 pos, bool half = false)
         {
             if (!IsServer || partPrefab == null) return null;
             var go = Instantiate(partPrefab, pos, Quaternion.Euler(0f, rng != null ? rng.Next(0, 360) : 0, 0f));
             var part = go.GetComponent<PartItem>();
             part.KindValue.Value = (byte)kind;
+            part.Half.Value = half;
+            part.ServerOrigin = pos;
             part.RestPos.Value = new Vector3(pos.x, pos.y + part.Height * 0.5f, pos.z);
             var no = go.GetComponent<NetworkObject>();
             no.Spawn(true);
