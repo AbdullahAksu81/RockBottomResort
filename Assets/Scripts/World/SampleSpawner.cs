@@ -34,7 +34,7 @@ namespace RockBottom.World
         public void ServerDropBag(Vector3 pos, ulong ownerId, int moss, int crystal, ulong gear = 0)
         {
             if (!IsServer || bagPrefab == null || (moss + crystal <= 0 && gear == 0)) return;
-            var go = Instantiate(bagPrefab, new Vector3(pos.x, 0.25f, pos.z), Quaternion.identity);
+            var go = Instantiate(bagPrefab, new Vector3(pos.x, pos.y + 0.25f, pos.z), Quaternion.identity);
             var no = go.GetComponent<NetworkObject>();
             no.Spawn(true);
             var bag = go.GetComponent<LostBag>();
@@ -172,7 +172,7 @@ namespace RockBottom.World
             {
                 Vector3 pos = CaveGenerator.Instance != null && CaveGenerator.Instance.IsGenerated
                     ? CaveGenerator.Instance.RandomSamplePoint(rng) : new Vector3(5f + i, 0f, 5f);
-                var go = Instantiate(mushroomPrefab, new Vector3(pos.x, mushroomPrefab.transform.position.y, pos.z), Quaternion.identity);
+                var go = Instantiate(mushroomPrefab, new Vector3(pos.x, pos.y + mushroomPrefab.transform.position.y, pos.z), Quaternion.identity);
                 var no = go.GetComponent<NetworkObject>();
                 no.Spawn(true);
                 int roll = rng.Next(100); // mostly white, some red, a few blue
@@ -201,7 +201,7 @@ namespace RockBottom.World
                     pos = new Vector3(x, 0f, z);
                 }
 
-                var go = Instantiate(prefab, new Vector3(pos.x, prefab.transform.position.y, pos.z),
+                var go = Instantiate(prefab, new Vector3(pos.x, pos.y + prefab.transform.position.y, pos.z),
                     Quaternion.Euler(0f, rng.Next(0, 90), 0f));
                 var no = go.GetComponent<NetworkObject>();
                 no.Spawn(true);

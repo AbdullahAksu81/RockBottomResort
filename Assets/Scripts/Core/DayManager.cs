@@ -110,7 +110,7 @@ namespace RockBottom.Core
                 if (st != null) st.ServerReset();
             }
             spawner.ClearAll();
-            if (progress != null && CaveGenerator.Instance != null) CaveGenerator.Instance.ServerSetSeed(progress.CurrentFloorSeed());
+            if (progress != null && CaveGenerator.Instance != null) CaveGenerator.Instance.ServerSetSeed(progress.CurrentFloorSeed(), progress.Level);
             AssignLists();
             int day = DayClock.Instance.Day.Value;
             int moss = GameRules.OrderMoss(Level, day), crystal = GameRules.OrderCrystal(Level);
