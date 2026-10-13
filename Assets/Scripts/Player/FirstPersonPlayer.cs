@@ -33,7 +33,9 @@ namespace RockBottom.Player
         PlayerLedger ledger;
         PlayerSupplement supplement;
         PlayerEnergy energy;
-        float runTimer;
+        float runTimer, stepTimer, deepTimer;
+        float sweepT = -1f, sweepDuration;
+        Vector3 sweepFrom, sweepTo;
         InputAction moveAction, lookAction, jumpAction, sprintAction;
         float pitch;
         float verticalVelocity;
@@ -121,17 +123,66 @@ namespace RockBottom.Player
                 cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             }
 
+            // Carried by the current (GDD floor 3): after wading into deep water the river sweeps you to the shore ramp. No collisions, no damage.
+            if (sweepT >= 0f)
+            {
+                sweepT += Time.deltaTime / sweepDuration;
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(sweepT));
+                Vector3 pos = Vector3.Lerp(sweepFrom, sweepTo, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * 0.5f);
+                controller.enabled = false;
+                GetComponent<ClientNetworkTransform>().Teleport(pos, transform.rotation, transform.localScale);
+                controller.enabled = true;
+                if (sweepT >= 1f) { sweepT = -1f; verticalVelocity = 0f; wasGrounded = true; }
+                return;
+            }
+
             Vector2 input = DebugMoveInput ?? moveAction.ReadValue<Vector2>();
             Vector3 dir = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
             bool running = sprintAction.IsPressed() && input.sqrMagnitude > 0.01f && (energy == null || !energy.Exhausted) && !RockBottom.World.PartItem.BlocksRunFor(OwnerClientId);
             float speed = (running ? sprintSpeed : walkSpeed) * RockBottom.World.PartItem.SpeedMultiplierFor(OwnerClientId)
                           * (supplement != null && running ? supplement.RunSpeedMult : 1f);
+            // Water (GDD floor 3): knee-deep water slows and is noisy; deep water cannot be walked, the current carries you to the shore ramp.
+            Vector3 feet = transform.position;
+            float waterDepth = RockBottom.World.WaterZone.DepthAt(feet, out var waterZone);
+            bool deepWater = waterDepth > RockBottom.World.WaterZone.DeepDepth;
+            bool wading = waterDepth > RockBottom.World.WaterZone.WadeDepth && !deepWater;
+            if (deepWater) running = false;
+            if (wading) speed *= Balance.P.wadeSpeedMult;
+            if (deepWater)
+            {
+                deepTimer += Time.deltaTime;
+                if (deepTimer >= 0.35f && waterZone != null && waterZone.hasExit)
+                {
+                    sweepFrom = transform.position; sweepTo = waterZone.exit;
+                    sweepDuration = Mathf.Clamp(Vector3.Distance(sweepFrom, sweepTo) / Balance.P.deepDriftSpeed, 0.8f, 3f);
+                    sweepT = 0f; deepTimer = 0f;
+                    DeepWaterRpc();   // the current takes whatever you carried
+                    return;
+                }
+                speed = walkSpeed * 0.4f; // no ramp known: just flounder
+            }
+            else deepTimer = 0f;
+
             if (running && energy != null && controller.isGrounded)
             {
                 runTimer += Time.deltaTime;
                 if (runTimer >= Balance.P.runNoiseInterval) { runTimer = 0f; energy.RunTickRpc(); }
             }
             else runTimer = 0f;
+
+            // Quiet footsteps that still make noise: wading (as loud as running) and bridge boards.
+            float stepRadius = 0f, stepInterval = 0f;
+            if (!running && controller.isGrounded && input.sqrMagnitude > 0.01f)
+            {
+                if (wading) { stepRadius = Balance.P.wadeNoiseRadius; stepInterval = Balance.P.wadeNoiseInterval; }
+                else if (RockBottom.World.CreakZone.OnBridge(feet)) { stepRadius = Balance.P.bridgeCreakRadius; stepInterval = Balance.P.bridgeCreakInterval; }
+            }
+            if (stepRadius > 0f && energy != null)
+            {
+                stepTimer += Time.deltaTime;
+                if (stepTimer >= stepInterval) { stepTimer = 0f; energy.StepNoiseRpc(stepRadius); }
+            }
+            else stepTimer = 0f;
 
             // Rope (GDD floor 2): W/S climb while near a rope; blocked while carrying a medium or large part.
             var rope = RockBottom.World.RopeZone.Near(transform.position);
@@ -150,7 +201,7 @@ namespace RockBottom.Player
             {
                 onRope = false;
                 if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-                if (jumpAction.WasPressedThisFrame() && controller.isGrounded)
+                if (jumpAction.WasPressedThisFrame() && controller.isGrounded && !deepWater)
                     verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
                 verticalVelocity += gravity * RunModifiers.Gravity * Time.deltaTime; // Float Therapy lowers gravity (the jump launch speed stays, so jumps get higher)
             }
@@ -161,9 +212,17 @@ namespace RockBottom.Player
             // Fall damage (GDD floor 2): landing faster than FallSafeSpeed hurts, never lethal.
             bool grounded = controller.isGrounded;
             if (onRope) wasGrounded = true;
-            else if (grounded && !wasGrounded && impactSpeed > PlayerHealth.FallSafeSpeed && health != null)
+            else if (grounded && !wasGrounded && impactSpeed > PlayerHealth.FallSafeSpeed && health != null
+                     && RockBottom.World.WaterZone.DepthAt(transform.position) < 0.5f) // landing in water is soft
                 health.FallDamageRpc(impactSpeed);
             if (!onRope) wasGrounded = grounded;
+        }
+
+        /// <summary>Owner swept into deep water: the host takes the carried parts (they float back to where they started).</summary>
+        [Rpc(SendTo.Server)]
+        void DeepWaterRpc()
+        {
+            RockBottom.World.PartItem.ServerFloatAwayFor(OwnerClientId);
         }
 
         /// <summary>Host asks the owning client to return to the lobby spawn (start of a new day).</summary>

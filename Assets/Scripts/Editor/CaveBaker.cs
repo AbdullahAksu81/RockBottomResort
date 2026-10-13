@@ -71,7 +71,7 @@ namespace RockBottom.EditorTools
         {
             shapes = new List<Shape>();
             pillars = new List<Vector3>();
-            if (curFloor == 2) BuildFloor2Shapes(); else BuildFloor1Shapes();
+            if (curFloor == 3) BuildFloor3Shapes(); else if (curFloor == 2) BuildFloor2Shapes(); else BuildFloor1Shapes();
             FinishShapes();
         }
 
@@ -168,6 +168,148 @@ namespace RockBottom.EditorTools
             Tunnel(new Vector3(10, -14, -64), new Vector3(24, -14, -80), tw, th);         // Pit Bottom -> Echo Room
             Tunnel(new Vector3(40, -4, -58), new Vector3(34, -14, -78), tw, th);          // Observation Deck -> Echo Room (ramp)
             Tunnel(new Vector3(37, -14, -84), new Vector3(46, -14, -84), 1.2f, 2.6f);     // Echo Room -> Staff Closet (hidden crawl)
+        }
+
+
+        // ---- Floor 3: Flooded Galleries (GDD 3.24). Plan schematic x*0.14, z*0.2. ----
+        const float RiverSurface = -6.0f;
+
+        static CaveLayout.WadeInfo Wade(float cx, float surface, float cz, float sx, float sz, Vector3? exit = null)
+        {
+            var w = new CaveLayout.WadeInfo { center = new Vector3(cx, surface, cz), size = new Vector2(sx, sz) };
+            if (exit.HasValue) { w.exit = exit.Value; w.hasExit = true; }
+            return w;
+        }
+
+        /// <summary>Bakes the visible water footprint: a cell shows water only where there is open air at the surface and at least a calf-deep column of it, so the surface never floats over rock or ledges.</summary>
+        static CaveLayout.WadeInfo WithMask(CaveLayout.WadeInfo w)
+        {
+            const float cell = 0.5f;
+            w.cell = cell;
+            w.nx = Mathf.CeilToInt(w.size.x / cell); w.nz = Mathf.CeilToInt(w.size.y / cell);
+            w.mask = new byte[w.nx * w.nz];
+            float x0 = w.center.x - w.size.x * 0.5f, z0 = w.center.z - w.size.y * 0.5f;
+            for (int iz = 0; iz < w.nz; iz++)
+                for (int ix = 0; ix < w.nx; ix++)
+                {
+                    float x = x0 + (ix + 0.5f) * cell, z = z0 + (iz + 0.5f) * cell;
+                    bool open = Field(new Vector3(x, w.center.y + 0.05f, z)) < 0f && Field(new Vector3(x, w.center.y - 0.18f, z)) < 0f;
+                    w.mask[iz * w.nx + ix] = (byte)(open ? 1 : 0);
+                }
+            return w;
+        }
+
+        /// <summary>Lowers a point to the real floor below it (first solid under open air), so hand-placed spots never hover.</summary>
+        static Vector3 SnapToFloor(Vector3 p, float range = 4f)
+        {
+            float prevY = p.y + range;
+            float prev = Field(new Vector3(p.x, prevY, p.z));
+            for (float y = p.y + range - 0.05f; y > p.y - range; y -= 0.05f)
+            {
+                float d = Field(new Vector3(p.x, y, p.z));
+                if (prev < 0f && d >= 0f)
+                {
+                    float lo = y, hi = prevY; // lo solid, hi air
+                    for (int i = 0; i < 12; i++) { float mid = (lo + hi) * 0.5f; if (Field(new Vector3(p.x, mid, p.z)) < 0f) hi = mid; else lo = mid; }
+                    return new Vector3(p.x, hi, p.z);
+                }
+                prev = d; prevY = y;
+            }
+            return p;
+        }
+
+        /// <summary>Water bodies of floor 3 (also used to keep items out of deep water and to place crabs).</summary>
+        static List<CaveLayout.WadeInfo> Floor3Water()
+        {
+            return new List<CaveLayout.WadeInfo>
+            {
+                Wade(0, RiverSurface, -31, 16, 16, new Vector3(0, -0.55f, -19)),                 // river, north reach (bridge crosses it)
+                Wade(0, RiverSurface, -50, 26, 22, new Vector3(0, -4.6f, -45.5f)),                // river around the Pump Chamber island
+                Wade(0, RiverSurface, -68, 16, 14, new Vector3(0, -4.6f, -54)),                   // river, south reach
+                Wade(-13, RiverSurface, -63.5f, 7, 5, new Vector3(-5.5f, -4.6f, -52)),             // west ford shallows
+                Wade(13, RiverSurface, -63.5f, 7, 5, new Vector3(5.5f, -4.6f, -52)),               // east ford shallows
+                Wade(-21, -6.5f, -69, 16.5f, 13.5f, new Vector3(-27.5f, -7f, -69)),               // Lower Pool
+                Wade(41, -4.0f, -14, 19.5f, 15, new Vector3(35.5f, -4.6f, -14)),                  // Crystal Lagoon
+                Wade(3, -7.4f, -90, 22, 14),                                                      // Waterfall Hall pool (shallow only)
+            };
+        }
+
+        static float Floor3DepthAt(Vector3 p)
+        {
+            float best = 0f;
+            foreach (var w in Floor3Water())
+            {
+                if (Mathf.Abs(p.x - w.center.x) > w.size.x * 0.5f || Mathf.Abs(p.z - w.center.z) > w.size.y * 0.5f) continue;
+                float d = w.center.y - p.y;
+                if (d > best && d < 8f) best = d;
+            }
+            return best;
+        }
+
+        static void BuildFloor3Shapes()
+        {
+            const float tw = 2.2f, th = 3.5f;
+            Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);                       // A  Lobby Cavern
+            // --- the river: three trench reaches along x=0, the Pump Chamber island in the middle ---
+            Room(new Vector3(0, -9.5f, -31), new Vector3(9, 9, 8.5f), -9.5f);              // north reach
+            Room(new Vector3(0, -9.5f, -50), new Vector3(14, 9, 12), -9.5f);               // middle reach
+            Room(new Vector3(0, -9.5f, -68), new Vector3(9, 9, 7f), -9.5f);                // south reach
+            Room(new Vector3(0, -4.6f, -50), new Vector3(9.8f, 7, 8.8f), -4.6f);           // E  Pump Chamber (air above the island)
+            Plateau(new Vector3(0, -8f, -50), new Vector3(8.5f, 3.4f, 6.5f));              //    island body (top y=-4.6)
+            // bridge A -> E over the north and middle reach (fast, creaks)
+            Tunnel(new Vector3(0, 0, -10), new Vector3(0, -0.5f, -22), tw, th);
+            Wedge(new Vector3(0, -0.6f, -21), new Vector3(0, -5.0f, -47), 1.8f, 5f);
+            // --- west bank ---
+            Room(new Vector3(-35, -2, -16), new Vector3(9.8f, 6.5f, 7.6f), -2f);           // B  Boat Dock
+            Room(new Vector3(-24, -1.5f, -33), new Vector3(6.2f, 4.5f, 4.8f), -1.5f);      // P  High Ledge Path
+            Room(new Vector3(-42, -4, -48), new Vector3(9.2f, 6, 6.8f), -4f);              // C  West Gallery
+            Room(new Vector3(-21, -7, -69), new Vector3(8.4f, 6, 6.8f), -7f);              // M  Lower Pool
+            Pit(new Vector3(-21, -7.3f, -69), new Vector3(4.0f, 2.8f, 3.2f));              //    deep bowl
+            Wedge(new Vector3(-19, -9.9f, -69), new Vector3(-26, -7f, -69), 3.2f, 5f);     //    shore ramp out of the bowl
+            Room(new Vector3(-45, -7, -84), new Vector3(8.7f, 5.5f, 6.4f), -7f);           // H  Drained Wing
+            Room(new Vector3(-25, -9, -101), new Vector3(10.4f, 4.5f, 4.4f), -9f);         // J  Overflow Tunnel
+            // --- east bank ---
+            Room(new Vector3(27, -3, -28), new Vector3(7.8f, 5.6f, 5.6f), -3f);            // N  Maintenance Alcove
+            Room(new Vector3(41, -4.6f, -14), new Vector3(9.8f, 6.5f, 7.6f), -4.6f);       // F  Crystal Lagoon
+            Pit(new Vector3(43, -4.9f, -14), new Vector3(5f, 2.7f, 3.8f));                 //    deep bowl
+            Wedge(new Vector3(46, -7.3f, -14), new Vector3(38.5f, -4.6f, -14), 3.8f, 5f);  //    shore ramp out of the bowl
+            Room(new Vector3(43, -4, -48), new Vector3(9, 6, 6.8f), -4f);                  // D  East Gallery
+            Room(new Vector3(22, -7, -70), new Vector3(9.8f, 6, 6.8f), -7f);               // L  Stalactite Gallery
+            Room(new Vector3(48, -5, -86), new Vector3(6.4f, 4.5f, 5.6f), -5f);            // K  Cistern (secret)
+            // --- the hall at the end of the river ---
+            Room(new Vector3(0, -8, -90), new Vector3(15.7f, 9, 10.4f), -8f);              // G  Waterfall Hall
+            Wedge(new Vector3(-9.5f, -8, -92), new Vector3(-14, -5.8f, -92), 3f, 5f);      //    cable-drum shelf (rolls back down)
+            Pillar(-4, -93, 1.8f);
+            Pillar(8, -86, 1.6f);
+            // --- links ---
+            Tunnel(new Vector3(-8, 0, -8), new Vector3(-27, -2, -14), tw, th);             // A -> B
+            Tunnel(new Vector3(8, 0, -8), new Vector3(21, -3, -25), tw, th);               // A -> N
+            Tunnel(new Vector3(-33, -2, -22), new Vector3(-27, -1.5f, -30), tw, th);       // B -> P
+            Tunnel(new Vector3(-19, -1.5f, -35), new Vector3(-10, -2.2f, -41), 1.6f, 3.2f);// P -> E  narrow ledge path
+            Wedge(new Vector3(-10, -2.2f, -41), new Vector3(-6.5f, -4.6f, -45), 1.6f, 5f); //          plank over the trench corner
+            Tunnel(new Vector3(-38, -2, -23), new Vector3(-41, -4, -42), tw, th);          // B -> C
+            Tunnel(new Vector3(-38, -4, -54), new Vector3(-27, -7, -65), tw, th);          // C -> M
+            Tunnel(new Vector3(-27, -7, -73), new Vector3(-39, -7, -80), tw, th);          // M -> H
+            Tunnel(new Vector3(-17, -7, -74), new Vector3(-11, -8, -83), tw, th);          // M -> G
+            Tunnel(new Vector3(-15, -6.5f, -67), new Vector3(-11, -6.45f, -61.5f), tw, th);   // M -> E west ford: flat stretch under knee-deep water
+            Tunnel(new Vector3(-11, -6.45f, -61.5f), new Vector3(-7.5f, -4.7f, -56), tw, th); //   then up onto the island
+            Wedge(new Vector3(-11, -6.45f, -61.5f), new Vector3(-7.5f, -4.7f, -56), 2.2f, 5f); //   (solid underneath, the trench is deep here)
+            Tunnel(new Vector3(31, -3, -24), new Vector3(36, -4.6f, -18), tw, th);         // N -> F
+            Tunnel(new Vector3(30, -3, -33), new Vector3(39, -4, -44), tw, th);            // N -> D
+            Tunnel(new Vector3(41, -4, -54), new Vector3(29, -7, -66), tw, th);            // D -> L
+            Tunnel(new Vector3(15, -6.5f, -67), new Vector3(11, -6.45f, -61.5f), tw, th);     // L -> E east ford: flat stretch under knee-deep water
+            Tunnel(new Vector3(11, -6.45f, -61.5f), new Vector3(7.5f, -4.7f, -56), tw, th);   //   then up onto the island
+            Wedge(new Vector3(11, -6.45f, -61.5f), new Vector3(7.5f, -4.7f, -56), 2.2f, 5f);   //   (solid underneath, the trench is deep here)
+            Tunnel(new Vector3(16, -7, -72), new Vector3(11, -8, -83), tw, th);            // L -> G
+            Tunnel(new Vector3(-43, -7, -90), new Vector3(-33, -9, -99.5f), tw, th);       // H -> J
+            Tunnel(new Vector3(-17, -9, -100), new Vector3(-12, -8, -96), tw, th);         // J -> G
+            // F -> K: the hidden crawl along the east edge
+            Vector3[] sec =
+            {
+                new Vector3(47, -4.6f, -19), new Vector3(54, -4.8f, -30), new Vector3(57, -5, -44),
+                new Vector3(57, -5, -60), new Vector3(54, -5, -76), new Vector3(50, -5, -83)
+            };
+            for (int i = 0; i < sec.Length - 1; i++) Tunnel(sec[i], sec[i + 1], 1.3f, 2.7f);
         }
 
         static void FinishShapes()
@@ -305,20 +447,25 @@ namespace RockBottom.EditorTools
             return -g.normalized; // toward air
         }
 
+        static bool IsSecretRoom(string name) { return name.StartsWith("Staff") || name == "Cistern"; }
+
         [MenuItem("Rock Bottom/Bake Cave 1 Floor 1")]
         public static void Bake() { BakeFloor(1); }
 
         [MenuItem("Rock Bottom/Bake Cave 1 Floor 2")]
         public static void BakeFloor2() { BakeFloor(2); }
 
+        [MenuItem("Rock Bottom/Bake Cave 1 Floor 3")]
+        public static void BakeFloor3() { BakeFloor(3); }
+
         public static void BakeFloor(int floor)
         {
             curFloor = floor;
-            sampleMinY = floor == 2 ? -20f : -7f;
-            decorMinY = floor == 2 ? -20f : -7.2f;
+            sampleMinY = floor >= 2 ? -20f : -7f;
+            decorMinY = floor >= 2 ? -20f : -7.2f;
             BuildShapes();
-            Vector3 min = floor == 2 ? new Vector3(-62, -24, -100) : new Vector3(-50, -18, -136);
-            Vector3 max = floor == 2 ? new Vector3(70, 16, 14) : new Vector3(68, 22, 14);
+            Vector3 min = floor == 3 ? new Vector3(-62, -16, -112) : floor == 2 ? new Vector3(-62, -24, -100) : new Vector3(-50, -18, -136);
+            Vector3 max = floor == 3 ? new Vector3(66, 14, 14) : floor == 2 ? new Vector3(70, 16, 14) : new Vector3(68, 22, 14);
             int nx = Mathf.RoundToInt((max.x - min.x) / Cell), ny = Mathf.RoundToInt((max.y - min.y) / Cell), nz = Mathf.RoundToInt((max.z - min.z) / Cell);
             int gx = nx + 1, gy = ny + 1, gz = nz + 1;
             float[] f = new float[gx * gy * gz];
@@ -443,6 +590,7 @@ namespace RockBottom.EditorTools
                             }
                             Vector3 fp = new Vector3(px, hi, pz);
                             if (fp.y < sampleMinY) { prev = d; continue; }
+                            if (floor == 3 && Floor3DepthAt(fp) > 1.1f) { prev = d; continue; } // never place items in deep water
                             if (Normal(fp).y < 0.93f) { prev = d; continue; }
                             bool ok = true;
                             for (float h = 0.6f; h <= 3.6f; h += 0.6f)
@@ -493,7 +641,40 @@ namespace RockBottom.EditorTools
 
             var layout = ScriptableObject.CreateInstance<CaveLayout>();
             layout.shell = mesh;
-            if (floor == 2)
+            if (floor == 3)
+            {
+                layout.rooms = new List<CaveLayout.RoomInfo>
+                {
+                    new CaveLayout.RoomInfo { name = "Lobby Cavern", center = new Vector3(0, 0, -2) },
+                    new CaveLayout.RoomInfo { name = "Boat Dock", center = new Vector3(-35, -2, -16) },
+                    new CaveLayout.RoomInfo { name = "High Ledge Path", center = new Vector3(-24, -1.5f, -33) },
+                    new CaveLayout.RoomInfo { name = "West Gallery", center = new Vector3(-42, -4, -48) },
+                    new CaveLayout.RoomInfo { name = "Lower Pool", center = new Vector3(-21, -7, -69) },
+                    new CaveLayout.RoomInfo { name = "Drained Wing", center = new Vector3(-45, -7, -84) },
+                    new CaveLayout.RoomInfo { name = "Pump Chamber", center = new Vector3(0, -4.6f, -50) },
+                    new CaveLayout.RoomInfo { name = "Maintenance Alcove", center = new Vector3(27, -3, -28) },
+                    new CaveLayout.RoomInfo { name = "Crystal Lagoon", center = new Vector3(41, -4.6f, -14) },
+                    new CaveLayout.RoomInfo { name = "East Gallery", center = new Vector3(43, -4, -48) },
+                    new CaveLayout.RoomInfo { name = "Stalactite Gallery", center = new Vector3(22, -7, -70) },
+                    new CaveLayout.RoomInfo { name = "Waterfall Hall", center = new Vector3(0, -8, -90) },
+                    new CaveLayout.RoomInfo { name = "Overflow Tunnel", center = new Vector3(-25, -9, -101) },
+                    new CaveLayout.RoomInfo { name = "Cistern", center = new Vector3(48, -5, -86) },
+                };
+                layout.water = new List<CaveLayout.WaterInfo>();
+                layout.ropes = new List<CaveLayout.RopeInfo>();
+                layout.wading = Floor3Water().ConvertAll(WithMask);
+                layout.bridges = new List<CaveLayout.BridgeInfo> { new CaveLayout.BridgeInfo { center = new Vector3(0, -2.6f, -32.5f), half = new Vector3(1.8f, 2.7f, 11.5f) } };
+                // Welcome Crab spots: knee-deep samples; the first two sit on the stone fords.
+                layout.crabFordPoints = new List<Vector3> { new Vector3(-13, -6.6f, -63.5f), new Vector3(13, -6.6f, -63.5f) };
+                layout.crabPoints = new List<Vector3>();
+                foreach (var sp in samples)
+                {
+                    float dep = Floor3DepthAt(sp);
+                    if (dep >= 0.3f && dep <= 1.0f) layout.crabPoints.Add(sp);
+                }
+                layout.crabPoints.AddRange(layout.crabFordPoints);
+            }
+            else if (floor == 2)
             {
                 layout.rooms = new List<CaveLayout.RoomInfo>
                 {
@@ -542,7 +723,7 @@ namespace RockBottom.EditorTools
             var partPts = new List<Vector3>();
             for (int r = 1; r < layout.rooms.Count; r++)
             {
-                if (layout.rooms[r].name.StartsWith("Staff")) continue; // secret rooms hold no parts
+                if (IsSecretRoom(layout.rooms[r].name)) continue; // secret rooms hold no parts
                 var rc = layout.rooms[r].center;
                 var near = new List<Vector3>();
                 foreach (var s in samples)
@@ -558,12 +739,13 @@ namespace RockBottom.EditorTools
                     if (++got >= 3) break;
                 }
             }
+            if (floor == 3) partPts.Add(SnapToFloor(new Vector3(-12.2f, -6.7f, -92))); // cable-drum shelf in the Waterfall Hall (snapped to the real floor)
             layout.partPoints = partPts;
             // secret-room stash: floor point under the room centre
             layout.stashPoints = new List<Vector3>();
             foreach (var room in layout.rooms)
             {
-                if (!room.name.StartsWith("Staff")) continue;
+                if (!IsSecretRoom(room.name)) continue;
                 float prevD = Field(new Vector3(room.center.x, room.center.y + 4f, room.center.z));
                 for (float y = room.center.y + 4f; y > room.center.y - 4f; y -= 0.1f)
                 {

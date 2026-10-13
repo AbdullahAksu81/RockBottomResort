@@ -120,6 +120,7 @@ namespace RockBottom.Core
         {
             if (!IsServer) return;
             spawner.SpawnSpiders(GameRules.SpiderCount(Level, PlayerCountNow()));
+            spawner.SpawnCrabs(GameRules.CrabCount(PlayerCountNow()));
         }
 
         void OnDayOverChanged(bool previous, bool current)

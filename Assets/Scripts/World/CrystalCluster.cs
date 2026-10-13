@@ -66,12 +66,27 @@ namespace RockBottom.World
             for (int i = 0; i < count; i++)
             {
                 Vector3 offset = new Vector3(Random.Range(-0.5f, 0.5f), 0f, Random.Range(-0.5f, 0.5f));
-                var pos = new Vector3(transform.position.x, crystalPickupPrefab.transform.position.y, transform.position.z) + offset;
+                float x = transform.position.x + offset.x, z = transform.position.z + offset.z;
+                var pos = new Vector3(x, GroundY(new Vector3(x, transform.position.y, z)) + crystalPickupPrefab.transform.position.y, z);
                 var go = Instantiate(crystalPickupPrefab, pos, Quaternion.identity);
                 var no = go.GetComponent<NetworkObject>();
                 no.Spawn(true);
                 if (SampleSpawner.Instance != null) SampleSpawner.Instance.Track(no);
             }
+        }
+
+        /// <summary>Floor height under a point on a (multi-level) cave floor; the cluster's own height if nothing is found.</summary>
+        float GroundY(Vector3 p)
+        {
+            var hits = Physics.RaycastAll(p + Vector3.up * 0.6f, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.MinValue;
+            foreach (var h in hits)
+            {
+                var col = h.collider; // the cave shell sits under a networked root, so filter by what the collider is instead
+                if (col is CharacterController || col.attachedRigidbody != null || col.transform.IsChildOf(transform)) continue; // players, items, the cluster itself
+                if (h.point.y > best) best = h.point.y;
+            }
+            return best > float.MinValue ? best : p.y - 0.4f;
         }
 
         [Rpc(SendTo.Everyone)]

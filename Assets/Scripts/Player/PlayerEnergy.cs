@@ -63,6 +63,22 @@ namespace RockBottom.Player
             if (st != null) { st.ServerAddRun(interval); st.ServerAddNoise(Balance.P.runNoiseRadius); }
         }
 
+        float lastStepNoise;
+
+        /// <summary>Owner reports a noisy step that costs no energy (wading, a creaking bridge); host emits the noise (cave day only).</summary>
+        [Rpc(SendTo.Server)]
+        public void StepNoiseRpc(float radius)
+        {
+            var clock = DayClock.Instance;
+            if (clock == null || !clock.Running || (health != null && health.IsDown)) return;
+            if (Time.time - lastStepNoise < 0.3f) return; // rate limit
+            lastStepNoise = Time.time;
+            radius = Mathf.Clamp(radius, 0f, 12f);
+            NoiseEvents.Emit(transform.position, radius);
+            var st = GetComponent<PlayerStats>();
+            if (st != null) st.ServerAddNoise(radius);
+        }
+
         public void ServerSpend(float amount)
         {
             if (!IsServer) return;

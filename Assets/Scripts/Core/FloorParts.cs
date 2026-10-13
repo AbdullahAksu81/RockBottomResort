@@ -154,6 +154,18 @@ namespace RockBottom.Core
                     case PartKind.GuideRail: return new[] { "Pit Bottom" };
                 }
             }
+            if (cave == 1 && floor == 3)
+            {
+                // Flooded Galleries: crystals glow in the lagoon, fuses (fragile) in the drained wing and the pool, brake pads one per bank.
+                switch (k)
+                {
+                    case PartKind.EnergyCrystal: return new[] { "Crystal Lagoon" };
+                    case PartKind.Fuse: return new[] { "Drained Wing", "Lower Pool" };
+                    case PartKind.BrakePad: return new[] { "West Gallery", "Stalactite" };
+                    case PartKind.CableDrum: return new[] { "Waterfall" };
+                    case PartKind.ControlPanel: return new[] { "Pump Chamber" };
+                }
+            }
             return defs[(int)k].rooms;
         }
 

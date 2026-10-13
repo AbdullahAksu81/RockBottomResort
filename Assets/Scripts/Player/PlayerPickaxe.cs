@@ -80,6 +80,12 @@ namespace RockBottom.Player
                     SwingSpiderRpc(new NetworkObjectReference(spider.NetworkObject));
                     return;
                 }
+                var crab = hit.collider.GetComponentInParent<CrabAI>();
+                if (crab != null && crab.IsSpawned)
+                {
+                    SwingCrabRpc(new NetworkObjectReference(crab.NetworkObject));
+                    return;
+                }
                 if (hit.collider.isTrigger) continue; // pickups etc.
 
                 var cluster = hit.collider.GetComponentInParent<CrystalCluster>();
@@ -119,6 +125,20 @@ namespace RockBottom.Player
             var stats = GetComponent<PlayerStats>();
             if (stats != null) stats.ServerAddNoise(noiseRadius);
             spider.ServerStun(spiderStunSeconds, no.transform.position - transform.position, 1);
+        }
+
+        [Rpc(SendTo.Server)]
+        void SwingCrabRpc(NetworkObjectReference target)
+        {
+            if (!AcceptSwing()) return;
+            if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
+            if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
+            var crab = no.GetComponent<CrabAI>();
+            if (crab == null) return;
+            NoiseEvents.Emit(transform.position, noiseRadius);
+            var stats = GetComponent<PlayerStats>();
+            if (stats != null) stats.ServerAddNoise(noiseRadius);
+            crab.ServerStun(spiderStunSeconds, no.transform.position - transform.position, 1);
         }
 
         [Rpc(SendTo.Server)]

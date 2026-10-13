@@ -122,6 +122,12 @@ namespace RockBottom.World
                 if (glowNoiseTimer >= 3f) { glowNoiseTimer = 0f; NoiseEvents.Emit(transform.position, 8f); }
             }
             if (Lifted && Elevator.IsOnPad(transform.position)) Deliver();
+            // A carrier who wades into deep water loses the part to the current: it floats back to where it started (GDD floor 3).
+            if (Lifted && CarrierA.Value != None)
+            {
+                var t = PlayerTransform(CarrierA.Value);
+                if (t != null && WaterZone.IsDeepAt(t.position)) ServerDropNow(true);
+            }
         }
 
         bool ValidateCarriers()
@@ -184,7 +190,40 @@ namespace RockBottom.World
                     if (Physics.Raycast(q + Vector3.up * 1.0f, Vector3.down, out var h2, 6f, ~0, QueryTriggerInteraction.Ignore)) { p = q; floorY = h2.point.y; }
                 }
             }
+            if (WaterZone.IsDeepAt(new Vector3(p.x, floorY, p.z)))
+            {
+                // Dropped (or rolled) into deep water: the current takes it back to where it started.
+                FloatBack(carriers);
+                return;
+            }
             RestPos.Value = new Vector3(p.x, floorY + Height * 0.5f, p.z);
+        }
+
+        /// <summary>Host: the current took the part; it floats back to where it started and the carriers are told.</summary>
+        void FloatBack(List<ulong> carriers)
+        {
+            CarrierA.Value = None;
+            CarrierB.Value = None;
+            RestPos.Value = new Vector3(ServerOrigin.x, ServerOrigin.y + Height * 0.5f, ServerOrigin.z);
+            foreach (var id in carriers)
+            {
+                var po = FindPlayerObject(id);
+                var inter = po != null ? po.GetComponent<PlayerInteractor>() : null;
+                if (inter != null) inter.NoticeRpc("The current took it - the part floated back to where it started");
+            }
+        }
+
+        /// <summary>Host: a carrier was swept away by deep water; whatever they held floats back to its start.</summary>
+        public static void ServerFloatAwayFor(ulong clientId)
+        {
+            foreach (var p in new List<PartItem>(All))
+            {
+                if (!p.HeldBy(clientId)) continue;
+                var carriers = new List<ulong>();
+                if (p.CarrierA.Value != None) carriers.Add(p.CarrierA.Value);
+                if (p.CarrierB.Value != None) carriers.Add(p.CarrierB.Value);
+                p.FloatBack(carriers);
+            }
         }
 
         public bool ServerTryGrab(ulong clientId)

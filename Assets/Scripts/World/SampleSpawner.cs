@@ -14,6 +14,7 @@ namespace RockBottom.World
         [SerializeField] GameObject mossPrefab;
         [SerializeField] GameObject crystalClusterPrefab;
         [SerializeField] GameObject spiderPrefab;
+        [SerializeField] GameObject crabPrefab;
         [SerializeField] GameObject mushroomPrefab;
         [SerializeField] GameObject bagPrefab;
         [SerializeField] GameObject partPrefab;
@@ -162,6 +163,55 @@ namespace RockBottom.World
                 no.Spawn(true);
                 spawned.Add(no);
             }
+        }
+
+        /// <summary>Host: Welcome Crabs (floor 3) in the shallow water. One always waits at a stone ford (the "Crab var" crossing); floors without wading water get none.</summary>
+        public void SpawnCrabs(int count)
+        {
+            var cave = CaveGenerator.Instance;
+            if (!IsServer || crabPrefab == null || cave == null || !cave.IsGenerated || cave.CrabPoints.Count == 0) return;
+            if (rng == null) rng = new System.Random(88);
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 pos = i == 0 && cave.CrabFordPoints.Count > 0
+                    ? cave.CrabFordPoints[rng.Next(cave.CrabFordPoints.Count)]
+                    : cave.CrabPoints[rng.Next(cave.CrabPoints.Count)];
+                SpawnCrabAt(pos);
+            }
+        }
+
+        void SpawnCrabAt(Vector3 pos)
+        {
+            var go = Instantiate(crabPrefab, pos, Quaternion.Euler(0f, rng.Next(0, 360), 0f));
+            var no = go.GetComponent<NetworkObject>();
+            no.Spawn(true);
+            spawned.Add(no);
+        }
+
+        /// <summary>Host only: a crab died; a new one scuttles in after the delay.</summary>
+        public void ScheduleCrabRespawn(float delay)
+        {
+            if (!IsServer) return;
+            StartCoroutine(RespawnCrab(delay, epoch));
+        }
+
+        System.Collections.IEnumerator RespawnCrab(float delay, int myEpoch)
+        {
+            yield return new WaitForSeconds(delay);
+            var cave = CaveGenerator.Instance;
+            if (myEpoch != epoch || crabPrefab == null || cave == null || !cave.IsGenerated || cave.CrabPoints.Count == 0) yield break;
+            if (DayClock.Instance != null && DayClock.Instance.DayOver.Value) yield break;
+            if (rng == null) rng = new System.Random(66);
+            Vector3 pos = cave.CrabPoints[rng.Next(cave.CrabPoints.Count)];
+            for (int i = 0; i < 12; i++) // prefer a spot away from every player
+            {
+                pos = cave.CrabPoints[rng.Next(cave.CrabPoints.Count)];
+                bool far = true;
+                foreach (var c in NetworkManager.Singleton.ConnectedClientsList)
+                    if (c.PlayerObject != null && (c.PlayerObject.transform.position - pos).magnitude < 15f) { far = false; break; }
+                if (far) break;
+            }
+            SpawnCrabAt(pos);
         }
 
         int epoch; // bumped on ClearAll so pending respawns from a previous day are dropped

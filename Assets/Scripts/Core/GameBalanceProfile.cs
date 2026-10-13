@@ -102,6 +102,28 @@ namespace RockBottom.Core
         public int spiderHealth = 6;
         public float spiderRespawnSeconds = 60f;
 
+        [Header("Water (floor 3)")]
+        [Tooltip("Walking speed multiplier in knee-deep water.")]
+        public float wadeSpeedMult = 0.7f;
+        [Tooltip("Radius of the noise a wader makes (same as running by design).")]
+        public float wadeNoiseRadius = 8f;
+        [Tooltip("Seconds between wading noises while moving in shallow water.")]
+        public float wadeNoiseInterval = 0.6f;
+        [Tooltip("Speed (m/s) at which the current carries someone in deep water to the shore ramp.")]
+        public float deepDriftSpeed = 3f;
+        [Tooltip("Noise radius of a creaking bridge board.")]
+        public float bridgeCreakRadius = 6f;
+        public float bridgeCreakInterval = 1f;
+
+        [Header("Welcome Crab (floor 3)")]
+        public float crabSpeed = 2.4f;
+        public float crabDetectRange = 7f;
+        public float crabAttackRange = 1.1f;
+        public float crabAttackInterval = 1.5f;
+        public int crabPinchDamage = 8;
+        public int crabHealth = 4;
+        public float crabRespawnSeconds = 60f;
+
         [Header("Crystal clusters")]
         public int crystalHitsNeeded = 3;
         [Tooltip("Hits spaced at least this far apart keep the crystals intact (2 drops).")]

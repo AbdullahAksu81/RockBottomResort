@@ -27,6 +27,23 @@ namespace RockBottom.World
         /// <summary>Climbing ropes (bottom and top point), spawned by the CaveGenerator as RopeZone.</summary>
         [Serializable] public struct RopeInfo { public Vector3 bottom, top; }
         public List<RopeInfo> ropes = new List<RopeInfo>();
+        /// <summary>
+        /// Water bodies you can wade in (GDD floor 3): centre.y is the surface height, size the x/z extent. How deep it is at a spot follows
+        /// from the terrain under it (surface minus feet). <c>exit</c> is where a swimmer who ended up in deep water is carried (top of the shore ramp).
+        /// </summary>
+        [Serializable] public struct WadeInfo
+        {
+            public Vector3 center; public Vector2 size; public Vector3 exit; public bool hasExit;
+            /// <summary>Visible water footprint baked from the cave field: nx*nz cells of <c>cell</c> metres starting at the rectangle's min corner (1 = open water, 0 = rock or too shallow). Empty = fill the whole rectangle.</summary>
+            public int nx, nz; public float cell; public byte[] mask;
+        }
+        public List<WadeInfo> wading = new List<WadeInfo>();
+        /// <summary>Wooden bridge areas that creak under a walker (x/z box, centre and half extents).</summary>
+        [Serializable] public struct BridgeInfo { public Vector3 center; public Vector3 half; }
+        public List<BridgeInfo> bridges = new List<BridgeInfo>();
+        /// <summary>Shallow-water spots where Welcome Crabs live; the first list is the stone fords (a crab always waits there).</summary>
+        public List<Vector3> crabFordPoints = new List<Vector3>();
+        public List<Vector3> crabPoints = new List<Vector3>();
         /// <summary>Visual-only placement points for rocks, stalagmites, plants (see CaveGenerator.decor* prefab lists).</summary>
         public List<DecorPoint> decor = new List<DecorPoint>();
     }

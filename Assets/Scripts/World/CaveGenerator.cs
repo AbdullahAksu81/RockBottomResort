@@ -66,6 +66,9 @@ namespace RockBottom.World
         public int RoomTotal => fixedLayout != null ? fixedLayout.rooms.Count : rooms.Count;
         public bool IsFixed => fixedLayout != null;
         /// <summary>Secret-room stash spots of a hand-designed floor.</summary>
+        /// <summary>Shallow-water spots for Welcome Crabs (empty on floors without wading water); fords first.</summary>
+        public IReadOnlyList<Vector3> CrabFordPoints => fixedLayout != null && fixedLayout.crabFordPoints != null ? (IReadOnlyList<Vector3>)fixedLayout.crabFordPoints : System.Array.Empty<Vector3>();
+        public IReadOnlyList<Vector3> CrabPoints => fixedLayout != null && fixedLayout.crabPoints != null ? (IReadOnlyList<Vector3>)fixedLayout.crabPoints : System.Array.Empty<Vector3>();
         public IReadOnlyList<Vector3> StashPoints => fixedLayout != null && fixedLayout.stashPoints != null ? (IReadOnlyList<Vector3>)fixedLayout.stashPoints : System.Array.Empty<Vector3>();
         public int Checksum { get; private set; }
         public int CurrentSeed { get; private set; }
@@ -425,6 +428,10 @@ namespace RockBottom.World
             SpawnDecor();
             if (fixedLayout.ropes != null)
                 foreach (var r in fixedLayout.ropes) RopeZone.Build(root, r.bottom, r.top);
+            if (fixedLayout.wading != null)
+                foreach (var w in fixedLayout.wading) WaterZone.Build(root, w, waterMaterial);
+            if (fixedLayout.bridges != null)
+                foreach (var b in fixedLayout.bridges) CreakZone.Build(root, b);
 
             Checksum = fixedLayout.shell.vertexCount;
             IsGenerated = true;

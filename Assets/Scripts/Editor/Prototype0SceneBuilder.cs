@@ -358,6 +358,7 @@ namespace RockBottom.EditorTools
             var mossPrefab = BuildSamplePrefab(ItemType.Moss, GetMaterial("Moss", new Color(0.35f, 0.85f, 0.3f)));
             var crystalPrefab = BuildSamplePrefab(ItemType.Crystal, GetMaterial("Crystal", new Color(0.4f, 0.9f, 1f)));
             var spiderPrefab = BuildSpiderPrefab();
+            var crabPrefab = BuildCrabPrefab();
             var mushroomPrefab = BuildMushroomPrefab();
             var bagPrefab = BuildBagPrefab();
             var partPrefab = BuildPartPrefab();
@@ -411,6 +412,7 @@ namespace RockBottom.EditorTools
             spawnerSo.FindProperty("mossPrefab").objectReferenceValue = mossPrefab;
             spawnerSo.FindProperty("crystalClusterPrefab").objectReferenceValue = clusterPrefab;
             spawnerSo.FindProperty("spiderPrefab").objectReferenceValue = spiderPrefab;
+            spawnerSo.FindProperty("crabPrefab").objectReferenceValue = crabPrefab;
             spawnerSo.FindProperty("mushroomPrefab").objectReferenceValue = mushroomPrefab;
             spawnerSo.FindProperty("bagPrefab").objectReferenceValue = bagPrefab;
             spawnerSo.FindProperty("partPrefab").objectReferenceValue = partPrefab;
@@ -439,7 +441,7 @@ namespace RockBottom.EditorTools
             var defaults = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset");
             if (defaults != null)
             {
-                foreach (var prefab in new[] { mossPrefab, crystalPrefab, clusterPrefab, spiderPrefab, mushroomPrefab, bagPrefab, partPrefab })
+                foreach (var prefab in new[] { mossPrefab, crystalPrefab, clusterPrefab, spiderPrefab, crabPrefab, mushroomPrefab, bagPrefab, partPrefab })
                 {
                     if (!defaults.Contains(prefab)) defaults.Add(new NetworkPrefab { Prefab = prefab });
                 }
@@ -471,6 +473,75 @@ namespace RockBottom.EditorTools
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
             validate?.Invoke(no, null);
             EditorUtility.SetDirty(no);
+        }
+
+        /// <summary>Welcome Crab (floor 3): a friendly-looking orange crab with a welcome-mat grin. Greybox primitives.</summary>
+        static GameObject BuildCrabPrefab()
+        {
+            var root = new GameObject("WelcomeCrab");
+            var cc = root.AddComponent<CharacterController>();
+            cc.height = 0.7f;
+            cc.radius = 0.45f;
+            cc.center = new Vector3(0f, 0.35f, 0f);
+            cc.stepOffset = 0.1f;
+            root.AddComponent<NetworkObject>();
+            root.AddComponent<Unity.Netcode.Components.NetworkTransform>(); // host-authoritative by default
+            root.AddComponent<CrabAI>();
+
+            var shellMat = GetMaterial("CrabShell", new Color(0.95f, 0.45f, 0.25f));
+            var clawMat = GetMaterial("CrabClaw", new Color(1f, 0.6f, 0.3f));
+            var eyeMat = GetMaterial("CrabEye", new Color(0.05f, 0.05f, 0.08f));
+
+            var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            body.name = "Body";
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.transform.SetParent(root.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.3f, 0f);
+            body.transform.localScale = new Vector3(0.95f, 0.45f, 0.7f);
+            body.GetComponent<Renderer>().sharedMaterial = shellMat;
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var claw = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                claw.name = "Claw";
+                Object.DestroyImmediate(claw.GetComponent<Collider>());
+                claw.transform.SetParent(root.transform, false);
+                claw.transform.localPosition = new Vector3(0.62f * side, 0.38f, 0.38f);
+                claw.transform.localScale = new Vector3(0.34f, 0.26f, 0.4f);
+                claw.GetComponent<Renderer>().sharedMaterial = clawMat;
+
+                var eye = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                eye.name = "Eye";
+                Object.DestroyImmediate(eye.GetComponent<Collider>());
+                eye.transform.SetParent(root.transform, false);
+                eye.transform.localPosition = new Vector3(0.16f * side, 0.62f, 0.25f);
+                eye.transform.localScale = Vector3.one * 0.13f;
+                eye.GetComponent<Renderer>().sharedMaterial = eyeMat;
+
+                for (int i = 0; i < 3; i++)
+                {
+                    var leg = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    leg.name = "Leg";
+                    Object.DestroyImmediate(leg.GetComponent<Collider>());
+                    leg.transform.SetParent(root.transform, false);
+                    leg.transform.localPosition = new Vector3(0.5f * side, 0.14f, -0.22f + i * 0.2f);
+                    leg.transform.localRotation = Quaternion.Euler(0f, 0f, -35f * side);
+                    leg.transform.localScale = new Vector3(0.34f, 0.07f, 0.07f);
+                    leg.GetComponent<Renderer>().sharedMaterial = shellMat;
+                }
+            }
+
+            // Hit box for the pickaxe (a trigger like the spider's), a little larger than the model.
+            var hit = root.AddComponent<SphereCollider>();
+            hit.isTrigger = true;
+            hit.center = new Vector3(0f, 0.35f, 0f);
+            hit.radius = 0.7f;
+
+            EnsureFolder("Assets/Prefabs");
+            string path = "Assets/Prefabs/WelcomeCrab.prefab";
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return prefab;
         }
 
         static GameObject BuildSpiderPrefab()

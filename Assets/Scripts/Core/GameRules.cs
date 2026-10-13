@@ -23,6 +23,9 @@ namespace RockBottom.Core
 
         public static int SpiderCount(int level, int players) => 1 + level / 2 + (players >= 3 ? 1 : 0);
 
+        /// <summary>Welcome Crabs on a floor with shallow water (floor 3): two, three with a full team. Floors without wading water ignore it.</summary>
+        public static int CrabCount(int players) => 2 + (players >= 3 ? 1 : 0);
+
         public static Vector3 SpawnPosition(ulong clientId) => CabinController.SpawnFor(clientId);
     }
 }
