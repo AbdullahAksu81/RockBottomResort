@@ -17,10 +17,14 @@ namespace RockBottom.UI
             bool inGame = nm != null && nm.IsListening && nm.LocalClient != null && nm.LocalClient.PlayerObject != null;
             if (!inGame) { Open = false; return; }
             if (DevPanel.Open) return;
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) { if (Open) Resume(); else OpenMenu(); }
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                if (AppearanceEditor.Modal) { AppearanceEditor.Modal = false; AppearanceEditor.Reset(); }
+                else if (Open) Resume(); else OpenMenu();
+            }
         }
 
-        void OpenMenu() { Open = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+        void OpenMenu() { Open = true; AppearanceEditor.Modal = false; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
 
         void Resume()
         {
@@ -46,12 +50,23 @@ namespace RockBottom.UI
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
             GUI.color = prev;
             float cx = Screen.width * 0.5f, y = Screen.height * 0.28f;
+            if (AppearanceEditor.Modal)
+            {
+                var pr = new Rect(cx - AppearanceEditor.PanelW * 0.5f, Mathf.Max(10f, (Screen.height - AppearanceEditor.PanelH - 70f) * 0.5f), AppearanceEditor.PanelW, AppearanceEditor.PanelH);
+                AppearanceEditor.DrawPanel(pr);
+                if (GUI.Button(new Rect(cx - 120f, pr.yMax + 10f, 240f, 48f), "Done", button)) { AppearanceEditor.Modal = false; AppearanceEditor.Reset(); }
+                return;
+            }
             GUI.Label(new Rect(cx - 300f, y, 600f, 60f), "MENU", title);
             GUI.Label(new Rect(cx - 300f, y + 60f, 600f, 40f), "The resort does not pause. Mr. Vale never sleeps.", text);
             if (GUI.Button(new Rect(cx - 160f, y + 120f, 320f, 56f), "Resume", button)) Resume();
             var nm = NetworkManager.Singleton;
+            bool caveDay = DayClock.Instance != null && DayClock.Instance.Running;
+            GUI.enabled = !caveDay;
+            if (GUI.Button(new Rect(cx - 160f, y + 190f, 320f, 56f), caveDay ? "Customize (not in a cave)" : "Customize", button)) AppearanceEditor.Modal = true;
+            GUI.enabled = true;
             string leave = nm != null && nm.IsServer && nm.ConnectedClientsIds.Count > 1 ? "Leave (ends the session for everyone)" : "Leave to Main Menu";
-            if (GUI.Button(new Rect(cx - 220f, y + 190f, 440f, 56f), leave, button)) { Open = false; GameBootstrap.ReturnToMenu(null); }
+            if (GUI.Button(new Rect(cx - 220f, y + 260f, 440f, 56f), leave, button)) { Open = false; GameBootstrap.ReturnToMenu(null); }
         }
     }
 }

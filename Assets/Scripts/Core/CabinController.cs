@@ -161,7 +161,7 @@ namespace RockBottom.Core
                     if (c.PlayerObject == null) continue;
                     if (!Cabin.Hotel.Contains(c.PlayerObject.transform.position, 0.45f))
                     {
-                        Notice(requester, $"Everyone must be inside the elevator first (Player {c.ClientId} is not).");
+                        Notice(requester, $"Everyone must be inside the elevator first ({PlayerAppearance.NameOf(c.ClientId)} is not).");
                         return;
                     }
                 }

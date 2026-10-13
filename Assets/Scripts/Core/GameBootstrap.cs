@@ -36,6 +36,7 @@ namespace RockBottom.Core
             Time.timeScale = 1f;
             BoatScene.Ensure(boatBaseMat, boatGlowMat);
             gameObject.AddComponent<PauseMenu>();
+            gameObject.AddComponent<AppearanceEditor>();
         }
 
         void OnDestroy() { if (instance == this) instance = null; }

@@ -170,13 +170,13 @@ namespace RockBottom.Core
             {
                 bool mine = led.OwnerClientId == me;
                 if (mine) meReady = led.Ready.Value;
-                string who = mine ? "You" : "Player " + led.OwnerClientId;
+                string who = mine ? "You" : PlayerAppearance.NameOf(led.OwnerClientId);
                 Shadow(new Rect(x, yy, w, 30f), $"{who}:  {(led.Ready.Value ? "READY" : "not ready")}", text);
                 yy += 32f;
             }
             yy += 14f;
             if (GUI.Button(new Rect(x, yy, 240f, 48f), meReady ? "Not ready" : "Ready  [R]", button)
-                || (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)) SetReadyRpc(!meReady);
+                || (!AppearanceEditor.Typing && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)) SetReadyRpc(!meReady);
             yy += 60f;
             if (Countdown.Value >= 0f) Shadow(new Rect(x, yy, w, 30f), $"Departing in {Mathf.CeilToInt(Countdown.Value)}...", text);
             else Shadow(new Rect(x, yy, w, 30f), nm.IsServer ? "Everyone ready starts the trip, or press [Enter] to leave now." : "Waiting for everyone to be ready...", small);
@@ -184,6 +184,7 @@ namespace RockBottom.Core
             if (nm.IsServer && !string.IsNullOrEmpty(GameBootstrap.JoinHint))
                 Shadow(new Rect(x, yy, w, 90f), GameBootstrap.JoinHint, small);
             Shadow(new Rect(x, Screen.height - 70f, w, 30f), "[Esc] menu", small);
+            AppearanceEditor.DrawPanel(new Rect(x + w + 40f, y - 10f, AppearanceEditor.PanelW, AppearanceEditor.PanelH));
         }
 
         static readonly string[] ArriveLines =

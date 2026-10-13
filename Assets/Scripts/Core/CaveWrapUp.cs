@@ -432,7 +432,7 @@ namespace RockBottom.Core
                     var led = s.GetComponent<PlayerLedger>();
                     string line;
                     string title = Title(s, led, out line);
-                    string who = mine ? "YOU" : "PLAYER " + s.OwnerClientId;
+                    string who = mine ? "YOU" : PlayerAppearance.NameOf(s.OwnerClientId).ToUpperInvariant();
                     string body =
                         $"{who}:  \"{title}\"\n" +
                         $"Earnings ${s.CaveCollected.Value}   |   Help {HelpScore(s)} (revives {s.CaveRevives.Value}, part units {s.CaveParts.Value}, gifts {s.CaveGifts.Value})\n" +

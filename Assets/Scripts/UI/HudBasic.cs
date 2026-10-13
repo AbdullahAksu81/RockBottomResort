@@ -243,7 +243,7 @@ namespace RockBottom.UI
             {
                 var inv = st.GetComponent<PlayerInventory>();
                 bool me = st.OwnerClientId == NetworkManager.Singleton.LocalClientId;
-                text += $"{(me ? "You" : "Player " + st.OwnerClientId)}: ${st.Collected.Value} collected, noise {st.Noise.Value}, ran {st.RunSeconds.Value}s, {st.Mushrooms.Value} mushrooms, {st.Damage.Value} dmg taken, {st.Revives.Value} revives, {(inv != null ? inv.Parts.Value : 0)} part units\n";
+                text += $"{(me ? "You" : PlayerAppearance.NameOf(st.OwnerClientId))}: ${st.Collected.Value} collected, noise {st.Noise.Value}, ran {st.RunSeconds.Value}s, {st.Mushrooms.Value} mushrooms, {st.Damage.Value} dmg taken, {st.Revives.Value} revives, {(inv != null ? inv.Parts.Value : 0)} part units\n";
                 var aw = (Award)st.AwardWon.Value;
                 if (aw != Award.None) text += $"   * {PlayerStats.Title(aw)}: \"{PlayerStats.BuckLine(aw)}\" - Mr. Vale\n";
             }

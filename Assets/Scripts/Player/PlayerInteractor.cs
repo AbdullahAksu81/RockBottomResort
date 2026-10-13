@@ -66,9 +66,9 @@ namespace RockBottom.Player
             done.ServerRevive();
             var rs = GetComponent<PlayerStats>();
             if (rs != null) rs.ServerAddRevive();
-            NoticeRpc($"You revived Player {done.OwnerClientId}");
+            NoticeRpc($"You revived {PlayerAppearance.NameOf(done.OwnerClientId)}");
             var di = done.GetComponent<PlayerInteractor>();
-            if (di != null) di.NoticeRpc($"Player {OwnerClientId} revived you");
+            if (di != null) di.NoticeRpc($"{PlayerAppearance.NameOf(OwnerClientId)} revived you");
         }
 
         void ServerStopRevive()
@@ -121,7 +121,7 @@ namespace RockBottom.Player
             if (downMate != null)
             {
                 float p = downMate.ReviveProgress.Value;
-                PromptText = hold || p > 0f ? $"Reviving Player {downMate.OwnerClientId}... {Mathf.RoundToInt(p * 100f)}%" : $"Hold [E] to revive Player {downMate.OwnerClientId} ({ReviveSeconds:0} s)";
+                PromptText = hold || p > 0f ? $"Reviving {PlayerAppearance.NameOf(downMate.OwnerClientId)}... {Mathf.RoundToInt(p * 100f)}%" : $"Hold [E] to revive {PlayerAppearance.NameOf(downMate.OwnerClientId)} ({ReviveSeconds:0} s)";
             }
             if (hold && !reviveSent) { ReviveRpc(new NetworkObjectReference(downMate.NetworkObject), true); reviveSent = true; }
             else if (!hold && reviveSent) { ReviveRpc(default, false); reviveSent = false; }
@@ -157,7 +157,7 @@ namespace RockBottom.Player
             var mate = mateH != null ? mateH.GetComponent<PlayerInventory>() : null;
             if (mate != null)
             {
-                PromptText = $"Give to Player {mate.OwnerClientId}:  [G] moss   [H] crystal   [J] ${MoneyStep}";
+                PromptText = $"Give to {PlayerAppearance.NameOf(mate.OwnerClientId)}:  [G] moss   [H] crystal   [J] ${MoneyStep}";
                 var kb = Keyboard.current;
                 if (kb != null)
                 {
@@ -220,7 +220,7 @@ namespace RockBottom.Player
                 if (bag != null && bag.IsSpawned)
                 {
                     string gearNote = bag.GearTotal > 0 ? $", {bag.GearTotal} gear" : "";
-                    PromptText = $"[E] Take lost bag of Player {bag.OriginalOwner.Value} ({bag.Moss.Value} moss, {bag.Crystal.Value} crystal{gearNote})";
+                    PromptText = $"[E] Take lost bag of {PlayerAppearance.NameOf(bag.OriginalOwner.Value)} ({bag.Moss.Value} moss, {bag.Crystal.Value} crystal{gearNote})";
                     if (interact.WasPressedThisFrame()) BagRpc(new NetworkObjectReference(bag.NetworkObject));
                     return;
                 }
@@ -265,9 +265,9 @@ namespace RockBottom.Player
             }
             var gs = GetComponent<PlayerStats>();
             if (gs != null) gs.ServerAddGift();
-            NoticeRpc($"You gave {what} to Player {other.OwnerClientId}");
+            NoticeRpc($"You gave {what} to {PlayerAppearance.NameOf(other.OwnerClientId)}");
             var otherInteractor = no.GetComponent<PlayerInteractor>();
-            if (otherInteractor != null) otherInteractor.NoticeRpc($"Player {OwnerClientId} gave you {what}");
+            if (otherInteractor != null) otherInteractor.NoticeRpc($"{PlayerAppearance.NameOf(OwnerClientId)} gave you {what}");
         }
 
         [Rpc(SendTo.Owner)]
