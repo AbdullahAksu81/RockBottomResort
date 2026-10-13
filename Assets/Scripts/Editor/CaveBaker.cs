@@ -1,0 +1,381 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using RockBottom.World;
+
+namespace RockBottom.EditorTools
+{
+    /// <summary>
+    /// Bakes a hand-designed organic cave (SDF + Surface Nets) into a CaveLayout asset.
+    /// Coordinates: cabin at origin, door toward -z. Submeshes: 0 floor, 1 wall, 2 ceiling.
+    /// </summary>
+    public static class CaveBaker
+    {
+        struct Shape
+        {
+            public int kind;        // 0 ellipsoid room, 1 tunnel, 2 pillar (solid)
+            public Vector3 a, b, r;
+            public float floorY;    // kind 0: cut plane (-1e9 = none)
+            public Vector3 n;       // tunnel floor plane normal
+            public float lift;
+            public bool post;
+        }
+
+        static List<Shape> shapes;
+        const float Cell = 0.5f;
+
+        static void Room(Vector3 center, Vector3 radii, float floorY)
+        {
+            shapes.Add(new Shape { kind = 0, a = new Vector3(center.x, floorY + radii.y * 0.35f, center.z), r = radii, floorY = floorY });
+        }
+        static void Pit(Vector3 center, Vector3 radii)
+        {
+            shapes.Add(new Shape { kind = 0, a = center, r = radii, floorY = -1e9f });
+        }
+        static void Tunnel(Vector3 floorA, Vector3 floorB, float halfWidth, float halfHeight, bool post = false)
+        {
+            Vector3 dir = (floorB - floorA).normalized;
+            Vector3 side = Vector3.Cross(Vector3.up, dir).normalized;
+            Vector3 n = Vector3.Cross(dir, side).normalized;
+            float lift = halfHeight * 0.45f;
+            shapes.Add(new Shape
+            {
+                kind = 1, a = floorA, b = floorB, r = new Vector3(halfWidth, halfHeight, 0), n = n, lift = lift, post = post
+            });
+        }
+        static void Wedge(Vector3 floorA, Vector3 floorB, float halfWidth, float thick)
+        {
+            shapes.Add(new Shape { kind = 4, a = floorA, b = floorB, r = new Vector3(halfWidth, thick, 0) });
+        }
+        static void Plateau(Vector3 center, Vector3 half)
+        {
+            shapes.Add(new Shape { kind = 3, a = center, r = half });
+        }
+        static void Pillar(float x, float z, float radius)
+        {
+            shapes.Add(new Shape { kind = 2, a = new Vector3(x, -30, z), b = new Vector3(x, 40, z), r = new Vector3(radius, 0, 0) });
+        }
+
+        static void BuildShapes()
+        {
+            shapes = new List<Shape>();
+            // A: elevator cavern (flat floor y=0 around the cabin)
+            Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);
+            // A2: ledge above A (west) + ramp up
+            Room(new Vector3(-14, 3.5f, -4), new Vector3(8, 6.5f, 8), 3.5f);
+            Wedge(new Vector3(-3, 0, -11), new Vector3(-14, 3.5f, -9), 2.4f, 6f);
+            // A -> D winding corridor (floor points)
+            Vector3[] p =
+            {
+                new Vector3(3, 0, -10), new Vector3(6, -0.5f, -24), new Vector3(-4, -2.5f, -34),
+                new Vector3(-6, -4, -44), new Vector3(-2, -6, -54)
+            };
+            for (int i = 0; i < p.Length - 1; i++) Tunnel(p[i], p[i + 1], 2.2f, 3.5f);
+            // D: Great Lake Hall
+            Room(new Vector3(-2, -6, -68), new Vector3(24, 14, 18), -6f);
+            Pit(new Vector3(-6, 0, -70), new Vector3(12, 8.5f, 10));
+            // D2: solid plateau (top y=-1) + ramp carved after it
+            Plateau(new Vector3(18, -5.5f, -66), new Vector3(9, 4.5f, 10));
+            Wedge(new Vector3(2, -6, -56), new Vector3(16, -1, -64), 2.4f, 6f);
+            Tunnel(new Vector3(2, -6, -56), new Vector3(16, -1, -64), 2.4f, 3.4f, true);
+            // D3: west side chamber
+            Room(new Vector3(-22, -6, -72), new Vector3(9, 8, 9), -6f);
+            // pillars
+            Pillar(10, -76, 2.0f);
+            Pillar(-16, -60, 1.8f);
+            Pillar(-14, -82, 1.6f);
+        }
+
+        static float SMin(float a, float b, float k)
+        {
+            float h = Mathf.Max(k - Mathf.Abs(a - b), 0f) / k;
+            return Mathf.Min(a, b) - h * h * k * 0.25f;
+        }
+
+        static float Ellipsoid(Vector3 p, Vector3 c, Vector3 r)
+        {
+            Vector3 q = p - c;
+            float k0 = new Vector3(q.x / r.x, q.y / r.y, q.z / r.z).magnitude;
+            float k1 = new Vector3(q.x / (r.x * r.x), q.y / (r.y * r.y), q.z / (r.z * r.z)).magnitude;
+            if (k1 < 1e-6f) return -Mathf.Min(r.x, Mathf.Min(r.y, r.z));
+            return k0 * (k0 - 1f) / k1;
+        }
+
+        static float ShapeD(in Shape s, Vector3 p)
+        {
+            if (s.kind == 0)
+            {
+                float d = Ellipsoid(p, s.a, s.r);
+                return Mathf.Max(d, s.floorY - p.y);
+            }
+            if (s.kind == 1)
+            {
+                Vector3 a = s.a + Vector3.up * s.lift, b = s.b + Vector3.up * s.lift;
+                Vector3 pa = p - a, ba = b - a;
+                float h = Mathf.Clamp01(Vector3.Dot(pa, ba) / Vector3.Dot(ba, ba));
+                Vector3 dv = pa - ba * h;
+                dv.y *= s.r.x / s.r.y;
+                float cap = dv.magnitude - s.r.x;
+                float fl = -Vector3.Dot(p - s.a, s.n);
+                return Mathf.Max(cap, fl);
+            }
+            if (s.kind == 4)
+            {
+                Vector3 ab = s.b - s.a; float len = ab.magnitude; Vector3 dir = ab / len;
+                Vector3 side = Vector3.Cross(Vector3.up, dir).normalized; Vector3 nn = Vector3.Cross(dir, side).normalized;
+                Vector3 c = (s.a + s.b) * 0.5f - dir * 0.6f - nn * (s.r.y * 0.5f);
+                Vector3 pc = p - c;
+                Vector3 q = new Vector3(Mathf.Abs(Vector3.Dot(pc, dir)) - (len + 1.2f) * 0.5f, Mathf.Abs(Vector3.Dot(pc, side)) - s.r.x, Mathf.Abs(Vector3.Dot(pc, nn)) - s.r.y * 0.5f);
+                return new Vector3(Mathf.Max(q.x, 0), Mathf.Max(q.y, 0), Mathf.Max(q.z, 0)).magnitude + Mathf.Min(Mathf.Max(q.x, Mathf.Max(q.y, q.z)), 0f);
+            }
+            if (s.kind == 3)
+            {
+                Vector3 hb = s.r - Vector3.one * 1.5f;
+                Vector3 q = new Vector3(Mathf.Abs(p.x - s.a.x), Mathf.Abs(p.y - s.a.y), Mathf.Abs(p.z - s.a.z)) - hb;
+                return new Vector3(Mathf.Max(q.x, 0), Mathf.Max(q.y, 0), Mathf.Max(q.z, 0)).magnitude + Mathf.Min(Mathf.Max(q.x, Mathf.Max(q.y, q.z)), 0f) - 1.5f;
+            }
+            else
+            {
+                Vector3 pa = p - s.a, ba = s.b - s.a;
+                float h = Mathf.Clamp01(Vector3.Dot(pa, ba) / Vector3.Dot(ba, ba));
+                return (pa - ba * h).magnitude - s.r.x; // negative inside pillar
+            }
+        }
+
+        // ---- noise ----
+        static float Hash(int x, int y, int z)
+        {
+            unchecked
+            {
+                int h = x * 374761393 + y * 668265263 + z * 2147483647;
+                h = (h ^ (h >> 13)) * 1274126177;
+                h ^= h >> 16;
+                return (h & 0xFFFF) / 65535f * 2f - 1f;
+            }
+        }
+        static float Noise(Vector3 p, float freq)
+        {
+            p *= freq;
+            int ix = Mathf.FloorToInt(p.x), iy = Mathf.FloorToInt(p.y), iz = Mathf.FloorToInt(p.z);
+            float fx = p.x - ix, fy = p.y - iy, fz = p.z - iz;
+            fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz);
+            float c00 = Mathf.Lerp(Hash(ix, iy, iz), Hash(ix + 1, iy, iz), fx);
+            float c10 = Mathf.Lerp(Hash(ix, iy + 1, iz), Hash(ix + 1, iy + 1, iz), fx);
+            float c01 = Mathf.Lerp(Hash(ix, iy, iz + 1), Hash(ix + 1, iy, iz + 1), fx);
+            float c11 = Mathf.Lerp(Hash(ix, iy + 1, iz + 1), Hash(ix + 1, iy + 1, iz + 1), fx);
+            return Mathf.Lerp(Mathf.Lerp(c00, c10, fy), Mathf.Lerp(c01, c11, fy), fz);
+        }
+
+        /// <summary>Air is negative.</summary>
+        static float Field(Vector3 p)
+        {
+            float d = 1000f, pillar = 1000f, plateau = 1000f, post = 1000f;
+            bool first = true;
+            for (int i = 0; i < shapes.Count; i++)
+            {
+                var s = shapes[i];
+                float sd = ShapeD(s, p);
+                if (s.kind == 2) { pillar = Mathf.Min(pillar, sd); continue; }
+                if (s.kind == 3 || s.kind == 4) { plateau = Mathf.Min(plateau, sd); continue; }
+                if (s.post) { post = post > 999f ? sd : SMin(post, sd, 1.0f); continue; }
+                d = first ? sd : SMin(d, sd, 1.5f);
+                first = false;
+            }
+            d = Mathf.Max(d, -plateau);
+            if (post < 999f) d = SMin(d, post, 1.0f);
+            d = Mathf.Max(d, -pillar);
+            float r = Mathf.Sqrt(p.x * p.x + p.z * p.z);
+            float w = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((r - 7f) / 5f));
+            if (w > 0f)
+                d += (Noise(p, 0.11f) * 0.45f + Noise(p + new Vector3(31, 7, 12), 0.45f) * 0.07f) * w;
+            return d;
+        }
+
+        static Vector3 Normal(Vector3 p)
+        {
+            const float e = 0.25f;
+            Vector3 g = new Vector3(
+                Field(p + new Vector3(e, 0, 0)) - Field(p - new Vector3(e, 0, 0)),
+                Field(p + new Vector3(0, e, 0)) - Field(p - new Vector3(0, e, 0)),
+                Field(p + new Vector3(0, 0, e)) - Field(p - new Vector3(0, 0, e)));
+            if (g.sqrMagnitude < 1e-12f) return Vector3.up;
+            return -g.normalized; // toward air
+        }
+
+        [MenuItem("Rock Bottom/Bake Cave 1 Floor 1")]
+        public static void Bake()
+        {
+            BuildShapes();
+            Vector3 min = new Vector3(-34, -14, -92), max = new Vector3(30, 16, 14);
+            int nx = Mathf.RoundToInt((max.x - min.x) / Cell), ny = Mathf.RoundToInt((max.y - min.y) / Cell), nz = Mathf.RoundToInt((max.z - min.z) / Cell);
+            int gx = nx + 1, gy = ny + 1, gz = nz + 1;
+            float[] f = new float[gx * gy * gz];
+            Parallel.For(0, gz, k =>
+            {
+                for (int j = 0; j < gy; j++)
+                    for (int i = 0; i < gx; i++)
+                        f[(k * gy + j) * gx + i] = Field(min + new Vector3(i, j, k) * Cell);
+            });
+
+            int[] vmap = new int[nx * ny * nz];
+            for (int i = 0; i < vmap.Length; i++) vmap[i] = -1;
+            var verts = new List<Vector3>();
+            int[,] corner = new int[8, 3];
+            for (int c = 0; c < 8; c++) { corner[c, 0] = c & 1; corner[c, 1] = (c >> 1) & 1; corner[c, 2] = (c >> 2) & 1; }
+            int[] edges = { 0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7 };
+            float[] cv = new float[8];
+            for (int k = 0; k < nz; k++)
+                for (int j = 0; j < ny; j++)
+                    for (int i = 0; i < nx; i++)
+                    {
+                        int neg = 0;
+                        for (int c = 0; c < 8; c++)
+                        {
+                            cv[c] = f[((k + corner[c, 2]) * gy + (j + corner[c, 1])) * gx + (i + corner[c, 0])];
+                            if (cv[c] < 0) neg++;
+                        }
+                        if (neg == 0 || neg == 8) continue;
+                        Vector3 acc = Vector3.zero; int cnt = 0;
+                        for (int e = 0; e < 12; e++)
+                        {
+                            int c0 = edges[e * 2], c1 = edges[e * 2 + 1];
+                            if ((cv[c0] < 0) == (cv[c1] < 0)) continue;
+                            float t = cv[c0] / (cv[c0] - cv[c1]);
+                            acc += new Vector3(
+                                corner[c0, 0] + (corner[c1, 0] - corner[c0, 0]) * t,
+                                corner[c0, 1] + (corner[c1, 1] - corner[c0, 1]) * t,
+                                corner[c0, 2] + (corner[c1, 2] - corner[c0, 2]) * t);
+                            cnt++;
+                        }
+                        acc /= cnt;
+                        vmap[(k * ny + j) * nx + i] = verts.Count;
+                        verts.Add(min + (new Vector3(i, j, k) + acc) * Cell);
+                    }
+
+            var normals = new Vector3[verts.Count];
+            Parallel.For(0, verts.Count, v => { normals[v] = Normal(verts[v]); });
+
+            var tris = new List<int>[] { new List<int>(), new List<int>(), new List<int>() };
+            Func<int, int, int, int> V = (i, j, k) => vmap[(k * ny + j) * nx + i];
+            Action<int, int, int, int> Quad = (a, b, c, d) =>
+            {
+                if (a < 0 || b < 0 || c < 0 || d < 0) return;
+                Vector3 desired = normals[a] + normals[b] + normals[c] + normals[d];
+                Vector3 gn = Vector3.Cross(verts[b] - verts[a], verts[c] - verts[a]);
+                bool flip = Vector3.Dot(gn, desired) < 0;
+                int[,] t = flip ? new int[,] { { a, c, b }, { a, d, c } } : new int[,] { { a, b, c }, { a, c, d } };
+                for (int q = 0; q < 2; q++)
+                {
+                    Vector3 n = (normals[t[q, 0]] + normals[t[q, 1]] + normals[t[q, 2]]).normalized;
+                    int sm = n.y > 0.6f ? 0 : (n.y < -0.5f ? 2 : 1);
+                    tris[sm].Add(t[q, 0]); tris[sm].Add(t[q, 1]); tris[sm].Add(t[q, 2]);
+                }
+            };
+            for (int k = 1; k < nz; k++)
+                for (int j = 1; j < ny; j++)
+                    for (int i = 0; i < nx; i++)
+                        if ((f[(k * gy + j) * gx + i] < 0) != (f[(k * gy + j) * gx + i + 1] < 0))
+                            Quad(V(i, j - 1, k - 1), V(i, j, k - 1), V(i, j, k), V(i, j - 1, k));
+            for (int k = 1; k < nz; k++)
+                for (int j = 0; j < ny; j++)
+                    for (int i = 1; i < nx; i++)
+                        if ((f[(k * gy + j) * gx + i] < 0) != (f[(k * gy + j + 1) * gx + i] < 0))
+                            Quad(V(i - 1, j, k - 1), V(i, j, k - 1), V(i, j, k), V(i - 1, j, k));
+            for (int k = 0; k < nz; k++)
+                for (int j = 1; j < ny; j++)
+                    for (int i = 1; i < nx; i++)
+                        if ((f[(k * gy + j) * gx + i] < 0) != (f[((k + 1) * gy + j) * gx + i] < 0))
+                            Quad(V(i - 1, j - 1, k), V(i, j - 1, k), V(i, j, k), V(i - 1, j, k));
+
+            var uvs = new Vector2[verts.Count];
+            for (int v = 0; v < verts.Count; v++)
+            {
+                Vector3 p = verts[v], n = normals[v];
+                if (Mathf.Abs(n.y) > 0.6f) uvs[v] = new Vector2(p.x, p.z) * 0.25f;
+                else if (Mathf.Abs(n.x) > Mathf.Abs(n.z)) uvs[v] = new Vector2(p.z, p.y) * 0.25f;
+                else uvs[v] = new Vector2(p.x, p.y) * 0.25f;
+            }
+
+            var mesh = new Mesh { name = "Cave_1_1_Shell", indexFormat = IndexFormat.UInt32 };
+            mesh.SetVertices(verts);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uvs);
+            mesh.subMeshCount = 3;
+            for (int s = 0; s < 3; s++) mesh.SetTriangles(tris[s], s);
+            mesh.RecalculateBounds();
+
+            // sample points
+            var rng = new System.Random(7);
+            var cand = new List<Vector3>();
+            for (float x = min.x + 2; x < max.x - 2; x += 1.5f)
+                for (float z = min.z + 2; z < max.z - 2; z += 1.5f)
+                {
+                    float px = x + (float)rng.NextDouble() * 1.2f, pz = z + (float)rng.NextDouble() * 1.2f;
+                    float prev = Field(new Vector3(px, max.y, pz));
+                    for (float y = max.y - 0.25f; y > min.y; y -= 0.25f)
+                    {
+                        float d = Field(new Vector3(px, y, pz));
+                        if (prev < 0 && d >= 0)
+                        {
+                            float lo = y, hi = y + 0.25f;
+                            for (int it = 0; it < 6; it++)
+                            {
+                                float mid = (lo + hi) * 0.5f;
+                                if (Field(new Vector3(px, mid, pz)) >= 0) lo = mid; else hi = mid;
+                            }
+                            Vector3 fp = new Vector3(px, hi, pz);
+                            if (fp.y < -7f) { prev = d; continue; }
+                            if (Normal(fp).y < 0.93f) { prev = d; continue; }
+                            bool ok = true;
+                            for (float h = 0.6f; h <= 3.6f; h += 0.6f)
+                                if (Field(fp + Vector3.up * h) >= 0) { ok = false; break; }
+                            for (int a = 0; ok && a < 8; a++)
+                            {
+                                float ang = a * Mathf.PI / 4f;
+                                if (Field(fp + new Vector3(Mathf.Cos(ang), 1f, Mathf.Sin(ang)) * 1.2f) >= 0) ok = false;
+                            }
+                            if (ok) cand.Add(fp);
+                        }
+                        prev = d;
+                    }
+                }
+            for (int i = cand.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); var t = cand[i]; cand[i] = cand[j]; cand[j] = t; }
+            var samples = new List<Vector3>();
+            foreach (var c in cand)
+            {
+                bool far = true;
+                foreach (var s in samples) if ((s - c).sqrMagnitude < 16f) { far = false; break; }
+                if (far) samples.Add(c);
+                if (samples.Count >= 140) break;
+            }
+
+            var layout = ScriptableObject.CreateInstance<CaveLayout>();
+            layout.shell = mesh;
+            layout.rooms = new List<CaveLayout.RoomInfo>
+            {
+                new CaveLayout.RoomInfo { name = "A", center = new Vector3(0, 0, 0) },
+                new CaveLayout.RoomInfo { name = "D", center = new Vector3(-2, -6, -68) },
+                new CaveLayout.RoomInfo { name = "D2", center = new Vector3(19, -1, -66) },
+                new CaveLayout.RoomInfo { name = "A2", center = new Vector3(-14, 3.5f, -4) },
+                new CaveLayout.RoomInfo { name = "D3", center = new Vector3(-22, -6, -72) },
+            };
+            layout.water = new List<CaveLayout.WaterInfo>
+            {
+                new CaveLayout.WaterInfo { center = new Vector3(-6, -7.4f, -70), size = new Vector2(12, 10) }
+            };
+            layout.samplePoints = samples;
+
+            System.IO.Directory.CreateDirectory("Assets/Resources/Caves");
+            string path = "Assets/Resources/Caves/Cave_1_1.asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(layout, path);
+            AssetDatabase.AddObjectToAsset(mesh, layout);
+            EditorUtility.SetDirty(layout);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[CaveBaker] verts={verts.Count} tris floor={tris[0].Count / 3} wall={tris[1].Count / 3} ceil={tris[2].Count / 3} samples={samples.Count}");
+        }
+    }
+}

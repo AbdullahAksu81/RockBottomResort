@@ -349,6 +349,7 @@ namespace RockBottom.EditorTools
             caveSo.FindProperty("wallMaterial").objectReferenceValue = GetMaterial("CaveWall", new Color(0.62f, 0.82f, 0.82f));
             caveSo.FindProperty("ceilingMaterial").objectReferenceValue = GetMaterial("CaveCeiling", new Color(0.52f, 0.58f, 0.72f));
             caveSo.FindProperty("pillarMaterial").objectReferenceValue = GetMaterial("CavePillar", new Color(0.96f, 0.76f, 0.66f));
+            caveSo.FindProperty("waterMaterial").objectReferenceValue = GetMaterial("CaveWater", new Color(0.25f, 0.62f, 0.72f));
             caveSo.ApplyModifiedPropertiesWithoutUndo();
 
             // Sample prefabs (spawned by the host at runtime) + day clock/manager (in-scene network object).

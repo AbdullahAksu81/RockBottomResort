@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using RockBottom.Core;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace RockBottom.World
 {
@@ -10,12 +11,14 @@ namespace RockBottom.World
     {
         public int seed;
         public int level;
+        public int layout; // 0 = procedural; cave*10 + floor = a hand-designed floor (Resources/Caves/Cave_{cave}_{floor})
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref seed);
             serializer.SerializeValue(ref level);
+            serializer.SerializeValue(ref layout);
         }
-        public bool Equals(CaveSpec o) { return seed == o.seed && level == o.level; }
+        public bool Equals(CaveSpec o) { return seed == o.seed && level == o.level && layout == o.layout; }
     }
 
     /// <summary>
@@ -33,6 +36,7 @@ namespace RockBottom.World
         [SerializeField] Material wallMaterial;
         [SerializeField] Material ceilingMaterial;
         [SerializeField] Material pillarMaterial;
+        [SerializeField] Material waterMaterial;
 
         [Header("Size (grows with depth)")]
         [SerializeField] int baseRooms = 28;
@@ -57,10 +61,12 @@ namespace RockBottom.World
         public NetworkVariable<CaveSpec> Spec = new NetworkVariable<CaveSpec>();
 
         public bool IsGenerated { get; private set; }
-        public int RoomTotal => rooms.Count;
+        public int RoomTotal => fixedLayout != null ? fixedLayout.rooms.Count : rooms.Count;
+        public bool IsFixed => fixedLayout != null;
         public int Checksum { get; private set; }
         public int CurrentSeed { get; private set; }
         public int CurrentLevel { get; private set; }
+        public int CurrentLayout { get; private set; }
 
         readonly List<Vector2Int> rooms = new List<Vector2Int>();
         readonly List<int> roomLevel = new List<int>();   // 0 = lobby height; +1 = one level deeper (lower), -1 = one level higher
@@ -70,11 +76,15 @@ namespace RockBottom.World
         readonly List<List<int>> adjacency = new List<List<int>>();
         readonly List<Vector4> obstacles = new List<Vector4>(); // x,z = position, w = radius (y unused)
         Transform root;
+        CaveLayout fixedLayout;
+        NavMeshDataInstance navHandle;
+        bool navReady;
+        NavMeshPath navPath;
         CaveSpec serverSpec;
 
         static readonly Vector2Int[] Dirs = { new Vector2Int(1, 0), new Vector2Int(0, 1), new Vector2Int(-1, 0), new Vector2Int(0, -1) };
 
-        void Awake() { Instance = this; }
+        void Awake() { Instance = this; navPath = new NavMeshPath(); }
 
         public override void OnNetworkSpawn()
         {
@@ -97,7 +107,7 @@ namespace RockBottom.World
 
         void OnSpecChanged(CaveSpec previous, CaveSpec current)
         {
-            if (current.seed != 0 && (!IsGenerated || current.seed != CurrentSeed || current.level != CurrentLevel)) Generate(current); // new floor / cave = new layout
+            if (current.seed != 0 && (!IsGenerated || current.seed != CurrentSeed || current.level != CurrentLevel || current.layout != CurrentLayout)) Generate(current); // new floor / cave = new layout
         }
 
         /// <summary>Host: make sure the cave exists (callable before this object has spawned).</summary>
@@ -107,17 +117,17 @@ namespace RockBottom.World
             if (serverSpec.seed == 0)
             {
                 var cp = CaveProgress.Instance;
-                serverSpec = cp != null ? new CaveSpec { seed = cp.CurrentFloorSeed(), level = cp.Level }
+                serverSpec = cp != null ? new CaveSpec { seed = cp.CurrentFloorSeed(), level = cp.Level, layout = LayoutFor(cp.Cave.Value, cp.Floor.Value) }
                                         : new CaveSpec { seed = Random.Range(1, int.MaxValue), level = 0 };
             }
             Generate(serverSpec);
         }
 
         /// <summary>Host: switch to another floor / cave layout (no-op if it is the current one).</summary>
-        public void ServerSetSeed(int seed, int level)
+        public void ServerSetSeed(int seed, int level, int cave, int floor)
         {
             if (!IsServer || seed == 0) return;
-            var spec = new CaveSpec { seed = seed, level = level };
+            var spec = new CaveSpec { seed = seed, level = level, layout = LayoutFor(cave, floor) };
             if (IsGenerated && spec.Equals(serverSpec)) return;
             serverSpec = spec;
             Generate(spec);
@@ -126,10 +136,29 @@ namespace RockBottom.World
 
         float FloorY(int room) { return -roomLevel[room] * levelHeight; }
 
+        static string LayoutPath(int layout) { return $"Caves/Cave_{layout / 10}_{layout % 10}"; }
+        /// <summary>The id of the hand-designed floor for this cave and floor, or 0 if there is none (then the floor is procedural).</summary>
+        public static int LayoutFor(int cave, int floor)
+        {
+            int id = cave * 10 + floor;
+            return Resources.Load<CaveLayout>(LayoutPath(id)) != null ? id : 0;
+        }
+
         /// <summary>A random floor point in a random room other than the lobby (room 0), clear of pillars.</summary>
         public Vector3 RandomSamplePoint(System.Random rng, float minDistanceFromLobby = 0f)
         {
             Vector3 p = Vector3.zero;
+            if (fixedLayout != null)
+            {
+                var pts = fixedLayout.samplePoints;
+                if (pts.Count == 0) return p;
+                for (int attempt = 0; attempt < 24; attempt++)
+                {
+                    p = pts[rng.Next(pts.Count)];
+                    if (new Vector2(p.x, p.z).magnitude >= minDistanceFromLobby) return p;
+                }
+                return p;
+            }
             for (int attempt = 0; attempt < 12; attempt++)
             {
                 int r = Mathf.Min(1 + rng.Next(Mathf.Max(1, rooms.Count - 1)), rooms.Count - 1);
@@ -144,20 +173,44 @@ namespace RockBottom.World
             return p;
         }
 
-        public Vector3 RoomCenterByIndex(int index) { var c = RoomCenter(rooms[index]); c.y = FloorY(index); return c; }
+        public Vector3 RoomCenterByIndex(int index) { if (fixedLayout != null) return fixedLayout.rooms[Mathf.Clamp(index, 0, fixedLayout.rooms.Count - 1)].center; var c = RoomCenter(rooms[index]); c.y = FloorY(index); return c; }
 
         /// <summary>Room index containing a world position, or -1 outside the cave.</summary>
         public int RoomIndexAt(Vector3 position)
         {
+            if (fixedLayout != null)
+            {
+                int best = -1; float bd = float.MaxValue;
+                for (int i = 0; i < fixedLayout.rooms.Count; i++)
+                {
+                    var c = fixedLayout.rooms[i].center; c.y = position.y;
+                    float d = (c - position).sqrMagnitude;
+                    if (d < bd) { bd = d; best = i; }
+                }
+                return best;
+            }
             var start = rooms[0];
             var cell = new Vector2Int(start.x + Mathf.RoundToInt(position.x / cellSize), start.y + Mathf.RoundToInt(position.z / cellSize));
-            return roomIndex.TryGetValue(cell, out int i) ? i : -1;
+            return roomIndex.TryGetValue(cell, out int found) ? found : -1;
         }
 
         /// <summary>Next point to walk towards on the way to <paramref name="goal"/>: the doorway into the next room, or the goal itself.</summary>
         public Vector3 NextWaypoint(Vector3 from, Vector3 goal)
         {
             if (!IsGenerated) return goal;
+            if (fixedLayout != null)
+            {
+                if (!navReady) return goal;
+                if (!NavMesh.SamplePosition(from, out var h1, 4f, NavMesh.AllAreas) || !NavMesh.SamplePosition(goal, out var h2, 8f, NavMesh.AllAreas)) return goal;
+                if (NavMesh.CalculatePath(h1.position, h2.position, NavMesh.AllAreas, navPath) && navPath.corners.Length >= 2)
+                {
+                    var corners = navPath.corners;
+                    var first = corners[1];
+                    if (corners.Length > 2 && new Vector2(first.x - from.x, first.z - from.z).magnitude < 0.8f) first = corners[2];
+                    return first;
+                }
+                return goal;
+            }
             int a = RoomIndexAt(from), b = RoomIndexAt(goal);
             if (a < 0 || b < 0 || a == b) return goal;
             int next = NextRoomOnPath(a, b);
@@ -203,6 +256,10 @@ namespace RockBottom.World
         {
             CurrentSeed = spec.seed;
             CurrentLevel = spec.level;
+            CurrentLayout = spec.layout;
+            fixedLayout = spec.layout != 0 ? Resources.Load<CaveLayout>(LayoutPath(spec.layout)) : null;
+            ClearNav();
+            if (fixedLayout != null) { GenerateFixed(); return; }
             var rng = new System.Random(spec.seed);
             int level = Mathf.Max(0, spec.level);
             int roomCount = Mathf.Min(maxRooms, baseRooms + roomsPerLevel * level);
@@ -268,6 +325,55 @@ namespace RockBottom.World
             foreach (var k in keys) h = h * 31 + k;
             Checksum = h;
             IsGenerated = true;
+        }
+
+        void ClearNav()
+        {
+            navReady = false;
+            if (navHandle.valid) NavMesh.RemoveNavMeshData(navHandle);
+        }
+
+        /// <summary>A hand-designed floor: one baked organic shell (floor / wall / ceiling submeshes), water, and a NavMesh on the host for the spiders.</summary>
+        void GenerateFixed()
+        {
+            rooms.Clear(); roomLevel.Clear(); ceilY.Clear(); roomIndex.Clear(); links.Clear(); obstacles.Clear(); adjacency.Clear();
+            if (root != null) Destroy(root.gameObject);
+            root = new GameObject("CaveGeometry").transform;
+            root.SetParent(transform, false);
+
+            var shell = new GameObject("CaveShell");
+            shell.transform.SetParent(root, false);
+            shell.AddComponent<MeshFilter>().sharedMesh = fixedLayout.shell;
+            shell.AddComponent<MeshRenderer>().sharedMaterials = new[] { floorMaterialA, wallMaterial, ceilingMaterial };
+            shell.AddComponent<MeshCollider>().sharedMesh = fixedLayout.shell;
+            shell.isStatic = true;
+
+            foreach (var w in fixedLayout.water)
+            {
+                var plane = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                plane.name = "Water";
+                Destroy(plane.GetComponent<Collider>());
+                plane.transform.SetParent(root, false);
+                plane.transform.position = w.center;
+                plane.transform.localScale = new Vector3(w.size.x, 0.05f, w.size.y);
+                if (waterMaterial != null) plane.GetComponent<Renderer>().sharedMaterial = waterMaterial;
+            }
+
+            Checksum = fixedLayout.shell.vertexCount;
+            IsGenerated = true;
+
+            var nm = NetworkManager.Singleton;
+            if (nm != null && nm.IsServer) BuildNav();
+        }
+
+        void BuildNav()
+        {
+            var src = new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Mesh, sourceObject = fixedLayout.shell, transform = Matrix4x4.identity, area = 0 };
+            var settings = NavMesh.CreateSettings();
+            settings.agentRadius = 0.5f; settings.agentHeight = 1.2f; settings.agentSlope = 40f;
+            var data = NavMeshBuilder.BuildNavMeshData(settings, new List<NavMeshBuildSource> { src }, fixedLayout.shell.bounds, Vector3.zero, Quaternion.identity);
+            navHandle = NavMesh.AddNavMeshData(data);
+            navReady = true;
         }
 
         /// <summary>Ramp from the higher room's doorway down into the lower room (runs along the axis between them).</summary>
