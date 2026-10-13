@@ -31,11 +31,12 @@ namespace RockBottom.Player
             supplement = GetComponent<PlayerSupplement>();
         }
 
-        public void ServerReset()
+        public void ServerReset(float energyFraction = 1f)
         {
             if (!IsServer) return;
-            energyAcc = lampAcc = Max;
-            Energy.Value = Max; Lamp.Value = Max;
+            lampAcc = Max;
+            energyAcc = Max * Mathf.Clamp01(energyFraction);
+            Energy.Value = Mathf.RoundToInt(energyAcc); Lamp.Value = Max;
         }
 
         /// <summary>Spare Lamp Battery: the lamp is full again.</summary>

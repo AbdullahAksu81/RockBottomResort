@@ -33,6 +33,21 @@ namespace RockBottom.Core
         public NetworkVariable<bool> LastUnlocked = new NetworkVariable<bool>(false);
         public NetworkVariable<bool> LastPartsComplete = new NetworkVariable<bool>(false);
 
+        // Buck's Market (GDD 3.24): units sold today per item (shared) and the item in demand (0 moss, 1 crystal).
+        public NetworkVariable<int> MossSold = new NetworkVariable<int>(0);
+        public NetworkVariable<int> CrystalSold = new NetworkVariable<int>(0);
+        public NetworkVariable<byte> Demand = new NetworkVariable<byte>(0);
+        int marketDay = -1;
+
+        /// <summary>Host: a new day's market (prices reset, Buck picks the item in demand). Safe to call repeatedly for the same day.</summary>
+        public void ServerNewMarketDay(int day)
+        {
+            if (!IsServer || day == marketDay) return;
+            marketDay = day;
+            MossSold.Value = 0; CrystalSold.Value = 0;
+            Demand.Value = (byte)(new System.Random(CampaignSeed * 31 + day * 7919).Next(2));
+        }
+
         // Mechanical parts of the deepest open floor (GDD 3.24): the list is fixed per floor, delivered parts persist until it is complete.
         public NetworkVariable<PartTally> PartsHave = new NetworkVariable<PartTally>();
         /// <summary>Today's list was set for a solo player: the shaft comes as two shaft segments instead of one heavy part.</summary>

@@ -15,6 +15,8 @@ namespace RockBottom.Core
         public static int ListValueBase => Balance.P.listValueBase;
         public static int ListValueStep => Balance.P.listValueStep;
         public static int ListTarget(int level) => ListValueBase + ListValueStep * level;
+        /// <summary>Nightly rent in money (GDD 3.24): depth formula plus an innovation fee that grows every 3 days.</summary>
+        public static int Rent(int level, int day) => ListTarget(level) + Balance.P.rentNoveltyStep * ((Mathf.Max(1, day) - 1) / 3);
         public static int OrderCrystal(int level) => 1 + level / 2;
         public static int OrderMoss(int level, int day) =>
             Mathf.Max(1, Mathf.RoundToInt((ListTarget(level) - OrderCrystal(level) * CrystalPrice) / (float)MossPrice)) + (day - 1) / 3;

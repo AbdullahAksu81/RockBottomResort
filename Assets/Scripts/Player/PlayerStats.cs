@@ -33,6 +33,9 @@ namespace RockBottom.Player
         public void ServerAddGift() { if (IsServer) CaveGifts.Value++; }
 
         /// <summary>End of a cave day: add today's numbers to the cave totals.</summary>
+        /// <summary>The guest paid tonight's rent (counts toward loyalty).</summary>
+        public void ServerRentPaid() { if (IsServer) CaveCompleteDays.Value++; }
+
         public void ServerBankDay(int partUnits, bool listComplete)
         {
             if (!IsServer) return;

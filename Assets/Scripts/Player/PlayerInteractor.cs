@@ -188,6 +188,13 @@ namespace RockBottom.Player
                     if (PromptText.StartsWith("[E]") && interact.WasPressedThisFrame()) ShopRpc(shop.credit, (byte)shop.kind, (byte)shop.supplement);
                     return;
                 }
+                var sell = hit.collider.GetComponentInParent<SellInteractable>();
+                if (sell != null)
+                {
+                    PromptText = sell.PromptFor(GetComponent<PlayerInventory>());
+                    if (PromptText.StartsWith("[E]") && interact.WasPressedThisFrame()) SellRpc((byte)sell.type);
+                    return;
+                }
                 var cluster = hit.collider.GetComponentInParent<CrystalCluster>();
                 if (cluster != null && cluster.IsSpawned)
                 {
@@ -306,6 +313,21 @@ namespace RockBottom.Player
             bag.ServerTakeAll(inventory, GetComponent<PlayerHotbar>());
             int leftover = bag.IsSpawned ? bag.GearTotal : 0;
             NoticeRpc($"You took the lost bag: {m} moss, {c} crystal" + (g > 0 ? $", {g - leftover} gear" : "") + (leftover > 0 ? $" ({leftover} gear left behind: hotbar full)" : ""));
+        }
+
+        /// <summary>Reception: sell one carried sample at Buck's Market (host checks everything).</summary>
+        [Rpc(SendTo.Server)]
+        void SellRpc(byte typeByte)
+        {
+            if (health != null && health.IsDown) return;
+            var clock = DayClock.Instance;
+            if (clock == null || clock.Running) return;
+            var led = GetComponent<PlayerLedger>();
+            if (led == null || led.Asleep.Value) return;
+            if (Vector3.Distance(transform.position, Hotel.Origin) > 25f) return;
+            var type = (ItemType)typeByte;
+            if (Market.ServerSell(GetComponent<PlayerInventory>(), led, type, out int price))
+                NoticeRpc($"Sold 1 {Market.ItemName(type)} for ${price}");
         }
 
         /// <summary>Hotel shop: buy a minibar item onto the hotbar, or claim the reception credit. Everything is checked on the host.</summary>

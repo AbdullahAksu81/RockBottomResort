@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace RockBottom.Core
 {
-    [Serializable] public class PlayerSave { public string id; public int money; public int debt; public bool creditClaimed; }
+    [Serializable] public class PlayerSave { public string id; public int money; public int debt; public bool creditClaimed; public int moss, crystal; public bool unpaid; }
 
     /// <summary>One campaign slot (host side). Saved every morning in the hotel (GDD 3.22): nothing from inside a cave day.</summary>
     [Serializable]
@@ -144,7 +144,10 @@ namespace RockBottom.Core
             string g = GuidOf(led.OwnerClientId);
             if (g == null) return;
             foreach (var p in Current.players)
-                if (p.id == g) { led.Money.Value = p.money; led.Debt.Value = p.debt; led.CreditClaimed.Value = p.creditClaimed; return; }
+                if (p.id == g) { led.Money.Value = p.money; led.CreditClaimed.Value = p.creditClaimed; led.Unpaid.Value = p.unpaid;
+                    var inv = led.GetComponent<PlayerInventory>();
+                    if (inv != null) { inv.Moss.Value = p.moss; inv.Crystal.Value = p.crystal; }
+                    return; }
         }
 
         /// <summary>Host, every morning in the hotel: write the campaign and every guest's money and debt.</summary>
@@ -167,7 +170,9 @@ namespace RockBottom.Core
                 PlayerSave ps = null;
                 foreach (var p in Current.players) if (p.id == g) { ps = p; break; }
                 if (ps == null) { ps = new PlayerSave { id = g }; Current.players.Add(ps); }
-                ps.money = led.Money.Value; ps.debt = led.Debt.Value; ps.creditClaimed = led.CreditClaimed.Value;
+                ps.money = led.Money.Value; ps.debt = 0; ps.creditClaimed = led.CreditClaimed.Value; ps.unpaid = led.Unpaid.Value;
+                var inv = client.PlayerObject.GetComponent<PlayerInventory>();
+                if (inv != null) { ps.moss = inv.Moss.Value; ps.crystal = inv.Crystal.Value; }
                 var inter = client.PlayerObject.GetComponent<PlayerInteractor>();
                 if (inter != null) inter.NoticeRpc("Game saved.");
             }

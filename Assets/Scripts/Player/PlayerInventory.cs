@@ -43,8 +43,7 @@ namespace RockBottom.Player
         {
             if (!IsServer) return;
             Parts.Value = 0;
-            Moss.Value = 0;      // leftovers are consumed by the end-of-day count
-            Crystal.Value = 0;
+            // Carried samples stay until they are sold at the reception (GDD 3.24).
             OrderMoss.Value = orderMoss;
             OrderCrystal.Value = orderCrystal;
         }

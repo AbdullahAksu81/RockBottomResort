@@ -78,6 +78,7 @@ namespace RockBottom.Core
             var prog = CaveProgress.Instance;
             var clock = DayClock.Instance;
             if (prog == null || clock == null) return;
+            prog.ServerNewMarketDay(clock.Day.Value);
             int level = prog.LevelFor(prog.SelectedFloor.Value);
             int moss = GameRules.OrderMoss(level, clock.Day.Value), crystal = GameRules.OrderCrystal(level);
             if (onlyFor != null) { onlyFor.ServerNewDay(moss, crystal); return; } // evening joiner: do not disturb the count screen
@@ -124,12 +125,6 @@ namespace RockBottom.Core
         void OnDayOverChanged(bool previous, bool current)
         {
             if (!current) return;
-            int deliveredSum = 0, listSum = 0;
-            foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
-            {
-                if (client.PlayerObject == null) continue;
-                Settle(client.PlayerObject.GetComponent<PlayerInventory>(), client.PlayerObject.GetComponent<PlayerLedger>(), ref deliveredSum, ref listSum);
-            }
             PickAwards();
             // A complete mechanical-part list on the deepest open floor opens the next floor tomorrow (GDD 3.24).
             if (CaveProgress.Instance != null) CaveProgress.Instance.ServerSettleDay();
@@ -148,7 +143,7 @@ namespace RockBottom.Core
                     s.AwardWon.Value = 0; list.Add(s);
                     var pi = client.PlayerObject.GetComponent<PlayerInventory>();
                     var pl = client.PlayerObject.GetComponent<PlayerLedger>();
-                    s.ServerBankDay(pi != null ? pi.Parts.Value : 0, pl != null && pl.LastComplete.Value);
+                    s.ServerBankDay(pi != null ? pi.Parts.Value : 0, false);
                 }
             }
             Award[] order = { Award.MostHelpful, Award.MushroomFan, Award.LoudestGuest, Award.Marathon, Award.MostBruised, Award.TopCollector };
@@ -197,36 +192,30 @@ namespace RockBottom.Core
             }
         }
 
-        void Settle(PlayerInventory inv, PlayerLedger led, ref int deliveredSum, ref int listSum)
+        bool rentCharged;
+
+        /// <summary>
+        /// Host, when the evening ends (everyone slept or the host skipped): every guest pays tonight's rent in money (GDD 3.24).
+        /// A guest who cannot pay pays nothing, gets no debt, and starts the next day with less energy.
+        /// </summary>
+        void ChargeRent()
         {
-            int needMoss = inv.OrderMoss.Value, needCrystal = inv.OrderCrystal.Value;
-            int deliveredMoss = Mathf.Min(inv.Moss.Value, needMoss);
-            int deliveredCrystal = Mathf.Min(inv.Crystal.Value, needCrystal);
-
-            int listValue = needMoss * GameRules.MossPrice + needCrystal * GameRules.CrystalPrice;
-            int missingValue = (needMoss - deliveredMoss) * GameRules.MossPrice + (needCrystal - deliveredCrystal) * GameRules.CrystalPrice;
-            bool complete = missingValue == 0;
-            deliveredSum += listValue - missingValue;
-            listSum += listValue;
-
-            int sold = (inv.Moss.Value - deliveredMoss) * GameRules.MossPrice + (inv.Crystal.Value - deliveredCrystal) * GameRules.CrystalPrice;
-            // Rent IS the list (GDD 3.5): the day's rent equals the list value, the debt is the missing value.
-            int rent = listValue;
-            int debtAdded = complete || listValue == 0 ? 0 : missingValue;
-
-            int money = led.Money.Value + sold;
-            int debt = led.Debt.Value + debtAdded;
-            int paid = Mathf.Min(money, debt);
-            money -= paid;
-            debt -= paid;
-
-            led.Money.Value = money;
-            led.Debt.Value = debt;
-            led.LastComplete.Value = complete;
-            led.LastRent.Value = rent;
-            led.LastSold.Value = sold;
-            led.LastDebtAdded.Value = debtAdded;
-            led.LastDebtPaid.Value = paid;
+            int rent = Market.RentTonight();
+            foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+            {
+                if (client.PlayerObject == null) continue;
+                var led = client.PlayerObject.GetComponent<PlayerLedger>();
+                if (led == null) continue;
+                led.LastRent.Value = rent;
+                bool paid = led.Money.Value >= rent;
+                if (paid)
+                {
+                    led.Money.Value -= rent;
+                    var st = client.PlayerObject.GetComponent<PlayerStats>();
+                    if (st != null) st.ServerRentPaid();
+                }
+                led.Unpaid.Value = !paid;
+            }
         }
 
         /// <summary>
@@ -247,6 +236,7 @@ namespace RockBottom.Core
         {
             if (!IsServer || !DayClock.Instance.DayOver.Value) return;
             if (CabinController.Instance != null && CabinController.Instance.Busy.Value) return;
+            if (!rentCharged) { ChargeRent(); rentCharged = true; }
 
             var progress = CaveProgress.Instance;
             // A finished cave first goes through the wrap-up (evaluation + Buck interlude); it calls ServerWrapUpDone().
@@ -268,6 +258,7 @@ namespace RockBottom.Core
             }
             spawner.ClearAll();
             DayClock.Instance.ServerStartNewDay();
+            rentCharged = false;
 
             foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
             {
@@ -275,10 +266,19 @@ namespace RockBottom.Core
                 client.PlayerObject.GetComponent<PlayerHealth>().ServerReset();
                 var thrower = client.PlayerObject.GetComponent<PlayerThrower>();
                 if (thrower != null) thrower.ServerReset();
-                var energy = client.PlayerObject.GetComponent<PlayerEnergy>();
-                if (energy != null) energy.ServerReset();
                 var ledger = client.PlayerObject.GetComponent<PlayerLedger>();
-                if (ledger != null) ledger.Asleep.Value = false;
+                bool unpaid = ledger != null && ledger.Unpaid.Value;
+                var energy = client.PlayerObject.GetComponent<PlayerEnergy>();
+                if (energy != null) energy.ServerReset(unpaid ? Balance.P.unpaidEnergyFraction : 1f);
+                if (ledger != null)
+                {
+                    ledger.Asleep.Value = false;
+                    var inter = client.PlayerObject.GetComponent<PlayerInteractor>();
+                    if (inter != null && ledger.LastRent.Value > 0)
+                        inter.NoticeRpc(unpaid
+                            ? $"You could not pay ${ledger.LastRent.Value} rent last night. You slept badly: energy {Mathf.RoundToInt(Balance.P.unpaidEnergyFraction * 100f)}% today."
+                            : $"Rent paid: ${ledger.LastRent.Value}.");
+                }
                 var sup = client.PlayerObject.GetComponent<PlayerSupplement>();
                 if (sup != null) sup.ServerClear();   // a supplement lasts until the next morning
             }

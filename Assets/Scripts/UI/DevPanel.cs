@@ -161,7 +161,7 @@ namespace RockBottom.UI
             GUILayout.Label("Player", header);
             GUILayout.BeginHorizontal();
             if (Btn("+$100")) { foreach (var p in Targets(all)) p.GetComponent<PlayerLedger>().Money.Value += 100; status = "Gave $100"; }
-            if (Btn("Clear debt")) { foreach (var p in Targets(all)) p.GetComponent<PlayerLedger>().Debt.Value = 0; status = "Debt cleared"; }
+            if (Btn("Clear unpaid flag")) { foreach (var p in Targets(all)) p.GetComponent<PlayerLedger>().Unpaid.Value = false; status = "Unpaid flag cleared"; }
             if (Btn("Complete order list")) { foreach (var p in Targets(all)) CompleteList(p.GetComponent<PlayerInventory>()); status = "Order list filled"; }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();

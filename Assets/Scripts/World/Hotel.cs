@@ -147,13 +147,23 @@ namespace RockBottom.World
 
             // shop desks along the south wall: placeholders for what comes next
             string[] names = { "RECEPTION", "MINIBAR", "SPA" };
-            string[] subs = { "Complimentary resort credit\n(once per guest)", "Look at an item, press [E]\nIt goes on your hotbar", "Look at a bottle, press [E] to drink\nOne supplement per day" };
+            string[] subs = { "Complimentary resort credit\n(once per guest)\nSell samples on the desk", "Look at an item, press [E]\nIt goes on your hotbar", "Look at a bottle, press [E] to drink\nOne supplement per day" };
             float[] xs = { -5f, 0f, 5f };
             for (int i = 0; i < 3; i++)
             {
                 var desk = Box(names[i] + "Desk", new Vector3(xs[i], 0.55f, -7.0f), new Vector3(3.4f, 1.1f, 1.0f), deskMat);
                 Label(names[i] + "Sign", new Vector3(xs[i], 3.15f, -7.95f), 180f, names[i] + "\n" + subs[i], 0.05f, new Color(1f, 0.9f, 0.5f));
                 if (i == 0) desk.AddComponent<ShopInteractable>().credit = true;
+            }
+
+            // sell spots on the reception desk (Buck's Market, GDD 3.24): look at one and press [E] to sell one unit
+            for (int i = 0; i < 2; i++)
+            {
+                float sx = -5.7f + i * 1.4f;
+                var spot = Box(i == 0 ? "SellMoss" : "SellCrystal", new Vector3(sx, 1.3f, -7.0f), new Vector3(0.45f, 0.4f, 0.45f), accentMat);
+                if (accentMat != null) spot.GetComponent<Renderer>().material = new Material(accentMat) { color = i == 0 ? new Color(0.45f, 0.8f, 0.35f) : new Color(0.4f, 0.85f, 1f) };
+                spot.AddComponent<SellInteractable>().type = i == 0 ? ItemType.Moss : ItemType.Crystal;
+                Label(i == 0 ? "SellMossLabel" : "SellCrystalLabel", new Vector3(sx, 1.85f, -7.0f), 180f, i == 0 ? "SELL\nMOSS" : "SELL\nCRYSTAL", 0.024f, Color.white);
             }
 
             // spa bottles on the desk: one supplement per guest per day (GDD 3.14)
@@ -213,8 +223,9 @@ namespace RockBottom.World
                 $"TODAY'S TOUR: Cave {prog.Cave.Value}, Floor {prog.SelectedFloor.Value}\n" +
                 $"Floors open: {prog.OpenFloors.Value}   FLOOR {prog.OpenFloors.Value} PARTS\n" + FloorParts.Lines(prog.PartsNeed, prog.PartsHave.Value) + "\n\n" +
                 activity + (activity.Length > 0 ? "\n" : "") +
-                "BUCK'S MARKET\n" +
-                $"Moss ${GameRules.MossPrice}   Crystal ${GameRules.CrystalPrice}\n\n" +
+                "BUCK'S MARKET (sell at reception)\n" +
+                $"Moss ${Market.Price(ItemType.Moss)}{Market.DemandTag(ItemType.Moss)}\nCrystal ${Market.Price(ItemType.Crystal)}{Market.DemandTag(ItemType.Crystal)}\n" +
+                $"Tonight's rent: ${Market.RentTonight()}\n\n" +
                 "\"" + Wrap(line, 34) + "\"";
             boardText.text = text;
         }

@@ -20,6 +20,17 @@ namespace RockBottom.Core
         [Tooltip("Order list value added per level (floor and cave depth).")]
         public int listValueStep = 25;
 
+        [Header("Rent and market (GDD 3.24)")]
+        [Tooltip("Rent = listValueBase + listValueStep x level, plus this much more for every 3 days played (Buck's innovation fee).")]
+        public int rentNoveltyStep = 10;
+        [Tooltip("Price drop for each unit of the same item sold on one day (shared market).")]
+        public float marketDropPerSale = 0.08f;
+        public float marketMaxDrop = 0.5f;
+        [Tooltip("Price bonus of the item Buck has listed as in demand today.")]
+        public float marketDemandBonus = 0.5f;
+        [Tooltip("Energy fraction the morning after rent could not be paid.")]
+        [Range(0.1f, 1f)] public float unpaidEnergyFraction = 0.7f;
+
         [Header("Day")]
         [Tooltip("Real minutes for the 08:00-18:00 cave day.")]
         public float realMinutesPerDay = 16f;

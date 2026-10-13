@@ -132,11 +132,11 @@ namespace RockBottom.Core
                 if (HelpScore(o) >= help) topHelp = false;
                 if (o.CaveCollected.Value >= myCollected) topEarn = false;
             }
-            int debt = led != null ? led.Debt.Value : 0;
+            bool behind = led != null && led.Unpaid.Value;
             int loyal = LoyaltyPercent(me);
             if (topHelp) { buckLine = "Selflessness is a wonderful quality. I have noted it. For reasons."; return "Team Player"; }
-            if (loyal >= 80 && debt == 0) { buckLine = "Always on time, always in good standing. You are the reason we have a loyalty program."; return "Loyal Guest"; }
-            if (debt > 0 && loyal < 50) { buckLine = "Your balance is... flexible. Please do not leave the property."; return "Valued Debtor"; }
+            if (loyal >= 80 && !behind) { buckLine = "Always on time, always in good standing. You are the reason we have a loyalty program."; return "Loyal Guest"; }
+            if (behind && loyal < 50) { buckLine = "Your balance is... flexible. Please do not leave the property."; return "Valued Debtor"; }
             if (topEarn) { buckLine = "Top earner of the cave. Your reward: a bigger list."; return "Employee of the Cave"; }
             buckLine = "A guest. Truly, one of the guests we have had.";
             return "Guest";
@@ -377,7 +377,7 @@ namespace RockBottom.Core
             }
             string foot = prog.CompletedCount >= CaveProgress.PlayableCaves
                 ? "More wings are being renovated. To be continued. Enjoy your stay. Indefinitely."
-                : "Debt and money come with you. The elevator bar starts over.";
+                : "Money and unsold samples come with you. The floor part list starts over.";
             GUI.Label(new Rect(x, yy + 6f, w, 60f), foot, smallStyle);
             GUI.Label(new Rect(x, Screen.height - 70f, w, 30f), host ? "Pick a cave to start the next morning." : "Waiting for the host to choose the next cave...", smallStyle);
         }
@@ -436,7 +436,7 @@ namespace RockBottom.Core
                     string body =
                         $"{who}:  \"{title}\"\n" +
                         $"Earnings ${s.CaveCollected.Value}   |   Help {HelpScore(s)} (revives {s.CaveRevives.Value}, part units {s.CaveParts.Value}, gifts {s.CaveGifts.Value})\n" +
-                        $"Loyalty {LoyaltyPercent(s)}% ({s.CaveCompleteDays.Value}/{s.CaveDays.Value} lists completed)   |   Debt ${(led != null ? led.Debt.Value : 0)}\n" +
+                        $"Loyalty {LoyaltyPercent(s)}% ({s.CaveCompleteDays.Value}/{s.CaveDays.Value} rents paid)   |   Money ${(led != null ? led.Money.Value : 0)}\n" +
                         $"\"{line}\"  - Mr. Vale";
                     float h = mine ? 130f : 112f;
                     GUI.color = new Color(1f, 1f, 1f, mine ? 0.14f : 0.07f);

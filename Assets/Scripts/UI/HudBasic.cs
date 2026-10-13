@@ -121,11 +121,12 @@ namespace RockBottom.UI
                         "Floor parts:  " + FloorParts.Line(prog.PartsNeed, prog.PartsHave.Value, "  |  "), centered);
             }
 
-            string list = "ORDER LIST\n" +
-                          $"Moss sample   {inv.Moss.Value}/{inv.OrderMoss.Value}\n" +
-                          $"Crystal       {inv.Crystal.Value}/{inv.OrderCrystal.Value}" +
-                          (inv.OrderComplete ? "\nComplete" : "") +
-                          $"\n\nHealth {(health != null ? health.Health.Value : 0)}{(health != null && health.Invulnerable.Value ? " (test: invulnerable)" : "")}   Money ${led.Money.Value}   Debt ${led.Debt.Value}" +
+            string list = "SAMPLES\n" +
+                          $"Moss sample   {inv.Moss.Value}\n" +
+                          $"Crystal       {inv.Crystal.Value}" +
+                          (inv.Moss.Value + inv.Crystal.Value > 0 ? $"   (worth ~${Market.Worth(inv)})" : "") +
+                          $"\n\nHealth {(health != null ? health.Health.Value : 0)}{(health != null && health.Invulnerable.Value ? " (test: invulnerable)" : "")}   Money ${led.Money.Value}" +
+                          $"\nRent tonight ${Market.RentTonight()}" +
                           $"\nEnergy {(energy != null ? energy.Energy.Value : 0)}   Lamp {(energy != null ? energy.Lamp.Value : 0)}%" +
                           (sup != null && sup.Current != Supplement.None ? $"\nSupplement: {PlayerSupplement.Name(sup.Current)}" : "") +
                           (DayModifierState.Instance != null && DayModifierState.Instance.Current != DayModifier.None ? $"\nActivity: {DayModifierState.Name(DayModifierState.Instance.Current)}" : "");
@@ -216,13 +217,13 @@ namespace RockBottom.UI
             GUI.Box(new Rect(x, 70, w, Screen.height - 140f), GUIContent.none);
             string text =
                 $"18:00 - ELEVATOR   (Day {clock.Day.Value} count)\n\n" +
-                (led.LastComplete.Value
-                    ? $"Order list complete: rent ${led.LastRent.Value} covered.\n"
-                    : $"Order list incomplete: ${led.LastDebtAdded.Value} added to debt.\n") +
                 (led.LeftBehind.Value ? $"LEFT BEHIND: you missed the elevator and lost {led.LostSamples.Value} samples.\n" : "") +
-                $"Surplus sold:  +${led.LastSold.Value}\n" +
-                $"Debt paid:     -${led.LastDebtPaid.Value}\n\n" +
-                $"Money ${led.Money.Value}     Debt ${led.Debt.Value}\n\n";
+                $"Tonight's rent: ${Market.RentTonight()}  (paid when the evening ends)\n" +
+                $"Money ${led.Money.Value}\n" +
+                (local != null ? $"Samples: {local.GetComponent<PlayerInventory>().Moss.Value} moss, {local.GetComponent<PlayerInventory>().Crystal.Value} crystal (worth ~${Market.Worth(local.GetComponent<PlayerInventory>())})\n" : "") +
+                (led.Money.Value + (local != null ? Market.Worth(local.GetComponent<PlayerInventory>()) : 0) < Market.RentTonight()
+                    ? "Not enough to cover the rent, even if you sell everything: you will sleep on the floor.\n"
+                    : "Sell samples at the reception desk before bed. Prices fall with every unit sold.\n") + "\n";
             if (prog != null)
             {
                 text += prog.Floor.Value != prog.OpenFloors.Value && !prog.LastUnlocked.Value
