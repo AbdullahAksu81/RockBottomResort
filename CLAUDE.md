@@ -75,4 +75,4 @@ Sonra: Günün Çalışanı, takas paneli, takviyeler, değiştirici kataloğu, 
 - Test: iki pencere, ilki bayraksız ya da `-host`, ikincisi `-client`; build `Builds/StandaloneWindows64`. Sayısal testler editörde `execute_code` ile yapılır, görsel kontrol için oyun ekranından görüntü alınır.
 - Ses: çok oyunculuda herkesin gördüğü olaydan tetiklenmeli (GDD Bölüm 9). Yapay zekâ ile üretilen varlıklar kayıt altında tutulur (Steam bildirimi).
 - Buck Vale görseli gerçek kişiye/tanınmış karaktere benzememeli (GDD Bölüm 9).
-
+- Tripo modelleri: toplanabilir parçalar `Resources/PartModels/Part_<Kind>`, doğa `Resources/NatureModels` (Mushroom_<Red|Green|Blue>_0..3, CrystalBig_0..3, CrystalShard_0..3). `World/ModelVisual.Attach/Replace` kök primitifin ölçeğini tersleyen konteyner kurar; taban y=0, modelin kendi import rotasyonu korunur. Bölme/dışa aktarma: `Tools/Blender/nature_split.py`, `partlib.py`.

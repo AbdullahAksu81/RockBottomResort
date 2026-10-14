@@ -28,6 +28,8 @@ namespace RockBottom.World
         public override void OnNetworkSpawn()
         {
             HitsTaken.OnValueChanged += OnHitsChanged;
+            // Real model (4 shapes, picked by id) replaces the placeholder shards; it shrinks with the "Visual" container.
+            if (visual != null) ModelVisual.Replace(visual, "NatureModels/CrystalBig_" + (int)(NetworkObjectId % 4), "Shard");
             ApplyVisual(HitsTaken.Value);
         }
 

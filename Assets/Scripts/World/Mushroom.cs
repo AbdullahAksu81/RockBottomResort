@@ -22,7 +22,7 @@ namespace RockBottom.World
                 {
                     case MushroomKind.Red: return "red-spotted mushroom (big energy and health)";
                     case MushroomKind.Blue: return "glowing blue mushroom (health)";
-                    default: return "white mushroom (small energy)";
+                    default: return "green mushroom (small energy)";
                 }
             }
         }
@@ -35,6 +35,9 @@ namespace RockBottom.World
 
         void ApplyLook()
         {
+            // Real model: 4 shapes per kind (picked by id so every peer sees the same one). The root primitive stays as collider.
+            string colour = (MushroomKind)Kind.Value == MushroomKind.Red ? "Red" : (MushroomKind)Kind.Value == MushroomKind.Blue ? "Blue" : "Green";
+            ModelVisual.Attach(transform, "NatureModels/Mushroom_" + colour + "_" + (int)(NetworkObjectId % 4));
             var r = GetComponentInChildren<Renderer>();
             var light = GetComponentInChildren<Light>(true);
             Color c;
@@ -42,7 +45,7 @@ namespace RockBottom.World
             {
                 case MushroomKind.Red: c = new Color(0.85f, 0.12f, 0.12f); break;
                 case MushroomKind.Blue: c = new Color(0.25f, 0.65f, 1f); break;
-                default: c = new Color(0.92f, 0.92f, 0.85f); break;
+                default: c = new Color(0.55f, 0.9f, 0.4f); break;
             }
             if (r != null) { var mpb = new MaterialPropertyBlock(); r.GetPropertyBlock(mpb); mpb.SetColor("_BaseColor", c); mpb.SetColor("_Color", c); r.SetPropertyBlock(mpb); }
             if (light != null)

@@ -422,6 +422,7 @@ Para bireysel olduğu için başarılı oyuncunun hem kendini hem takımı ödü
 **Kurallar \[Karar\]**
 
 - Mantar gün sonunda bozulur, biriktirilemez.
+- **Görsel \[Uygulandı\]:** Üç renk (kırmızı, yeşil, mavi), her renkten 4 model çeşidi; çeşit `NetworkObjectId`'ye göre sabit seçilir. Yeşil mantar eski beyazın yerine geçti (küçük enerji, etki aynı). Modeller `Resources/NatureModels`'te. Satılan kristal tek parça (4 çeşit), büyük kristal kümesi 4 çeşit modelle kırılır.
 - Satılabilir ama çok düşük fiyata; takas edilebilir.
 
 **Çeşitler**
