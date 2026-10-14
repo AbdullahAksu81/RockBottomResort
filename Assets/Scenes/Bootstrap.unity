@@ -209,38 +209,9 @@ MonoBehaviour:
   ceilingMaterial: {fileID: 2100000, guid: 2c8b6ed4b79102b4db683d96db2594d1, type: 2}
   pillarMaterial: {fileID: 2100000, guid: 158bf48f864ae0f42a63ff892d3f6b5c, type: 2}
   waterMaterial: {fileID: 2100000, guid: c4697f7187383b5488ceab3e8ca5e329, type: 2}
-  decorFloor:
-  - {fileID: 8150471843071781254, guid: b0571942b96ee5c49a55f9ea214bf4a1, type: 3}
-  - {fileID: 8137280751428244528, guid: 6667d321ffec88b4a9be21479f21b08b, type: 3}
-  - {fileID: 8421594545038669231, guid: afd439c8462b1e34c96e67b0f1511798, type: 3}
-  - {fileID: 7300043103204523604, guid: 43589eee47cbffe49ba59d4989f645ab, type: 3}
-  - {fileID: 2042766708775906556, guid: 8e1743ccb678e2d4eb085d154f118e1d, type: 3}
-  - {fileID: 5862748535990723959, guid: d7abebf83ed805148bf1106467b00c31, type: 3}
-  - {fileID: 7490304765693154802, guid: 23ea90f0af4df3443a965655fa8c2130, type: 3}
-  - {fileID: 2078735573859072370, guid: 5c605f98fd56f8b40b51ff79bb6b75d7, type: 3}
-  - {fileID: 2335859181841581419, guid: 70af1889397834f4da024d9c7147a438, type: 3}
-  - {fileID: 4148917331720630541, guid: b4d33f4a08de7494ab8e627706fec11d, type: 3}
-  - {fileID: 3909949038818068712, guid: 7cd37e95b441dc3468db8a68f771b4e3, type: 3}
-  - {fileID: 5847701354821859867, guid: 0c77340524f149e43a8565587b389989, type: 3}
-  - {fileID: 840473414024626730, guid: 6766c88801d4d4e40b84dc9a8a59353d, type: 3}
-  - {fileID: 525979647384895607, guid: 1335e2efd51da1244955fad985852e96, type: 3}
-  - {fileID: 4182890042060815589, guid: c7f1400d55673f240ad90a2f457db545, type: 3}
-  decorWall:
-  - {fileID: 1214262499358324843, guid: e2b4292fc8c59a14c94f912fe10f875a, type: 3}
-  - {fileID: 8421594545038669231, guid: afd439c8462b1e34c96e67b0f1511798, type: 3}
-  - {fileID: 1305511278408172319, guid: d114c99537ad1174bb4880083e9b5435, type: 3}
-  - {fileID: 6126338153493620668, guid: 036f851bbaab3174bbde94dfc142d86f, type: 3}
-  - {fileID: 563398497667595178, guid: f33d8e12020e27d438b0f744a25b50ec, type: 3}
-  - {fileID: 7667462928063236826, guid: 1d4caa432cd8ce549aac06316b1a0227, type: 3}
-  decorCeiling:
-  - {fileID: 9002405297121816216, guid: b1bacd5bc0d6c124bbdc2760b8ff2f2d, type: 3}
-  - {fileID: 3326718636098915522, guid: 51539beca7a6aa7448a2b2b67e410f19, type: 3}
-  - {fileID: 8052325886819637744, guid: 496ecdebd81a568498a1df4ce3f5de29, type: 3}
-  - {fileID: 1089703585173988102, guid: bdf81e10e4c51bf4f80451798cb04ff5, type: 3}
-  - {fileID: 1774166208869858847, guid: 83ae4d2847ad0b341ab059fcea054289, type: 3}
-  - {fileID: 2644371310733978633, guid: 4fec59075c894814ead50aaa47b41e1e, type: 3}
-  - {fileID: 22289696066190453, guid: ab2eb1dd4daf6f6498b8669a9f70d141, type: 3}
-  - {fileID: 4482995229836559707, guid: e58599836f01c8e4bb3f2aa34063a122, type: 3}
+  decorFloor: []
+  decorWall: []
+  decorCeiling: []
   baseRooms: 28
   roomsPerLevel: 4
   maxRooms: 50

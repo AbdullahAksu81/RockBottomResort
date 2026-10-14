@@ -654,28 +654,11 @@ namespace RockBottom.EditorTools
             return g;
         }
 
-        /// <summary>Placeholder decor (rocks, stalagmites, plants). Visual only; swap the prefabs in the CaveGenerator lists for real art.</summary>
+        /// <summary>Cave decor is switched off for now (empty lists) while the map is tuned without it.
+        /// Use "Rock Bottom/Apply Decor Models To Cave" later to place the Tripo decor models again.</summary>
         static void BuildDecorPrefabs(SerializedObject caveSo)
         {
-            EnsureFolder("Assets/Prefabs/Decor");
-            var rock = GetMaterial("CaveWall", new Color(0.62f, 0.82f, 0.82f));
-            var plant = GetMaterial("DecorPlant", new Color(0.3f, 0.7f, 0.4f));
-            ConeMesh();
-            var rockA = DecorPrefab("DecorRockA", t => DecorPart(t, PrimitiveType.Sphere, rock, new Vector3(0, 0.15f, 0), new Vector3(0.6f, 0.4f, 0.5f), new Vector3(0, 20, 8)));
-            var rockB = DecorPrefab("DecorRockB", t => { DecorPart(t, PrimitiveType.Sphere, rock, new Vector3(0, 0.2f, 0), new Vector3(0.8f, 0.55f, 0.7f), new Vector3(5, 70, 0)); DecorPart(t, PrimitiveType.Sphere, rock, new Vector3(0.45f, 0.1f, 0.2f), new Vector3(0.35f, 0.25f, 0.3f), new Vector3(0, 10, 0)); });
-            var spike = DecorPrefab("DecorStalagmite", t => { DecorCone(t, rock, Vector3.zero, new Vector3(0.7f, 1.8f, 0.7f), Vector3.zero); DecorCone(t, rock, new Vector3(0.45f, 0, 0.1f), new Vector3(0.35f, 0.8f, 0.35f), new Vector3(0, 0, 6)); });
-            var hang = DecorPrefab("DecorStalactite", t => { DecorCone(t, rock, Vector3.zero, new Vector3(0.6f, 2.2f, 0.6f), Vector3.zero); DecorCone(t, rock, new Vector3(-0.4f, 0, 0.2f), new Vector3(0.3f, 1.0f, 0.3f), new Vector3(0, 0, -5)); });
-            var tuft = DecorPrefab("DecorPlant", t => { for (int i = 0; i < 5; i++) DecorCone(t, plant, new Vector3(Mathf.Cos(i * 1.3f) * 0.15f, 0, Mathf.Sin(i * 1.3f) * 0.15f), new Vector3(0.12f, 0.5f + 0.1f * i, 0.12f), new Vector3(Mathf.Sin(i * 2f) * 18f, 0, Mathf.Cos(i * 2f) * 18f)); });
-            var wallRock = DecorPrefab("DecorWallRock", t => DecorPart(t, PrimitiveType.Sphere, rock, new Vector3(0, 0.05f, 0), new Vector3(1.0f, 0.35f, 0.8f), new Vector3(0, 35, 0)));
-
-            void Set(string field, GameObject[] arr)
-            {
-                var prop = caveSo.FindProperty(field);
-                prop.arraySize = arr.Length;
-                for (int i = 0; i < arr.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = arr[i];
-            }
-            // Tripo decor models (stumps, bones, plates / roots, pipes / wall crystals) replace the placeholder cones
-            RockBottom.EditorTools.DecorPrefabBuilder.Apply(caveSo, rockA, rockB, tuft, wallRock);
+            RockBottom.EditorTools.DecorPrefabBuilder.Clear(caveSo);
         }
 
         static GameObject BuildClusterPrefab(GameObject crystalPickupPrefab, Material mat)

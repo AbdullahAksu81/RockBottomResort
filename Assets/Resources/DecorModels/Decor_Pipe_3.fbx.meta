@@ -37,12 +37,7 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: tripo_mat_6315ef89.001
-    second: {fileID: 2100000, guid: 18cc6f353c8bd774b85db504ef9bbe52, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: tripo_mat_6315ef89.002
+      name: tripo_mat_6315ef89.003
     second: {fileID: 2100000, guid: 18cc6f353c8bd774b85db504ef9bbe52, type: 2}
   materials:
     materialImportMode: 2

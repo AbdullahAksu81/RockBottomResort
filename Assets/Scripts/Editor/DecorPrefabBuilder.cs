@@ -47,11 +47,18 @@ namespace RockBottom.EditorTools
             for (int i = 0; i < arr.Count; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = arr[i];
         }
 
-        public static void Apply(SerializedObject caveSo, GameObject rockA, GameObject rockB, GameObject tuft, GameObject wallRock)
+        public static void Clear(SerializedObject caveSo)
         {
-            EnsureSpec(rockA, 3f); EnsureSpec(rockB, 3f); EnsureSpec(tuft, 2f); EnsureSpec(wallRock, 3f);
-            var floor = new List<GameObject> { rockA, rockB, tuft };
-            var wall = new List<GameObject> { wallRock, tuft };
+            Set(caveSo, "decorFloor", new List<GameObject>());
+            Set(caveSo, "decorWall", new List<GameObject>());
+            Set(caveSo, "decorCeiling", new List<GameObject>());
+        }
+
+        /// <summary>Fills the decor lists with the Tripo models only (no placeholders). Weights/scales live in DecorSpec.</summary>
+        public static void Apply(SerializedObject caveSo)
+        {
+            var floor = new List<GameObject>();
+            var wall = new List<GameObject>();
             var ceiling = new List<GameObject>();
             for (int i = 0; i < 4; i++)
             {
@@ -69,19 +76,23 @@ namespace RockBottom.EditorTools
         }
 
         [MenuItem("Rock Bottom/Apply Decor Models To Cave")]
-        static void ApplyToOpenScene()
+        static void ApplyToOpenScene() => Run(true);
+
+        [MenuItem("Rock Bottom/Clear Cave Decor")]
+        static void ClearOpenScene() => Run(false);
+
+        static void Run(bool place)
         {
             var cave = Object.FindFirstObjectByType<CaveGenerator>();
             if (cave == null) { Debug.LogError("[Decor] no CaveGenerator in the open scene"); return; }
             var so = new SerializedObject(cave);
-            Apply(so, Load("DecorRockA"), Load("DecorRockB"), Load("DecorPlant"), Load("DecorWallRock"));
+            if (place) Apply(so); else Clear(so);
             so.ApplyModifiedProperties();
             EditorUtility.SetDirty(cave);
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(cave.gameObject.scene);
             UnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();
-            Debug.Log("[Decor] decor lists updated");
+            Debug.Log(place ? "[Decor] decor models placed" : "[Decor] decor cleared");
         }
 
-        static GameObject Load(string n) => AssetDatabase.LoadAssetAtPath<GameObject>(Dir + n + ".prefab");
     }
 }
