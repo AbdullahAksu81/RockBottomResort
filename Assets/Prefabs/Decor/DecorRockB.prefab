@@ -99,6 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8407119588588247586}
+  - component: {fileID: 6028613835454634156}
   m_Layer: 0
   m_Name: DecorRockB
   m_TagString: Untagged
@@ -123,6 +124,21 @@ Transform:
   - {fileID: 3778763660932132670}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6028613835454634156
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8137280751428244528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f9650c4bd7a90142abfaee4e8ce6e02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RockBottom.World.DecorSpec
+  weight: 3
+  minScale: 0.6
+  maxScale: 1.6
 --- !u!1 &9084303634489099114
 GameObject:
   m_ObjectHideFlags: 0

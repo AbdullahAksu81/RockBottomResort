@@ -458,9 +458,10 @@ namespace RockBottom.World
                 var arr = d.kind == 0 ? decorFloor : d.kind == 1 ? decorWall : decorCeiling;
                 float r1 = (float)rng.NextDouble(), r2 = (float)rng.NextDouble(), r3 = (float)rng.NextDouble();
                 if (arr == null || arr.Length == 0) continue;
-                var prefab = arr[Mathf.Min((int)(r1 * arr.Length), arr.Length - 1)];
+                var prefab = PickDecor(arr, r1);
                 if (prefab == null) continue;
-                float scale = Mathf.Lerp(0.6f, 1.6f, r2);
+                var spec = prefab.GetComponent<DecorSpec>();
+                float scale = Mathf.Lerp(spec != null ? spec.minScale : 0.6f, spec != null ? spec.maxScale : 1.6f, r2);
                 Vector3 up = d.kind == 0 ? Vector3.Slerp(Vector3.up, d.normal, 0.5f).normalized : d.normal;
                 var rot = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, r3 * 360f, 0f);
                 var go = Instantiate(prefab, d.pos - d.normal * (0.1f * scale), rot, decorRoot.transform);
@@ -469,6 +470,22 @@ namespace RockBottom.World
                 foreach (var t in go.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
             }
             StaticBatchingUtility.Combine(decorRoot);
+        }
+
+        /// <summary>Weighted pick (DecorSpec.weight, default 1) so rare props like bones stay rare.</summary>
+        static GameObject PickDecor(GameObject[] arr, float r)
+        {
+            float total = 0f;
+            foreach (var p in arr) if (p != null) { var s = p.GetComponent<DecorSpec>(); total += s != null ? s.weight : 1f; }
+            float t = r * total; GameObject last = null;
+            foreach (var p in arr)
+            {
+                if (p == null) continue;
+                last = p; var s = p.GetComponent<DecorSpec>(); float w = s != null ? s.weight : 1f;
+                if (t < w) return p;
+                t -= w;
+            }
+            return last;
         }
 
         void BuildNav()

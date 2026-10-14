@@ -674,9 +674,8 @@ namespace RockBottom.EditorTools
                 prop.arraySize = arr.Length;
                 for (int i = 0; i < arr.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = arr[i];
             }
-            Set("decorFloor", new[] { rockA, rockA, rockB, spike, tuft });
-            Set("decorWall", new[] { wallRock, tuft });
-            Set("decorCeiling", new[] { hang });
+            // Tripo decor models (stumps, bones, plates / roots, pipes / wall crystals) replace the placeholder cones
+            RockBottom.EditorTools.DecorPrefabBuilder.Apply(caveSo, rockA, rockB, tuft, wallRock);
         }
 
         static GameObject BuildClusterPrefab(GameObject crystalPickupPrefab, Material mat)
