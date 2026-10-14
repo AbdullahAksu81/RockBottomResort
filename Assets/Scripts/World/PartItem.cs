@@ -63,6 +63,22 @@ namespace RockBottom.World
             if (Half.Value) c = Color.Lerp(c, Color.white, 0.25f);
             var r = GetComponent<Renderer>();
             if (r != null) r.material.color = c;
+            // Real model (Blender, Resources/PartModels/Part_<Kind>): the root cube stays as collider only.
+            if (Kind != PartKind.EnergyCrystal && transform.Find("Visual") == null)
+            {
+                var prefab = Resources.Load<GameObject>("PartModels/Part_" + Kind);
+                if (prefab != null)
+                {
+                    var vis = Instantiate(prefab, transform);
+                    vis.name = "Visual";
+                    foreach (var col in vis.GetComponentsInChildren<Collider>()) Destroy(col);
+                    // Undo the root's stretch so the model keeps its true proportions; origin is at the model's base.
+                    vis.transform.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
+                    vis.transform.localPosition = new Vector3(0f, -0.5f, 0f);
+                    vis.transform.localRotation = Quaternion.identity;
+                    if (r != null) r.enabled = false;
+                }
+            }
             if (Kind == PartKind.EnergyCrystal && GetComponentInChildren<Light>() == null)
             {
                 // Glows in the dark (and gives a carrier away: see the noise tick in Update).

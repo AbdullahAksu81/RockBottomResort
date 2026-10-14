@@ -65,3 +65,12 @@ desktop.ini
 
 # Editor tests rewrite this
 ProjectSettings/NavMeshAreas.asset
+
+# Tripo source art (large; only the derived Assets/Resources/PartModels FBX + base/normal textures are needed)
+/Assets/Models/3D Models/part_models_*.fbx
+/Assets/Models/3D Models/part_models_*.fbx.meta
+/Assets/Models/3D Models/part_models_1/*metallic*
+/Assets/Models/3D Models/part_models_1/*roughness*
+/Assets/Models/3D Models/part_models_1/*_rm.*
+# Blender preview renders / texture backups
+/Tools/Blender/previews/
