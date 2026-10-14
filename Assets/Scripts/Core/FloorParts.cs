@@ -7,7 +7,7 @@ namespace RockBottom.Core
 {
     /// <summary>
     /// Mechanical part kinds (GDD 3.24). Parts have no money value; they only open the next floor.
-    /// Cave 1 (old elevator machinery) uses ids 0-13. Ids never change (saves use them); new caves append.
+    /// Cave 1 (old elevator machinery) uses ids 0-13; ids 14-19 are modelled for later caves (not on any floor list yet). Ids never change (saves use them); new caves append.
     /// Id 3 was the solo-play shaft segment, now a "half" flag on the part item.
     /// </summary>
     public enum PartKind : byte
@@ -15,6 +15,7 @@ namespace RockBottom.Core
         Circuit = 0, EnergyCrystal = 1, Shaft = 2, Cable = 4,
         Fuse = 5, Gear = 6, Relay = 7, MotorCoil = 8, BrakePad = 9,
         CableDrum = 10, ControlPanel = 11, GuideRail = 12, Counterweight = 13,
+        Battery = 14, GlowTank = 15, Gauge = 16, AlarmLamp = 17, ButtonBox = 18, Flange = 19,
     }
 
     public enum PartClass : byte { Small = 0, Medium = 1, Large = 2 }
@@ -107,6 +108,13 @@ namespace RockBottom.Core
             d[(int)PartKind.ControlPanel] = new PartDef("Control panel", PartClass.Medium, new Color(0.45f, 0.55f, 0.85f), high);
             d[(int)PartKind.GuideRail] = new PartDef("Guide rail", PartClass.Large, new Color(0.55f, 0.6f, 0.65f), deep);
             d[(int)PartKind.Counterweight] = new PartDef("Counterweight", PartClass.Large, new Color(0.25f, 0.27f, 0.32f), deep);
+            // Later caves (Workshop, Engine Hall, Boiler Room ...): modelled, not placed on any floor yet.
+            d[(int)PartKind.Battery] = new PartDef("Car battery", PartClass.Medium, new Color(0.3f, 0.35f, 0.6f));
+            d[(int)PartKind.GlowTank] = new PartDef("Glow tank", PartClass.Small, new Color(0.3f, 0.9f, 0.85f));
+            d[(int)PartKind.Gauge] = new PartDef("Pressure gauge", PartClass.Small, new Color(0.7f, 0.75f, 0.8f));
+            d[(int)PartKind.AlarmLamp] = new PartDef("Alarm lamp", PartClass.Small, new Color(0.9f, 0.25f, 0.25f));
+            d[(int)PartKind.ButtonBox] = new PartDef("Button box", PartClass.Medium, new Color(0.95f, 0.8f, 0.2f));
+            d[(int)PartKind.Flange] = new PartDef("Flange coupling", PartClass.Medium, new Color(0.65f, 0.67f, 0.7f));
             return d;
         }
 
