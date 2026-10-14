@@ -69,13 +69,15 @@ namespace RockBottom.World
                 var prefab = Resources.Load<GameObject>("PartModels/Part_" + Kind);
                 if (prefab != null)
                 {
-                    var vis = Instantiate(prefab, transform);
-                    vis.name = "Visual";
-                    foreach (var col in vis.GetComponentsInChildren<Collider>()) Destroy(col);
-                    // Undo the root's stretch so the model keeps its true proportions; origin is at the model's base.
+                    // Container undoes the root's stretch (identity rotation, so the axes line up); the model keeps
+                    // its own import rotation (Blender -> Unity axis fix) and its true proportions. Origin = base.
+                    var vis = new GameObject("Visual");
+                    vis.transform.SetParent(transform, false);
                     vis.transform.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
                     vis.transform.localPosition = new Vector3(0f, -0.5f, 0f);
-                    vis.transform.localRotation = Quaternion.identity;
+                    var model = Instantiate(prefab, vis.transform);
+                    model.transform.localPosition = Vector3.zero;
+                    foreach (var col in model.GetComponentsInChildren<Collider>()) Destroy(col);
                     if (r != null) r.enabled = false;
                 }
             }
@@ -121,9 +123,37 @@ namespace RockBottom.World
             return RestPos.Value;
         }
 
+        float fallSpeed;
+
         void LateUpdate()
         {
-            transform.position = Lifted ? HeldPosition() : RestPos.Value;
+            if (Lifted)
+            {
+                transform.position = HeldPosition();
+                fallSpeed = 0f;
+                return;
+            }
+            // Released: drop visibly onto RestPos (the host still decides where it lands). Far jumps (a fuse
+            // shattering back to its start, the current taking it) snap instead of sliding across the cave.
+            Vector3 target = RestPos.Value;
+            Vector3 pos = transform.position;
+            var flat = new Vector3(target.x - pos.x, 0f, target.z - pos.z);
+            if (flat.magnitude > 4f || pos.y < target.y - 0.05f || pos.y > target.y + 6f)
+            {
+                transform.position = target;
+                fallSpeed = 0f;
+                return;
+            }
+            float dt = Time.deltaTime;
+            pos.x = Mathf.MoveTowards(pos.x, target.x, 10f * dt);
+            pos.z = Mathf.MoveTowards(pos.z, target.z, 10f * dt);
+            if (pos.y > target.y)
+            {
+                fallSpeed += 22f * dt;
+                pos.y = Mathf.Max(target.y, pos.y - fallSpeed * dt);
+            }
+            else { fallSpeed = 0f; pos.y = target.y; }
+            transform.position = pos;
         }
 
         // ---- Host ----
