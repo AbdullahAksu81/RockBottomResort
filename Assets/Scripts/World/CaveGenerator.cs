@@ -39,6 +39,8 @@ namespace RockBottom.World
         [SerializeField] Material waterMaterial;
         [Tooltip("Visual-only decor prefabs for fixed caves (no colliders). Replace with real art.")]
         [SerializeField] GameObject[] decorFloor, decorWall, decorCeiling;
+        [Tooltip("Fraction (0-1) of the baked decor points that actually get a prop, per surface kind. Keeps the cave from feeling crowded.")]
+        [SerializeField, Range(0f, 1f)] float decorDensityFloor = 1f, decorDensityWall = 1f, decorDensityCeiling = 1f;
 
         [Header("Size (grows with depth)")]
         [SerializeField] int baseRooms = 28;
@@ -456,8 +458,10 @@ namespace RockBottom.World
             foreach (var d in fixedLayout.decor)
             {
                 var arr = d.kind == 0 ? decorFloor : d.kind == 1 ? decorWall : decorCeiling;
-                float r1 = (float)rng.NextDouble(), r2 = (float)rng.NextDouble(), r3 = (float)rng.NextDouble();
+                float r1 = (float)rng.NextDouble(), r2 = (float)rng.NextDouble(), r3 = (float)rng.NextDouble(), r4 = (float)rng.NextDouble();
                 if (arr == null || arr.Length == 0) continue;
+                float dens = d.kind == 0 ? decorDensityFloor : d.kind == 1 ? decorDensityWall : decorDensityCeiling;
+                if (r4 > dens) continue;
                 var prefab = PickDecor(arr, r1);
                 if (prefab == null) continue;
                 var spec = prefab.GetComponent<DecorSpec>();

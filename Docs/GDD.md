@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.17 (kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 11 Ekim 2026
+**Sürüm:** 0.44 (mağara yüzey ve dekor üretim hattı kararları: 9.1; önceki: v0.17 kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 15 Ekim 2026
 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi · **\[Tahmin\]** hesap veya öngörü · **\[Uygulandı\]** Prototip 0'da kodlandı ve test edildi
 
 ---
@@ -60,6 +60,7 @@
 | v0.41 | **Sohbet taramasından eksik notlar (Bölüm 9, CLAUDE.md):** (1) Ses çok oyunculuda yalnız yerel oyuncuda değil, herkesin gördüğü olaydan tetiklenir; ses çağrıları sonradan eklenebilir, şimdiden altyapı gerekmez. (2) Mağaza sayfasında yapay zekâ ile üretilen içerik için Steam bildirimi gerekebilir; hangi varlıkların AI ile üretildiği kayıt altında tutulur. (3) Buck Vale'in nihai tasarımı gerçek bir kişiye ya da tanınmış bir karaktere benzememeli; ilk konsept yalnızca fikir referansıdır. |
 | v0.42 | **Kat 4 uygulandı (Abandoned Staff Camp, 15 oda):** zayıf köprü (koşmak ya da orta/büyük parça taşımak tahtayı kırar; oyuncu Mine Cart Track'e küçük hasarla düşer, köprü 25 sn sonra yenilenir), karanlık bölgeler (Spider Nest, Dark Drift: ortam ışığı sıfır, lamba menzili yarıya iner, pil 2 kat hızlı biter), uyuyan Spider Nest (3 örümcek; yürümek sessiz, gürültü hepsini uyandırır, 2,5 m yakınlık hepsini kovalamaya sokar, sonra uyumaya döner; ışık uyandırmaz), Old Camp'te küçük, her gün yenilenen kayıp bavul zulası (Foreman's Office zulasından az). |
 | v0.43 | **Kat 5 uygulandı (Machine Room, 16 oda):** Büyük Şaft (Engine Hall'ın ortasında çukur) etrafında aşağı inen rampa halkası; halat Shaft Bottom'dan Engine Hall'a (yalnız küçük parça); Upper Catwalk = çöken tahta kestirme (Catwalk Landing → Drive Room, zayıf köprü kuralları aynı) ve karanlık bölgeler (Flywheel Cave, Coolant Sump, Catwalk + Drive Room); Flywheel Cave'de 2 uyuyan örümcek yuvası (Guide rail orada); örümcek 3 gezgin. **Karar: Guide rail sayısı 2 → 1** (liste: Şaft, Fuse×3, Brake×2, Panel×2, Rail×1). Gizli oda: Cable Vault (Generator Room'dan dar geçit). |
+| v0.44 | **Mağara yüzey ve dekor üretim hattı (9.1, 8.4):** Tripo yalnızca şekil için; mağara yüzeyleri ve kaya dekoru kendi ürettiğimiz boyalı dikişsiz dokularla, dünya uzayında triplanar shader ile kaplanır (UV'siz, tam çözünürlük). Zemin/duvar/tavan tek materyalde eğime göre yumuşak karışır (ayrı materyaller sert geçiş yapıyordu). Normal map boyalı dokudan üretilir; tekrar rastgele ofset+döndürme ile kırılır. Mağaralar arası palet bu materyal kopyalarıyla verilir. Bilinen açık: duvar-zemin geçişi hâlâ biraz sert. |
 | v0.18 | **Otel ve asansör kabini Prototip 0'da:** sabah/akşam otelde, gün mağarada; asansör iki yerde de fiziksel bir kabin (tek kapı, kol, düğme, kat paneli); kapı kapanınca ışınlanma (3.6, 3.7, 8.1). |
 | v0.17 | **Kat yapısı Prototip 0'da:** asansör çubuğu, derinlik/mağara seviyesine göre büyüyen liste, kat başına ayrı düzen, kat seçimi ve mağara sonu ekranı (3.7, 3.16). |
 | v0.16 | **Kira sistemi sipariş listesiyle birleştirildi:** ayrı para kirası ve gün bazlı kira artışı kalktı; kira = listenin değeri, artış kat/mağara derinliğine göre (3.5). |
@@ -887,7 +888,7 @@ Not: Anons sayısı, gün aralığına göre ton seviyelendirmesi ve ses kaydı 
 | **Fizik komedisi** | Eşyalar, parçalar ve karakterler fiziğe tepki verir; kazalar mizah kaynağıdır |
 | **Renk** | Doygun ve sıcak; her mağara kendi paletine sahip |
 | **Işık** | Yumuşak, renkli; lamba konisi, parlayan mantar ve kristaller; siyah kuyu yerine mor/mavi derinlik |
-| **Doku ve gölgeleme** | Vertex color, çok az doku, basit stilize (toon/rampa) gölgeleme, sis |
+| **Doku ve gölgeleme** | \[Karar, v0.44\] Mağara yüzeyleri ve kaya dekoru: el boyaması dikişsiz dokular + normal map, tek triplanar shader (9.1). Diğer nesneler: sade renk/vertex color. Basit stilize aydınlatma, sis |
 
 **İki görsel dünya \[Öneri\]**
 
@@ -951,13 +952,52 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 ## 9. Görsel ve Ses
 
 - **PEAK ve RV There Yet? çizgisinde stilize low poly;** korku ışık, ses ve mağaralar arası palet çözülmesinden gelir \[Karar: referans; ayrıntılar Öneri\] (8.4).
-- Şu an gri kutular ve yer tutucu şekillerle çalışılıyor; sanat mekanik eğlenceli olduktan sonra yapılır \[Karar\].
+- Mağara yüzeyi ve dekor sanatı v0.44'ten itibaren 9.1'deki hatla yapılır; diğer nesneler (karakter, otel, eşyalar) gri kutu/yer tutucu ile sürer, sanat mekanik eğlenceli olduktan sonra yapılır \[Karar\].
 - Ses: prototipte prosedürel tonlar (vuruş, alarm) \[Uygulandı\]. Alarmlar, asansör sesleri, kazma vuruşları ve canavar sesleri gerilimin ana taşıyıcılarıdır.
 - Buck'ın sesi için ses oyuncusu ya da lisanslı çözüm gerekir \[Açık\].
 - Hazır varlık kullanılırsa ticari lisansları kaydedilir.
 - **Ses çok oyunculuda \[Karar: ilke\]:** Bir ses yalnızca yerel oyuncuda çalmaz; herkesin gördüğü bir olaydan (kazma vuruşu, taş atma, canavar, kapı, asansör) tetiklenir ki herkes aynı şeyi duysun. Ses çağrıları sonradan tek satırla eklenebilir; şimdiden ayrı bir altyapı gerekmez. Müzik ve ortam sesi oyun mantığından ayrı eklenir ve Yönetmen durumuna bağlanabilir (3.15).
 - **Yapay zekâ ile üretilen içerik \[Öneri\]:** Görsel, ses veya metin yapay zekâ ile üretilirse hangi varlıkların bu yolla üretildiği kayıt altında tutulur; Steam mağaza sayfasında yapay zekâ kullanımı bildirimi gerekebilir (lansman öncesi güncel kurallar kontrol edilir) \[Açık\].
 - **Buck Vale görsel tasarımı \[Karar\]:** Nihai Buck Vale gerçek bir kişiye ya da tanınmış bir televizyon/oyun karakterine benzememeli (yüz hatları, saç, takım, kravat paleti ve rozet/mendil gibi imza detaylar özgün olmalı). Eldeki ilk konsept görseli yalnızca fikir referansıdır; nihai tasarım özgün üretilir (80'ler-90'lar tarzı, sade ve az detaylı yön, 8.4).
+
+### 9.1 Mağara Yüzeyi ve Dekor Üretim Hattı \[Karar: v0.44; her mağara ve kat bu hatla yapılır\]
+
+Bu bölüm 1. mağara (Lagoon Caves) üzerinde denenip oturtulan yöntemdir; sonraki katlar ve mağaralar aynı hattı kullanır. Amaç stil tutarlılığı ve tek kişilik ekip için tekrarlanabilirlik.
+
+**1. Şekil ve doku ayrıdır \[Karar\]**
+- **Tripo AI yalnızca geometri/şekil için kullanılır.** Tripo'nun kendi dokusu kullanılmaz: paketlenmiş UV dokusu düşük çözünürlüklü (ölçüldü: 136-318 texel/m) ve oyunun boyalı stiline uymuyor; detay haritası yalnızca bulanıklığı örter, çözmez.
+- Doku kaynağı bizim görsel üreticiden aldığımız **boyalı, dikişsiz (seamless) 2048² dokulardır** (`Assets/Textures/CaveRock/`). Şekiller (106 model, `Resources/CaveModels`) yeniden üretilmeden bu dokularla giydirilir.
+- Doku **dünya uzayında triplanar** uygulanır (`RockBottom/CaveRockTriplanar`): model UV'sine bağlı değildir, her model ve mağara kabuğu aynı dokuyu tam çözünürlükte paylaşır.
+
+**2. Her mağara için doku seti \[Karar\]**
+- **Zemin ×2, duvar ×2, tavan ×2** (A/B varyant), her biri 2048², sRGB, Repeat, trilinear, anisotropic 8, CompressedHQ. Kaya dekoru için ek ana (dikey damar) ve üst (toz+yosun) dokusu.
+- **Normal map üretilir, ayrıca ürettirilmez:** boyalı dokunun parlaklığından (iki ölçekli bulanıklaştırma + Sobel, dikişsiz sarma) çıkarılır, güç yaklaşık 1,0-1,4. Kabartma ışık gelince çatlak, taş kenarı ve damlayı öne çıkarır; tek başına doku "düz kaplama" gibi durur.
+- Mağaranın paleti (8.4) dokuların renginden ve materyalin Tint, Brightness, Saturation, Contrast ayarlarından verilir; yeni mağara = materyal kopyası + yeni dokular.
+
+**3. Doku prompt kuralları (görsel üretici) \[Karar\]**
+- Hepsi: dikişsiz, düz üstten (zemin/tavan) ya da düz önden (duvar) görünüm, düz eşit ışık, gömülü gölge/parlama yok, perspektif yok, odak noktası ya da dikkat çeken tek şekil yok, boyalı stilize oyun dokusu, düşük-orta kontrast, 4096.
+- **Duvar:** dikey, düzgün kaya damarı; belirgin motif, simetrik desen, parlak renkli damar (turkuaz vb.) YOK. İlk duvar setinde ("duvar kâğıdı" etkisi) bu yüzden tekrar çok göze battı.
+- **Zemin:** çatlak plaka/toz/çakıl, her yerde eşit yoğunluk. **Tavan:** koyu, düşük detay, hafif damla çıkıntıları (gölgeye karışsın).
+- Her yüzey için 2 varyant üretilir.
+
+**4. Yüzey tek materyaldir, eğime göre karışır \[Karar\]**
+- Mağara kabuğu zemin/duvar/tavan alt-mesh'leri için **ayrı materyal kullanmak** birleşim çizgisinde sert doku değişimi yaptı. Çözüm: **tek materyal** (`CaveShell_All`), dokular yüzey normalinin y bileşenine göre yumuşak karışır: zemin n.y > ~0,35, tavan n.y < ~-0,3, geri kalan duvar; geçiş kenarları gürültüyle bozulur (düz çizgi yok).
+- Karışım bölgesi hafif koyulaştırılır (`_JunctionDark` ~0,35; köşe gölgesi taklidi).
+- **Tekrar kırma (stochastic tiling):** her doku karesi rastgele ofset ve 180° döndürmeyle okunur, 4 komşu kare karıştırılır; normal map aynı işlemden geçer. İsteğe bağlı A/B varyant karışımı (büyük gürültü yamaları).
+- Normal map'ler triplanar "whiteout" karışımıyla dünya normaline eklenir.
+
+**5. Dekor (sarkıt, dikit, kaya, çakıl, yosun...) \[Karar\]**
+- 106 model `Resources/CaveModels`; taş türleri `CaveRock_Triplanar` materyaliyle, yosun/bitki/çimen/odun/altın/kristal kendi materyalleriyle. Dekor prefab'ları `Prefabs/Decor/Cave_<model>.prefab`.
+- **Dekor başta çok seyrek, dalga dalga eklenir:** dalga 1 = zemin yoğunluğu %10, tavan %12, duvar 0 (`CaveGenerator` yoğunluk kaydırıcıları); kullanıcı oynayıp bakar, sonra dalga 2 (yosun, bitki, duvar kayaları).
+- Dekoru mağara kabuğu **dokusu oturmadan** değerlendirme: uyumu ancak doku ile birlikte ölçülür; bu yüzden önce yüzey, sonra dekor.
+
+**6. Bilinen açıklar ve sonraki adımlar \[Açık\]**
+- Duvar-zemin geçişi hâlâ biraz sert. Denenecekler: kabuk normallerini yumuşatma, duvar tabanında dünya y'sine bağlı toz/döküntü katmanı, kabuğa fırınlanmış AO ya da vertex color, birleşim çizgisine decal.
+- Duvar dokusu "daha sakin" yeniden üretilebilir (3. madde kuralları).
+- Shader ağır: doku okuma sayısı yüksek (stochastic 4 örnek × albedo+normal × 3 projeksiyon). Performans sorunu çıkarsa varyant B ve ikinci normal kapatılır, stochastic yalnız duvarda bırakılır.
+- Kaya dekoru için ayrı normal map henüz yok (`_NormalStrength` 0).
+
+**Çalışma notları (araç) \[Öneri\]:** Shader test render'ları Unity Editor'de çok sayıda `Camera.Render()` ile yapılmamalı (yeni shader derlenirken Editor çöktü); az kare, sis kapalı, önce tek çağrı. Prefab'larda materyal geçersiz kılma varsa model import eşlemesi (AddRemap) prefab'a yansımaz; prefab'lar ayrıca güncellenir.
 
 ---
 

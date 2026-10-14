@@ -203,15 +203,47 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RockBottom.World.CaveGenerator
   ShowTopMostFoldoutHeaderGroup: 1
-  floorMaterialA: {fileID: 2100000, guid: 8c04a80d4fbe37a43853e269e24eda71, type: 2}
-  floorMaterialB: {fileID: 2100000, guid: bd4f5a45a1699334e84ad34e70601e21, type: 2}
-  wallMaterial: {fileID: 2100000, guid: 2691577e149383a448593ca7d3c61c55, type: 2}
-  ceilingMaterial: {fileID: 2100000, guid: 2c8b6ed4b79102b4db683d96db2594d1, type: 2}
-  pillarMaterial: {fileID: 2100000, guid: 158bf48f864ae0f42a63ff892d3f6b5c, type: 2}
+  floorMaterialA: {fileID: 2100000, guid: 8c1760382e7dc9e43ad31eb6eeb204bf, type: 2}
+  floorMaterialB: {fileID: 2100000, guid: 8c1760382e7dc9e43ad31eb6eeb204bf, type: 2}
+  wallMaterial: {fileID: 2100000, guid: 8c1760382e7dc9e43ad31eb6eeb204bf, type: 2}
+  ceilingMaterial: {fileID: 2100000, guid: 8c1760382e7dc9e43ad31eb6eeb204bf, type: 2}
+  pillarMaterial: {fileID: 2100000, guid: 8c1760382e7dc9e43ad31eb6eeb204bf, type: 2}
   waterMaterial: {fileID: 2100000, guid: c4697f7187383b5488ceab3e8ca5e329, type: 2}
-  decorFloor: []
+  decorFloor:
+  - {fileID: 7696703786339084234, guid: f35c624434d968745a5c2d7322449b44, type: 3}
+  - {fileID: 1575662824992348978, guid: d21fa2ce70a069442a3a5f42b9b951b8, type: 3}
+  - {fileID: 6978944320355486972, guid: 3b143f5f0f754b4448b20b47840badb5, type: 3}
+  - {fileID: 5573313281429920759, guid: 47e02a0b059659f44bfa023907173ac8, type: 3}
+  - {fileID: 5685406006266227007, guid: 6b4e8bee97e566f47abd77d5a09f4a17, type: 3}
+  - {fileID: 3733979730597839297, guid: 04626a7f34ae5e8478e86b221ca7f5a1, type: 3}
+  - {fileID: 753250210046383356, guid: 8b84d3678a2476c4d8aa0469fd96c257, type: 3}
+  - {fileID: 7927655403908228986, guid: 9e475103102b5704da21a1a6dbd283bc, type: 3}
+  - {fileID: 2560603809122691829, guid: 66abcddbccc808746b886b4c0c54a70f, type: 3}
+  - {fileID: 1429469835568954217, guid: af4771562befad44db43eb3d063eb75e, type: 3}
+  - {fileID: 7301624242693051779, guid: 1e0771e4bb63fc44c9a3685556614332, type: 3}
+  - {fileID: 2895644177780800920, guid: 3f84e4e72cedc6444bf848a0b916a241, type: 3}
+  - {fileID: 3192221919498286175, guid: 03495a63e6d745a4d9e014466cd797d2, type: 3}
+  - {fileID: 5577335940664869391, guid: 23a3abac141ce05429b0cbd329737094, type: 3}
+  - {fileID: 5600021335092493537, guid: 8ac2d83f94d3d694d936c0992fde8c3e, type: 3}
+  - {fileID: 7468686462497958592, guid: 97043aaf5b12fec40a5912f04fd93775, type: 3}
+  - {fileID: 8235658585180373122, guid: 9d8e44fe452b285489db63dafb3a16b4, type: 3}
+  - {fileID: 4089256225235005669, guid: d28d7cc3f1d63e1439ea56494da576c9, type: 3}
+  - {fileID: 219819577450455230, guid: 751e0626946c761498fcf991d45cfc81, type: 3}
+  - {fileID: 4851619156473863158, guid: d884c5930ef7a05499dd1666d047de59, type: 3}
+  - {fileID: 9161818481245242864, guid: 057d7173c3d3ca749b5b48ea179b2f26, type: 3}
+  - {fileID: 1629494211212894399, guid: eb4bc0131cd984045a969f102daa5443, type: 3}
+  - {fileID: 3764046425022978555, guid: b87df259ee169154abe516579a48f315, type: 3}
   decorWall: []
-  decorCeiling: []
+  decorCeiling:
+  - {fileID: 5584604307380176580, guid: e7df2943d8219a64e947c030b8334bc3, type: 3}
+  - {fileID: 7553745894839412527, guid: 516ce28f29ec6d14c8965d05e03ac2f1, type: 3}
+  - {fileID: 8122727319526833323, guid: 64a505ae97a3a2341be8690c189229a6, type: 3}
+  - {fileID: 9210155136616467593, guid: d0932ce54d7709742af4a7c257381f50, type: 3}
+  - {fileID: 489970872540622317, guid: d5996f31c0f1fdf43862145437bd9c75, type: 3}
+  - {fileID: 5921458621638736549, guid: 9064b9f56fd37be4996e557031e1ca69, type: 3}
+  decorDensityFloor: 0.1
+  decorDensityWall: 0
+  decorDensityCeiling: 0.12
   baseRooms: 28
   roomsPerLevel: 4
   maxRooms: 50

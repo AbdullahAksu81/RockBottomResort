@@ -82,3 +82,12 @@ ProjectSettings/NavMeshAreas.asset
 /Assets/Models/3D Models/envirioment_parts.fbm/*metallic*
 /Assets/Models/3D Models/envirioment_parts.fbm/*roughness*
 /Assets/Models/3D Models/envirioment_parts.fbm/*_rm.*
+# Tripo source sheets for cave models (723 MB); only derived Resources/CaveModels FBX + base/normal textures are needed
+/Assets/Models/3dmodels_allnew/*.fbx
+/Assets/Models/3dmodels_allnew/*.fbx.meta
+/Assets/Models/3dmodels_allnew/*.fbm/*metallic*
+/Assets/Models/3dmodels_allnew/*.fbm/*roughness*
+/Assets/Models/3dmodels_allnew/*.fbm/*_rm.*
+
+__pycache__/
+*.pyc
