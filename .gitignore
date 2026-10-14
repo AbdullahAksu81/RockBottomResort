@@ -76,3 +76,9 @@ ProjectSettings/NavMeshAreas.asset
 /Tools/Blender/previews/
 /Assets/Models/3D Models/colorful+mushroom+3d+model.fbx
 /Assets/Models/3D Models/colorful+mushroom+3d+model.fbx.meta
+# Tripo decor sheet source (28 MB); only derived Resources/DecorModels + base/normal textures are needed
+/Assets/Models/3D Models/envirioment_parts.fbx
+/Assets/Models/3D Models/envirioment_parts.fbx.meta
+/Assets/Models/3D Models/envirioment_parts.fbm/*metallic*
+/Assets/Models/3D Models/envirioment_parts.fbm/*roughness*
+/Assets/Models/3D Models/envirioment_parts.fbm/*_rm.*
