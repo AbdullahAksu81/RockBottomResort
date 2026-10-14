@@ -29,7 +29,7 @@ namespace RockBottom.World
             return null;
         }
 
-        public static RopeZone Build(Transform parent, Vector3 bottom, Vector3 top)
+        public static RopeZone Build(Transform parent, Vector3 bottom, Vector3 top, Material baseMat = null)
         {
             var go = new GameObject("Rope");
             go.transform.SetParent(parent, false);
@@ -43,7 +43,8 @@ namespace RockBottom.World
             rope.transform.position = new Vector3(bottom.x, bottom.y + h * 0.5f, bottom.z);
             rope.transform.localScale = new Vector3(0.09f, h * 0.5f, 0.09f);
             var rend = rope.GetComponent<Renderer>();
-            var m = new Material(rend.sharedMaterial) { color = new Color(0.62f, 0.45f, 0.25f) };
+            // primitives come with the built-in (pink under URP) material: build one from the scene's URP shader instead
+            var m = baseMat != null ? new Material(baseMat.shader) { color = new Color(0.62f, 0.45f, 0.25f) } : new Material(rend.sharedMaterial) { color = new Color(0.62f, 0.45f, 0.25f) };
             rend.sharedMaterial = m;
             // knots every 1.5 m so the rope reads as a climbing rope
             for (float y = bottom.y + 1f; y < top.y; y += 1.5f)

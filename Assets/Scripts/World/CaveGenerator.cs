@@ -429,13 +429,13 @@ namespace RockBottom.World
 
             SpawnDecor();
             if (fixedLayout.ropes != null)
-                foreach (var r in fixedLayout.ropes) RopeZone.Build(root, r.bottom, r.top);
+                foreach (var r in fixedLayout.ropes) RopeZone.Build(root, r.bottom, r.top, wallMaterial);
             if (fixedLayout.wading != null)
                 foreach (var w in fixedLayout.wading) WaterZone.Build(root, w, waterMaterial);
             if (fixedLayout.bridges != null)
                 foreach (var b in fixedLayout.bridges) CreakZone.Build(root, b);
             if (fixedLayout.collapses != null)
-                foreach (var c in fixedLayout.collapses) CollapseZone.Build(root, c);
+                foreach (var c in fixedLayout.collapses) CollapseZone.Build(root, c, wallMaterial);
             if (fixedLayout.darkZones != null)
                 foreach (var d in fixedLayout.darkZones) DarkZone.Build(root, d);
 

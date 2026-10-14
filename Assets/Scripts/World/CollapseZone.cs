@@ -23,8 +23,12 @@ namespace RockBottom.World
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }
 
-        public static CollapseZone Build(Transform parent, CaveLayout.CollapseInfo info)
+        public static Material BaseMat; // URP material source (primitives' default material is pink under URP)
+        static Material deckMat;
+
+        public static CollapseZone Build(Transform parent, CaveLayout.CollapseInfo info, Material baseMat = null)
         {
+            if (baseMat != null) BaseMat = baseMat;
             var go = new GameObject("CollapseZone");
             go.transform.SetParent(parent, false);
             var z = go.AddComponent<CollapseZone>();
@@ -44,7 +48,8 @@ namespace RockBottom.World
             d.transform.rotation = rot;
             d.transform.position = Center - rot * Vector3.up * 0.15f;   // top surface runs along a-b
             d.transform.localScale = new Vector3(halfWidth * 2f, 0.3f, len + 0.6f);
-            d.GetComponent<Renderer>().material.color = new Color(0.42f, 0.28f, 0.15f);
+            if (deckMat == null && BaseMat != null) deckMat = new Material(BaseMat.shader) { color = new Color(0.42f, 0.28f, 0.15f) };
+            if (deckMat != null) d.GetComponent<Renderer>().sharedMaterial = deckMat; else d.GetComponent<Renderer>().material.color = new Color(0.42f, 0.28f, 0.15f);
             return d;
         }
 
