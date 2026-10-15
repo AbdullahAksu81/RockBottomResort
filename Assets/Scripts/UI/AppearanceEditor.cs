@@ -6,7 +6,7 @@ using UnityEngine;
 namespace RockBottom.UI
 {
     /// <summary>
-    /// Cosmetic character customization: name, skin, shirt, shoes, hat, glasses, with a rotating 3D preview.
+    /// Cosmetic character customization: name, skin, outfit, face, hat, glasses, with a rotating 3D preview.
     /// DrawPanel is embedded in the boarding lobby and shown modally from the Esc menu. Every change is applied and saved at once.
     /// </summary>
     public class AppearanceEditor : MonoBehaviour
@@ -92,7 +92,7 @@ namespace RockBottom.UI
             bool shown = Time.frameCount - drawnFrame <= 2;
             if (!shown) { if (rig != null) DestroyPreview(); return; }
             if (working == null || rig == null) return;
-            string key = working.skin + "," + working.shirt + "," + working.hat + "," + working.glasses + "," + working.shoes;
+            string key = working.skin + "," + working.outfit + "," + working.face + "," + working.hat + "," + working.glasses;
             if (key != builtKey)
             {
                 builtKey = key;
@@ -188,8 +188,8 @@ namespace RockBottom.UI
             if (t != nameText) { nameText = AvatarLook.SanitizeName(t); changed = true; }
             cy += 44f;
             changed |= Swatches("Skin", AvatarLook.Skins, ref working.skin, cx, ref cy);
-            changed |= Swatches("Shirt", AvatarLook.Shirts, ref working.shirt, cx, ref cy);
-            changed |= Swatches("Shoes", AvatarLook.ShoeColors, ref working.shoes, cx, ref cy);
+            changed |= Choice("Outfit", AvatarLook.Outfits, ref working.outfit, cx, ref cy);
+            changed |= Choice("Face", GuestAvatarParts.FaceNames, ref working.face, cx, ref cy);
             changed |= Choice("Hat", AvatarLook.Hats, ref working.hat, cx, ref cy);
             changed |= Choice("Glasses", AvatarLook.Glasses, ref working.glasses, cx, ref cy);
             if (changed) Apply();

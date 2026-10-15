@@ -10,6 +10,8 @@ namespace RockBottom.Player
         public const int NameMax = 16;
         public string name = "Guest";
         public int skin = 1, shirt = 0, hat = 0, glasses = 0, shoes = 0;
+        /// <summary>Outfit (whole set: top + bottom) and face expression of the real guest model. shirt/shoes only tint the old placeholder.</summary>
+        public int outfit = 0, face = 0;
 
         public static readonly Color[] Skins =
         {
@@ -29,6 +31,7 @@ namespace RockBottom.Player
         };
         public static readonly string[] Hats = { "None", "Cap", "Straw hat", "Sun hat" };
         public static readonly string[] Glasses = { "None", "Sunglasses", "Round" };
+        public static readonly string[] Outfits = { "Resort shirt", "Hotel staff", "Spelunker suit", "Swim trunks", "Tracksuit" };
 
         public void Clamp()
         {
@@ -37,6 +40,8 @@ namespace RockBottom.Player
             shoes = Mathf.Clamp(shoes, 0, ShoeColors.Length - 1);
             hat = Mathf.Clamp(hat, 0, Hats.Length - 1);
             glasses = Mathf.Clamp(glasses, 0, Glasses.Length - 1);
+            outfit = Mathf.Clamp(outfit, 0, Outfits.Length - 1);
+            face = Mathf.Clamp(face, 0, GuestAvatarParts.FaceNames.Length - 1);
             name = SanitizeName(name);
             if (name.Length == 0) name = "Guest";
         }
@@ -73,7 +78,8 @@ namespace RockBottom.Player
                 {
                     name = "Guest" + UnityEngine.Random.Range(100, 1000),
                     skin = UnityEngine.Random.Range(0, Skins.Length), shirt = UnityEngine.Random.Range(0, Shirts.Length),
-                    shoes = UnityEngine.Random.Range(0, ShoeColors.Length)
+                    shoes = UnityEngine.Random.Range(0, ShoeColors.Length),
+                    outfit = UnityEngine.Random.Range(0, Outfits.Length), face = 2
                 };
             }
             look.Clamp();
@@ -85,9 +91,16 @@ namespace RockBottom.Player
         public void Save() { PlayerPrefs.SetString(Key, JsonUtility.ToJson(this)); PlayerPrefs.Save(); }
     }
 
-    /// <summary>Builds the simple placeholder guest from primitives (feet at y = 0, facing +Z). The art pass replaces this with real models.</summary>
+    /// <summary>
+    /// Builds the guest (feet at y = 0, facing +Z): the real model from Resources/Avatar/GuestAvatar when it exists,
+    /// otherwise the old primitive placeholder. Hats and glasses are still placeholder primitives, fitted to the new head.
+    /// </summary>
     public static class AvatarBuilder
     {
+        /// <summary>The model is about 0.98 m tall as authored; this brings it to a grown-up guest height.</summary>
+        public const float ModelScale = 1.75f;
+        const float HeadCenterY = 1.38f, HatScale = 1.5f;
+
         static GameObject Part(PrimitiveType type, string name, Transform parent, Vector3 pos, Vector3 scale, Color color, Material mat)
         {
             var go = GameObject.CreatePrimitive(type);
@@ -104,6 +117,67 @@ namespace RockBottom.Player
         public static GameObject Build(AvatarLook look, Material mat, Transform parent)
         {
             look.Clamp();
+            var prefab = Resources.Load<GameObject>("Avatar/GuestAvatar");
+            if (prefab == null) return BuildPlaceholder(look, mat, parent);
+
+            var root = new GameObject("Avatar").transform;
+            root.SetParent(parent, false);
+            var model = UnityEngine.Object.Instantiate(prefab, root);
+            model.name = "Model";
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.identity;
+            model.transform.localScale = Vector3.one * ModelScale;
+            var anim = model.GetComponent<Animator>();
+            if (anim != null) UnityEngine.Object.Destroy(anim);
+            var parts = model.GetComponent<GuestAvatarParts>();
+            if (parts != null) parts.Apply(look);
+
+            var anchor = new GameObject("HeadAnchor").transform;
+            anchor.SetParent(root, false);
+            anchor.localPosition = new Vector3(0f, HeadCenterY, 0f);
+            anchor.localScale = Vector3.one * HatScale;
+            Accessories(look, anchor, mat);
+            return root.gameObject;
+        }
+
+        /// <summary>Hats and glasses in head-anchor space (origin = head centre, old placeholder head radius 0.2).</summary>
+        static void Accessories(AvatarLook look, Transform root, Material mat)
+        {
+            switch (look.hat)
+            {
+                case 1: // cap
+                    Part(PrimitiveType.Sphere, "Cap", root, new Vector3(0f, 0.17f, 0f), new Vector3(0.34f, 0.24f, 0.34f), new Color(0.85f, 0.2f, 0.2f), mat);
+                    Part(PrimitiveType.Cube, "Brim", root, new Vector3(0f, 0.135f, 0.16f), new Vector3(0.24f, 0.02f, 0.16f), new Color(0.7f, 0.15f, 0.15f), mat);
+                    break;
+                case 2: // straw hat
+                    Part(PrimitiveType.Cylinder, "StrawBrim", root, new Vector3(0f, 0.14f, 0f), new Vector3(0.5f, 0.008f, 0.5f), new Color(0.9f, 0.78f, 0.4f), mat);
+                    Part(PrimitiveType.Cylinder, "StrawCrown", root, new Vector3(0f, 0.2f, 0f), new Vector3(0.28f, 0.06f, 0.28f), new Color(0.9f, 0.78f, 0.4f), mat);
+                    Part(PrimitiveType.Cylinder, "StrawBand", root, new Vector3(0f, 0.155f, 0f), new Vector3(0.29f, 0.018f, 0.29f), new Color(0.85f, 0.25f, 0.25f), mat);
+                    break;
+                case 3: // sun hat
+                    Part(PrimitiveType.Cylinder, "SunBrim", root, new Vector3(0f, 0.14f, 0f), new Vector3(0.44f, 0.008f, 0.44f), new Color(0.97f, 0.7f, 0.8f), mat);
+                    Part(PrimitiveType.Sphere, "SunCrown", root, new Vector3(0f, 0.17f, 0f), new Vector3(0.31f, 0.22f, 0.31f), new Color(0.97f, 0.7f, 0.8f), mat);
+                    break;
+            }
+            switch (look.glasses)
+            {
+                case 1: // sunglasses
+                    Part(PrimitiveType.Cube, "Sunglasses", root, new Vector3(0f, 0.06f, 0.17f), new Vector3(0.24f, 0.06f, 0.03f), new Color(0.05f, 0.05f, 0.07f), mat);
+                    break;
+                case 2: // round glasses
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        var g = Part(PrimitiveType.Cylinder, "Lens", root, new Vector3(0.068f * s, 0.06f, 0.17f), new Vector3(0.095f, 0.008f, 0.095f), new Color(0.08f, 0.08f, 0.1f), mat);
+                        g.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                    }
+                    Part(PrimitiveType.Cube, "Bridge", root, new Vector3(0f, 0.065f, 0.17f), new Vector3(0.04f, 0.012f, 0.012f), new Color(0.08f, 0.08f, 0.1f), mat);
+                    break;
+            }
+        }
+
+        /// <summary>The old primitive guest, kept as a fallback when the model prefab is missing.</summary>
+        static GameObject BuildPlaceholder(AvatarLook look, Material mat, Transform parent)
+        {
             var root = new GameObject("Avatar").transform;
             root.SetParent(parent, false);
             Color skin = AvatarLook.Skins[look.skin], shirt = AvatarLook.Shirts[look.shirt], shoe = AvatarLook.ShoeColors[look.shoes];
@@ -118,36 +192,10 @@ namespace RockBottom.Player
             Part(PrimitiveType.Capsule, "Shirt", root, new Vector3(0f, 1.15f, 0f), new Vector3(0.5f, 0.36f, 0.34f), shirt, mat);
             Part(PrimitiveType.Sphere, "Head", root, new Vector3(0f, 1.62f, 0f), new Vector3(0.4f, 0.4f, 0.4f), skin, mat);
 
-            switch (look.hat)
-            {
-                case 1: // cap
-                    Part(PrimitiveType.Sphere, "Cap", root, new Vector3(0f, 1.71f, 0f), new Vector3(0.43f, 0.3f, 0.43f), new Color(0.85f, 0.2f, 0.2f), mat);
-                    Part(PrimitiveType.Cube, "Brim", root, new Vector3(0f, 1.69f, 0.22f), new Vector3(0.3f, 0.02f, 0.24f), new Color(0.7f, 0.15f, 0.15f), mat);
-                    break;
-                case 2: // straw hat
-                    Part(PrimitiveType.Cylinder, "StrawBrim", root, new Vector3(0f, 1.72f, 0f), new Vector3(0.85f, 0.012f, 0.85f), new Color(0.9f, 0.78f, 0.4f), mat);
-                    Part(PrimitiveType.Cylinder, "StrawCrown", root, new Vector3(0f, 1.78f, 0f), new Vector3(0.42f, 0.07f, 0.42f), new Color(0.9f, 0.78f, 0.4f), mat);
-                    Part(PrimitiveType.Cylinder, "StrawBand", root, new Vector3(0f, 1.745f, 0f), new Vector3(0.43f, 0.015f, 0.43f), new Color(0.85f, 0.25f, 0.25f), mat);
-                    break;
-                case 3: // sun hat
-                    Part(PrimitiveType.Cylinder, "SunBrim", root, new Vector3(0f, 1.71f, 0f), new Vector3(0.7f, 0.012f, 0.7f), new Color(0.97f, 0.7f, 0.8f), mat);
-                    Part(PrimitiveType.Sphere, "SunCrown", root, new Vector3(0f, 1.74f, 0f), new Vector3(0.42f, 0.3f, 0.42f), new Color(0.97f, 0.7f, 0.8f), mat);
-                    break;
-            }
-            switch (look.glasses)
-            {
-                case 1: // sunglasses
-                    Part(PrimitiveType.Cube, "Sunglasses", root, new Vector3(0f, 1.64f, 0.185f), new Vector3(0.34f, 0.07f, 0.04f), new Color(0.05f, 0.05f, 0.07f), mat);
-                    break;
-                case 2: // round glasses
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        var g = Part(PrimitiveType.Cylinder, "Lens", root, new Vector3(0.09f * s, 1.64f, 0.19f), new Vector3(0.12f, 0.008f, 0.12f), new Color(0.08f, 0.08f, 0.1f), mat);
-                        g.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                    }
-                    Part(PrimitiveType.Cube, "Bridge", root, new Vector3(0f, 1.645f, 0.19f), new Vector3(0.06f, 0.012f, 0.012f), new Color(0.08f, 0.08f, 0.1f), mat);
-                    break;
-            }
+            var anchor = new GameObject("HeadAnchor").transform;
+            anchor.SetParent(root, false);
+            anchor.localPosition = new Vector3(0f, 1.62f, 0f);
+            Accessories(look, anchor, mat);
             return root.gameObject;
         }
     }
