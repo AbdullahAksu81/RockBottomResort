@@ -32,11 +32,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 20be417ce3b37fc4c8030aa185515208, type: 3}
+        m_Texture: {fileID: 2800000, guid: 56e3249ca34e1da4baec73a9acb44ebb, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex2:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 0a030070b5d4a3b46a610a9c0c88a2a7, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _NormalMain:
@@ -56,11 +56,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _TopTex:
-        m_Texture: {fileID: 2800000, guid: bf3a73f9cd4ec40439789272e60678aa, type: 3}
+        m_Texture: {fileID: 2800000, guid: 093331efcabc0674aa4e4aa21322bde4, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _TopTex2:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: b2a9555ced0134248a96e5996583240d, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -71,6 +71,7 @@ Material:
     - _CeilSoft: 0.6
     - _CeilStart: -0.3
     - _Contrast: 0.9
+    - _HeightBlend: 0.8
     - _JunctionDark: 0.35
     - _MainTile: 4
     - _MaskNoiseAmount: 0.35

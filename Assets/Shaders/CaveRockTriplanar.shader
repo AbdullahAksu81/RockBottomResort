@@ -21,6 +21,7 @@ Shader "RockBottom/CaveRockTriplanar"
         _CeilStart ("Ceiling coverage (normal.y below this)", Range(-1, 1)) = -0.3
         _CeilSoft ("Ceiling edge softness", Range(0.01, 1)) = 0.5
         _JunctionDark ("Darken where layers blend (AO-like)", Range(0, 1)) = 0
+        _HeightBlend ("Wall height (albedo alpha) drives floor/ceiling blend (0 = off)", Range(0, 2)) = 0
         _Stoch ("Stochastic tiling (random offset + 180 rot per tile; 0 = off)", Range(0, 1)) = 0
         _VarScale ("Variant blend noise scale (1/m)", Float) = 0.12
         _VarAmount ("Variant blend amount (0 = off)", Range(0, 1)) = 0
@@ -72,6 +73,7 @@ Shader "RockBottom/CaveRockTriplanar"
             float _VarScale;
             float _VarAmount;
             float _Stoch;
+            float _HeightBlend;
             float _CeilEnabled;
             float _CeilStart;
             float _CeilSoft;
@@ -132,25 +134,25 @@ Shader "RockBottom/CaveRockTriplanar"
         }
 
         // Two samples at different scale/rotation blended by low-frequency noise -> hides the tile repetition.
-        half3 SampleAntiTile(TEXTURE2D_PARAM(tex, samp), float2 uv, float2 noiseP)
+        half4 SampleAntiTile(TEXTURE2D_PARAM(tex, samp), float2 uv, float2 noiseP)
         {
-            [branch] if (_Stoch > 0.5) return StochSample(TEXTURE2D_ARGS(tex, samp), uv, false).rgb;
-            half3 a = SAMPLE_TEXTURE2D(tex, samp, uv).rgb;
+            [branch] if (_Stoch > 0.5) return StochSample(TEXTURE2D_ARGS(tex, samp), uv, false);
+            half4 a = SAMPLE_TEXTURE2D(tex, samp, uv);
             [branch] if (_AntiTile < 0.001) return a;
             float2x2 rot = float2x2(0.8, -0.6, 0.6, 0.8);
             float2 uv2 = mul(rot, uv) * 0.37 + float2(0.31, 0.57);
-            half3 b = SAMPLE_TEXTURE2D(tex, samp, uv2).rgb;
+            half4 b = SAMPLE_TEXTURE2D(tex, samp, uv2);
             float m = smoothstep(0.3, 0.7, ValueNoise(noiseP));
             return lerp(a, b, m * _AntiTile);
         }
 
         // Variant blend: second texture mixed in by very low-frequency world noise (big patches of A / B).
-        half3 SampleVar(TEXTURE2D_PARAM(texA, sampA), TEXTURE2D_PARAM(texB, sampB), float2 uv, float2 noiseP, float3 wp)
+        half4 SampleVar(TEXTURE2D_PARAM(texA, sampA), TEXTURE2D_PARAM(texB, sampB), float2 uv, float2 noiseP, float3 wp)
         {
-            half3 a = SampleAntiTile(TEXTURE2D_ARGS(texA, sampA), uv, noiseP);
+            half4 a = SampleAntiTile(TEXTURE2D_ARGS(texA, sampA), uv, noiseP);
             [branch] if (_VarAmount > 0.001)
             {
-                half3 b = SampleAntiTile(TEXTURE2D_ARGS(texB, sampB), uv + float2(0.37, 0.61), noiseP);
+                half4 b = SampleAntiTile(TEXTURE2D_ARGS(texB, sampB), uv + float2(0.37, 0.61), noiseP);
                 float v = smoothstep(0.35, 0.65, ValueNoise(float2(wp.x + wp.y * 0.6, wp.z - wp.y * 0.4) * _VarScale + 17.3));
                 return lerp(a, b, v * _VarAmount);
             }
@@ -235,25 +237,27 @@ Shader "RockBottom/CaveRockTriplanar"
                 float2 uvZ = float2(wp.x, wp.y) / _MainTile;
                 float2 uvY = float2(wp.x, wp.z) / _MainTile;
                 float2 nX = uvX * 0.23 + 3.1, nZ = uvZ * 0.23 + 7.7, nY = uvY * 0.23 + 11.3;
-                half3 rock = SampleVar(TEXTURE2D_ARGS(_MainTex, sampler_MainTex), TEXTURE2D_ARGS(_MainTex2, sampler_MainTex2), uvX, nX, wp) * w.x
+                half4 rock4 = SampleVar(TEXTURE2D_ARGS(_MainTex, sampler_MainTex), TEXTURE2D_ARGS(_MainTex2, sampler_MainTex2), uvX, nX, wp) * w.x
                            + SampleVar(TEXTURE2D_ARGS(_MainTex, sampler_MainTex), TEXTURE2D_ARGS(_MainTex2, sampler_MainTex2), uvZ, nZ, wp) * w.z
                            + SampleVar(TEXTURE2D_ARGS(_MainTex, sampler_MainTex), TEXTURE2D_ARGS(_MainTex2, sampler_MainTex2), uvY, nY, wp) * w.y;
-                rock *= _Tint.rgb;
+                half3 rock = rock4.rgb * _Tint.rgb;
+                float hWall = rock4.a;
 
                 // Dust + moss on up-facing surfaces, broken up by noise.
                 float2 uvT = float2(wp.x, wp.z) / _TopTile;
-                half3 top = SampleVar(TEXTURE2D_ARGS(_TopTex, sampler_TopTex), TEXTURE2D_ARGS(_TopTex2, sampler_TopTex2), uvT, uvT * 0.21 + 5.5, wp) * _TopTint.rgb;
+                half3 top = SampleVar(TEXTURE2D_ARGS(_TopTex, sampler_TopTex), TEXTURE2D_ARGS(_TopTex2, sampler_TopTex2), uvT, uvT * 0.21 + 5.5, wp).rgb * _TopTint.rgb;
                 float nz = ValueNoise(float2(wp.x, wp.z) * _MaskNoiseScale + wp.y * 0.7) - 0.5;
-                float cov = _TopStart - nz * _MaskNoiseAmount;
+                float hb = (hWall - 0.5) * _HeightBlend;
+                float cov = _TopStart - nz * _MaskNoiseAmount + hb;
                 float m = smoothstep(cov - _TopSoft * 0.5, cov + _TopSoft * 0.5, n.y);
 
                 float cmask = 0;
                 half3 ceilCol = 0;
                 [branch] if (_CeilEnabled > 0.5)
                 {
-                    float cc = _CeilStart + nz * _MaskNoiseAmount;
+                    float cc = _CeilStart + nz * _MaskNoiseAmount - hb;
                     cmask = 1.0 - smoothstep(cc - _CeilSoft * 0.5, cc + _CeilSoft * 0.5, n.y);
-                    ceilCol = SampleAntiTile(TEXTURE2D_ARGS(_CeilTex, sampler_CeilTex), uvT, uvT * 0.17 + 9.1) * _Tint.rgb;
+                    ceilCol = SampleAntiTile(TEXTURE2D_ARGS(_CeilTex, sampler_CeilTex), uvT, uvT * 0.17 + 9.1).rgb * _Tint.rgb;
                 }
 
                 [branch] if (_NormalStrength > 0.001)

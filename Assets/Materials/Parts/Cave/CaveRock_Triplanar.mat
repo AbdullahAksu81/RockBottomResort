@@ -23,29 +23,72 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _CeilNormal:
+        m_Texture: {fileID: 2800000, guid: f10bf82a43962b1419e0b4ecf9de214e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CeilTex:
+        m_Texture: {fileID: 2800000, guid: 8de2f387ffeae884a96ac44247f0cac6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: ada77fd8268c01d479135e11bed08dea, type: 3}
+        m_Texture: {fileID: 2800000, guid: 56e3249ca34e1da4baec73a9acb44ebb, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex2:
+        m_Texture: {fileID: 2800000, guid: 0a030070b5d4a3b46a610a9c0c88a2a7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMain:
+        m_Texture: {fileID: 2800000, guid: 778515f48f0a9294784183cdf39e21a2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMain2:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalTop:
+        m_Texture: {fileID: 2800000, guid: e8d874282325fb54cbdb071db93169a9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalTop2:
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _TopTex:
-        m_Texture: {fileID: 2800000, guid: 8e9cc86eb36713040a133d21e20bccfb, type: 3}
+        m_Texture: {fileID: 2800000, guid: 093331efcabc0674aa4e4aa21322bde4, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _TopTex2:
+        m_Texture: {fileID: 2800000, guid: b2a9555ced0134248a96e5996583240d, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AntiTile: 0.7
-    - _Brightness: 1
-    - _MainTile: 2
-    - _MaskNoiseAmount: 0.5
-    - _MaskNoiseScale: 1.3
-    - _Saturation: 1
+    - _AntiTile: 0
+    - _Brightness: 0.95
+    - _CeilEnabled: 0
+    - _CeilSoft: 0.6
+    - _CeilStart: -0.3
+    - _Contrast: 0.9
+    - _HeightBlend: 0.4
+    - _JunctionDark: 0.15
+    - _MainTile: 3
+    - _MaskNoiseAmount: 0.35
+    - _MaskNoiseScale: 0.5
+    - _NormalStrength: 1.2
+    - _Pivot: 0.3
+    - _Saturation: 0.9
     - _Sharp: 6
     - _Smoothness: 0.2
-    - _TopSoft: 0.3
-    - _TopStart: 0.55
-    - _TopTile: 2.5
+    - _Stoch: 1
+    - _TopSoft: 0.45
+    - _TopStart: 0.6
+    - _TopTile: 4
+    - _VarAmount: 0
+    - _VarScale: 0.12
     m_Colors:
-    - _Tint: {r: 0.66, g: 0.6, b: 0.66, a: 1}
-    - _TopTint: {r: 0.78, g: 0.76, b: 0.66, a: 1}
+    - _Tint: {r: 1, g: 1, b: 1, a: 1}
+    - _TopTint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

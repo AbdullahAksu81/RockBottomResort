@@ -992,7 +992,7 @@ Bu bölüm 1. mağara (Lagoon Caves) üzerinde denenip oturtulan yöntemdir; son
 - Dekoru mağara kabuğu **dokusu oturmadan** değerlendirme: uyumu ancak doku ile birlikte ölçülür; bu yüzden önce yüzey, sonra dekor.
 
 **6. Bilinen açıklar ve sonraki adımlar \[Açık\]**
-- Duvar-zemin geçişi hâlâ biraz sert. Denenecekler: kabuk normallerini yumuşatma, duvar tabanında dünya y'sine bağlı toz/döküntü katmanı, kabuğa fırınlanmış AO ya da vertex color, birleşim çizgisine decal.
+- Duvar-zemin geçişi: v0.44'te yükseklik tabanlı karışım eklendi (duvar dokusunun alfa kanalındaki yükseklik: çıkıntılar duvar kalır, çukurları zemin tozu doldurur; `Tools/Textures/pack_height.py`). Oyunda doğrulanacak; hâlâ sertse: kabuk normallerini yumuşatma, duvar tabanında dünya y'sine bağlı toz katmanı, fırınlanmış AO ya da vertex color, decal. Zemin dokusu Materialize ile zenginleştirildi (normal tanesi + AO; `Tools/Textures/combine_materialize.py`).
 - Duvar dokusu "daha sakin" yeniden üretilebilir (3. madde kuralları).
 - Shader ağır: doku okuma sayısı yüksek (stochastic 4 örnek × albedo+normal × 3 projeksiyon). Performans sorunu çıkarsa varyant B ve ikinci normal kapatılır, stochastic yalnız duvarda bırakılır.
 - Kaya dekoru için ayrı normal map henüz yok (`_NormalStrength` 0).
