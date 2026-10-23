@@ -92,6 +92,8 @@ namespace RockBottom.EditorTools
             AssetDatabase.AddObjectToAsset(crouchTree, ctrl);
             if (C("CrouchIdle")) crouchTree.AddChild(C("CrouchIdle"), 0f);
             if (C("CrouchWalk")) crouchTree.AddChild(C("CrouchWalk"), 2f);
+            var cch = crouchTree.children; for (int i = 0; i < cch.Length; i++) if (cch[i].motion != null && cch[i].motion.name == "CrouchWalk") cch[i].timeScale = 1.6f;   // crouch walk plays 1.6x faster
+            crouchTree.children = cch;
             crouchState.motion = crouchTree;
 
             var fall = sm.AddState("Fall"); fall.motion = C("Fall");
