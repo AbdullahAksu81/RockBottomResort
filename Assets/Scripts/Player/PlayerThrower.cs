@@ -39,13 +39,13 @@ namespace RockBottom.Player
             if (health != null && health.IsDown) return;
             if (Cursor.lockState != CursorLockMode.Locked) return;
             if (RockBottom.World.PartItem.BlocksToolsFor(OwnerClientId)) return; // both hands on a heavy part
-            var mouse = Mouse.current;
-            if (mouse != null && mouse.rightButton.wasPressedThisFrame && Time.time - lastLocal > rockCooldown)
+            var ctl = PlayerControls.Of(this);
+            if (ctl.SecondaryPressed && Time.time - lastLocal > rockCooldown)
             {
                 lastLocal = Time.time;
                 ThrowRpc(cam.transform.position + cam.transform.forward * 0.6f, cam.transform.forward, false);
             }
-            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Time.time - lastLocal > 0.5f
+            if (ctl.PrimaryPressed && Time.time - lastLocal > 0.5f
                 && !BeachBall.LocalLookingAt && hotbar != null && hotbar.Holding(GearKind.GlowStick) && hotbar.CountOf(GearKind.GlowStick) > 0)
             {
                 lastLocal = Time.time;

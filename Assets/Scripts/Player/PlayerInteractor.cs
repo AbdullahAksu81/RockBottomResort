@@ -16,7 +16,8 @@ namespace RockBottom.Player
         Camera cam;
         PlayerHealth health;
         PlayerHallucination hallucination;
-        InputAction interact;
+        PlayerControls ctl;
+        PlayerControls Ctl => ctl != null ? ctl : (ctl = PlayerControls.Of(this)); // owner-side use only
 
         public string PromptText { get; private set; } = "";
 
@@ -37,11 +38,8 @@ namespace RockBottom.Player
         public override void OnNetworkSpawn()
         {
             if (!IsOwner) return; // stays enabled on the server: it runs the revive timer for remote players
-            interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
-            interact.Enable();
         }
 
-        public override void OnNetworkDespawn() { interact?.Dispose(); }
 
         // Revive (GDD 3.8): hold [E] on a down teammate for 5 s. The server runs the timer.
         public static float ReviveSeconds => Balance.P.reviveSeconds;
@@ -118,7 +116,7 @@ namespace RockBottom.Player
         bool HandleRevive()
         {
             PlayerHealth downMate = (health != null && health.IsDown) ? null : LookedAtMate(true);
-            bool hold = downMate != null && interact.IsPressed();
+            bool hold = downMate != null && Ctl.InteractHeld;
             if (downMate != null)
             {
                 float p = downMate.ReviveProgress.Value;
@@ -140,18 +138,18 @@ namespace RockBottom.Player
             if (ledger != null && ledger.Asleep.Value)
             {
                 PromptText = "[E] Get up";
-                if (interact.WasPressedThisFrame() && CabinController.Instance != null) CabinController.Instance.UseRpc((int)CabinPart.Bed, true, ((GetComponent<PlayerLedger>() != null) ? GetComponent<PlayerLedger>().Room.Value % 4 : 0));
+                if (Ctl.InteractPressed && CabinController.Instance != null) CabinController.Instance.UseRpc((int)CabinPart.Bed, true, ((GetComponent<PlayerLedger>() != null) ? GetComponent<PlayerLedger>().Room.Value % 4 : 0));
                 return;
             }
             if (noticeTimer > 0f) { noticeTimer -= Time.deltaTime; if (noticeTimer <= 0f) NoticeText = ""; }
             if (HandleRevive()) return;
-            if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame && PartItem.HeldPartOf(OwnerClientId) != null) DropPartRpc();
+            if (Ctl.DropPressed && PartItem.HeldPartOf(OwnerClientId) != null) DropPartRpc();
             if (cam == null || (health != null && health.IsDown)) return;
 
             if (hallucination != null && hallucination.TryPhantom(out var phantomPrompt))
             {
                 PromptText = phantomPrompt; // looks like a real pickup...
-                if (interact.WasPressedThisFrame()) { hallucination.PopPhantom(); NoticeText = "It was never there..."; noticeTimer = 3f; }
+                if (Ctl.InteractPressed) { hallucination.PopPhantom(); NoticeText = "It was never there..."; noticeTimer = 3f; }
                 return;
             }
             var mateH = LookedAtMate(false);
@@ -178,7 +176,7 @@ namespace RockBottom.Player
                 if (cabinPart != null && CabinController.Instance != null)
                 {
                     PromptText = cabinPart.part == CabinPart.Bed ? CabinController.BedPrompt(GetComponent<PlayerLedger>(), cabinPart.room) : CabinController.PromptFor(cabinPart.part, cabinPart.inHotel);
-                    if (!string.IsNullOrEmpty(PromptText) && PromptText.StartsWith("[E]") && interact.WasPressedThisFrame())
+                    if (!string.IsNullOrEmpty(PromptText) && PromptText.StartsWith("[E]") && Ctl.InteractPressed)
                         CabinController.Instance.UseRpc((int)cabinPart.part, cabinPart.inHotel, cabinPart.room);
                     return;
                 }
@@ -188,21 +186,21 @@ namespace RockBottom.Player
                 if (shop != null)
                 {
                     PromptText = shop.PromptFor(GetComponent<PlayerLedger>(), GetComponent<PlayerHotbar>(), GetComponent<PlayerSupplement>());
-                    if (PromptText.StartsWith("[E]") && interact.WasPressedThisFrame()) ShopRpc(shop.credit, (byte)shop.kind, (byte)shop.supplement);
+                    if (PromptText.StartsWith("[E]") && Ctl.InteractPressed) ShopRpc(shop.credit, (byte)shop.kind, (byte)shop.supplement);
                     return;
                 }
                 var pay = hit.collider.GetComponentInParent<PayRentInteractable>();
                 if (pay != null)
                 {
                     PromptText = pay.PromptFor(GetComponent<PlayerLedger>());
-                    if (PromptText.StartsWith("[E]") && interact.WasPressedThisFrame()) PayRentRpc();
+                    if (PromptText.StartsWith("[E]") && Ctl.InteractPressed) PayRentRpc();
                     return;
                 }
                 var sell = hit.collider.GetComponentInParent<SellInteractable>();
                 if (sell != null)
                 {
                     PromptText = sell.PromptFor(GetComponent<PlayerInventory>());
-                    if (PromptText.StartsWith("[E]") && interact.WasPressedThisFrame()) SellRpc((byte)sell.type);
+                    if (PromptText.StartsWith("[E]") && Ctl.InteractPressed) SellRpc((byte)sell.type);
                     return;
                 }
                 var cluster = hit.collider.GetComponentInParent<CrystalCluster>();
@@ -215,7 +213,7 @@ namespace RockBottom.Player
                 if (mushroom != null && mushroom.IsSpawned)
                 {
                     PromptText = $"[E] Eat {mushroom.DisplayName}";
-                    if (interact.WasPressedThisFrame()) EatRpc(new NetworkObjectReference(mushroom.NetworkObject));
+                    if (Ctl.InteractPressed) EatRpc(new NetworkObjectReference(mushroom.NetworkObject));
                     return;
                 }
                 var part = hit.collider.GetComponentInParent<PartItem>();
@@ -230,7 +228,7 @@ namespace RockBottom.Player
                     else if (part.Size == PartSize.Medium) PromptText = $"[E] Pick up {part.DisplayName} (slows you, no tools)";
                     else PromptText = $"[E] Pick up {part.DisplayName}";
                     if (!mine && !part.AnyoneHolds || (!mine && part.CarriersNeeded == 2 && !part.Lifted))
-                        if (interact.WasPressedThisFrame()) GrabRpc(new NetworkObjectReference(part.NetworkObject));
+                        if (Ctl.InteractPressed) GrabRpc(new NetworkObjectReference(part.NetworkObject));
                     return;
                 }
                 var bag = hit.collider.GetComponentInParent<LostBag>();
@@ -239,14 +237,14 @@ namespace RockBottom.Player
                     string gearNote = bag.GearTotal > 0 ? $", {bag.GearTotal} gear" : "";
                     if (bag.IsStash) PromptText = $"[E] Open the staff stash (${bag.Cash.Value}, {bag.Moss.Value} moss, {bag.Crystal.Value} crystal)";
                     else PromptText = $"[E] Take lost bag of {PlayerAppearance.NameOf(bag.OriginalOwner.Value)} ({bag.Moss.Value} moss, {bag.Crystal.Value} crystal{gearNote})";
-                    if (interact.WasPressedThisFrame()) BagRpc(new NetworkObjectReference(bag.NetworkObject));
+                    if (Ctl.InteractPressed) BagRpc(new NetworkObjectReference(bag.NetworkObject));
                     return;
                 }
                 var pickup = hit.collider.GetComponentInParent<Pickup>();
                 if (pickup != null && pickup.IsSpawned)
                 {
                     PromptText = $"[E] Pick up {pickup.DisplayName}";
-                    if (interact.WasPressedThisFrame()) RequestPickup(pickup);
+                    if (Ctl.InteractPressed) RequestPickup(pickup);
                     return;
                 }
             }

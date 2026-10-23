@@ -27,7 +27,7 @@ namespace RockBottom.Player
             var ball = h.collider.GetComponentInParent<BeachBall>();
             if (ball == null || !ball.IsSpawned) return;
             BeachBall.LocalLookingAt = true;
-            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && Time.time - lastHit > 0.25f)
+            if (PlayerControls.Of(this).PrimaryPressed && Time.time - lastHit > 0.25f)
             {
                 lastHit = Time.time;
                 HitRpc(ball.NetworkObject, cam.transform.forward, 7f, true);

@@ -37,6 +37,20 @@ namespace RockBottom.Player
 
         public bool IsDown => Health.Value <= 0;
 
+        // ---- Status effects set by monsters (the host writes, everyone reads) ----
+
+        /// <summary>Per-player gravity multiplier on top of RunModifiers.Gravity. 1 = normal, -1 = falls upward (Anti-Gravity Foam).</summary>
+        public NetworkVariable<float> GravityMult = new NetworkVariable<float>(1f);
+
+        /// <summary>Frozen solid (Amber Scorpion): no movement, looking or tool use; talking still works. Gravity still applies.</summary>
+        public NetworkVariable<bool> Frozen = new NetworkVariable<bool>(false);
+
+        public void ServerSetGravityMult(float mult) { if (IsServer) GravityMult.Value = mult; }
+        public void ServerSetFrozen(bool frozen) { if (IsServer && !IsDown) Frozen.Value = frozen; }
+
+        /// <summary>Instant death with no revive and the bag dropped where they stand (Stone Shark). Same rule as the Animatör penalty.</summary>
+        public void ServerKillNoRevive() => ServerKillForDay();
+
         public void ServerKillForDay()
         {
             if (!IsServer || IsDown) return;
@@ -110,6 +124,8 @@ namespace RockBottom.Player
             Health.Value = MaxHealth;
             ReviveProgress.Value = 0f;
             Doomed.Value = false;
+            GravityMult.Value = 1f;
+            Frozen.Value = false;
         }
     }
 }

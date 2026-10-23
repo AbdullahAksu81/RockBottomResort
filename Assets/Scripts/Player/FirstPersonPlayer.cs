@@ -37,7 +37,7 @@ namespace RockBottom.Player
         bool crackSent;
         float sweepT = -1f, sweepDuration;
         Vector3 sweepFrom, sweepTo;
-        InputAction moveAction, lookAction, jumpAction, sprintAction;
+        PlayerControls controls;
         float pitch;
         float verticalVelocity;
         bool wasGrounded = true;
@@ -84,27 +84,14 @@ namespace RockBottom.Player
 
             if (bodyRenderer != null) bodyRenderer.enabled = false; // own body hidden in first person
 
-            moveAction = new InputAction("Move", InputActionType.Value);
-            moveAction.AddCompositeBinding("2DVector")
-                .With("Up", "<Keyboard>/w")
-                .With("Down", "<Keyboard>/s")
-                .With("Left", "<Keyboard>/a")
-                .With("Right", "<Keyboard>/d");
-            lookAction = new InputAction("Look", InputActionType.Value, "<Mouse>/delta");
-            jumpAction = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
-            sprintAction = new InputAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
-            moveAction.Enable();
-            lookAction.Enable();
-            jumpAction.Enable();
-            sprintAction.Enable();
+            controls = PlayerControls.Of(this); // keyboard and mouse are read there (monsters can take them over)
 
             SetCursorLocked(true);
         }
 
         void UpdateCrouch()
         {
-            var kb = Keyboard.current;
-            bool want = kb != null && (kb.leftCtrlKey.isPressed || kb.cKey.isPressed) && !onRope;
+            bool want = controls != null && controls.CrouchHeld && !onRope;
             if (want) crouching = true;
             else if (crouching && HasHeadroom()) crouching = false;
             float target = crouching ? 1f : 0f;
@@ -126,10 +113,6 @@ namespace RockBottom.Player
 
         public override void OnNetworkDespawn()
         {
-            moveAction?.Dispose();
-            lookAction?.Dispose();
-            jumpAction?.Dispose();
-            sprintAction?.Dispose();
             if (IsOwner) SetCursorLocked(false);
         }
 
@@ -150,7 +133,7 @@ namespace RockBottom.Player
 
             if (Cursor.lockState == CursorLockMode.Locked)
             {
-                Vector2 look = lookAction.ReadValue<Vector2>() * lookSensitivity;
+                Vector2 look = controls.Look * lookSensitivity;
                 transform.Rotate(0f, look.x, 0f);
                 pitch = Mathf.Clamp(pitch - look.y, -maxPitch, maxPitch);
                 cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
@@ -186,9 +169,9 @@ namespace RockBottom.Player
 
             UpdateCrouch();
 
-            Vector2 input = DebugMoveInput ?? moveAction.ReadValue<Vector2>();
+            Vector2 input = DebugMoveInput ?? controls.Move;
             Vector3 dir = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
-            bool running = !crouching && sprintAction.IsPressed() && input.sqrMagnitude > 0.01f && (energy == null || !energy.Exhausted) && !RockBottom.World.PartItem.BlocksRunFor(OwnerClientId);
+            bool running = !crouching && controls.SprintHeld && input.sqrMagnitude > 0.01f && (energy == null || !energy.Exhausted) && !RockBottom.World.PartItem.BlocksRunFor(OwnerClientId);
             float speed = (running ? sprintSpeed : walkSpeed) * RockBottom.World.PartItem.SpeedMultiplierFor(OwnerClientId)
                           * (supplement != null && running ? supplement.RunSpeedMult : 1f) * (crouching ? CrouchSpeedMult : 1f);
             // Water (GDD floor 3): knee-deep water slows and is noisy; deep water cannot be walked, the current carries you to the shore ramp.
@@ -254,7 +237,7 @@ namespace RockBottom.Player
                 onRope = true;
                 verticalVelocity = Mathf.Clamp(input.y, -1f, 1f) * RopeClimbSpeed;
                 dir = Vector3.zero;
-                if (jumpAction.WasPressedThisFrame()) { onRope = false; verticalVelocity = 4f; }
+                if (controls.JumpPressed) { onRope = false; verticalVelocity = 4f; }
                 else if (transform.position.y >= rope.top.y - 0.15f && input.y > 0f) { onRope = false; verticalVelocity = 6f; } // over the lip
                 else if (controller.isGrounded && input.y < 0f) onRope = false;
             }
@@ -262,9 +245,9 @@ namespace RockBottom.Player
             {
                 onRope = false;
                 if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-                if (jumpAction.WasPressedThisFrame() && controller.isGrounded && !deepWater && !crouching)
+                if (controls.JumpPressed && controller.isGrounded && !deepWater && !crouching)
                     verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
-                verticalVelocity += gravity * RunModifiers.Gravity * Time.deltaTime; // Float Therapy lowers gravity (the jump launch speed stays, so jumps get higher)
+                verticalVelocity += gravity * RunModifiers.Gravity * (health != null ? health.GravityMult.Value : 1f) * Time.deltaTime; // Float Therapy lowers gravity (the jump launch speed stays, so jumps get higher)
             }
 
             float impactSpeed = -verticalVelocity;
