@@ -14,6 +14,7 @@ namespace RockBottom.EditorTools
     {
         const string Dir = "Assets/Models/Players/Hazmat/Anims";
         const string ModelPath = "Assets/Models/Players/Hazmat/Hazmat_Rigged.fbx";
+        const string AnimsPath = "Assets/Models/Players/Hazmat/Hazmat_Anims.fbx";
         const string ControllerPath = "Assets/Resources/Avatar/HazmatAnimator.controller";
 
         // file name (without .fbx) -> clip name, looping
@@ -30,37 +31,41 @@ namespace RockBottom.EditorTools
         [MenuItem("Tools/Characters/Setup Hazmat animations")]
         public static void Run()
         {
-            // 1. the model: Humanoid, avatar from its own skeleton
+            // 1. the static model: Humanoid from itself, no clips
             var mi = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
             mi.animationType = ModelImporterAnimationType.Human;
             mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            mi.importAnimation = false;
             mi.SaveAndReimport();
             var modelAvatar = AssetDatabase.LoadAssetAtPath<Avatar>(ModelPath);
             Debug.Log("[HazmatAnimSetup] model avatar valid=" + (modelAvatar != null && modelAvatar.isValid) + " human=" + (modelAvatar != null && modelAvatar.isHuman));
 
-            // 2. the clips
-            var clipAssets = new Dictionary<string, AnimationClip>();
-            foreach (var c in Clips)
+            // 2. the clips: baked in Blender onto this exact skeleton (Hazmat_Anims.fbx), sharing the model's avatar
+            var ai = (ModelImporter)AssetImporter.GetAtPath(AnimsPath);
+            ai.animationType = ModelImporterAnimationType.Human;
+            ai.avatarSetup = ModelImporterAvatarSetup.CopyFromOther;
+            ai.sourceAvatar = modelAvatar;
+            ai.importAnimation = true;
+            var defaults = ai.defaultClipAnimations;
+            var list = new List<ModelImporterClipAnimation>();
+            var loops = new Dictionary<string, bool>();
+            foreach (var c in Clips) loops[c.clip] = c.loop;
+            foreach (var d in defaults)
             {
-                string path = Dir + "/" + c.file + ".fbx";
-                if (!File.Exists(path)) { Debug.LogWarning("[HazmatAnimSetup] missing " + path); continue; }
-                var imp = (ModelImporter)AssetImporter.GetAtPath(path);
-                imp.animationType = ModelImporterAnimationType.Human;
-                imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-                imp.importAnimation = true;
-                var clips = imp.defaultClipAnimations;
-                if (clips.Length > 0)
-                {
-                    var ca = clips[0];
-                    ca.name = c.clip; ca.loopTime = c.loop; ca.loopPose = c.loop;
-                    ca.lockRootRotation = true; ca.lockRootHeightY = true; ca.lockRootPositionXZ = true;   // bake: the character controller moves the body, not the clip
-                    ca.keepOriginalOrientation = true; ca.keepOriginalPositionY = true; ca.keepOriginalPositionXZ = true;
-                    imp.clipAnimations = new[] { ca };
-                }
-                imp.SaveAndReimport();
-                foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path))
-                    if (o is AnimationClip ac && !ac.name.StartsWith("__preview")) clipAssets[c.clip] = ac;
+                string nm = d.name.Contains("|") ? d.name.Substring(d.name.LastIndexOf('|') + 1) : d.name;
+                if (!loops.ContainsKey(nm)) continue;
+                var ca = d; ca.name = nm; ca.loopTime = loops[nm]; ca.loopPose = loops[nm];
+                ca.lockRootRotation = true; ca.lockRootHeightY = true; ca.lockRootPositionXZ = true;   // hips only move vertically in the baked clips
+                ca.keepOriginalOrientation = true; ca.keepOriginalPositionY = true; ca.keepOriginalPositionXZ = true;
+                list.Add(ca);
             }
+            ai.clipAnimations = list.ToArray();
+            ai.SaveAndReimport();
+            Debug.Log("[HazmatAnimSetup] clips=" + list.Count + " of " + defaults.Length + " takes");
+
+            var clipAssets = new Dictionary<string, AnimationClip>();
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(AnimsPath))
+                if (o is AnimationClip ac && !ac.name.StartsWith("__preview")) clipAssets[ac.name] = ac;
 
             // 3. the controller
             if (!AssetDatabase.IsValidFolder("Assets/Resources/Avatar")) AssetDatabase.CreateFolder("Assets/Resources", "Avatar");
