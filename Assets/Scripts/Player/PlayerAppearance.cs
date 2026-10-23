@@ -15,7 +15,7 @@ namespace RockBottom.Player
 
         static NetworkVariable<byte> Byte() { return new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner); }
         public NetworkVariable<FixedString32Bytes> Name = new NetworkVariable<FixedString32Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-        public NetworkVariable<byte> Skin = Byte(), Shirt = Byte(), Hat = Byte(), Glasses = Byte(), Shoes = Byte(), Outfit = Byte(), Face = Byte();
+        public NetworkVariable<byte> Suit = Byte(), Hat = Byte();
 
         GameObject avatar;
         TextMesh tag;
@@ -27,20 +27,15 @@ namespace RockBottom.Player
         public override void OnNetworkSpawn()
         {
             Name.OnValueChanged += (a, b) => dirty = true;
-            Skin.OnValueChanged += (a, b) => dirty = true;
-            Shirt.OnValueChanged += (a, b) => dirty = true;
+            Suit.OnValueChanged += (a, b) => dirty = true;
             Hat.OnValueChanged += (a, b) => dirty = true;
-            Glasses.OnValueChanged += (a, b) => dirty = true;
-            Shoes.OnValueChanged += (a, b) => dirty = true;
-            Outfit.OnValueChanged += (a, b) => dirty = true;
-            Face.OnValueChanged += (a, b) => dirty = true;
             if (IsOwner) OwnerSetLook(AvatarLook.Load(), false);
             dirty = true;
         }
 
         public AvatarLook CurrentLook()
         {
-            var l = new AvatarLook { name = Name.Value.ToString(), skin = Skin.Value, shirt = Shirt.Value, hat = Hat.Value, glasses = Glasses.Value, shoes = Shoes.Value, outfit = Outfit.Value, face = Face.Value };
+            var l = new AvatarLook { name = Name.Value.ToString(), suit = Suit.Value, hat = Hat.Value };
             l.Clamp();
             return l;
         }
@@ -51,9 +46,7 @@ namespace RockBottom.Player
             if (!IsOwner) return;
             look.Clamp();
             Name.Value = new FixedString32Bytes(look.name);
-            Skin.Value = (byte)look.skin; Shirt.Value = (byte)look.shirt; Hat.Value = (byte)look.hat;
-            Glasses.Value = (byte)look.glasses; Shoes.Value = (byte)look.shoes;
-            Outfit.Value = (byte)look.outfit; Face.Value = (byte)look.face;
+            Suit.Value = (byte)look.suit; Hat.Value = (byte)look.hat;
             if (save) look.Save();
         }
 
