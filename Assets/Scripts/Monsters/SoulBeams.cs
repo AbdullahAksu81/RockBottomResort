@@ -9,6 +9,7 @@ namespace RockBottom.Monsters
     public class SoulBeams : MonoBehaviour
     {
         Transform a, b; float life, pulseTimer;
+        LineRenderer link;   // faint permanent line between the two swapped players
         Color ca = new Color(0.3f, 0.9f, 1f), cb = new Color(1f, 0.4f, 0.9f);
         const float Flight = 0.9f, Interval = 3f;
 
@@ -17,12 +18,37 @@ namespace RockBottom.Monsters
             var go = new GameObject("SoulBeams");
             var sb = go.AddComponent<SoulBeams>();
             sb.a = playerA; sb.b = playerB; sb.life = duration;
+            sb.BuildLink();
+        }
+
+        void BuildLink()
+        {
+            link = gameObject.AddComponent<LineRenderer>();
+            link.positionCount = 12; link.widthMultiplier = 0.05f; link.numCapVertices = 2;
+            link.material = RockBottom.Core.ParticleFx.Soft();
+            link.textureMode = LineTextureMode.Stretch;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(ca, 0f), new GradientColorKey(cb, 1f) },
+                      new[] { new GradientAlphaKey(0.16f, 0f), new GradientAlphaKey(0.16f, 1f) });   // silik: readable but never in the way
+            link.colorGradient = g;
+            link.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         void Update()
         {
             life -= Time.deltaTime;
             if (life <= 0f || a == null || b == null) { Destroy(gameObject); return; }
+            if (link != null)
+            {
+                Vector3 p0 = Chest(a), p1 = Chest(b);
+                for (int i = 0; i < link.positionCount; i++)
+                {
+                    float k = i / (float)(link.positionCount - 1);
+                    var p = Vector3.Lerp(p0, p1, k);
+                    p.y += Mathf.Sin(k * Mathf.PI) * 0.25f + Mathf.Sin(Time.time * 2f + k * 6f) * 0.03f;   // a slow drift so it reads as a soul thread, not a laser
+                    link.SetPosition(i, p);
+                }
+            }
             pulseTimer -= Time.deltaTime;
             if (pulseTimer <= 0f)
             {
