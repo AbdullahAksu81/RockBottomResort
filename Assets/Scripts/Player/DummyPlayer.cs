@@ -27,7 +27,7 @@ namespace RockBottom.Player
         bool haveWatch;
 
         // outside control
-        float pullUntil; Vector3 pullTarget;
+        float pullUntil, pullSpeed = 1f; Vector3 pullTarget;
         bool steered; PlayerControls.Frame steerFrame; float steerStamp;
 
         TextMesh label;
@@ -71,7 +71,7 @@ namespace RockBottom.Player
 
         // ================= outside control (host) =================
 
-        public void SetPull(Vector3 target) { pullTarget = target; pullUntil = Time.time + 0.5f; }
+        public void SetPull(Vector3 target, float speed = 1f) { pullTarget = target; pullSpeed = speed; pullUntil = Time.time + 0.5f; }
         public void SetSteered(bool on) { steered = on; if (!on) steerFrame = default; }
         public void PushFrame(in PlayerControls.Frame f) { steerFrame = f; steerStamp = Time.time; }
 
@@ -98,7 +98,7 @@ namespace RockBottom.Player
             {
                 if (steered && Time.time - steerStamp < 0.5f) { move = steerFrame.move; turn = steerFrame.look.x * 0.12f; jump = steerFrame.jumpPressed; steerFrame.jumpPressed = false; steerFrame.look = Vector2.zero; }
                 else if (steered) { /* partner stopped sending: stand still */ }
-                else if (Time.time < pullUntil) move = MoveToward(pullTarget, 1.2f);
+                else if (Time.time < pullUntil) move = MoveToward(pullTarget, 1.2f) * Mathf.Clamp01(pullSpeed);
                 else move = Brain(dt);
             }
 

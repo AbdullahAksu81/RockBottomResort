@@ -47,12 +47,12 @@ namespace RockBottom.Player
         }
 
         /// <summary>Host: pull this player toward a point for the next half second. Call it again to keep pulling.</summary>
-        public static void ServerPull(ulong clientId, Vector3 target)
+        public static void ServerPull(ulong clientId, Vector3 target, float speed = 1f)
         {
             if (!IsServer) return;
             var d = Roster.DummyOf(clientId);
-            if (d != null) { d.SetPull(target); return; }
-            Deliver(clientId, MsgPull, w => { w.WriteValueSafe(target); }, NetworkDelivery.UnreliableSequenced);
+            if (d != null) { d.SetPull(target, speed); return; }
+            Deliver(clientId, MsgPull, w => { w.WriteValueSafe(target); w.WriteValueSafe(speed); }, NetworkDelivery.UnreliableSequenced);
         }
 
         public static void ServerBeginScripted(ulong bodyClientId)
@@ -166,8 +166,8 @@ namespace RockBottom.Player
             }
             else if (name == MsgPull)
             {
-                r.ReadValueSafe(out Vector3 t);
-                if (local != null) PlayerControls.Of(local).SetPull(t);
+                r.ReadValueSafe(out Vector3 t); r.ReadValueSafe(out float sp);
+                if (local != null) PlayerControls.Of(local).SetPull(t, sp);
             }
             else if (name == MsgDrive)
             {

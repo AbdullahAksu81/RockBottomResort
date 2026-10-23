@@ -259,6 +259,8 @@ namespace RockBottom.Core
         [Header("Neural Tick")]
         public float tickCrawlSpeed = 4.2f;
         public float tickDetectRange = 22f;
+        [Tooltip("How fast the Tick walks its victim, as a fraction of normal walking speed (low enough for teammates to catch up).")]
+        [Range(0.1f, 1f)] public float tickPullSpeed = 0.4f;
         [Tooltip("Seconds it rides a player before letting go.")]
         public float tickHoldSeconds = 25f;
         [Tooltip("The same player cannot be grabbed again for this long.")]

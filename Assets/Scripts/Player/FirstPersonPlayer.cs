@@ -39,6 +39,8 @@ namespace RockBottom.Player
         Vector3 sweepFrom, sweepTo;
         PlayerControls controls;
         float pitch, frozenRoll;
+        float flip;              // 0 upright .. 1 upside down (Anti-Gravity Foam): camera rolls 180 and the eye moves to the other end of the capsule
+        bool wasFlipped, ceilingContact;
         float verticalVelocity;
         bool wasGrounded = true;
         bool onRope;
@@ -68,6 +70,7 @@ namespace RockBottom.Player
 
         public override void OnNetworkSpawn()
         {
+            if (GetComponent<GravityFlipVisual>() == null) gameObject.AddComponent<GravityFlipVisual>();   // every peer sees the flipped body
             if (!IsOwner)
             {
                 controller.enabled = false;
@@ -131,13 +134,17 @@ namespace RockBottom.Player
             if (health != null && health.IsDown) return; // down: no movement or looking
             if (ledger != null && ledger.Asleep.Value) return; // asleep in bed
 
+            bool inverted = health != null && health.GravityMult.Value < 0f;
+            flip = Mathf.MoveTowards(flip, inverted ? 1f : 0f, 1.6f * Time.deltaTime);
             if (Cursor.lockState == CursorLockMode.Locked)
             {
+                // upside down the screen is mirrored: mouse right/up must still move the view right/up on the screen
+                float fs = flip > 0.5f ? -1f : 1f;
                 Vector2 look = controls.Look * lookSensitivity;
-                transform.Rotate(0f, look.x, 0f);
-                pitch = Mathf.Clamp(pitch - look.y, -maxPitch, maxPitch);
+                transform.Rotate(0f, look.x * fs, 0f);
+                pitch = Mathf.Clamp(pitch - look.y * fs, -maxPitch, maxPitch);
                 frozenRoll = Mathf.MoveTowards(frozenRoll, health != null && health.Frozen.Value ? 28f : 0f, 90f * Time.deltaTime);
-                cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, frozenRoll);
+                cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, frozenRoll + 180f * Mathf.SmoothStep(0f, 1f, flip));
             }
 
             // Carried by the current (GDD floor 3): after wading into deep water the river sweeps you to the shore ramp. No collisions, no damage.
@@ -245,14 +252,18 @@ namespace RockBottom.Player
             else
             {
                 onRope = false;
-                if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-                if (controls.JumpPressed && controller.isGrounded && !deepWater && !crouching)
-                    verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+                bool inv = health != null && health.GravityMult.Value < 0f;
+                if (!inv && controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+                if (inv && ceilingContact && verticalVelocity > 0f) verticalVelocity = 2f;   // walking on the ceiling
+                bool onSurface = inv ? ceilingContact : controller.isGrounded;
+                if (controls.JumpPressed && onSurface && !deepWater && !crouching)
+                    verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity) * (inv ? -1f : 1f);
                 verticalVelocity += gravity * RunModifiers.Gravity * (health != null ? health.GravityMult.Value : 1f) * Time.deltaTime; // Float Therapy lowers gravity (the jump launch speed stays, so jumps get higher)
             }
 
             float impactSpeed = -verticalVelocity;
             controller.Move((dir * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+            ceilingContact = (controller.collisionFlags & CollisionFlags.Above) != 0;
 
             // Anti-Gravity Foam: the ceiling stops the upward float. A hard hit hurts (never lethal), then the player presses against it.
             if (health != null && health.GravityMult.Value < 0f && verticalVelocity > 0f && (controller.collisionFlags & CollisionFlags.Above) != 0)
@@ -268,6 +279,17 @@ namespace RockBottom.Player
                      && RockBottom.World.WaterZone.DepthAt(transform.position) < 0.5f) // landing in water is soft
                 health.FallDamageRpc(impactSpeed);
             if (!onRope) wasGrounded = grounded;
+        }
+
+        void LateUpdate()
+        {
+            if (!IsOwner || cameraPivot == null || controller == null) return;
+            if (flip <= 0f && !wasFlipped) return;
+            wasFlipped = flip > 0f;
+            // eye height mirrored about the capsule centre: upside down the head is at the bottom end
+            float yNormal = pivotStand.y - (standHeight - controller.height);
+            float yFlipped = 2f * controller.center.y - yNormal;
+            cameraPivot.localPosition = new Vector3(pivotStand.x, Mathf.Lerp(yNormal, yFlipped, Mathf.SmoothStep(0f, 1f, flip)), pivotStand.z);
         }
 
         /// <summary>Owner broke a weak bridge: the host checks and tells everyone to drop the deck.</summary>

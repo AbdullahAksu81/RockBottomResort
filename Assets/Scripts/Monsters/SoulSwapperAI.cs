@@ -238,7 +238,7 @@ namespace RockBottom.Monsters
             var main = ps.main; main.startColor = new Color(0.7f, 0.6f, 1f, 0.7f); main.startSize = 0.2f; main.startSpeed = 1.5f; main.startLifetime = 1f; main.duration = 0.3f; main.loop = false;
             var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 40) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.4f;
-            go.GetComponent<ParticleSystemRenderer>().material = new Material(Shader.Find("Sprites/Default"));
+            go.GetComponent<ParticleSystemRenderer>().material = RockBottom.Core.ParticleFx.Soft();
             ps.Play();
             Object.Destroy(go, 2.5f);
         }

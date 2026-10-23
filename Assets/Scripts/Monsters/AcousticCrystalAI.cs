@@ -36,6 +36,7 @@ namespace RockBottom.Monsters
         Transform model;
         SphereCollider col;
         float shown, pulse, baseModelRadius = 0.5f;
+        Vector3 baseModelScale = Vector3.one;
 
         void Awake()
         {
@@ -44,6 +45,7 @@ namespace RockBottom.Monsters
             var rb = GetComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false;
             if (model != null)
             {
+                baseModelScale = model.localScale;   // the imported model has its own scale (100): resize relative to it
                 var b = new Bounds(); bool first = true;
                 foreach (var r in model.GetComponentsInChildren<Renderer>())
                 { if (first) { b = r.bounds; first = false; } else b.Encapsulate(r.bounds); }
@@ -128,7 +130,7 @@ namespace RockBottom.Monsters
             if (model != null)
             {
                 float s = r / baseModelRadius * (1f + pulse * 0.08f);
-                model.localScale = Vector3.one * s;
+                model.localScale = baseModelScale * s;
                 model.localPosition = new Vector3(0f, r, 0f);   // model is centred on its origin: lift it so it rests on the floor
             }
             if (col != null) { col.radius = r; col.center = new Vector3(0f, r, 0f); }
@@ -168,7 +170,7 @@ namespace RockBottom.Monsters
             var main = ps.main; main.startColor = new Color(0.55f, 0.9f, 1f); main.startSize = 0.12f; main.startSpeed = 4f; main.startLifetime = 0.9f; main.gravityModifier = 1f; main.duration = 0.3f; main.loop = false;
             var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 50) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.3f;
-            go.GetComponent<ParticleSystemRenderer>().material = new Material(Shader.Find("Sprites/Default"));
+            go.GetComponent<ParticleSystemRenderer>().material = RockBottom.Core.ParticleFx.Soft();
             ps.Play();
             Object.Destroy(go, 2.5f);
         }

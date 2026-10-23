@@ -63,9 +63,9 @@ namespace RockBottom.Player
         /// <summary>True while an outside source (not this player's own devices) drives this body.</summary>
         public bool Overridden => overridden;
 
-        float pullUntil; Vector3 pullTarget;
+        float pullUntil, pullSpeed = 1f; Vector3 pullTarget;
         /// <summary>Owner side: walk this player toward a world point for the next half second (renew it to keep pulling).</summary>
-        public void SetPull(Vector3 target) { pullTarget = target; pullUntil = Time.unscaledTime + 0.5f; }
+        public void SetPull(Vector3 target, float speed = 1f) { pullTarget = target; pullSpeed = speed; pullUntil = Time.unscaledTime + 0.5f; }
         public bool Pulled => pullUntil > Time.unscaledTime;
 
         /// <summary>This player's own devices this frame, even while overridden (what a partner or the host should be sent).</summary>
@@ -120,7 +120,7 @@ namespace RockBottom.Player
                 if (d.magnitude > 1.2f)
                 {
                     d.Normalize();
-                    local.move = new Vector2(Vector3.Dot(d, transform.right), Vector3.Dot(d, transform.forward));
+                    local.move = new Vector2(Vector3.Dot(d, transform.right), Vector3.Dot(d, transform.forward)) * Mathf.Clamp01(pullSpeed);
                     local.sprintHeld = false;
                 }
                 else local.move = Vector2.zero;

@@ -35,10 +35,12 @@ namespace RockBottom.Monsters
         Renderer[] rends;
         Light[] beams;
         float spin;
+        Quaternion modelBaseRot = Quaternion.identity;
 
         void Awake()
         {
             model = transform.Find("Model");
+            if (model != null) modelBaseRot = model.localRotation;   // the imported model carries a -90 degree tilt: keep it and spin around the vertical axis
             rends = GetComponentsInChildren<Renderer>(true);
             var rb = GetComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false;
             beams = new Light[3];
@@ -69,7 +71,7 @@ namespace RockBottom.Monsters
         void Update()
         {
             spin += Time.deltaTime * Balance.P.discoSpinSpeed;
-            if (model != null) model.localRotation = Quaternion.Euler(0f, spin, 0f);
+            if (model != null) model.localRotation = Quaternion.Euler(0f, spin, 0f) * modelBaseRot;
             float t = Time.time;
             for (int i = 0; i < beams.Length; i++)
             {
@@ -134,7 +136,7 @@ namespace RockBottom.Monsters
             var main = ps.main; main.startColor = new Color(0.9f, 0.95f, 1f); main.startSize = 0.1f; main.startSpeed = 3.5f; main.startLifetime = 1.2f; main.gravityModifier = 1.4f; main.duration = 0.3f; main.loop = false;
             var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 50) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.4f;
-            go.GetComponent<ParticleSystemRenderer>().material = new Material(Shader.Find("Sprites/Default"));
+            go.GetComponent<ParticleSystemRenderer>().material = RockBottom.Core.ParticleFx.Soft();
             ps.Play();
             Object.Destroy(go, 3f);
         }

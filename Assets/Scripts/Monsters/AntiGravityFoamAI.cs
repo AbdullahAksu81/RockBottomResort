@@ -38,10 +38,12 @@ namespace RockBottom.Monsters
         // visuals
         Transform model;
         float wobblePhase;
+        Vector3 baseScale = Vector3.one;
 
         void Awake()
         {
             model = transform.Find("Model");
+            if (model != null) baseScale = model.localScale;
             wobblePhase = Random.value * 10f;
             var rb = GetComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false;
         }
@@ -61,7 +63,7 @@ namespace RockBottom.Monsters
             if (model != null)
             {
                 float w = Mathf.Sin(wobblePhase) * 0.07f;
-                model.localScale = new Vector3(1f + w, 1f - w * 1.4f, 1f + w * 0.6f);
+                model.localScale = Vector3.Scale(baseScale, new Vector3(1f + w, 1f - w * 1.4f, 1f + w * 0.6f));
             }
             if (!IsServer || popped) return;
             float dt = Time.deltaTime;
@@ -165,7 +167,7 @@ namespace RockBottom.Monsters
             var main = ps.main; main.startColor = new Color(0.8f, 0.95f, 1f, 0.7f); main.startSize = 0.07f; main.startSpeed = 2.2f; main.startLifetime = 0.5f; main.duration = 0.2f; main.loop = false;
             var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 30) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.25f;
-            go.GetComponent<ParticleSystemRenderer>().material = new Material(Shader.Find("Sprites/Default"));
+            go.GetComponent<ParticleSystemRenderer>().material = RockBottom.Core.ParticleFx.Soft();
             ps.Play();
             Object.Destroy(go, 2f);
         }

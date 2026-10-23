@@ -41,22 +41,31 @@ namespace RockBottom.Monsters
         Vector3 home;
 
         // ---- visuals ----
-        Transform model;
-        Renderer[] rends;
+        // The imported model is a leaping shark (head up, mouth open). It is only used for the bite: just the head and open mouth break through the floor.
+        // While cruising only a dorsal fin (built here) cuts through the floor.
+        const float SizeMul = 1.8f;      // the model is scaled up so the bite reads as a big shark
+        const float BiteCut = 1.7f;      // height of the model (after scaling) that stays under the floor during the bite: head and mouth are above it
+        const float BiteZ = -2.5f;       // the head is ahead of the model origin: shift back so the mouth comes up under the victim
+        const float FinH = 1.2f;
+        Transform model, fin;
+        Renderer[] rends;                // model renderers (not the fin)
+        Renderer finRend;
         float height = 1.5f;
-        float shownY, shake;
+        float shownY, shownZ, finY, shake;
         AudioSource rumble;
 
         void Awake()
         {
             model = transform.Find("Model");
+            if (model != null) model.localScale *= SizeMul;
             rends = GetComponentsInChildren<Renderer>(true);
             var b = new Bounds(); bool first = true;
             foreach (var r in rends) { if (first) { b = r.bounds; first = false; } else b.Encapsulate(r.bounds); }
             if (!first) height = Mathf.Max(0.5f, b.size.y);
             rumble = gameObject.AddComponent<AudioSource>();
             rumble.clip = RumbleClip(); rumble.loop = true; rumble.spatialBlend = 1f; rumble.minDistance = 3f; rumble.maxDistance = 40f; rumble.volume = 0f; rumble.playOnAwake = false;
-            shownY = -height - 0.2f;
+            shownY = -height - 0.3f; finY = -FinH - 0.1f;
+            BuildFin();
             ApplyVisual(0f);
         }
 
@@ -281,22 +290,80 @@ namespace RockBottom.Monsters
         void AnimateVisual()
         {
             byte m = mode.Value;
-            float y = m == 0 ? -height - 0.2f : m == 1 ? -height * 0.62f : m == 2 ? -height * 0.5f : 0f;
-            shownY = Mathf.MoveTowards(shownY, y, (m == 3 ? 7f : 1.6f) * Time.deltaTime);
-            shake = m == 2 ? 0.05f : 0f;
+            bool bite = m == 3;
+            float dt = Time.deltaTime;
+            float modelY = bite ? -BiteCut : -height - 0.3f;
+            shownY = Mathf.MoveTowards(shownY, modelY, (bite ? 9f : 2.5f) * dt);
+            shownZ = Mathf.MoveTowards(shownZ, bite ? BiteZ : 0f, 12f * dt);
+            float finTarget = (m == 1 || m == 2) ? 0f : -FinH - 0.1f;
+            finY = Mathf.MoveTowards(finY, finTarget, (finTarget < finY ? (bite ? 8f : 2f) : 1.2f) * dt);
+            shake = m == 2 ? 0.06f : 0f;
             ApplyVisual(shake);
             float want = m == 2 ? 0.9f : 0f;
-            rumble.volume = Mathf.MoveTowards(rumble.volume, want, 2f * Time.deltaTime);
+            rumble.volume = Mathf.MoveTowards(rumble.volume, want, 2f * dt);
             if (rumble.volume > 0.01f && !rumble.isPlaying) rumble.Play();
             else if (rumble.volume <= 0.01f && rumble.isPlaying) rumble.Stop();
         }
 
         void ApplyVisual(float shakeAmt)
         {
-            if (model == null) return;
-            model.localPosition = new Vector3(Random.Range(-shakeAmt, shakeAmt), shownY, Random.Range(-shakeAmt, shakeAmt));
-            bool visible = shownY > -height - 0.1f;
-            foreach (var r in rends) if (r != null && r.enabled != visible) r.enabled = visible;
+            Vector3 jitter = new Vector3(Random.Range(-shakeAmt, shakeAmt), 0f, Random.Range(-shakeAmt, shakeAmt));
+            if (model != null) model.localPosition = new Vector3(0f, shownY, shownZ) + jitter;
+            bool showModel = shownY > -height - 0.2f;
+            foreach (var r in rends) if (r != null && r.enabled != showModel) r.enabled = showModel;
+            if (fin != null)
+            {
+                fin.localPosition = new Vector3(0f, finY, 0f) + jitter;
+                bool showFin = finY > -FinH - 0.05f;
+                if (finRend != null && finRend.enabled != showFin) finRend.enabled = showFin;
+            }
+        }
+
+        /// <summary>A curved dorsal fin, thin and swept back, in the shark's stone colour. Its tip points to the shark's tail.</summary>
+        void BuildFin()
+        {
+            var go = new GameObject("Fin"); go.transform.SetParent(transform, false);
+            fin = go.transform;
+            var lead = new[] { new Vector2(0.7f, 0f), new Vector2(0.55f, 0.3f), new Vector2(0.3f, 0.65f), new Vector2(0f, 0.98f), new Vector2(-0.25f, 1.2f) };
+            var back = new[] { new Vector2(-0.85f, 0f), new Vector2(-0.62f, 0.3f), new Vector2(-0.42f, 0.6f), new Vector2(-0.28f, 0.9f), new Vector2(-0.25f, 1.2f) };
+            var verts = new System.Collections.Generic.List<Vector3>();
+            var tris = new System.Collections.Generic.List<int>();
+            for (int side = 0; side < 2; side++)
+            {
+                float sx = side == 0 ? -1f : 1f;
+                foreach (var chain in new[] { lead, back })
+                    foreach (var p in chain) verts.Add(new Vector3(sx * (0.09f * (1f - p.y / FinH) + 0.015f), p.y, p.x));
+            }
+            // index of (side, chain, i) = side * 10 + chain * 5 + i
+            for (int side = 0; side < 2; side++)
+                for (int i = 0; i < 4; i++)
+                {
+                    int a = side * 10 + i, a2 = a + 1, b = side * 10 + 5 + i, b2 = b + 1;
+                    tris.AddRange(new[] { a, a2, b2, a, b2, b });
+                }
+            for (int chain = 0; chain < 2; chain++)   // close the leading and trailing edges between the two faces
+                for (int i = 0; i < 4; i++)
+                {
+                    int l = chain * 5 + i, l2 = l + 1, r = 10 + chain * 5 + i, r2 = r + 1;
+                    tris.AddRange(new[] { l, l2, r2, l, r2, r });
+                }
+            var mesh = new Mesh { name = "SharkFin" };
+            mesh.SetVertices(verts); mesh.SetTriangles(tris, 0);
+            mesh.SetUVs(0, new System.Collections.Generic.List<Vector2>(new Vector2[verts.Count]));
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            finRend = go.AddComponent<MeshRenderer>();
+            Material src = null;
+            foreach (var r in rends) if (r != null && r.sharedMaterial != null) { src = r.sharedMaterial; break; }
+            var mat = src != null ? new Material(src) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var col = new Color(0.2f, 0.23f, 0.27f);
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", null);
+            if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", null);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", col);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", col);
+            if (mat.HasProperty("_Cull")) mat.SetFloat("_Cull", 0f);
+            finRend.sharedMaterial = mat;
+            finRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         [Rpc(SendTo.Everyone)]
@@ -328,7 +395,7 @@ namespace RockBottom.Monsters
             main.gravityModifier = 1.2f; main.duration = 0.4f; main.loop = false;
             var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 60) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 28f; sh.rotation = new Vector3(-90f, 0f, 0f);
-            var rd = go.GetComponent<ParticleSystemRenderer>(); rd.material = new Material(Shader.Find("Sprites/Default"));
+            var rd = go.GetComponent<ParticleSystemRenderer>(); rd.material = RockBottom.Core.ParticleFx.Soft();
             ps.Play();
             Object.Destroy(go, 3f);
         }

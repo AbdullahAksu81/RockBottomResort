@@ -176,7 +176,7 @@ namespace RockBottom.Monsters
                 wanderDir = Quaternion.Euler(0f, Mathf.Sin(Time.time * 0.7f) * 60f, 0f) * Flat(victim.transform.forward).normalized;
                 target = victim.transform.position + wanderDir * 6f;
             }
-            InputRelay.ServerPull(Roster.IdOf(victim), target);
+            InputRelay.ServerPull(Roster.IdOf(victim), target, P.tickPullSpeed);
         }
 
         /// <summary>Nearest of: deep water, a drop-off, a monster.</summary>
@@ -287,7 +287,7 @@ namespace RockBottom.Monsters
             var main = ps.main; main.startColor = new Color(0.45f, 0.9f, 0.5f, 0.9f); main.startSize = 0.1f; main.startSpeed = 3f; main.startLifetime = 0.7f; main.gravityModifier = 1f; main.duration = 0.3f; main.loop = false;
             var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 25) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.2f;
-            go.GetComponent<ParticleSystemRenderer>().material = new Material(Shader.Find("Sprites/Default"));
+            go.GetComponent<ParticleSystemRenderer>().material = RockBottom.Core.ParticleFx.Soft();
             ps.Play();
             Object.Destroy(go, 2f);
         }
