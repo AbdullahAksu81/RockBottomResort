@@ -100,6 +100,8 @@ namespace RockBottom.EditorTools
             var dances = new AnimatorState[3];
             for (int i = 0; i < 3; i++) { dances[i] = sm.AddState("Dance" + (i + 1)); dances[i].motion = C("Dance" + (i + 1)); }
 
+            foreach (var rn in new[] { "RifleIdle", "RifleWalk", "RifleRun", "RifleCrouchWalk" }) { var rs = sm.AddState(rn); rs.motion = C(rn); }   // no transitions: entered by the test panel / future weapon code
+
             sm.defaultState = locoState;
             T(locoState, crouchState, 0.15f, ("Crouch", true));
             T(crouchState, locoState, 0.15f, ("Crouch", false));

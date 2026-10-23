@@ -74,6 +74,7 @@ namespace RockBottom.EditorTools
 
             new GameObject("HUD").AddComponent<HudBasic>();
             new GameObject("MonsterTestPanel").AddComponent<MonsterTestPanel>();
+            new GameObject("AnimTestPanel").AddComponent<RockBottom.UI.AnimTestPanel>();
 
             var devGo = new GameObject("DevPanel");
             var devSo = new SerializedObject(devGo.AddComponent<DevPanel>());

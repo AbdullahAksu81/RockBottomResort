@@ -54,6 +54,10 @@ namespace RockBottom.Player
             }
         }
 
+        /// <summary>Test helper: jump straight to a named state.</summary>
+        public void Force(string state) { if (anim != null) { anim.SetInteger("Dance", 0); Dance = 0; anim.CrossFade(state, 0.15f, 0); } }
+        public void Trigger(string name) { if (anim != null) anim.SetTrigger(name); }
+
         public void PlaySwing() { if (anim != null) anim.SetTrigger("Swing"); }
     }
 }
