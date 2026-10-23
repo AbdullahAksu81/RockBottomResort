@@ -107,9 +107,13 @@ namespace RockBottom.EditorTools
             T(crouchState, locoState, 0.15f, ("Crouch", false));
             T(locoState, fall, 0.1f, ("Grounded", false)); T(crouchState, fall, 0.1f, ("Grounded", false));
             T(fall, locoState, 0.1f, ("Grounded", true));
-            var jt = sm.AddAnyStateTransition(jump); jt.hasExitTime = false; jt.duration = 0.05f; jt.AddCondition(AnimatorConditionMode.If, 0, "Jump"); jt.canTransitionToSelf = true;   // a second jump restarts the clip immediately instead of waiting for the first to finish
+            var jt = sm.AddAnyStateTransition(jump); jt.hasExitTime = false; jt.duration = 0.05f; jt.AddCondition(AnimatorConditionMode.If, 0, "Jump"); jt.AddCondition(AnimatorConditionMode.IfNot, 0, "Down"); jt.canTransitionToSelf = true;   // a second jump restarts the clip immediately instead of waiting for the first to finish
             // the whole clip plays (crouch, leap, landing); afterwards back to normal, or to the fall pose if still in the air
             var jOut = jump.AddTransition(locoState); jOut.hasExitTime = true; jOut.exitTime = 0.95f; jOut.duration = 0.15f; jOut.AddCondition(AnimatorConditionMode.If, 0, "Grounded");
+            jump.speed = 2f;   // 2.17 s clip played at double speed (~1.1 s), closer to the 0.66 s physics jump
+            // landed and moving or crouching: leave the jump clip at once instead of waiting for it to finish
+            var jMove = jump.AddTransition(locoState); jMove.hasExitTime = false; jMove.duration = 0.1f; jMove.AddCondition(AnimatorConditionMode.If, 0, "Grounded"); jMove.AddCondition(AnimatorConditionMode.Greater, 0.5f, "Speed");
+            var jCrouch = jump.AddTransition(crouchState); jCrouch.hasExitTime = false; jCrouch.duration = 0.1f; jCrouch.AddCondition(AnimatorConditionMode.If, 0, "Grounded"); jCrouch.AddCondition(AnimatorConditionMode.If, 0, "Crouch");
             var jOut2 = jump.AddTransition(fall); jOut2.hasExitTime = true; jOut2.exitTime = 0.95f; jOut2.duration = 0.15f; jOut2.AddCondition(AnimatorConditionMode.IfNot, 0, "Grounded");
             var dt = sm.AddAnyStateTransition(die); dt.hasExitTime = false; dt.duration = 0.1f; dt.AddCondition(AnimatorConditionMode.If, 0, "Down"); dt.canTransitionToSelf = false;
             var dOut = die.AddTransition(locoState); dOut.hasExitTime = false; dOut.duration = 0.2f; dOut.AddCondition(AnimatorConditionMode.IfNot, 0, "Down");
