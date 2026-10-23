@@ -28,8 +28,40 @@ namespace RockBottom.EditorTools
             Build("StoneSharkNet", "Assets/Models/Monsters/StoneShark/StoneShark_Static.fbx", go => go.AddComponent<StoneSharkAI>());
         }
 
+        [MenuItem("Tools/Monsters/Build Anti-Gravity Foam prefab")]
+        public static void BuildFoam()
+        {
+            var mat = TransparentMaterial("Assets/Materials/Monsters/FoamBubble.mat", "Assets/Models/Monsters/AntiGravityFoam/BubbleIridescence.png", new Color(1f, 1f, 1f, 0.38f));
+            Build("AntiGravityFoamNet", "Assets/Models/Monsters/AntiGravityFoam/AntiGravityFoam.fbx", go =>
+            {
+                var sc = go.AddComponent<SphereCollider>(); sc.radius = 0.5f; sc.isTrigger = true;
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mat;
+                go.AddComponent<AntiGravityFoamAI>();
+            });
+        }
+
+        /// <summary>Unlit URP material with alpha blending. Saved as an asset so it ships with the build.</summary>
+        public static Material TransparentMaterial(string path, string texturePath, Color tint)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Materials/Monsters")) AssetDatabase.CreateFolder("Assets/Materials", "Monsters");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null) { mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(mat, path); }
+            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = 3000;
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            if (tex != null) { mat.SetTexture("_BaseMap", tex); }
+            mat.SetColor("_BaseColor", tint);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         [MenuItem("Tools/Monsters/Build all new monster prefabs")]
-        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); }
+        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); BuildFoam(); }
 
         /// <summary>Root with NetworkObject + server-authoritative NetworkTransform + kinematic Rigidbody, model as child.</summary>
         public static GameObject Build(string name, string modelPath, System.Action<GameObject> addParts)

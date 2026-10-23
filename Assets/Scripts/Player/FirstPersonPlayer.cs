@@ -253,6 +253,13 @@ namespace RockBottom.Player
             float impactSpeed = -verticalVelocity;
             controller.Move((dir * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
 
+            // Anti-Gravity Foam: the ceiling stops the upward float. A hard hit hurts (never lethal), then the player presses against it.
+            if (health != null && health.GravityMult.Value < 0f && verticalVelocity > 0f && (controller.collisionFlags & CollisionFlags.Above) != 0)
+            {
+                if (verticalVelocity > PlayerHealth.FallSafeSpeed * 0.6f) health.FallDamageRpc(verticalVelocity + PlayerHealth.FallSafeSpeed * 0.4f);
+                verticalVelocity = 0.5f;
+            }
+
             // Fall damage (GDD floor 2): landing faster than FallSafeSpeed hurts, never lethal.
             bool grounded = controller.isGrounded;
             if (onRope) wasGrounded = true;

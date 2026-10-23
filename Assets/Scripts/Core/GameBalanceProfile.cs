@@ -210,6 +210,15 @@ namespace RockBottom.Core
         public float sharkSpitMin = 20f;
         public float sharkSpitMax = 30f;
 
+        [Header("Anti-Gravity Foam")]
+        [Tooltip("Seconds a touched player floats upward.")]
+        public float foamEffectSeconds = 15f;
+        [Tooltip("Gravity multiplier while a bubble carries the player (negative = up).")]
+        public float foamGravityMult = -0.8f;
+        public float foamDriftSpeed = 0.7f;
+        public float foamTouchRadius = 0.9f;
+        public float foamHeight = 1.4f;
+
         [Header("Crystal clusters")]
         public int crystalHitsNeeded = 3;
         [Tooltip("Hits spaced at least this far apart keep the crystals intact (2 drops).")]
