@@ -22,7 +22,7 @@ namespace RockBottom.EditorTools
         {
             (Mx + "Clip_Idle.fbx", "Idle", true), (Mx + "Clip_Walk.fbx", "Walk", true), (Mx + "Clip_Run.fbx", "Run", true),
             (Mx + "Clip_CrouchIdle.fbx", "CrouchIdle", true), (Mx + "Clip_CrouchWalk.fbx", "CrouchWalk", true), (Mx + "Clip_Fall.fbx", "Fall", true),
-            (Old + "Jump.fbx", "Jump", false), (Old + "Dying.fbx", "Die", false),
+            (Mx + "Clip_Jump.fbx", "Jump", false), (Mx + "Clip_JumpUp.fbx", "JumpUp", false), (Old + "Dying.fbx", "Die", false),
             (Old + "Zombie Reaction Hit.fbx", "Hit", false), (Old + "Standing Melee Attack Downward.fbx", "Swing", false),
             (Old + "Hip Hop Dancing.fbx", "Dance1", true), (Old + "House Dancing.fbx", "Dance2", true), (Old + "Wave Hip Hop Dance.fbx", "Dance3", true),
             (Old + "Rifle Idle.fbx", "RifleIdle", true), (Old + "Rifle Walk.fbx", "RifleWalk", true), (Old + "Rifle Run.fbx", "RifleRun", true), (Old + "Rifle Crouch Walk.fbx", "RifleCrouchWalk", true),
@@ -94,7 +94,7 @@ namespace RockBottom.EditorTools
             crouchState.motion = crouchTree;
 
             var fall = sm.AddState("Fall"); fall.motion = C("Fall");
-            var jump = sm.AddState("Jump"); jump.motion = C("Jump");
+            var jump = sm.AddState("Jump"); jump.motion = C("JumpUp") != null ? C("JumpUp") : C("Jump");   // JumpUp is 0.83 s (fits a real jump); Jump is a 2.6 s cinematic one
             var die = sm.AddState("Die"); die.motion = C("Die");
             var dances = new AnimatorState[3];
             for (int i = 0; i < 3; i++) { dances[i] = sm.AddState("Dance" + (i + 1)); dances[i].motion = C("Dance" + (i + 1)); }
