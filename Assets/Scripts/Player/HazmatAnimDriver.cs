@@ -38,13 +38,14 @@ namespace RockBottom.Player
             float inst = Time.deltaTime > 0f ? d.magnitude / Time.deltaTime : 0f;
             if (inst > 20f) inst = 0f;   // teleport
             speed = Mathf.Lerp(speed, inst, 12f * Time.deltaTime);
+            if (hold == "Walk") speed = 4f; else if (hold == "Run") speed = 6.5f; else if (hold == "Crouch") speed = 0f;
             anim.SetFloat("Speed", speed);
-            anim.SetBool("Crouch", fp != null && fp.IsCrouching);
+            anim.SetBool("Crouch", hold == "Crouch" || (fp != null && fp.IsCrouching));
             bool grounded = cc == null || cc.isGrounded || Physics.Raycast(body.position + Vector3.up * 0.1f, Vector3.down, 0.35f);
             if (wasGrounded && !grounded && fp != null) anim.SetTrigger("Jump");
             wasGrounded = grounded;
-            anim.SetBool("Grounded", grounded);
-            anim.SetBool("Down", health != null && health.IsDown);
+            anim.SetBool("Grounded", grounded && hold != "Fall");
+            anim.SetBool("Down", hold == "Die" || (health != null && health.IsDown));
             anim.SetInteger("Dance", Dance);
             if (health != null)
             {
@@ -55,7 +56,16 @@ namespace RockBottom.Player
         }
 
         /// <summary>Test helper: jump straight to a named state.</summary>
-        public void Force(string state) { if (anim != null) { anim.SetInteger("Dance", 0); Dance = 0; anim.CrossFade(state, 0.15f, 0); } }
+        string hold = "";
+        public void Force(string state)
+        {
+            if (anim == null) return;
+            hold = state == "Locomotion" ? "" : state;
+            Dance = state.StartsWith("Dance") ? state[5] - '0' : 0;
+            if (state == "Walk" || state == "Run") { hold = state; state = "Locomotion"; }
+            if (state == "Locomotion" && hold == "") anim.CrossFade("Locomotion", 0.15f, 0);
+            else if (!state.StartsWith("Dance")) anim.CrossFade(state, 0.15f, 0);
+        }
         public void Trigger(string name) { if (anim != null) anim.SetTrigger(name); }
 
         public void PlaySwing() { if (anim != null) anim.SetTrigger("Swing"); }

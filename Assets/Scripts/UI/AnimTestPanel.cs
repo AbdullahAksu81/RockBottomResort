@@ -6,7 +6,7 @@ namespace RockBottom.UI
     /// <summary>Test scene: F3 opens a panel that plays any Hazmat animation on any player or dummy, one by one.</summary>
     public class AnimTestPanel : MonoBehaviour
     {
-        static readonly string[] States = { "Locomotion", "Crouch", "Fall", "Jump", "Die", "Dance1", "Dance2", "Dance3", "RifleIdle", "RifleWalk", "RifleRun", "RifleCrouchWalk" };
+        static readonly string[] States = { "Walk", "Run", "Crouch", "Fall", "Jump", "Die", "Dance1", "Dance2", "Dance3", "RifleIdle", "RifleWalk", "RifleRun", "RifleCrouchWalk" };
         static readonly string[] Triggers = { "Swing", "Hit" };
 
         bool open;
@@ -33,7 +33,7 @@ namespace RockBottom.UI
             var prev = GUI.color; GUI.color = new Color(0.07f, 0.07f, 0.09f, 0.94f); GUI.DrawTexture(area, Texture2D.whiteTexture); GUI.color = prev;
             GUILayout.BeginArea(new Rect(area.x + 8, area.y + 6, area.width - 16, area.height - 12));
             GUILayout.Label("ANIMATIONS (F3 hides)", hdr);
-            if (drivers.Length == 0) { GUILayout.Label("No avatar found."); GUILayout.EndArea(); return; }
+            if (drivers.Length == 0) { GUILayout.Label("No character with a body yet.\nAdd one: F2 panel > Add dummy.", GUI.skin.label); GUILayout.EndArea(); return; }
             target = Mathf.Clamp(target, 0, drivers.Length - 1);
             GUILayout.Label("Target", hdr);
             for (int i = 0; i < drivers.Length; i++)
