@@ -63,8 +63,8 @@ namespace RockBottom.Player
             hold = state == "Locomotion" ? "" : state;
             Dance = state.StartsWith("Dance") ? state[5] - '0' : 0;
             if (state == "Walk" || state == "Run") { hold = state; state = "Locomotion"; }
-            if (state == "Locomotion" && hold == "") anim.CrossFade("Locomotion", 0.15f, 0);
-            else if (!state.StartsWith("Dance")) anim.CrossFade(state, 0.15f, 0);
+            if (state == "Locomotion" && hold == "") anim.CrossFade("Locomotion", 0.05f, 0);
+            else if (!state.StartsWith("Dance")) anim.CrossFade(state, 0.05f, 0);
         }
         public string DebugLine()
         {
