@@ -109,6 +109,61 @@ namespace RockBottom.EditorTools
             });
         }
 
+        [MenuItem("Tools/Monsters/Build Dummy Player prefab")]
+        public static void BuildDummy()
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Resources/Test")) AssetDatabase.CreateFolder("Assets/Resources", "Test");
+            var root = new GameObject("DummyPlayerNet");
+            var cc = root.AddComponent<CharacterController>(); cc.height = 1.8f; cc.radius = 0.35f; cc.center = new Vector3(0f, 0.9f, 0f);
+            root.AddComponent<NetworkObject>();
+            root.AddComponent<NetworkTransform>();
+            root.AddComponent<RockBottom.Player.PlayerHealth>();
+            root.AddComponent<RockBottom.Player.DummyPlayer>();
+
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Players/Hazmat/Hazmat_Rigged.fbx");
+            if (model != null)
+            {
+                var m = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
+                m.name = "Model";
+                var suit = StandardMaterial("Assets/Materials/Monsters/DummySuit.mat", "Assets/Models/Players/Hazmat/Hazmat_Suit_Tint_512.png", new Color(1f, 0.55f, 0.15f));
+                var hat = StandardMaterial("Assets/Materials/Monsters/DummyHat.mat", "Assets/Models/Players/Hazmat/Hazmat_Hat_Tint_512.png", new Color(1f, 0.85f, 0.1f));
+                foreach (var r in m.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r.name.Contains("Headless")) { r.gameObject.SetActive(false); continue; }
+                    r.sharedMaterial = r.name.Contains("Hat") ? hat : suit;
+                }
+                // normalise to a 1.8 m tall figure standing on the root
+                var b = new Bounds(); bool first = true;
+                foreach (var r in m.GetComponentsInChildren<Renderer>())
+                { if (!r.gameObject.activeInHierarchy) continue; if (first) { b = r.bounds; first = false; } else b.Encapsulate(r.bounds); }
+                if (!first && b.size.y > 0.01f)
+                {
+                    float k = 1.8f / b.size.y;
+                    m.transform.localScale = Vector3.one * k;
+                    m.transform.localPosition = new Vector3(0f, -(b.min.y - m.transform.position.y) * k, 0f);
+                }
+            }
+            var path = "Assets/Resources/Test/DummyPlayerNet.prefab";
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset");
+            if (list != null && !list.Contains(prefab)) { list.Add(new NetworkPrefab { Prefab = prefab }); EditorUtility.SetDirty(list); }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[MonsterPrefabBuilder] built " + path);
+        }
+
+        static Material StandardMaterial(string path, string texturePath, Color tint)
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(mat, path); }
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            if (tex != null) mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", tint);
+            mat.SetFloat("_Smoothness", 0.1f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         /// <summary>Unlit URP material with alpha blending. Saved as an asset so it ships with the build.</summary>
         public static Material TransparentMaterial(string path, string texturePath, Color tint)
         {

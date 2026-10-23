@@ -105,7 +105,7 @@ namespace RockBottom.Monsters
         {
             if (h == null || !h.IsSpawned || h.IsDown || h.Frozen.Value) return false;
             if (Flat(h.transform.position - Elevator.PadCenter).magnitude < 7f) return false;
-            if (InputRelay.ServerIsSteered(h.OwnerClientId)) return false;               // already swapped / driven by another monster
+            if (InputRelay.ServerIsSteered(Roster.IdOf(h))) return false;               // already swapped / driven by another monster
             if (Throwable.LitBy(h.transform.position, 0.5f) != null) return false;      // a glow stick's light stops it
             return true;
         }
@@ -116,7 +116,7 @@ namespace RockBottom.Monsters
             scanTimer = 0.6f;
             var nm = NetworkManager.Singleton; if (nm == null) return;
             var list = new List<PlayerHealth>();
-            foreach (var c in nm.ConnectedClientsList)
+            foreach (var c in Roster.All())
             {
                 if (c.PlayerObject == null) continue;
                 var h = c.PlayerObject.GetComponent<PlayerHealth>();
@@ -145,8 +145,8 @@ namespace RockBottom.Monsters
             swapLeft = Random.Range(P.soulSwapMinSeconds, P.soulSwapMaxSeconds);
             state = State.Swapping;
             swapping.Value = true;
-            InputRelay.ServerSteer(pa.OwnerClientId, pb.OwnerClientId);
-            InputRelay.ServerSteer(pb.OwnerClientId, pa.OwnerClientId);
+            InputRelay.ServerSteer(Roster.IdOf(pa), Roster.IdOf(pb));
+            InputRelay.ServerSteer(Roster.IdOf(pb), Roster.IdOf(pa));
             NoticeTo(pa, "Your soul has been swapped!");
             NoticeTo(pb, "Your soul has been swapped!");
             SwapRpc(pa.NetworkObject, pb.NetworkObject, swapLeft);
@@ -160,8 +160,8 @@ namespace RockBottom.Monsters
 
         void EndSwap()
         {
-            if (pa != null && pa.IsSpawned) InputRelay.ServerRelease(pa.OwnerClientId);
-            if (pb != null && pb.IsSpawned) InputRelay.ServerRelease(pb.OwnerClientId);
+            if (pa != null && pa.IsSpawned) InputRelay.ServerRelease(Roster.IdOf(pa));
+            if (pb != null && pb.IsSpawned) InputRelay.ServerRelease(Roster.IdOf(pb));
             if (IsSpawned && swapping.Value) swapping.Value = false;
         }
 

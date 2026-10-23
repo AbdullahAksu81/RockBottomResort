@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
+using RockBottom.Core;
 using UnityEngine;
 
 namespace RockBottom.Player
@@ -39,14 +40,18 @@ namespace RockBottom.Player
         {
             if (!IsServer || controllerClientId == bodyClientId) return;
             routes[controllerClientId] = bodyClientId;
-            Deliver(controllerClientId, MsgSend, w => w.WriteValueSafe(true));
-            Deliver(bodyClientId, MsgOverride, w => w.WriteValueSafe(true));
+            Deliver(controllerClientId, MsgSend, w => w.WriteValueSafe(true));      // no-op for a dummy controller (it injects its own frames)
+            var db = Roster.DummyOf(bodyClientId);
+            if (db != null) db.SetSteered(true);
+            else Deliver(bodyClientId, MsgOverride, w => w.WriteValueSafe(true));
         }
 
         /// <summary>Host: pull this player toward a point for the next half second. Call it again to keep pulling.</summary>
         public static void ServerPull(ulong clientId, Vector3 target)
         {
             if (!IsServer) return;
+            var d = Roster.DummyOf(clientId);
+            if (d != null) { d.SetPull(target); return; }
             Deliver(clientId, MsgPull, w => { w.WriteValueSafe(target); }, NetworkDelivery.UnreliableSequenced);
         }
 
@@ -54,14 +59,16 @@ namespace RockBottom.Player
         {
             if (!IsServer) return;
             scripted.Add(bodyClientId);
-            Deliver(bodyClientId, MsgOverride, w => w.WriteValueSafe(true));
+            var db = Roster.DummyOf(bodyClientId);
+            if (db != null) db.SetSteered(true);
+            else Deliver(bodyClientId, MsgOverride, w => w.WriteValueSafe(true));
         }
 
         public static void ServerPushScripted(ulong bodyClientId, in PlayerControls.Frame frame)
         {
             if (!IsServer || !scripted.Contains(bodyClientId)) return;
             var f = frame;
-            Deliver(bodyClientId, MsgDrive, w => WriteFrame(w, f), NetworkDelivery.UnreliableSequenced);
+            DeliverFrame(bodyClientId, f);
         }
 
         /// <summary>Whoever was steering this body (a player or the host's script) stops; the owner gets the body back.</summary>
@@ -76,7 +83,27 @@ namespace RockBottom.Player
                 if (!routes.ContainsKey(c)) Deliver(c, MsgSend, w => w.WriteValueSafe(false));
             }
             scripted.Remove(bodyClientId);
-            Deliver(bodyClientId, MsgOverride, w => w.WriteValueSafe(false));
+            var db = Roster.DummyOf(bodyClientId);
+            if (db != null) db.SetSteered(false);
+            else Deliver(bodyClientId, MsgOverride, w => w.WriteValueSafe(false));
+        }
+
+        /// <summary>Host: is this id the controller of some steered body?</summary>
+        public static bool ServerIsController(ulong controllerClientId) => routes.ContainsKey(controllerClientId);
+
+        /// <summary>Host: a dummy controller's frame goes to the body it steers (a real controller streams over the network instead).</summary>
+        public static void ServerInjectFrame(ulong controllerClientId, in PlayerControls.Frame frame)
+        {
+            if (!IsServer || !routes.TryGetValue(controllerClientId, out ulong body)) return;
+            var f = frame;
+            DeliverFrame(body, f);
+        }
+
+        static void DeliverFrame(ulong body, PlayerControls.Frame f)
+        {
+            var d = Roster.DummyOf(body);
+            if (d != null) { d.PushFrame(f); return; }
+            Deliver(body, MsgDrive, w => WriteFrame(w, f), NetworkDelivery.UnreliableSequenced);
         }
 
         /// <summary>Is someone (player or script) steering this body?</summary>
@@ -105,6 +132,7 @@ namespace RockBottom.Player
         static void Deliver(ulong clientId, string name, System.Action<FastBufferWriter> write, NetworkDelivery delivery = NetworkDelivery.ReliableSequenced)
         {
             if (NM == null || !NM.IsListening) return;
+            if (Roster.IsDummy(clientId)) return;
             if (clientId == NM.LocalClientId)
             {
                 // Same machine (the host steering itself or being steered): no network hop, run the handler directly.
@@ -184,7 +212,7 @@ namespace RockBottom.Player
             if (!IsServer) return;
             ReadFrame(r, out var f);
             if (!routes.TryGetValue(sender, out ulong body)) return;   // not a controller: ignore
-            Deliver(body, MsgDrive, w => WriteFrame(w, f), NetworkDelivery.UnreliableSequenced);
+            DeliverFrame(body, f);
         }
 
         /// <summary>Controller side, called every frame by the driver: batch the local frames and send them at SendRate.</summary>

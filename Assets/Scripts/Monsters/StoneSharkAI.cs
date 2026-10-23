@@ -184,8 +184,7 @@ namespace RockBottom.Monsters
                 victim.ServerKillNoRevive();
                 spitVictim = victim; spitPos = transform.position + Vector3.up * 0.3f;
                 spitAt = Time.time + Random.Range(Balance.P.sharkSpitMin, Balance.P.sharkSpitMax);
-                var fp = victim.GetComponent<FirstPersonPlayer>();
-                if (fp != null) fp.TeleportToSpawnRpc(spitPos + Vector3.down * 30f);   // dragged under the floor until it is spat out
+                Roster.Teleport(victim, spitPos + Vector3.down * 30f);   // dragged under the floor until it is spat out
             }
             victim = null;
         }
@@ -194,8 +193,7 @@ namespace RockBottom.Monsters
         {
             spitAt = -1f;
             if (spitVictim == null) return;
-            var fp = spitVictim.GetComponent<FirstPersonPlayer>();
-            if (fp != null) fp.TeleportToSpawnRpc(spitPos);
+            Roster.Teleport(spitVictim, spitPos);
             SpitRpc(spitPos);
             spitVictim = null;
         }
@@ -237,7 +235,7 @@ namespace RockBottom.Monsters
             if (nm != null && Random.value < 0.6f)
             {
                 float best = 1e9f;
-                foreach (var cl in nm.ConnectedClientsList)
+                foreach (var cl in Roster.All())
                     if (cl.PlayerObject != null) { float d = Flat(cl.PlayerObject.transform.position - c).magnitude; if (d < best) { best = d; goal = cl.PlayerObject.transform.position + Random.insideUnitSphere * 5f; } }
             }
             else { var r = Random.insideUnitCircle * 9f; goal = c + new Vector3(r.x, 0f, r.y); }
@@ -248,7 +246,7 @@ namespace RockBottom.Monsters
         {
             var nm = NetworkManager.Singleton;
             var list = new List<Vector3>();
-            if (nm != null) foreach (var cl in nm.ConnectedClientsList) if (cl.PlayerObject != null && !SafeSpot(cl.PlayerObject.GetComponent<PlayerHealth>())) list.Add(cl.PlayerObject.transform.position);
+            if (nm != null) foreach (var cl in Roster.All()) if (cl.PlayerObject != null && !SafeSpot(cl.PlayerObject.GetComponent<PlayerHealth>())) list.Add(cl.PlayerObject.transform.position);
             if (list.Count == 0) return home;
             var around = list[Random.Range(0, list.Count)];
             for (int i = 0; i < 12; i++)
@@ -264,7 +262,7 @@ namespace RockBottom.Monsters
         bool AnyPlayerNear(Vector3 p, float range)
         {
             var nm = NetworkManager.Singleton; if (nm == null) return false;
-            foreach (var cl in nm.ConnectedClientsList)
+            foreach (var cl in Roster.All())
                 if (cl.PlayerObject != null && (cl.PlayerObject.transform.position - p).magnitude < range) return true;
             return false;
         }
@@ -273,8 +271,7 @@ namespace RockBottom.Monsters
 
         PlayerHealth PlayerOf(ulong id)
         {
-            var nm = NetworkManager.Singleton;
-            return nm != null && nm.ConnectedClients.TryGetValue(id, out var c) && c.PlayerObject != null ? c.PlayerObject.GetComponent<PlayerHealth>() : null;
+            return Roster.Find(id);
         }
 
         bool TargetAlive() => victim != null && !victim.IsDown && victim.IsSpawned;

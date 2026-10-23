@@ -130,15 +130,10 @@ namespace RockBottom.Monsters
         bool TargetPosition(out Vector3 pos)
         {
             pos = default;
-            var nm = NetworkManager.Singleton;
-            if (targetId == NoiseEvents.NoSource || nm == null) return false;
-            if (nm.ConnectedClients.TryGetValue(targetId, out var c) && c.PlayerObject != null)
-            {
-                var h = c.PlayerObject.GetComponent<RockBottom.Player.PlayerHealth>();
-                if (h != null && h.IsDown) return false;
-                pos = c.PlayerObject.transform.position; return true;
-            }
-            return false;
+            if (targetId == NoiseEvents.NoSource) return false;
+            var h = Roster.Find(targetId);
+            if (h == null || h.IsDown) return false;
+            pos = h.transform.position; return true;
         }
 
         void Siren(float dt)

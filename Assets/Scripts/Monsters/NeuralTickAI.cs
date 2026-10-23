@@ -109,14 +109,14 @@ namespace RockBottom.Monsters
         {
             if (h == null || !h.IsSpawned || h.IsDown || h.Frozen.Value) return false;
             if (Flat(h.transform.position - Elevator.PadCenter).magnitude < 7f) return false;
-            if (cooldowns.TryGetValue(h.OwnerClientId, out var t) && Time.time < t) return false;
+            if (cooldowns.TryGetValue(Roster.IdOf(h), out var t) && Time.time < t) return false;
             return true;
         }
 
         int AliveCount()
         {
             int n = 0; var nm = NetworkManager.Singleton; if (nm == null) return 0;
-            foreach (var c in nm.ConnectedClientsList)
+            foreach (var c in Roster.All())
                 if (c.PlayerObject != null) { var h = c.PlayerObject.GetComponent<PlayerHealth>(); if (h != null && !h.IsDown) n++; }
             return n;
         }
@@ -128,7 +128,7 @@ namespace RockBottom.Monsters
             if (P.tickNeedsTeam && AliveCount() < 2) return;
             var nm = NetworkManager.Singleton; if (nm == null) return;
             PlayerHealth best = null; float bestScore = 0f;
-            foreach (var c in nm.ConnectedClientsList)
+            foreach (var c in Roster.All())
             {
                 if (c.PlayerObject == null) continue;
                 var h = c.PlayerObject.GetComponent<PlayerHealth>();
@@ -149,7 +149,7 @@ namespace RockBottom.Monsters
 
         void Release()
         {
-            if (victim != null) cooldowns[victim.OwnerClientId] = Time.time + Balance.P.tickRegrabSeconds;
+            if (victim != null) cooldowns[Roster.IdOf(victim)] = Time.time + Balance.P.tickRegrabSeconds;
             victim = null; haveHazard = false;
         }
 
@@ -176,7 +176,7 @@ namespace RockBottom.Monsters
                 wanderDir = Quaternion.Euler(0f, Mathf.Sin(Time.time * 0.7f) * 60f, 0f) * Flat(victim.transform.forward).normalized;
                 target = victim.transform.position + wanderDir * 6f;
             }
-            InputRelay.ServerPull(victim.OwnerClientId, target);
+            InputRelay.ServerPull(Roster.IdOf(victim), target);
         }
 
         /// <summary>Nearest of: deep water, a drop-off, a monster.</summary>

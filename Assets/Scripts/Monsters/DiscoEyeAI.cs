@@ -94,7 +94,7 @@ namespace RockBottom.Monsters
             var nm = NetworkManager.Singleton; if (nm == null) return;
             bool any = false;
             Vector3 eye = BallCenter;
-            foreach (var c in nm.ConnectedClientsList)
+            foreach (var c in Roster.All())
             {
                 var po = c.PlayerObject; if (po == null) continue;
                 var h = po.GetComponent<PlayerHealth>();

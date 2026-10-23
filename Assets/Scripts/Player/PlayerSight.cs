@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RockBottom.Core;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -47,7 +48,7 @@ namespace RockBottom.Player
             result.Clear();
             var nm = NetworkManager.Singleton;
             if (nm == null || !nm.IsServer) return;
-            foreach (var c in nm.ConnectedClientsList)
+            foreach (var c in Roster.All())
                 if (c.PlayerObject != null && IsLookingAt(c.PlayerObject, point, maxDistance, halfAngle)) result.Add(c.PlayerObject);
         }
 
@@ -55,7 +56,7 @@ namespace RockBottom.Player
         {
             var nm = NetworkManager.Singleton;
             if (nm == null || !nm.IsServer) return false;
-            foreach (var c in nm.ConnectedClientsList)
+            foreach (var c in Roster.All())
                 if (c.PlayerObject != null && IsLookingAt(c.PlayerObject, point, maxDistance, halfAngle)) return true;
             return false;
         }

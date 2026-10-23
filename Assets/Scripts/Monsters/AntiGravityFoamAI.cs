@@ -106,7 +106,7 @@ namespace RockBottom.Monsters
         void CheckTouch(GameBalanceProfile P)
         {
             var nm = NetworkManager.Singleton; if (nm == null) return;
-            foreach (var c in nm.ConnectedClientsList)
+            foreach (var c in Roster.All())
             {
                 if (c.PlayerObject == null) continue;
                 var h = c.PlayerObject.GetComponent<PlayerHealth>();

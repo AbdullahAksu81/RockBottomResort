@@ -75,7 +75,7 @@ namespace RockBottom.Player
         public Frame LocalGated => InputAllowed ? local : default;
 
         public static bool InputAllowed =>
-            Cursor.lockState == CursorLockMode.Locked && !RockBottom.UI.PauseMenu.Open && !RockBottom.UI.DevPanel.Open;
+            Cursor.lockState == CursorLockMode.Locked && !RockBottom.UI.PauseMenu.Open && !RockBottom.UI.DevPanel.Open && !RockBottom.UI.MonsterTestPanel.Open;
 
         void Awake()
         {

@@ -118,7 +118,7 @@ namespace RockBottom.Monsters
             scanTimer = 0.5f;
             var nm = NetworkManager.Singleton; if (nm == null) return;
             PlayerHealth best = null; float bd = P.scorpionDetectRange;
-            foreach (var c in nm.ConnectedClientsList)
+            foreach (var c in Roster.All())
             {
                 if (c.PlayerObject == null) continue;
                 var h = c.PlayerObject.GetComponent<PlayerHealth>();
