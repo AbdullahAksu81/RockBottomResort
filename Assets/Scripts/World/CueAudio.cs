@@ -10,6 +10,14 @@ namespace RockBottom.World
 
         public static void PlayHit(Vector3 position, int hitNumber, bool dullHit)
         {
+            // Real hit sounds (Resources/Audio/Combat); a dull hit is the softest one, lower and slower. Falls back to the procedural tones.
+            var real = RockBottom.Core.Sfx.Load("Combat/hit_0" + (dullHit ? 5 : Mathf.Clamp(hitNumber, 1, 4)));
+            if (real != null)
+            {
+                float v = RockBottom.Core.CaveAmbience.Profile.pickaxeHitVolume;
+                RockBottom.Core.Sfx.PlayAt(real, position, v * (dullHit ? 0.8f : 1f), (dullHit ? 0.85f : 1f) * Random.Range(0.96f, 1.04f), 4f, 40f);
+                return;
+            }
             Ensure();
             var clip = dullHit ? dull : clean[Mathf.Clamp(hitNumber - 1, 0, clean.Length - 1)];
             AudioSource.PlayClipAtPoint(clip, position, 1f);

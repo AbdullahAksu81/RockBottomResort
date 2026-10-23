@@ -147,11 +147,16 @@ namespace RockBottom.World
 
         float FloorY(int room) { return -roomLevel[room] * levelHeight; }
 
+        /// <summary>Dev switch (F1 panel): build floor 1 from the modular room templates instead of the hand-baked floor. Takes effect on the next floor load.</summary>
+        public static bool ModularFloors;
+        public const int ModularBase = 1000;
+
         static string LayoutPath(int layout) { return $"Caves/Cave_{layout / 10}_{layout % 10}"; }
         /// <summary>The id of the hand-designed floor for this cave and floor, or 0 if there is none (then the floor is procedural).</summary>
         public static int LayoutFor(int cave, int floor)
         {
             int id = cave * 10 + floor;
+            if (ModularFloors && id == 11) return ModularBase + id; // floor 1 from the modular room templates (see ModularCaveBuilder)
             return Resources.Load<CaveLayout>(LayoutPath(id)) != null ? id : 0;
         }
 
@@ -325,7 +330,12 @@ namespace RockBottom.World
             CurrentSeed = spec.seed;
             CurrentLevel = spec.level;
             CurrentLayout = spec.layout;
-            fixedLayout = spec.layout != 0 ? Resources.Load<CaveLayout>(LayoutPath(spec.layout)) : null;
+            if (spec.layout >= ModularBase)
+            {
+                // Modular floor: every machine builds the same cave from the seed; fall back to the hand-baked floor if no layout could be made.
+                fixedLayout = ModularCaveBuilder.Build(spec.seed) ?? Resources.Load<CaveLayout>(LayoutPath(spec.layout - ModularBase));
+            }
+            else fixedLayout = spec.layout != 0 ? Resources.Load<CaveLayout>(LayoutPath(spec.layout)) : null;
             ClearNav();
             if (fixedLayout != null) { GenerateFixed(); return; }
             var rng = new System.Random(spec.seed);

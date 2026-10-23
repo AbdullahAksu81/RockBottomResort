@@ -53,7 +53,7 @@ namespace RockBottom.Player
         void ServerReviveTick()
         {
             if (reviveTarget == null) return;
-            bool ok = reviveTarget.IsSpawned && reviveTarget.IsDown && health != null && !health.IsDown
+            bool ok = reviveTarget.IsSpawned && reviveTarget.IsDown && !reviveTarget.Doomed.Value && health != null && !health.IsDown
                       && !(DayClock.Instance != null && DayClock.Instance.DayOver.Value)
                       && health.Health.Value >= reviveLastHp // hurt while reviving = interrupted
                       && Vector3.Distance(transform.position, reviveTarget.transform.position) <= reach + 1.5f;
@@ -86,7 +86,7 @@ namespace RockBottom.Player
             if (health == null || health.IsDown) return;
             if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
             var h = no.GetComponent<PlayerHealth>();
-            if (h == null || h == health || !h.IsDown) return;
+            if (h == null || h == health || !h.IsDown || h.Doomed.Value) return;
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 1.5f) return;
             ServerStopRevive();
             reviveTarget = h;
@@ -105,7 +105,7 @@ namespace RockBottom.Player
             float bestDot = 0.93f;
             foreach (var h in FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None))
             {
-                if (h == health || !h.IsSpawned || h.IsDown != wantDown) continue;
+                if (h == health || !h.IsSpawned || h.IsDown != wantDown || (wantDown && h.Doomed.Value)) continue;
                 Vector3 to = h.transform.position + Vector3.up * 0.9f - eye;
                 if (to.magnitude > reach + 0.5f) continue;
                 float d = Vector3.Dot(fwd, to.normalized);

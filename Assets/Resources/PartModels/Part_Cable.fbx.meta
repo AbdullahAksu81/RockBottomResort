@@ -7,28 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_Blue
-    second: {fileID: 2100000, guid: 6d6a6363002fc0b438060a9b5c4c8262, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Red
-    second: {fileID: 2100000, guid: bd8e8c108f3b3c44ea164594442350a2, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelDark
-    second: {fileID: 2100000, guid: 4bb1c6df8099cad48a6861b81d097c75, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Yellow
-    second: {fileID: 2100000, guid: f3ee30cb847dee24388891c1d5b985f0, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: tripo_mat_cc3a9e78
-    second: {fileID: 2100000, guid: 38ff1a4db86b83d41b7af0c0b07b8112, type: 2}
+      name: PAL_Part_Cable
+    second: {fileID: 2100000, guid: 2795a6a663960574fbf60d53cf9406da, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

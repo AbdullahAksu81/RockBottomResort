@@ -7,38 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_Black
-    second: {fileID: 2100000, guid: ce1fbfda3770ed243a54fb3a16593a21, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Blue
-    second: {fileID: 2100000, guid: 6d6a6363002fc0b438060a9b5c4c8262, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Cream
-    second: {fileID: 2100000, guid: dbd36c169766d8443baff221f4e135c7, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Red
-    second: {fileID: 2100000, guid: bd8e8c108f3b3c44ea164594442350a2, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelDark
-    second: {fileID: 2100000, guid: 4bb1c6df8099cad48a6861b81d097c75, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Yellow
-    second: {fileID: 2100000, guid: f3ee30cb847dee24388891c1d5b985f0, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: tripo_mat_cc3a9e78
-    second: {fileID: 2100000, guid: 38ff1a4db86b83d41b7af0c0b07b8112, type: 2}
+      name: PAL_Part_Battery
+    second: {fileID: 2100000, guid: 5cb8cf245962ca942ba59795b82b8f87, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

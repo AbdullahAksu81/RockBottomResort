@@ -2,7 +2,7 @@
 
 3D birinci şahıs co-op korku komedi, crafting-survival oyunu. Oyuncular "bedava ada tatili" kazanır, otele varır ve adanın altındaki mağaralarda çalıştırılır. Patron Mr. Buck Vale, imza cümlesi: "Enjoy your stay. Indefinitely." Buck aslında insan kılığında bir uzaylıdır; gemisi adaya düşmüştür ve oyuncuları köle iş gücü olarak kullanıp gemiyi onarır (aynı zamanda insan davranışını inceler). Reveal 3. mağarada. Oyun metinleri İngilizce; geliştirici iletişimi Türkçe.
 
-Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.17). Çelişki olursa GDD geçerlidir. Bölüm 0 terimleri ve sürüm geçmişini, Bölüm 11 Prototip 0 durumunu içerir.
+Tam tasarım: `Docs/GDD.md` (tek doğruluk kaynağı, v0.45). **Güncel yön için önce GDD 3.25'i oku** (co-op ana mod, kayıp eşyalar = ana para, kat başına ana parça + tek kişide sürükleme, piyasa dalgalanması ve borç defteri donduruldu, numuneler spa/restoran ürünü). Çelişki olursa GDD geçerlidir. Bölüm 0 terimleri ve sürüm geçmişini, Bölüm 11 Prototip 0 durumunu içerir.
 
 ## Terimler
 - **Mağara:** büyük bölüm (tema, palet, canavar seti, gemi bölümü); toplam 5, lansmanda 3, 4-5 sezon güncellemesi.
@@ -96,3 +96,4 @@ Sonra: Günün Çalışanı, takas paneli, takviyeler, değiştirici kataloğu, 
 - Known open: wall/floor transition still slightly hard (ideas: smooth shell normals, world-y dust layer at wall base, baked AO/vertex color, decals); wall texture could be regenerated calmer (no motifs/symmetry/bright teal veins); shader is heavy (stochastic x albedo+normal x 3 projections) so drop variant B / second normal if perf suffers.
 - Editor pitfall: do NOT render test images with many `Camera.Render()` calls right after a shader change (Unity crashed once); the first renders after a recompile come out black, use few renders, fog off.
 - Test previews live in the gitignored `Tools/Blender/previews/` (`shell_test*.png`, `wall_test*.png`, `tex_montage.jpg`).
+- Mağara dip sesi (v0.45, GDD 3.27): `Core/CaveAmbience.cs` kendini çalışma anında kurar (yalnız yerel, sahne kurulumu yok); katmanlar zemin/doku/ses/3D olaylar/sessizlik anı; sesler `Assets/Resources/Audio/{Ambience,Events}` (ogg, seviyeleri dengeli), ayarlar `Resources/Audio/CaveAmbienceProfile.asset` ve F1 > Audio sekmesi (forceCave ile otelde dinlenir). Dip sesi oyun bilgisi taşımaz; bilgi taşıyan sesler ağdan tetiklenir. Kaynaklar `Docs/AudioCredits.md`.

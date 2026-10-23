@@ -7,33 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_Black
-    second: {fileID: 2100000, guid: ce1fbfda3770ed243a54fb3a16593a21, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_GlowBlue
-    second: {fileID: 2100000, guid: 66c4be908a4565a458c949ae0ee8b26d, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Orange
-    second: {fileID: 2100000, guid: 38ea54a0e52a93d4681beb699fc10f68, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Steel
-    second: {fileID: 2100000, guid: 2589d2f43e5644447840d143766fb04b, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelLight
-    second: {fileID: 2100000, guid: 4b3318c7a77e3134f8709993cf8f872d, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: tripo_mat_cc3a9e78
-    second: {fileID: 2100000, guid: 38ff1a4db86b83d41b7af0c0b07b8112, type: 2}
+      name: PAL_Part_Fuse
+    second: {fileID: 2100000, guid: 51e18de23b9a43a41a76bf2b258b5ea8, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

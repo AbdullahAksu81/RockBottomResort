@@ -160,12 +160,26 @@ namespace RockBottom.Player
             var root = new GameObject("HallucinatedSpider");
             root.transform.position = pos;
             root.transform.rotation = Quaternion.LookRotation(-dir);
-            Part(root, PrimitiveType.Sphere, new Vector3(0f, 0.45f, 0f), Quaternion.identity, new Vector3(0.9f, 0.5f, 1.1f), spiderBodyMat, new Color(0.35f, 0.2f, 0.45f));
-            for (int sd = -1; sd <= 1; sd += 2)
+            var prefab = Resources.Load<GameObject>("HeldModels/SpiderModel");
+            if (prefab != null)
             {
-                Part(root, PrimitiveType.Sphere, new Vector3(0.17f * sd, 0.58f, 0.48f), Quaternion.identity, Vector3.one * 0.14f, spiderEyeMat, new Color(1f, 0.15f, 0.15f));
-                for (int i = 0; i < 4; i++)
-                    Part(root, PrimitiveType.Cube, new Vector3(0.55f * sd, 0.3f, -0.4f + i * 0.28f), Quaternion.Euler(0f, 0f, -28f * sd), new Vector3(0.7f, 0.06f, 0.06f), spiderBodyMat, new Color(0.35f, 0.2f, 0.45f));
+                // The real Blockbench spider (same model as SpiderAI), purely visual, walk clip looping.
+                var model = Instantiate(prefab, root.transform);
+                model.transform.localPosition = Vector3.zero;
+                foreach (var col in model.GetComponentsInChildren<Collider>()) Destroy(col);
+                var sv = model.GetComponent<RockBottom.Monsters.SpiderVisual>(); if (sv != null) Destroy(sv);
+                var an = model.GetComponent<Animation>();
+                if (an != null && an["yurume"] != null) { an["yurume"].wrapMode = WrapMode.Loop; an.Play("yurume"); }
+            }
+            else
+            {
+                Part(root, PrimitiveType.Sphere, new Vector3(0f, 0.45f, 0f), Quaternion.identity, new Vector3(0.9f, 0.5f, 1.1f), spiderBodyMat, new Color(0.35f, 0.2f, 0.45f));
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    Part(root, PrimitiveType.Sphere, new Vector3(0.17f * sd, 0.58f, 0.48f), Quaternion.identity, Vector3.one * 0.14f, spiderEyeMat, new Color(1f, 0.15f, 0.15f));
+                    for (int i = 0; i < 4; i++)
+                        Part(root, PrimitiveType.Cube, new Vector3(0.55f * sd, 0.3f, -0.4f + i * 0.28f), Quaternion.Euler(0f, 0f, -28f * sd), new Vector3(0.7f, 0.06f, 0.06f), spiderBodyMat, new Color(0.35f, 0.2f, 0.45f));
+                }
             }
             fakes.Add(new Fake { go = root, life = 12f, phantom = false });
             return true;

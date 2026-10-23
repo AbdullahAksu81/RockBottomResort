@@ -40,7 +40,18 @@ namespace RockBottom.Monsters
         bool hasHome; Vector3 home;
         static readonly List<SpiderAI> nestSpiders = new List<SpiderAI>();
 
-        void Awake() { cc = GetComponent<CharacterController>(); }
+        void Awake()
+        {
+            cc = GetComponent<CharacterController>();
+            // Blockbench model (Resources/HeldModels/Spider) replaces the sphere/cube placeholder look.
+            var model = ModelVisual.AttachBare(transform, "HeldModels/SpiderModel", Vector3.zero);
+            if (model != null) visual = model.GetComponent<SpiderVisual>();
+        }
+
+        SpiderVisual visual;
+        bool dying;
+        const float BiteHitDelay = 0.25f; // the bite lands when the jaws close, not when the clip starts
+        public bool Dying => dying;
 
         public override void OnNetworkSpawn()
         {
@@ -93,10 +104,16 @@ namespace RockBottom.Monsters
         {
             if (!IsServer || !IsSpawned) return;
             health -= damage;
+            if (dying) return;
+            HitSoundRpc();
             if (health <= 0)
             {
                 if (SampleSpawner.Instance != null) SampleSpawner.Instance.ScheduleSpiderRespawn(respawnDelay);
-                NetworkObject.Despawn(true);
+                dying = true;
+                cc.enabled = false;
+                foreach (var col in GetComponentsInChildren<Collider>()) col.enabled = false; // no more hits, no more blocking
+                DieRpc();
+                Invoke(nameof(DespawnAfterDeath), visual != null ? visual.DeathLength + 0.4f : 0.2f);
                 return;
             }
             state = State.Stunned;
@@ -105,9 +122,39 @@ namespace RockBottom.Monsters
             knockTimer = 0.25f;
         }
 
+        void DespawnAfterDeath() { if (IsSpawned) NetworkObject.Despawn(true); }
+
+        [Rpc(SendTo.Everyone)]
+        void DieRpc() { if (visual != null) visual.PlayDeath(); }
+
+        [Rpc(SendTo.Everyone)]
+        void HitSoundRpc()
+        {
+            Sfx.PlayAt(Sfx.Load("Combat/hit_02"), transform.position, CaveAmbience.Profile.pickaxeHitVolume, Random.Range(0.96f, 1.04f), 4f, 40f);
+        }
+
+        float chatterCooldown;
+        bool wasChasing;
+
+        [Rpc(SendTo.Everyone)]
+        void ChatterRpc()
+        {
+            Sfx.PlayAt(Sfx.Load("Monsters/spider_chatter"), transform.position, CaveAmbience.Profile.spiderChatterVolume, 1f, 5f, 40f, transform);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void AttackRpc() { if (visual != null) visual.PlayAttack(); }
+
+        System.Collections.IEnumerator BiteAfter(PlayerHealth target)
+        {
+            yield return new WaitForSeconds(BiteHitDelay);
+            if (dying || !IsSpawned || target == null || state == State.Stunned) yield break;
+            if (Flat(target.transform.position - transform.position).magnitude <= attackRange + 0.6f) target.ServerDamage(biteDamage);
+        }
+
         void Update()
         {
-            if (!IsServer) return;
+            if (!IsServer || dying) return;
             float dt = Time.deltaTime;
             attackTimer -= dt;
 
@@ -159,6 +206,15 @@ namespace RockBottom.Monsters
                 stateTimer = 3f;
             }
 
+            // The skittering "chatter" warns everyone just as it starts to come for someone (not again until the cooldown is over).
+            chatterCooldown -= dt;
+            if (state == State.Chase && !wasChasing && chatterCooldown <= 0f)
+            {
+                chatterCooldown = CaveAmbience.Profile.spiderChatterCooldown;
+                ChatterRpc();
+            }
+            wasChasing = state == State.Chase;
+
             switch (state)
             {
                 case State.Chase:
@@ -167,7 +223,8 @@ namespace RockBottom.Monsters
                     if (dist <= attackRange && attackTimer <= 0f)
                     {
                         attackTimer = attackInterval;
-                        nearest.ServerDamage(biteDamage);
+                        AttackRpc();
+                        StartCoroutine(BiteAfter(nearest));
                     }
                     break;
 

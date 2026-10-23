@@ -7,28 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_Orange
-    second: {fileID: 2100000, guid: 38ea54a0e52a93d4681beb699fc10f68, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Steel
-    second: {fileID: 2100000, guid: 2589d2f43e5644447840d143766fb04b, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelDark
-    second: {fileID: 2100000, guid: 4bb1c6df8099cad48a6861b81d097c75, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Yellow
-    second: {fileID: 2100000, guid: f3ee30cb847dee24388891c1d5b985f0, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: tripo_67974de5_927d_43d8_a45f_de0a1a347b87
-    second: {fileID: 2100000, guid: 5d2234e9082a2e443b3a8c72876f3957, type: 2}
+      name: PAL_Part_GuideRail
+    second: {fileID: 2100000, guid: d9a8833167dc4b142a4cf79528391ffa, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

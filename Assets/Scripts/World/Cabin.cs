@@ -24,6 +24,7 @@ namespace RockBottom.World
         TextMesh panelText;
         Renderer buttonRenderer;
         float closed; // 0 open .. 1 closed
+        bool doorSoundInit, lastWanted;
         public bool InHotel => inHotel;
         public Vector3 Center => transform.position;
 
@@ -136,6 +137,16 @@ namespace RockBottom.World
         {
             var ctl = CabinController.Instance;
             bool wantClosed = ctl != null ? ctl.DoorsClosed(inHotel) : !inHotel;
+            if (ctl != null && ctl.IsSpawned)
+            {
+                // Door sound follows the networked door state, so every peer hears the same thing (first read only syncs, no sound).
+                if (!doorSoundInit) { doorSoundInit = true; lastWanted = wantClosed; }
+                else if (wantClosed != lastWanted)
+                {
+                    lastWanted = wantClosed;
+                    ElevatorAudio.PlayDoor(transform.TransformPoint(new Vector3(0f, 1.3f, -HalfDepth)), wantClosed);
+                }
+            }
             closed = Mathf.MoveTowards(closed, wantClosed ? 1f : 0f, Time.deltaTime / 0.9f);
             if (doorL != null)
             {

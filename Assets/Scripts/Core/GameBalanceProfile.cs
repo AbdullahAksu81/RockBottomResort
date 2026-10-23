@@ -102,6 +102,32 @@ namespace RockBottom.Core
         public int spiderHealth = 6;
         public float spiderRespawnSeconds = 60f;
 
+        [Header("Bellboy")]
+        public float bellboyWalkSpeed = 1.5f;
+        public float bellboyStalkSpeed = 3.2f;
+        public float bellboyDragSpeed = 2.6f;
+        [Tooltip("Speed once the warning is over and it runs the target down. Faster than a sprinting player (6.5).")]
+        public float bellboyGrabSpeed = 7.2f;
+        [Tooltip("How far away it can notice a lone player.")]
+        public float bellboyDetectRange = 24f;
+        [Tooltip("A player with no living teammate this close is 'alone'.")]
+        public float bellboyLoneDistance = 12f;
+        [Tooltip("Seconds the target has to get back to the group (or into a light) before it is grabbed.")]
+        public float bellboyWarnSeconds = 8f;
+        public float bellboyDingInterval = 2.5f;
+        public float bellboyGrabRange = 1.4f;
+        public float bellboyStunSeconds = 3f;
+        [Tooltip("Pause after a grab, a rescue or a repel before it hunts again.")]
+        public float bellboyCooldown = 25f;
+        [Tooltip("Ambient laugh while it wanders (no target): random gap in seconds.")]
+        public float bellboyAmbientLaughMin = 25f;
+        public float bellboyAmbientLaughMax = 70f;
+        [Tooltip("Seconds between the fast bell rings while it runs a target down.")]
+        public float bellboyChaseBellInterval = 1.3f;
+        [Tooltip("Random gap between laughs during the run-down.")]
+        public float bellboyChaseLaughMin = 5f;
+        public float bellboyChaseLaughMax = 9f;
+
         [Header("Water (floor 3)")]
         [Tooltip("Walking speed multiplier in knee-deep water.")]
         public float wadeSpeedMult = 0.7f;

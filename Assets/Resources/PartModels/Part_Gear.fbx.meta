@@ -7,23 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_Orange
-    second: {fileID: 2100000, guid: 38ea54a0e52a93d4681beb699fc10f68, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_OrangeRust
-    second: {fileID: 2100000, guid: 19d43f9033b51ab438d3db9fa9dccb40, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelDark
-    second: {fileID: 2100000, guid: 4bb1c6df8099cad48a6861b81d097c75, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: tripo_mat_cc3a9e78
-    second: {fileID: 2100000, guid: 38ff1a4db86b83d41b7af0c0b07b8112, type: 2}
+      name: PAL_Part_Gear
+    second: {fileID: 2100000, guid: dc9f74fa261d7984ea79138733cb726a, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

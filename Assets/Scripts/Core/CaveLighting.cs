@@ -12,6 +12,10 @@ namespace RockBottom.Core
     {
         [SerializeField] CaveLightingProfile profile;
         float current = -1f;
+        /// <summary>True while the local player is below the hotel (read by PS1LookController).</summary>
+        public static bool InCave { get; private set; }
+        /// <summary>Dev panel: multiplies the scene fog density (the post-process depth fog is separate).</summary>
+        public static float FogScale = 1f;
 
         void Update()
         {
@@ -19,6 +23,7 @@ namespace RockBottom.Core
             if (profile == null || nm == null || !nm.IsClient || nm.LocalClient == null || nm.LocalClient.PlayerObject == null) return;
             var po = nm.LocalClient.PlayerObject;
             bool inHotel = po.transform.position.x > Hotel.Origin.x - 100f;
+            InCave = !inHotel;
             float target = inHotel ? 0f : (DarkZone.At(po.transform.position + Vector3.up) ? 1f : profile.caveDarkness);
             current = current < 0f ? target : Mathf.MoveTowards(current, target, Time.deltaTime * 1.5f);
 
@@ -28,7 +33,7 @@ namespace RockBottom.Core
             RenderSettings.reflectionIntensity = lit;   // the skybox would otherwise still light every surface through reflections
             var fog = Color.Lerp(profile.darkFog, profile.brightFog, lit);
             RenderSettings.fogColor = fog;
-            RenderSettings.fogDensity = Mathf.Lerp(profile.brightFogDensity, profile.darkFogDensity, current);
+            RenderSettings.fogDensity = Mathf.Lerp(profile.brightFogDensity, profile.darkFogDensity, current) * FogScale;
             var cam = po.GetComponentInChildren<Camera>(true);
             if (cam != null) cam.backgroundColor = fog;
         }

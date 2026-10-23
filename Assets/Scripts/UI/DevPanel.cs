@@ -26,8 +26,8 @@ namespace RockBottom.UI
         [SerializeField] SupplementProfile supplementProfile;
         [SerializeField] ModifierProfile modifierProfile;
 
-        enum Tab { Cheats, Balance, Director, Light, Supplements, Activities }
-        static readonly string[] TabNames = { "Cheats", "Balance", "Director", "Light", "Supplements", "Activities" };
+        enum Tab { Cheats, Balance, Director, Light, Visual, Supplements, Activities, Audio }
+        static readonly string[] TabNames = { "Cheats", "Balance", "Director", "Light", "Visual", "Supplements", "Activities", "Audio" };
 
         Tab tab;
         Vector2 scroll;
@@ -51,7 +51,7 @@ namespace RockBottom.UI
 
         void Snapshot()
         {
-            foreach (var so in new ScriptableObject[] { balanceProfile, directorProfile, lightingProfile, supplementProfile, modifierProfile })
+            foreach (var so in new ScriptableObject[] { balanceProfile, directorProfile, lightingProfile, supplementProfile, modifierProfile, CaveAmbience.Profile })
                 if (so != null && !snapshots.ContainsKey(so)) snapshots[so] = JsonUtility.ToJson(so);
         }
 
@@ -82,7 +82,7 @@ namespace RockBottom.UI
             GUILayout.BeginHorizontal();
             GUILayout.Label("DEVELOPER PANEL  (F1 closes)", title);
             GUILayout.EndHorizontal();
-            tab = (Tab)GUILayout.SelectionGrid((int)tab, TabNames, TabNames.Length, button);
+            tab = (Tab)GUILayout.SelectionGrid((int)tab, TabNames, 4, button);
             scroll = GUILayout.BeginScrollView(scroll);
             switch (tab)
             {
@@ -90,8 +90,10 @@ namespace RockBottom.UI
                 case Tab.Balance: DrawProfile(balanceProfile, "Game balance (host-side numbers)"); break;
                 case Tab.Director: DrawProfile(directorProfile, "Director (host-side numbers)"); break;
                 case Tab.Light: DrawProfile(lightingProfile, "Cave darkness and helmet lamp (this window only)"); break;
+                case Tab.Visual: DrawVisual(); break;
                 case Tab.Supplements: DrawProfile(supplementProfile, "Spa supplements (this window only)"); break;
                 case Tab.Activities: DrawActivities(); break;
+                case Tab.Audio: DrawProfile(CaveAmbience.Profile, "Cave soundscape (this window only)"); GUILayout.Space(6f); GUILayout.Label(CaveAmbience.DebugLine, label); break;
             }
             GUILayout.EndScrollView();
             if (!string.IsNullOrEmpty(status)) GUILayout.Label(status, header);
@@ -192,10 +194,30 @@ namespace RockBottom.UI
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6f);
+            GUILayout.Label("Cave layout", header);
+            GUILayout.BeginHorizontal();
+            if (Btn(CaveGenerator.ModularFloors ? "Floor 1: MODULAR (on)" : "Floor 1: hand-baked (on)"))
+            {
+                CaveGenerator.ModularFloors = !CaveGenerator.ModularFloors;
+                status = CaveGenerator.ModularFloors ? "Floor 1 will be built from room templates at the next descent" : "Floor 1 uses the hand-baked cave at the next descent";
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(6f);
             GUILayout.Label("Spawn (in front of you, cave day only)", header);
             GUILayout.BeginHorizontal();
             if (Btn("Large part")) Spawn(local, clock, true);
             if (Btn("Spider")) Spawn(local, clock, false);
+            if (Btn("Animatör"))
+            {
+                status = AnimatorEvent.Instance != null && AnimatorEvent.Instance.ServerBegin() ? "Animatör event started" : "Animatör could not start (host only, cave day, not already running)";
+            }
+            if (Btn("Cast lineup")) status = local == null ? "No local player" : RockBottom.Dev.CastLineup.Toggle(local.transform);
+            if (Btn("Bellboy"))
+            {
+                if (local == null || clock == null || !clock.Running || SampleSpawner.Instance == null) status = "Only during the cave day";
+                else { SampleSpawner.Instance.SpawnBellboyAt(local.transform.position + local.transform.forward * 12f); status = "Bellboy spawned (12 m ahead)"; }
+            }
             GUILayout.EndHorizontal();
 
             if (Director.Instance != null)
@@ -220,6 +242,75 @@ namespace RockBottom.UI
             var pos = local.transform.position + local.transform.forward * (part ? 3f : 8f);
             if (part) SampleSpawner.Instance.SpawnPartAt(PartKind.Shaft, pos); else SampleSpawner.Instance.SpawnSpiderAt(pos);
             status = part ? "Shaft spawned" : "Spider spawned";
+        }
+
+        // ------------------------------------------------------------------ visual look (PS1 / Lethal Company)
+
+        void DrawVisual()
+        {
+            GUILayout.Label("Visual look (this window only)", title);
+            var c = PS1LookController.Instance;
+            if (c == null) { GUILayout.Label("(PS1LookController is not running)", label); return; }
+
+            PS1LookController.Enabled = GUILayout.Toggle(PS1LookController.Enabled, "  Look on  (F3 also toggles)", toggle);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Preview look", label, GUILayout.Width(230f));
+            c.force = (PS1LookController.ForceLook)GUILayout.SelectionGrid((int)c.force, new[] { "Auto", "Hotel", "Cave" }, 3, button);
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Blend speed", label, GUILayout.Width(230f));
+            c.blendSpeed = Sld("visual.blend", c.blendSpeed, 0.1f, 10f);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Scene fog multiplier", label, GUILayout.Width(230f));
+            CaveLighting.FogScale = Sld("visual.fogscale", CaveLighting.FogScale, 0f, 3f);
+            GUILayout.EndHorizontal();
+
+            if (Btn("Reset visuals to the values from the start of this session")) { c.ResetToDefaults(); buffers.Clear(); status = "Visuals reset"; }
+            if (Btn("Copy both looks as C# code to the clipboard (paste into PS1LookController.cs to keep them)"))
+            {
+                GUIUtility.systemCopyBuffer = c.ToCode();
+                status = "Copied to clipboard";
+            }
+            c.hotel = DrawLook("HOTEL look  (Machine Party)", "hotel", c.hotel);
+            c.cave = DrawLook("CAVE look  (Lethal Company)", "cave", c.cave);
+        }
+
+        float Sld(string id, float v, float min, float max)
+        {
+            float nv = GUILayout.HorizontalSlider(Mathf.Clamp(v, min, max), min, max, GUILayout.Width(190f));
+            if (Mathf.Abs(nv - Mathf.Clamp(v, min, max)) < 1e-6f) nv = v;
+            return Text(id, nv);
+        }
+
+        PS1LookController.Look DrawLook(string heading, string prefix, PS1LookController.Look look)
+        {
+            GUILayout.Space(12f);
+            GUILayout.Label(heading, title);
+            object boxed = look;
+            foreach (var f in typeof(PS1LookController.Look).GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                var h = f.GetCustomAttribute<HeaderAttribute>();
+                if (h != null) { GUILayout.Space(8f); GUILayout.Label(h.header, header); }
+                string id = prefix + "." + f.Name;
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(Nice(f.Name), label, GUILayout.Width(230f));
+                if (f.FieldType == typeof(float))
+                {
+                    float v = (float)f.GetValue(boxed);
+                    float nv = Slider(id, v, f);
+                    if (!Mathf.Approximately(nv, v)) f.SetValue(boxed, nv);
+                }
+                else if (f.FieldType == typeof(Color))
+                {
+                    var v = (Color)f.GetValue(boxed);
+                    v.r = Text(id + ".r", v.r); v.g = Text(id + ".g", v.g); v.b = Text(id + ".b", v.b); v.a = Text(id + ".a", v.a);
+                    f.SetValue(boxed, v);
+                }
+                GUILayout.EndHorizontal();
+            }
+            return (PS1LookController.Look)boxed;
         }
 
         // ------------------------------------------------------------------ generic profile editor

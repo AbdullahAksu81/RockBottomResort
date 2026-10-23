@@ -372,6 +372,7 @@ namespace RockBottom.EditorTools
             clockGo.AddComponent<DayManager>();
             var director = clockGo.AddComponent<Director>();
             clockGo.AddComponent<Elevator>();
+            clockGo.AddComponent<AnimatorEvent>();
             clockGo.AddComponent<CaveProgress>();
             clockGo.AddComponent<CabinController>();
             var wrapSo = new SerializedObject(clockGo.AddComponent<CaveWrapUp>());

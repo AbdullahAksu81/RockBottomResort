@@ -41,5 +41,27 @@ namespace RockBottom.World
             foreach (var col in model.GetComponentsInChildren<Collider>()) Object.Destroy(col);
             return model;
         }
+
+        /// <summary>
+        /// Swaps the placeholder look under <paramref name="parent"/> for a Resources model (origin = base centre, true size):
+        /// every existing renderer below parent is switched off, the model sits in a "BBModel" container (yaw + scale) and keeps
+        /// its own import rotation. Safe to call twice.
+        /// </summary>
+        public static GameObject AttachBare(Transform parent, string resourcePath, Vector3 localPos, float yaw = 0f, float scale = 1f)
+        {
+            if (parent == null || parent.Find("BBModel") != null) return null;
+            var prefab = Resources.Load<GameObject>(resourcePath);
+            if (prefab == null) return null;
+            foreach (var r in parent.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+            var box = new GameObject("BBModel");
+            box.transform.SetParent(parent, false);
+            box.transform.localPosition = localPos;
+            box.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            box.transform.localScale = Vector3.one * scale;
+            var model = Object.Instantiate(prefab, box.transform);
+            model.transform.localPosition = Vector3.zero;
+            foreach (var col in model.GetComponentsInChildren<Collider>()) Object.Destroy(col);
+            return model;
+        }
     }
 }

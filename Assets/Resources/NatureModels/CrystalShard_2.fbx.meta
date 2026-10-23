@@ -7,8 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: tripo_1163bb3e_b635_41e0_84ad_4aa32055e9fc.002
-    second: {fileID: 2100000, guid: 216b73d7fe98a4a4485098cd1996e983, type: 2}
+      name: PAL_CrystalShard_2
+    second: {fileID: 2100000, guid: 75d6f3aa9f8f4544a8d5d8e1e0d39a99, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

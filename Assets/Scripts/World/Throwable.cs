@@ -69,8 +69,14 @@ namespace RockBottom.World
             if (!IsServer || landed) return;
             if (col.relativeVelocity.magnitude < 1.5f) return;
             landed = true;
-            if (kind == ThrowKind.Rock) NoiseEvents.Emit(transform.position, rockNoiseRadius);
+            if (kind == ThrowKind.Rock) { NoiseEvents.Emit(transform.position, rockNoiseRadius); RockLandRpc(transform.position); }
             else NoiseEvents.Emit(transform.position, 4f);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void RockLandRpc(Vector3 where)
+        {
+            Sfx.PlayAt(Sfx.Load("Combat/rock_land"), where, CaveAmbience.Profile.rockLandVolume, Random.Range(0.94f, 1.06f), 4f, 45f);
         }
 
         /// <summary>Host only: is this world position inside a burning glow stick's light? Returns the stick or null.</summary>

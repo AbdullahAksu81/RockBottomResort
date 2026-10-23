@@ -32,7 +32,21 @@ namespace RockBottom.Player
         /// <summary>Test convenience (developer panel): this window's player takes no damage.</summary>
         public bool GodMode;
 
+        /// <summary>Animatör penalty: dead for the rest of the day, cannot be revived. Cleared by ServerReset (next morning).</summary>
+        public NetworkVariable<bool> Doomed = new NetworkVariable<bool>(false);
+
         public bool IsDown => Health.Value <= 0;
+
+        public void ServerKillForDay()
+        {
+            if (!IsServer || IsDown) return;
+            Doomed.Value = true;
+            int before = Health.Value;
+            Health.Value = 0;
+            var st = GetComponent<PlayerStats>();
+            if (st != null) st.ServerAddDamage(before);
+            DropBag();
+        }
 
         void Update()
         {
@@ -83,7 +97,7 @@ namespace RockBottom.Player
         /// <summary>Teammate finished the 5 s revive (GDD 3.8): back up with low health and energy.</summary>
         public void ServerRevive()
         {
-            if (!IsServer || !IsDown) return;
+            if (!IsServer || !IsDown || Doomed.Value) return;
             Health.Value = ReviveHealth;
             ReviveProgress.Value = 0f;
             var en = GetComponent<PlayerEnergy>();
@@ -95,6 +109,7 @@ namespace RockBottom.Player
             if (!IsServer) return;
             Health.Value = MaxHealth;
             ReviveProgress.Value = 0f;
+            Doomed.Value = false;
         }
     }
 }

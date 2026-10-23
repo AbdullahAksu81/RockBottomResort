@@ -60,6 +60,7 @@ namespace RockBottom.Core
         public override void OnNetworkSpawn()
         {
             if (profile == null) profile = ScriptableObject.CreateInstance<DirectorProfile>();
+            EnsureBellboyInPool();
             if (IsServer)
             {
                 rng = new System.Random(4242);
@@ -70,6 +71,16 @@ namespace RockBottom.Core
         }
 
         public override void OnNetworkDespawn() { NoiseEvents.Emitted -= OnNoise; }
+
+        /// <summary>The serialized profile may predate the Bellboy: add it to a runtime copy of the pool (power 2, max 2) without touching the asset.</summary>
+        void EnsureBellboyInPool()
+        {
+            foreach (var e in profile.pool) if (e.id == "bellboy") return;
+            profile = Instantiate(profile);
+            var list = new List<MonsterEntry>(profile.pool);
+            list.Add(new MonsterEntry { id = "bellboy", power = 2f, maxCount = 2, weight = 0.5f, minPlayers = 1 });
+            profile.pool = list.ToArray();
+        }
 
         void ResetDay()
         {
@@ -159,11 +170,12 @@ namespace RockBottom.Core
 
             int players = NetworkManager.Singleton.ConnectedClientsList.Count;
             int cap = Cap(minutes, players);
-            int current = FindObjectsByType<SpiderAI>(FindObjectsSortMode.None).Length;
-            DebugText = $"Director  {State} {Mathf.Max(0f, stateEnd - Time.time):0}s  stress {Stress:0}  x{TimeMultiplier(minutes):0.00}  cap {cap}  spiders {current}  alarms {alarmsFired} (false {falseAlarms})  ambushes {ambushes}" +
+            int current = CountOf("spider");
+            float spent = SpentPower();
+            DebugText = $"Director  {State} {Mathf.Max(0f, stateEnd - Time.time):0}s  stress {Stress:0}  x{TimeMultiplier(minutes):0.00}  budget {spent:0.#}/{cap}  spiders {current}  alarms {alarmsFired} (false {falseAlarms})  ambushes {ambushes}" +
                         (Time.time < surgeUntil ? "  SURGE" : "") + (mercy ? "  MERCY" : "");
-            if (current >= cap || alive.Count == 0) return;
-            TrySpawn();
+            if (spent >= cap || alive.Count == 0) return;
+            TrySpawn(cap - spent);
         }
 
         // ---- Tier 3: gather inputs, update hidden stress ----
@@ -270,8 +282,60 @@ namespace RockBottom.Core
             return false;
         }
 
-        void TrySpawn()
+        // ---- power-level budget: each monster type costs `power`; the pool says what may appear ----
+
+        int CountOf(string id)
         {
+            switch (id)
+            {
+                case "spider": return FindObjectsByType<SpiderAI>(FindObjectsSortMode.None).Length;
+                case "bellboy": return FindObjectsByType<BellboyAI>(FindObjectsSortMode.None).Length;
+                default: return 0; // other monsters register here when they exist
+            }
+        }
+
+        static bool HasSpawner(string id) { return id == "spider" || id == "bellboy"; }
+
+        float SpentPower()
+        {
+            float sum = 0f;
+            foreach (var e in profile.pool) sum += e.power * CountOf(e.id);
+            return sum;
+        }
+
+        MonsterEntry PickEntry(float remaining, int players)
+        {
+            float total = 0f;
+            foreach (var e in profile.pool)
+                if (Fits(e, remaining, players)) total += e.weight;
+            if (total <= 0f) return null;
+            float r = (float)rng.NextDouble() * total;
+            foreach (var e in profile.pool)
+            {
+                if (!Fits(e, remaining, players)) continue;
+                r -= e.weight;
+                if (r <= 0f) return e;
+            }
+            return null;
+        }
+
+        bool Fits(MonsterEntry e, float remaining, int players)
+        {
+            return HasSpawner(e.id) && e.weight > 0f && e.power <= remaining + 0.001f && players >= e.minPlayers && CountOf(e.id) < e.maxCount;
+        }
+
+        void SpawnEntry(MonsterEntry e, Vector3 p)
+        {
+            var spawner = SampleSpawner.Instance;
+            if (e.id == "spider") spawner.SpawnSpiderAt(p);
+            else if (e.id == "bellboy") spawner.SpawnBellboyAt(p);
+        }
+
+        void TrySpawn(float remaining)
+        {
+            int playerCount = alive.Count;
+            var entry = PickEntry(remaining, playerCount);
+            if (entry == null) return;
             var cave = CaveGenerator.Instance;
             var spawner = SampleSpawner.Instance;
             if (cave == null || !cave.IsGenerated || spawner == null) return;
@@ -291,7 +355,7 @@ namespace RockBottom.Core
                 if (nextSpawnFor.TryGetValue(id, out float t) && Time.time < t) return; // fairness cooldown
                 float cooldown = profile.perPlayerCooldown * (State == DirectorState.Peak ? profile.peakCooldownMultiplier : 1f);
                 nextSpawnFor[id] = Time.time + cooldown;
-                spawner.SpawnSpiderAt(p);
+                SpawnEntry(entry, p);
                 return;
             }
         }

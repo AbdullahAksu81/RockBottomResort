@@ -1,0 +1,678 @@
+{
+ "Brenda": [
+  {
+   "name": "Skin",
+   "color": [
+    0.5924380421638489,
+    0.29321613907814026,
+    0.17677432298660278,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Hair",
+   "color": [
+    0.06575387716293335,
+    0.025371277704834938,
+    0.010397802107036114,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Bottom",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "brenda_bottom.png",
+   "scale": 3.0,
+   "alpha": false
+  },
+  {
+   "name": "Human.dressupdoc_sandals1",
+   "color": [
+    0.6399999856948853,
+    0.6399999856948853,
+    0.6399999856948853,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "brow",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "eyebrow001.png",
+   "scale": 1.0,
+   "alpha": true
+  },
+  {
+   "name": "Eyes",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "brown_eye.png",
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Top",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "brenda_top.png",
+   "scale": 3.0,
+   "alpha": false
+  }
+ ],
+ "Chad": [
+  {
+   "name": "Skin",
+   "color": [
+    0.701169490814209,
+    0.3586539030075073,
+    0.20471012592315674,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Bottom",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "chad_bottom.png",
+   "scale": 3.0,
+   "alpha": false
+  },
+  {
+   "name": "Human.culturalibre_sneakers",
+   "color": [
+    0.6399999856948853,
+    0.6399999856948853,
+    0.6399999856948853,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "brow",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "eyebrow001.png",
+   "scale": 1.0,
+   "alpha": true
+  },
+  {
+   "name": "Eyes",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "blue_eye.png",
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Top",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "chad_top.png",
+   "scale": 3.0,
+   "alpha": false
+  },
+  {
+   "name": "Hair",
+   "color": [
+    0.5859729647636414,
+    0.36859092116355896,
+    0.06575387716293335,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  }
+ ],
+ "Milo": [
+  {
+   "name": "brow",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "eyebrow001.png",
+   "scale": 1.0,
+   "alpha": true
+  },
+  {
+   "name": "Eyes",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "bluegreen_eye.png",
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Top",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "milo_top.png",
+   "scale": 3.0,
+   "alpha": false
+  },
+  {
+   "name": "Human.punkduck_running_shoes_01",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Hair",
+   "color": [
+    0.041451890021562576,
+    0.11392093449831009,
+    0.3586539030075073,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Bottom",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "milo_bottom.png",
+   "scale": 3.0,
+   "alpha": false
+  },
+  {
+   "name": "Skin",
+   "color": [
+    0.7742273211479187,
+    0.47044023871421814,
+    0.3111805021762848,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  }
+ ],
+ "Walt": [
+  {
+   "name": "brow",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "eyebrow001.png",
+   "scale": 1.0,
+   "alpha": true
+  },
+  {
+   "name": "Human.kwnet_at_optical_glasses",
+   "color": [
+    0.2687999904155731,
+    0.2687999904155731,
+    0.2687999904155731,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Eyes",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "grey_eye.png",
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Top",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "walt_top.png",
+   "scale": 3.0,
+   "alpha": false
+  },
+  {
+   "name": "Human.punkduck_tennis_shoes",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Bottom",
+   "color": [
+    0.10114516317844391,
+    0.058187179267406464,
+    0.032875917851924896,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Skin",
+   "color": [
+    0.6940805315971375,
+    0.4423229396343231,
+    0.288815975189209,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  }
+ ],
+ "Pearl": [
+  {
+   "name": "Hair",
+   "color": [
+    0.2590273320674896,
+    0.2590273320674896,
+    0.2590273320674896,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Bottom",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "pearl_bottom.png",
+   "scale": 3.0,
+   "alpha": false
+  },
+  {
+   "name": "brow",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "eyebrow001.png",
+   "scale": 1.0,
+   "alpha": true
+  },
+  {
+   "name": "Top",
+   "color": [
+    0.47617727518081665,
+    0.2590273320674896,
+    0.3586539030075073,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Eyes",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "green_eye.png",
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Human.punkduck_comfortable_sneakers",
+   "color": [
+    0.800000011920929,
+    0.7529411911964417,
+    0.7686274647712708,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Human.toigo_round_glasses_leopard",
+   "color": [
+    0.6399999856948853,
+    0.6399999856948853,
+    0.6399999856948853,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Skin",
+   "color": [
+    0.5604991316795349,
+    0.3111805021762848,
+    0.19751642644405365,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  }
+ ],
+ "Tina": [
+  {
+   "name": "Bottom",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "tina_bottom.png",
+   "scale": 3.0,
+   "alpha": false
+  },
+  {
+   "name": "brow",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "eyebrow001.png",
+   "scale": 1.0,
+   "alpha": true
+  },
+  {
+   "name": "Top",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "tina_top.png",
+   "scale": 3.0,
+   "alpha": false
+  },
+  {
+   "name": "Eyes",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "brownlight_eye.png",
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Hair",
+   "color": [
+    0.019917838275432587,
+    0.008373118005692959,
+    0.003697239561006427,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Human.punkduck_running_shoes_01",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Skin",
+   "color": [
+    0.47617727518081665,
+    0.21576440334320068,
+    0.11129941791296005,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  }
+ ],
+ "TinaWork": [
+  {
+   "name": "Top",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "coverall_female.png",
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "brow",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "eyebrow001.png",
+   "scale": 1.0,
+   "alpha": true
+  },
+  {
+   "name": "Eyes",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "brownlight_eye.png",
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Hair",
+   "color": [
+    0.019917838275432587,
+    0.008373118005692959,
+    0.003697239561006427,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Human.punkduck_running_shoes_01",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Skin",
+   "color": [
+    0.47617727518081665,
+    0.21576440334320068,
+    0.11129941791296005,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  }
+ ],
+ "ChadWork": [
+  {
+   "name": "Skin",
+   "color": [
+    0.701169490814209,
+    0.3586539030075073,
+    0.20471012592315674,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Human.culturalibre_sneakers",
+   "color": [
+    0.6399999856948853,
+    0.6399999856948853,
+    0.6399999856948853,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Top",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "coverall_male.png",
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "brow",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "eyebrow001.png",
+   "scale": 1.0,
+   "alpha": true
+  },
+  {
+   "name": "Eyes",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "tex": "blue_eye.png",
+   "scale": 1.0,
+   "alpha": false
+  },
+  {
+   "name": "Hair",
+   "color": [
+    0.5859729647636414,
+    0.36859092116355896,
+    0.06575387716293335,
+    1.0
+   ],
+   "tex": null,
+   "scale": 1.0,
+   "alpha": false
+  }
+ ]
+}

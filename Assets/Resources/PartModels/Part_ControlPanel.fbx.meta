@@ -7,43 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_Black
-    second: {fileID: 2100000, guid: ce1fbfda3770ed243a54fb3a16593a21, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Blue
-    second: {fileID: 2100000, guid: 6d6a6363002fc0b438060a9b5c4c8262, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_GlowGreen
-    second: {fileID: 2100000, guid: 76afe04c06e1d3e4eb77eca603e64a7a, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Red
-    second: {fileID: 2100000, guid: bd8e8c108f3b3c44ea164594442350a2, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelDark
-    second: {fileID: 2100000, guid: 4bb1c6df8099cad48a6861b81d097c75, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelLight
-    second: {fileID: 2100000, guid: 4b3318c7a77e3134f8709993cf8f872d, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Yellow
-    second: {fileID: 2100000, guid: f3ee30cb847dee24388891c1d5b985f0, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: tripo_mat_cc3a9e78
-    second: {fileID: 2100000, guid: 38ff1a4db86b83d41b7af0c0b07b8112, type: 2}
+      name: PAL_Part_ControlPanel
+    second: {fileID: 2100000, guid: 3377d6acc89c0ed41a9a630ee9f41e0f, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

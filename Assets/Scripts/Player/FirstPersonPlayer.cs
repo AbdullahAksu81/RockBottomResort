@@ -43,6 +43,13 @@ namespace RockBottom.Player
         bool wasGrounded = true;
         bool onRope;
         const float RopeClimbSpeed = 2.6f;
+
+        // Crouch (hold C or Left Ctrl): lower capsule and eye, slower, no sprint or jump, only stands up where there is headroom.
+        const float CrouchHeight = 1.1f, CrouchSpeedMult = 0.5f, CrouchBlend = 8f;
+        float standHeight; Vector3 standCenter, pivotStand;
+        bool crouching; float crouchT;
+        /// <summary>True while this player is crouched (other systems can read it, e.g. the Animatör's low bar).</summary>
+        public bool IsCrouching => crouching;
         /// <summary>HUD hint shown when a rope is within reach but cannot be used (null otherwise).</summary>
         public static string RopeNotice;
         /// <summary>Test hook (editor automation): when set, replaces the WASD move input.</summary>
@@ -51,6 +58,8 @@ namespace RockBottom.Player
         void Awake()
         {
             controller = GetComponent<CharacterController>();
+            standHeight = controller.height; standCenter = controller.center;
+            if (cameraPivot != null) pivotStand = cameraPivot.localPosition;
             health = GetComponent<PlayerHealth>();
             ledger = GetComponent<PlayerLedger>();
             supplement = GetComponent<PlayerSupplement>();
@@ -90,6 +99,29 @@ namespace RockBottom.Player
             sprintAction.Enable();
 
             SetCursorLocked(true);
+        }
+
+        void UpdateCrouch()
+        {
+            var kb = Keyboard.current;
+            bool want = kb != null && (kb.leftCtrlKey.isPressed || kb.cKey.isPressed) && !onRope;
+            if (want) crouching = true;
+            else if (crouching && HasHeadroom()) crouching = false;
+            float target = crouching ? 1f : 0f;
+            if (Mathf.Approximately(crouchT, target)) return;
+            crouchT = Mathf.MoveTowards(crouchT, target, CrouchBlend * Time.deltaTime);
+            float h = Mathf.Lerp(standHeight, CrouchHeight, crouchT), drop = standHeight - h;
+            controller.height = h;
+            controller.center = standCenter - Vector3.up * (drop * 0.5f); // feet stay where they are
+            if (cameraPivot != null) cameraPivot.localPosition = pivotStand - Vector3.up * drop;
+        }
+
+        bool HasHeadroom()
+        {
+            float r = controller.radius * 0.9f;
+            Vector3 feet = transform.position + standCenter - Vector3.up * (standHeight * 0.5f);
+            Vector3 from = feet + Vector3.up * (CrouchHeight - r);
+            return !Physics.SphereCast(from, r, Vector3.up, out _, standHeight - CrouchHeight + 0.05f, ~0, QueryTriggerInteraction.Ignore);
         }
 
         public override void OnNetworkDespawn()
@@ -137,11 +169,28 @@ namespace RockBottom.Player
                 return;
             }
 
+            // Dragged by a Bellboy: follow it every frame (it walks backwards, facing us). Looking around still works.
+            if (dragHolder != null)
+            {
+                if (Time.time > dragUntil) dragHolder = null;
+                else
+                {
+                    Vector3 pos = dragHolder.position + dragHolder.forward * 0.95f;
+                    controller.enabled = false;
+                    GetComponent<ClientNetworkTransform>().Teleport(pos, transform.rotation, transform.localScale);
+                    controller.enabled = true;
+                    verticalVelocity = 0f; wasGrounded = true;
+                    return;
+                }
+            }
+
+            UpdateCrouch();
+
             Vector2 input = DebugMoveInput ?? moveAction.ReadValue<Vector2>();
             Vector3 dir = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
-            bool running = sprintAction.IsPressed() && input.sqrMagnitude > 0.01f && (energy == null || !energy.Exhausted) && !RockBottom.World.PartItem.BlocksRunFor(OwnerClientId);
+            bool running = !crouching && sprintAction.IsPressed() && input.sqrMagnitude > 0.01f && (energy == null || !energy.Exhausted) && !RockBottom.World.PartItem.BlocksRunFor(OwnerClientId);
             float speed = (running ? sprintSpeed : walkSpeed) * RockBottom.World.PartItem.SpeedMultiplierFor(OwnerClientId)
-                          * (supplement != null && running ? supplement.RunSpeedMult : 1f);
+                          * (supplement != null && running ? supplement.RunSpeedMult : 1f) * (crouching ? CrouchSpeedMult : 1f);
             // Water (GDD floor 3): knee-deep water slows and is noisy; deep water cannot be walked, the current carries you to the shore ramp.
             Vector3 feet = transform.position;
             float waterDepth = RockBottom.World.WaterZone.DepthAt(feet, out var waterZone);
@@ -213,7 +262,7 @@ namespace RockBottom.Player
             {
                 onRope = false;
                 if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-                if (jumpAction.WasPressedThisFrame() && controller.isGrounded && !deepWater)
+                if (jumpAction.WasPressedThisFrame() && controller.isGrounded && !deepWater && !crouching)
                     verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
                 verticalVelocity += gravity * RunModifiers.Gravity * Time.deltaTime; // Float Therapy lowers gravity (the jump launch speed stays, so jumps get higher)
             }
@@ -250,6 +299,16 @@ namespace RockBottom.Player
         void DeepWaterRpc()
         {
             RockBottom.World.PartItem.ServerFloatAwayFor(OwnerClientId);
+        }
+
+        Transform dragHolder; float dragUntil;
+
+        /// <summary>Host: a Bellboy starts / stops dragging this player (the owner follows its transform smoothly).</summary>
+        [Rpc(SendTo.Owner)]
+        public void SetDraggedRpc(NetworkObjectReference holder, bool on)
+        {
+            if (on && holder.TryGet(out NetworkObject no)) { dragHolder = no.transform; dragUntil = Time.time + 60f; }
+            else dragHolder = null;
         }
 
         /// <summary>Host asks the owning client to return to the lobby spawn (start of a new day).</summary>

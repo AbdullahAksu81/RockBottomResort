@@ -18,12 +18,26 @@ namespace RockBottom.World
         public NetworkVariable<int> HitsTaken = new NetworkVariable<int>(0);
 
         Transform visual;
+        Vector3 visualBasePos;
+        float punch; // 1 right after a hit, fades out: shakes and squashes the cluster
         float lastHitTime = -99f;
         bool rushed;
 
         public int HitsRemaining => hitsNeeded - HitsTaken.Value;
 
-        void Awake() { visual = transform.Find("Visual"); }
+        void Awake()
+        {
+            visual = transform.Find("Visual");
+            if (visual != null) visualBasePos = visual.localPosition;
+        }
+
+        void Update()
+        {
+            if (visual == null || punch <= 0f) return;
+            punch = Mathf.Max(0f, punch - Time.deltaTime * 3.5f);
+            // Shake only: the cluster keeps its size until the last hit breaks it.
+            visual.localPosition = punch > 0f ? visualBasePos + Random.insideUnitSphere * (0.07f * punch) : visualBasePos;
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -39,7 +53,7 @@ namespace RockBottom.World
 
         void ApplyVisual(int hits)
         {
-            if (visual != null) visual.localScale = Vector3.one * (1f - 0.18f * hits);
+            // (no shrinking per hit: the shake in Update and the flying chips show the damage)
         }
 
         /// <summary>Host only: one validated pickaxe hit.</summary>
@@ -53,7 +67,7 @@ namespace RockBottom.World
             lastHitTime = now;
 
             HitsTaken.Value++;
-            HitFeedbackRpc(HitsTaken.Value, tooFast);
+            HitFeedbackRpc(HitsTaken.Value, tooFast, HitsTaken.Value >= hitsNeeded);
 
             if (HitsTaken.Value >= hitsNeeded)
             {
@@ -92,9 +106,12 @@ namespace RockBottom.World
         }
 
         [Rpc(SendTo.Everyone)]
-        void HitFeedbackRpc(int hitNumber, bool dull)
+        void HitFeedbackRpc(int hitNumber, bool dull, bool last)
         {
             CueAudio.PlayHit(transform.position, hitNumber, dull);
+            punch = 1f;
+            // Chips fly off on every hit; the final blow bursts the whole cluster.
+            FlyingShard.Burst(transform.position + Vector3.up * 0.5f, last ? 14 : (dull ? 3 : 6), last ? 1.4f : 1.1f);
         }
     }
 }

@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.44 (mağara yüzey ve dekor üretim hattı kararları: 9.1; önceki: v0.17 kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 15 Ekim 2026
+**Sürüm:** 0.46 (düşman kadrosu: personel/misafir/mutasyon, Bellboy ve Animatör: 6.1; önceki v0.45: eğlence odaklı yön kararları: co-op ana mod, kayıp eşyalar, kat başına ana parça, muhasebe katmanları donduruldu: 3.25; önceki v0.44: mağara yüzey ve dekor üretim hattı kararları: 9.1; önceki: v0.17 kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 19 Ekim 2026
 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi · **\[Tahmin\]** hesap veya öngörü · **\[Uygulandı\]** Prototip 0'da kodlandı ve test edildi
 
 ---
@@ -61,6 +61,8 @@
 | v0.42 | **Kat 4 uygulandı (Abandoned Staff Camp, 15 oda):** zayıf köprü (koşmak ya da orta/büyük parça taşımak tahtayı kırar; oyuncu Mine Cart Track'e küçük hasarla düşer, köprü 25 sn sonra yenilenir), karanlık bölgeler (Spider Nest, Dark Drift: ortam ışığı sıfır, lamba menzili yarıya iner, pil 2 kat hızlı biter), uyuyan Spider Nest (3 örümcek; yürümek sessiz, gürültü hepsini uyandırır, 2,5 m yakınlık hepsini kovalamaya sokar, sonra uyumaya döner; ışık uyandırmaz), Old Camp'te küçük, her gün yenilenen kayıp bavul zulası (Foreman's Office zulasından az). |
 | v0.43 | **Kat 5 uygulandı (Machine Room, 16 oda):** Büyük Şaft (Engine Hall'ın ortasında çukur) etrafında aşağı inen rampa halkası; halat Shaft Bottom'dan Engine Hall'a (yalnız küçük parça); Upper Catwalk = çöken tahta kestirme (Catwalk Landing → Drive Room, zayıf köprü kuralları aynı) ve karanlık bölgeler (Flywheel Cave, Coolant Sump, Catwalk + Drive Room); Flywheel Cave'de 2 uyuyan örümcek yuvası (Guide rail orada); örümcek 3 gezgin. **Karar: Guide rail sayısı 2 → 1** (liste: Şaft, Fuse×3, Brake×2, Panel×2, Rail×1). Gizli oda: Cable Vault (Generator Room'dan dar geçit). |
 | v0.44 | **Mağara yüzey ve dekor üretim hattı (9.1, 8.4):** Tripo yalnızca şekil için; mağara yüzeyleri ve kaya dekoru kendi ürettiğimiz boyalı dikişsiz dokularla, dünya uzayında triplanar shader ile kaplanır (UV'siz, tam çözünürlük). Zemin/duvar/tavan tek materyalde eğime göre yumuşak karışır (ayrı materyaller sert geçiş yapıyordu). Normal map boyalı dokudan üretilir; tekrar rastgele ofset+döndürme ile kırılır. Mağaralar arası palet bu materyal kopyalarıyla verilir. Bilinen açık: duvar-zemin geçişi hâlâ biraz sert. |
+| v0.45 | **Eğlence odaklı yön kararları (3.25):** tek başına test oyunu boş hissettirdi; teşhis: dış döngü (kira, piyasa, borç, değerlendirme) zengin, an an oynanış ince, kayıp korkusu zayıf. Kararlar: co-op ana mod (önce arkadaşlarla test); kira ve yerde uyuma kalır ve daha görünür/komik yapılır; piyasa dalgalanması ve borç defteri panosu dondurulur (sabit fiyat); kristal/yosun/mantar spa ve restoran ürünü olarak yeniden çerçevelenir (kristal terapisi, kil/yosun maskesi, gurme menü); ana para kaynağı önceki misafirlerin **kayıp eşyaları** olur (fiziksel, kırılgan, çeşitli); kat başına bir büyük **ana parça** + 2-3 küçük parça, tek kişide ana parça sürüklenir. |
+| v0.46 | **Düşman kadrosu (6, 6.1):** düşmanlar eski otel çalışanları, eski ziyaretçiler ve mutasyona uğramış canlılardan esinlenir; insansı olanlar tek "ölü otel personeli" iskelet/animasyon rigini paylaşır. İlk katın düşmanları: örümcek (mutasyon, uygulandı) + **Bellboy**. İkinci özgün canavar **Animatör** (oyuncuya mini oyun oynatır: Deve–Cüce, Kırmızı Işık–Yeşil Işık). Kristal böceği ve Welcome Crab kadrodan çıkarıldı (yengeç kodu prototipte duruyor). |
 | v0.18 | **Otel ve asansör kabini Prototip 0'da:** sabah/akşam otelde, gün mağarada; asansör iki yerde de fiziksel bir kabin (tek kapı, kol, düğme, kat paneli); kapı kapanınca ışınlanma (3.6, 3.7, 8.1). |
 | v0.17 | **Kat yapısı Prototip 0'da:** asansör çubuğu, derinlik/mağara seviyesine göre büyüyen liste, kat başına ayrı düzen, kat seçimi ve mağara sonu ekranı (3.7, 3.16). |
 | v0.16 | **Kira sistemi sipariş listesiyle birleştirildi:** ayrı para kirası ve gün bazlı kira artışı kalktı; kira = listenin değeri, artış kat/mağara derinliğine göre (3.5). |
@@ -117,6 +119,8 @@
 ## 3. Oynanış Sistemleri
 
 ### 3.1 Toplama ve Kristal Kırma \[Karar\]
+
+> **Not (v0.45):** Kristal kırma kalır ama ana para kaynağı değildir; kristal artık spa'nın "şifalı kristal terapisi" ürünüdür. Ana ganimet kayıp eşyalardır (3.25).
 
 - Başlangıç ekipmanı **kazmadır**; kılıç yoktur \[Karar\]. Kazma hem kırma aleti hem yakın dövüş aracıdır (3.20).
 - Mağaranın duvar ve zemini kazılamaz; oyuncular yerdeki numuneleri toplar ve **kaynak noktalarını** (kristal kümesi, fosilli duvar, yuva vb.) kırar \[Karar\].
@@ -281,6 +285,8 @@ Gemi sütunu oyuncuya reveal'a kadar gösterilmez; reveal sonrası Buck's Market
 **Buck's Exchange kiosku \[Öneri\]:** Mağarada eşyaları kötü bir kurla değiştiren kiosk; tek oyuncuyu ve takım arkadaşı yanında olmayan oyuncuyu kilitlenmekten korur.
 
 ### 3.12 Takas ve Pazarlık \[Karar: oyuncu fiyatı belirler\]
+
+> **Not (v0.45):** Borç defteri panosu donduruldu (kod kalır, emek harcanmaz). Elden para verme (J) sosyal anı ürettiği için kalır (3.25).
 
 - Oyuncular birbirleriyle **kendi belirledikleri fiyattan** takas eder ("1 kristale karşılık 3 yosun"). Mantar da takas edilebilir.
 - Teklife **para eklenebilir** \[Karar, v0.12\].
@@ -670,6 +676,8 @@ HUD'da zorluk değeri gösterilmez.
 
 ### 3.24 Sabit Parça Listesi, Para Kirası ve Yatak Cezası \[Karar: yön v0.30; ayrıntılar Öneri\]
 
+> **Not (v0.45):** Kira ve yatak cezası geçerli. Piyasa dalgalanması donduruldu (sabit fiyat). Parça listesi kat başına bir ana parça + 2-3 küçük parçaya iner; "tek kişide büyük parça iki yarım parça" kuralının yerini sürükleme alır (3.25).
+
 Üç bağlı karar; hapis sarmalının yerini alır ve 3.5, 3.9, 3.16'nın ilgili maddelerini **geçersiz kılar**.
 
 **1. Her katın sabit mekanik parça listesi \[Karar; Uygulandı v0.34\]**
@@ -707,6 +715,71 @@ Ortak kurallar: kat başına 13–16 oda, 2 döngü, 2 çıkmaz, 1 gizli oda; lo
 **Etkilenen mevcut kod (uygulama zamanı):** `DayManager` (liste/borç/ödeme), `PlayerLedger` (borç), `CaveProgress` (çubuk), `SampleSpawner` (parçalar), `SaveSystem`, HUD ve Subject Report, otel lobisi (oda ve yatak).
 
 ---
+
+---
+
+### 3.25 Eğlence Odaklı Yön Kararları (v0.45) \[Karar: 1-6 yön; ayrıntılar ve 7. madde Öneri\]
+
+**Teşhis.** Tek başına oynanan testte oyun boş hissettirdi. Sebebin bir kısmı türün kendisi (Lethal Company, R.E.P.O., RV There Yet? tek başına da boştur; eğlence ekipten çıkar), bir kısmı tasarım: oturumun dışını saran sistemler (kira, piyasa, borç defteri, değerlendirme, rapor) zengin, ama saniye saniye oynanış ince (yürü, vur, topla, taşı) ve kayıp korkusu zayıf (düşme öldürmez, derin su hasarsız, örümcek her vuruşta sersemler).
+
+**İlkeler (psikoloji).** Kayıptan kaçınma kazanma isteğinden güçlüdür, kayıp sayıyla değil gözle görülmeli. Türün kalbi açgözlülük-güvenlik ikilemidir ("bir oda daha mı, asansör mü?"). Eğlence arkadaşa anlatılacak hikâyeden gelir: yakınlık sesi, fizik komedisi, kuralı öğrenilen canavarlar. Bilgi asimetrisi ve roller konuşma üretir. Buck'ın oyuncuya tepki vermesi ucuz ve güçlü bir komedi kaynağıdır. Vuruş hissinin yarısı sestir.
+
+**1. Co-op ana mod \[Karar\].** Tasarım ve denge ekip oyununa göre yapılır; tek oyunculu "çalışsın" yeterli, cilası sonra. Bir sonraki büyük ölçüm arkadaşlarla (2-4 kişi) test: insanlar nerede güldü, nerede bağırdı.
+
+**2. Kira ve yerde uyuma kalır \[Karar\].** Görünür, sosyal ve komik ceza türün doğru cezasıdır. Güçlendirme \[Öneri\]: Buck akşam anonsunda yerde uyuyacakları isimle anar ("Guest X will be enjoying our complimentary floor experience tonight"), yerde uyuyan sabah sırt ağrısıyla yavaş kalkar, horlama sesi duyulur; arkadaşlar onun yerine ödeyebilir (elden para verme zaten var).
+
+**3. Dondurulanlar \[Karar\].** Piyasa dalgalanması (satıştan -%8, günlük talep +%50) kalkar, fiyatlar sabit olur (profil değerleri sıfırlanır, kod silinmez). Borç defteri panosu olduğu gibi bırakılır, üzerine emek harcanmaz. İlke: an üretmeyen muhasebe katmanı eklenmez.
+
+**4. Doğal numuneler yeniden çerçevelenir \[Karar\].** Otelin lüks ürünleri misafirlerin mağaradan zorla topladığı malzemedir (turizm hicvi): **kristal** = spa'nın şifalı kristal terapisi, **yosun** = spa'nın kil/yosun yüz maskesi, **mantar** = restoranın el ile toplanmış gurme menüsü (yeme, enerji ve halüsinasyon özelliği aynen kalır). Reveal bağı \[Öneri\]: kristaller geminin sızan enerjisinin kalıntısıdır.
+
+**5. Ana para kaynağı: kayıp eşyalar (Lost & Found) \[Karar: kavram; katalog ve sayılar Öneri\].** Mağaralarda daha önce "tatile gelip" kaybolan misafirlerin eşyaları durur: bavul, fotoğraf makinesi, flamingo simit, golf sopası, kar küresi, takma diş, balayı fotoğrafı, kasa... Komik ama ürkütücü ("Enjoy your stay. Indefinitely." cümlesinin kanıtı). Her eşyanın ağırlığı, değeri ve kırılganlığı farklıdır; çarpınca/düşünce değeri görünür biçimde düşer; ağır olanlar iki kişiyle taşınır; değerliler tehlikeli yerlerdedir (açgözlülük ikilemi). Bazı eşyalar uzaylı teknolojisi parçasıdır ve reveal'a kadar ipucu verir. Kat 4'teki kayıp bavul zulası bu fikrin tohumudur.
+
+**6. Kat başına bir ana parça \[Karar\].** Uzun kontrol listesi yerine her katın bir **ana parçası** olur: büyük, katın en tehlikeli yerinde (ör. örümcek yuvası, nehrin öbür yakası), o katın sahnesi bu parçanın asansöre getirilmesidir; yanında 2-3 küçük parça. Parça = ilerleme (ortak, değersiz), eşya = para (kişisel); eller sınırlı olduğu için ikisi arasında seçim ve ekip içi pazarlık doğar. **Tek kişide ana parça sürüklenir** \[Karar\]: yaklaşık yarı hız, koşma ve halat yok, metal sürtünme sesi ve aralıklı gürültü (canavar çeker); co-op'ta iki kişiyle kaldırmak daha hızlı ve sessizdir. "Tek kişide iki yarım parça" kuralı kalkar.
+
+**7. Eğlenceyi bulma sırası \[Öneri\].** (a) Arkadaşlarla test; (b) ses geçişi: kazma, kristal, örümcek, adım, Buck (prosedürel tonlar vuruş hissi vermiyor); (c) yakınlık sesli sohbeti + telsiz "sonra"dan öne çekilir; (d) gerçek kayıp: ölünce taşınanlar yerde kalır, ceset taşınarak geri getirilebilir; (e) kuralı olan ikinci canavar (örümcekten farklı, öğrenilip birbirine öğretilen bir kural); (f) halüsinasyonun sosyal hale gelmesi (halüsinasyondaki oyuncu sahte arkadaş/canavar görür, diğerleri onu izler); (g) Buck'ın oyuncuların yaptıklarına tepki veren anonsları.
+
+---
+
+### 3.26 Lobi: Dönüş ve Sosyal Merkez (v0.45) \[Karar: ilke; bileşenler Öneri\]
+
+**Amaç.** Mağaradan dönen oyuncunun gerilimin boşaldığı, anlattığı ve ilerlemesini gördüğü yer. Mağara gerilim üretir, lobi o gerilimi boşaltır ve hikâyeyi taşır; lobi mağaranın karşıtı değil tamamlayıcısıdır.
+
+**İlkeler \[Karar\].**
+- Lobi rahat ama boş olmaz: her ziyarette bir iş, bir sohbet ya da bir merak olmalı.
+- Zorluk mağaranın tasarımından gelir (karanlık, ses, canavar kuralı, dar geçit); hasar veya süre sayıları şişirilerek zorlaştırılmaz.
+- Oyuncu ilerledikçe lobide değişiklik görünür (açılan katlar, lobiye bırakılan ortak eşyalar).
+- Çanta kapasitesi oyuncuyu lobiye döndüren doğal baskıdır; yapay "geri dön" zorlaması yoktur.
+- Dönüş yolu (asansör) kısa ve sesli olur; mağaradan çıkış ile lobiye varış arasında net bir geçiş anı vardır.
+
+**Bileşenler \[Öneri; öncelik sırasıyla\].**
+1. **Teslim masası (Buck):** Buck eşyaları sayar, yorum yapar, bozuk ya da değersiz eşyaya komik tepki verir; oyuncular mağarada yaşadıklarını burada anlatır. Yüksek öncelik. İlk sürümde sabit replikler yeterli (diyalog sistemi yok).
+2. **Kat ilerleme panosu:** Açık katlar, eksik parçalar ve sıradaki kata gereken parçalar. Yüksek öncelik.
+3. **Kayıp eşya tahtası:** Sahibi olmayan mağara eşyaları; oyuncular sahiplenir, geri verir ya da kendi hikâyesini uydurur. Eşyanın Sahibi (6) ile bağlanır. Yüksek öncelik.
+4. **Ortak dinlenme köşesi:** Koltuklar, sahte içecek makinesi, kısa bir mini oyun; yakınlık sesli sohbeti burada da mekanik olur. Orta öncelik.
+5. **Kira günü ve yerde uyanma sahnesi:** Kirasını ödeyemeyen oyuncu lobide uyanır, diğerleri yardım eder ya da anlatır (3.25 madde 2). Orta öncelik.
+6. **Ortak eşya yerleşimi:** Oyuncular lobiye eşya bırakır, lobi zamanla dolup değişir. Düşük öncelik.
+
+**Açık konular \[Açık\].** Kira ve yerde uyumanın ayrıntıları; lobi personeli (Housekeeping ertelendi, 6); lobide yakınlık sohbetinin rolü.
+
+---
+
+### 3.27 Mağara Dip Sesi (v0.45) \[Karar: ilke ve yapı; sayılar Uygulandı, ses seçimi Öneri\]
+
+**Fikir.** Half-Life 2'deki gibi kaynağı belirsiz, sürekli bir alçak uğultu mağaraya tekinsiz bir hava verir; gerilim sesin kendisinden çok **kesilmesinden** ve beklenmeyen küçük seslerden gelir. Lobi sessiz/sıcak kalır, asansörle inince katmanlar ~4 sn'de açılır.
+
+**Yapı \[Uygulandı: `Core/CaveAmbience.cs`, ayarlar `Resources/Audio/CaveAmbienceProfile.asset`, F1 paneli "Audio" sekmesi\].** Yalnızca yerel çalar, sahne kurulumu gerektirmez (çalışma anında kendini kurar).
+- **Zemin (bed):** 4 döngü (44 Hz alt uğultu, iki alçak drone, uzun yatak); her biri kendi hızında yavaşça kabarır ve alçalır.
+- **Doku:** tek seferde bir tane, yavaş girip çıkar (tonal ambiyans, metalik uğultu, yeraltı, ıslık).
+- **Ses (voice):** nadir, kısık, insan sesine yakın drone'lar.
+- **3D olaylar:** damlalar (yakın, 1-3'lük kümeler hâlinde), uzak zincir/kapı, çok uzak ve boğuk hırıltı (alçak geçirgen filtre).
+- **Sessizlik anı:** 100-240 sn'de bir zemin, doku ve sesler 1 sn'de kesilir, 3-7 sn kalır (damlalar sürer), sonra ~%50 ihtimalle uzaktan bir hırıltı gelir.
+
+**İlkeler \[Karar\].**
+- Dip sesi **süstür, oyun bilgisi taşımaz**: uzaktaki hırıltı gerçek bir canavar işareti değildir. Oyun bilgisi taşıyan sesler (canavar yaklaşması, alarm, kazma, taş) 9. bölümdeki kurala uyar: herkesin gördüğü olaydan tetiklenir, ağ üzerinden çalar. İleride dip sesi canavar yakınlığına bağlanırsa bu karar yeniden bakılır.
+- Seviyeler önceden dengelenmiştir (zemin döngüleri ~-24 dB RMS); göreli ses ayarı profilde yapılır.
+- Kaynak ses dosyaları Freesound'dan; kaynak ve yaratıcı listesi `Docs/AudioCredits.md`, işleme kayıtları `Docs/AudioManifest.csv`.
+
+**Sıradaki ses işleri \[Öneri\].** Kazma ve kristal vuruşu (pakette `Impact/axe_hit_*` hazır, bağlanmadı), örümcek adım/ısırık/ölüm, Buck hoparlörü, kalp atışı (`Danger/heartbeat_pulse`) canavar yakınken, lobi ambiyansı.
 
 ---
 
@@ -754,6 +827,34 @@ Canavarlar adanın canlılarının gemiden sızan enerji ve biyolojik atıkla de
 | **Çekirdek mutasyonları** | 5 | En güçlü tehdit; halüsinasyonla karışır | Gizlenme |
 
 Canavarların ayrıntılı tasarımı her mağaranın üretiminde yapılır.
+
+### 6.1 Personel ve Misafir Kadrosu (v0.46) \[Karar: kadro ve Bellboy/Animatör; sayılar Öneri\]
+
+**İlke:** Her canavar tek bir numaraya, okunabilir bir uyarıya ve okunabilir bir zayıflığa sahiptir; basit durum makinesi. İnsansı olanlar (Bellboy, Animatör, Değişmiş misafirler) tek iskelet/animasyon rigini paylaşır. Kristal böceği ve Welcome Crab kadrodan çıkarılmıştır \[Karar\]; yengeç kodu (CrabAI) prototipte durur, silinmesi ayrı karar \[Açık\].
+
+| Tür | Kat | Özet |
+| --- | --- | --- |
+| **Örümcek** | 1+ | Mutasyon; gürültüye gelir, ışıktan kaçar \[Uygulandı\] |
+| **Bellboy** | 1 | Gruptan kopanı hedefler; zil çalar (aşağıda) \[Karar\] |
+| **Animatör** | 2+ | Mini oyunlar oynatır (aşağıda) \[Karar\] |
+| **Groundskeeper (Gardiyan)** | 2-5 | Bölgesel, öldürülemez mağara bekçisi \[Öneri\] |
+| **Owner (Sahibi)** | 3+ | Lanetli kayıp eşyayı musallat eder: izlenirse donar, eşyayı taşıyanı takip eder; sat = para ama halüsinasyon laneti, geri ver = hikâye ödülü \[Öneri\] |
+| **Housekeeping** | ertelendi | Islak zemin / kayma mekaniği \[Açık\] |
+
+**Bellboy \[Karar\].** Gruptan uzaklaşan oyuncuyu hedefler. Yaklaşırken zil ("ding") çalar; zil takım arkadaşlarının duyduğu uyarıdır. Hedef 8 saniye içinde gruba dönmezse Bellboy onu sürükleyip götürür ve oyuncunun kurtarılması gerekir. Tek kişide "takım arkadaşı" yerine Glow Stick ışığının yakınlığı kullanılır. Zayıflık: gruba/ışığa dönmek; kazma ile sersemler.
+
+**Animatör \[Karar\].** Otelin neşeli eğlence ekibinden mutasyona uğramış çalışan; güler yüzlü ama yanlış. Oyuncuları bir odaya çeker ve mini oyun oynatır; yanlış yapan kovalamacayı başlatır, doğru yapan ödül kazanır.
+- **Deve–Cüce:** "Deve!" = ayakta dur, "Cüce!" = çömel. Giderek hızlanır, yanıltmaca ("Deveee... cüce!") yapar. Geç ya da yanlış yapan işaretlenir.
+- **Kırmızı Işık–Yeşil Işık:** Animatör arkası dönükken yürünür/koşulur, dönünce durulur; hareket edeni fark eder. Arkası dönükken söylediği şarkının ritmi yavaşlar/hızlanır.
+- **Heykel (Dondur):** müzik kesilince tam durulur (fare hareketi dahil) \[Öneri, ileride\].
+- **Uyarı:** oyun öncesi zil/jingle, "Oyun zamanı!" anonsu ve oda ışığının renk değiştirmesi. Oyuncu ne olduğunu bilir.
+- **Ceza:** yanlış yapan için kısa, yavaş ama öldürücü kovalamaca ya da ağır hasar (ölüm değil); her zaman bir çıkış yolu. Takım arkadaşı ses/taşla dikkatini çekerek saldırıyı yönlendirebilir.
+- **Ödül:** 3 tur doğru = kayıp eşya/para.
+- **Zayıflık:** ışık tutmak oyunu bozar ve onu afallatır; Air Horn turu sıfırlar; kazmayla 6+ vuruşta geri çekilir ama ölmez, birkaç dakika sonra döner.
+- **Tek kişide** aynı çalışır, ceza daha hafif.
+- **Mantar halüsinasyonu:** halüsinasyondaki oyuncu komutu yanlış duyar ("deve"/"cüce" karışır); takım arkadaşları fısıldayarak yardım eder (proximity voice komedisi).
+- **Uygulama sırası:** önce Deve–Cüce, sonra Kırmızı Işık–Yeşil Işık. Çömelme durumu kontrolü ve sunucu zamanlayıcısı yeter.
+- Ceza biçimi (kovalamaca mı sürüklenme mi) denemeyle netleşir \[Açık\].
 
 ---
 
@@ -953,7 +1054,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 
 - **PEAK ve RV There Yet? çizgisinde stilize low poly;** korku ışık, ses ve mağaralar arası palet çözülmesinden gelir \[Karar: referans; ayrıntılar Öneri\] (8.4).
 - Mağara yüzeyi ve dekor sanatı v0.44'ten itibaren 9.1'deki hatla yapılır; diğer nesneler (karakter, otel, eşyalar) gri kutu/yer tutucu ile sürer, sanat mekanik eğlenceli olduktan sonra yapılır \[Karar\].
-- Ses: prototipte prosedürel tonlar (vuruş, alarm) \[Uygulandı\]. Alarmlar, asansör sesleri, kazma vuruşları ve canavar sesleri gerilimin ana taşıyıcılarıdır.
+- Ses: prototipte prosedürel tonlar (vuruş, alarm) \[Uygulandı\]. Mağara dip sesi katmanları gerçek ses dosyalarıyla kuruldu (3.27). Alarmlar, asansör sesleri, kazma vuruşları ve canavar sesleri gerilimin ana taşıyıcılarıdır.
 - Buck'ın sesi için ses oyuncusu ya da lisanslı çözüm gerekir \[Açık\].
 - Hazır varlık kullanılırsa ticari lisansları kaydedilir.
 - **Ses çok oyunculuda \[Karar: ilke\]:** Bir ses yalnızca yerel oyuncuda çalmaz; herkesin gördüğü bir olaydan (kazma vuruşu, taş atma, canavar, kapı, asansör) tetiklenir ki herkes aynı şeyi duysun. Ses çağrıları sonradan tek satırla eklenebilir; şimdiden ayrı bir altyapı gerekmez. Müzik ve ortam sesi oyun mantığından ayrı eklenir ve Yönetmen durumuna bağlanabilir (3.15).

@@ -15,6 +15,7 @@ namespace RockBottom.World
         [SerializeField] GameObject crystalClusterPrefab;
         [SerializeField] GameObject spiderPrefab;
         [SerializeField] GameObject crabPrefab;
+        GameObject bellboyPrefab; // loaded from Resources/Monsters/BellboyNet
         [SerializeField] GameObject mushroomPrefab;
         [SerializeField] GameObject bagPrefab;
         [SerializeField] GameObject partPrefab;
@@ -158,6 +159,18 @@ namespace RockBottom.World
         {
             if (!IsServer || spiderPrefab == null) return;
             var go = Instantiate(spiderPrefab, pos, Quaternion.Euler(0f, Random.Range(0, 360), 0f));
+            var no = go.GetComponent<NetworkObject>();
+            no.Spawn(true);
+            spawned.Add(no);
+        }
+
+        /// <summary>Host only: spawn one Bellboy at an exact point (used by the director and the dev panel).</summary>
+        public void SpawnBellboyAt(Vector3 pos)
+        {
+            if (!IsServer) return;
+            if (bellboyPrefab == null) bellboyPrefab = Resources.Load<GameObject>("Monsters/BellboyNet");
+            if (bellboyPrefab == null) { Debug.LogWarning("[SampleSpawner] Monsters/BellboyNet prefab missing"); return; }
+            var go = Instantiate(bellboyPrefab, pos, Quaternion.Euler(0f, Random.Range(0, 360), 0f));
             var no = go.GetComponent<NetworkObject>();
             no.Spawn(true);
             spawned.Add(no);

@@ -54,19 +54,20 @@ namespace RockBottom.UI
             {
                 var pr = new Rect(cx - AppearanceEditor.PanelW * 0.5f, Mathf.Max(10f, (Screen.height - AppearanceEditor.PanelH - 70f) * 0.5f), AppearanceEditor.PanelW, AppearanceEditor.PanelH);
                 AppearanceEditor.DrawPanel(pr);
-                if (GUI.Button(new Rect(cx - 120f, pr.yMax + 10f, 240f, 48f), "Done", button)) { AppearanceEditor.Modal = false; AppearanceEditor.Reset(); }
+                if (GUI.Button(new Rect(cx - 120f, pr.yMax + 10f, 240f, 48f), L.T("Done"), button)) { AppearanceEditor.Modal = false; AppearanceEditor.Reset(); }
                 return;
             }
-            GUI.Label(new Rect(cx - 300f, y, 600f, 60f), "MENU", title);
-            GUI.Label(new Rect(cx - 300f, y + 60f, 600f, 40f), "The resort does not pause. Mr. Vale never sleeps.", text);
-            if (GUI.Button(new Rect(cx - 160f, y + 120f, 320f, 56f), "Resume", button)) Resume();
+            GUI.Label(new Rect(cx - 300f, y, 600f, 60f), L.T("MENU"), title);
+            GUI.Label(new Rect(cx - 300f, y + 60f, 600f, 40f), L.T("The resort does not pause. Mr. Vale never sleeps."), text);
+            if (GUI.Button(new Rect(cx - 160f, y + 120f, 320f, 56f), L.T("Resume"), button)) Resume();
             var nm = NetworkManager.Singleton;
             bool caveDay = DayClock.Instance != null && DayClock.Instance.Running;
             GUI.enabled = !caveDay;
-            if (GUI.Button(new Rect(cx - 160f, y + 190f, 320f, 56f), caveDay ? "Customize (not in a cave)" : "Customize", button)) AppearanceEditor.Modal = true;
+            if (GUI.Button(new Rect(cx - 160f, y + 190f, 320f, 56f), caveDay ? L.T("Customize (not in a cave)") : L.T("Customize"), button)) AppearanceEditor.Modal = true;
             GUI.enabled = true;
-            string leave = nm != null && nm.IsServer && nm.ConnectedClientsIds.Count > 1 ? "Leave (ends the session for everyone)" : "Leave to Main Menu";
+            string leave = nm != null && nm.IsServer && nm.ConnectedClientsIds.Count > 1 ? L.T("Leave (ends the session for everyone)") : L.T("Leave to Main Menu");
             if (GUI.Button(new Rect(cx - 220f, y + 260f, 440f, 56f), leave, button)) { Open = false; GameBootstrap.ReturnToMenu(null); }
+            if (GUI.Button(new Rect(cx - 160f, y + 330f, 320f, 44f), L.T("Language") + ": " + L.CurrentName, button)) L.Cycle();
         }
     }
 }

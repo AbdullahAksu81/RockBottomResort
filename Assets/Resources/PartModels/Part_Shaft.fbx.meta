@@ -7,33 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_Orange
-    second: {fileID: 2100000, guid: 38ea54a0e52a93d4681beb699fc10f68, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Steel
-    second: {fileID: 2100000, guid: 2589d2f43e5644447840d143766fb04b, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelDark
-    second: {fileID: 2100000, guid: 4bb1c6df8099cad48a6861b81d097c75, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelLight
-    second: {fileID: 2100000, guid: 4b3318c7a77e3134f8709993cf8f872d, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Yellow
-    second: {fileID: 2100000, guid: f3ee30cb847dee24388891c1d5b985f0, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: tripo_mat_cc3a9e78
-    second: {fileID: 2100000, guid: 38ff1a4db86b83d41b7af0c0b07b8112, type: 2}
+      name: PAL_Part_Shaft
+    second: {fileID: 2100000, guid: 4ea8e168bdd3b8e4ea96f95f969ee117, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

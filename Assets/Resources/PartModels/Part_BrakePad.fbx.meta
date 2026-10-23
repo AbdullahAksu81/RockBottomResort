@@ -7,33 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_Black
-    second: {fileID: 2100000, guid: ce1fbfda3770ed243a54fb3a16593a21, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Orange
-    second: {fileID: 2100000, guid: 38ea54a0e52a93d4681beb699fc10f68, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Rubber
-    second: {fileID: 2100000, guid: b8669c69a15f6a64bbf07aca40942331, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelDark
-    second: {fileID: 2100000, guid: 4bb1c6df8099cad48a6861b81d097c75, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelLight
-    second: {fileID: 2100000, guid: 4b3318c7a77e3134f8709993cf8f872d, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: tripo_67974de5_927d_43d8_a45f_de0a1a347b87
-    second: {fileID: 2100000, guid: 5d2234e9082a2e443b3a8c72876f3957, type: 2}
+      name: PAL_Part_BrakePad
+    second: {fileID: 2100000, guid: 63d350333b6fb0f41b2d949a19adebe6, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

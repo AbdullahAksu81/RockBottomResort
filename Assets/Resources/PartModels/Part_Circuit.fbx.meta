@@ -7,33 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_GlowGreen
-    second: {fileID: 2100000, guid: 76afe04c06e1d3e4eb77eca603e64a7a, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Steel
-    second: {fileID: 2100000, guid: 2589d2f43e5644447840d143766fb04b, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelDark
-    second: {fileID: 2100000, guid: 4bb1c6df8099cad48a6861b81d097c75, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_SteelLight
-    second: {fileID: 2100000, guid: 4b3318c7a77e3134f8709993cf8f872d, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Teal
-    second: {fileID: 2100000, guid: acc65a9ad47ea1e49b958105523897c1, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: tripo_mat_cc3a9e78
-    second: {fileID: 2100000, guid: 38ff1a4db86b83d41b7af0c0b07b8112, type: 2}
+      name: PAL_Part_Circuit
+    second: {fileID: 2100000, guid: 8b250a479220cb043afc517f29d39262, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

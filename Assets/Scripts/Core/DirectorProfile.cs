@@ -2,6 +2,17 @@ using UnityEngine;
 
 namespace RockBottom.Core
 {
+    /// <summary>One spawnable monster type in a floor's pool (power-level budget, GDD 3.15).</summary>
+    [System.Serializable]
+    public class MonsterEntry
+    {
+        public string id = "spider";
+        public float power = 1f;      // cost against the Director budget (budget = cap, 1 power = one spider)
+        public int maxCount = 8;      // never more than this many alive at once
+        public float weight = 1f;     // relative chance when several entries fit
+        public int minPlayers = 1;
+    }
+
     /// <summary>Director tuning (GDD 3.15). Lives in a ScriptableObject so it can be tweaked without code.</summary>
     [CreateAssetMenu(menuName = "Rock Bottom/Director Profile")]
     public class DirectorProfile : ScriptableObject
@@ -10,6 +21,9 @@ namespace RockBottom.Core
         public float baseCapPerTwoPlayers = 1f;       // cap before 16:00 = ceil(base * (players / 2)) + dayBonus
         public float lateMultiplierAtEnd = 2.5f;      // multiplier at 18:00, ramps linearly from 16:00
         public int hardCap = 8;
+
+        [Header("Monster pool (this floor). Entries without a spawner are skipped.")]
+        public MonsterEntry[] pool = { new MonsterEntry { id = "spider", power = 1f, maxCount = 8, weight = 1f } };
 
         [Header("Spawning")]
         public float checkInterval = 6f;
