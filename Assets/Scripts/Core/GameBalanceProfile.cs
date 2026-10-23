@@ -169,6 +169,24 @@ namespace RockBottom.Core
         [Tooltip("Cash in each suitcase = this x floor number.")]
         public int suitcaseCashPerFloor = 6;
 
+        [Header("Alarm Lamp")]
+        public float alarmHoverHeight = 2.2f;
+        public float alarmSpeed = 3.4f;
+        [Tooltip("How far away it notices the loudest player.")]
+        public float alarmDetectRange = 30f;
+        [Tooltip("A player's recent loudness must be at least this to attract it.")]
+        public float alarmMinLoudness = 4f;
+        [Tooltip("Seconds without a loud player before it gives up and drifts away.")]
+        public float alarmLoseSeconds = 25f;
+        public float alarmSirenInterval = 7f;
+        public float alarmSirenDuration = 1.8f;
+        [Tooltip("Noise radius of one siren blast (pulls other monsters).")]
+        public float alarmSirenNoiseRadius = 38f;
+        [Tooltip("Pickaxe hits to bring it down.")]
+        public int alarmHealth = 2;
+        [Tooltip("Seconds it is pulled toward a thrown rock's landing spot.")]
+        public float alarmDistractSeconds = 7f;
+
         [Header("Crystal clusters")]
         public int crystalHitsNeeded = 3;
         [Tooltip("Hits spaced at least this far apart keep the crystals intact (2 drops).")]

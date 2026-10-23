@@ -69,6 +69,7 @@ namespace RockBottom.World
             if (!IsServer || landed) return;
             if (col.relativeVelocity.magnitude < 1.5f) return;
             landed = true;
+            if (kind == ThrowKind.Rock) { var rt = col.collider.GetComponentInParent<RockBottom.Monsters.IRockTarget>(); if (rt != null) rt.ServerRockHit(transform.position); }
             if (kind == ThrowKind.Rock) { NoiseEvents.Emit(transform.position, rockNoiseRadius); RockLandRpc(transform.position); }
             else NoiseEvents.Emit(transform.position, 4f);
         }
