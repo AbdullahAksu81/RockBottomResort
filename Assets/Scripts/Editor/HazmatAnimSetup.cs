@@ -54,6 +54,7 @@ namespace RockBottom.EditorTools
                 ca.name = c.clip; ca.loopTime = c.loop; ca.loopPose = c.loop;
                 ca.lockRootRotation = true; ca.lockRootHeightY = true; ca.lockRootPositionXZ = false;   // XZ must NOT be baked into the pose: for Mixamo runs it turned the root path into a 0.5 m side sway; with applyRootMotion off Unity drops the XZ travel anyway
                 ca.keepOriginalOrientation = true; ca.keepOriginalPositionY = true; ca.keepOriginalPositionXZ = false;
+                if (c.clip == "JumpUp") ca.firstFrame = 13;   // skip the 0.43 s crouch wind-up: in game the player is already airborne when the jump starts, so the clip begins at the leap
                 ci.clipAnimations = new[] { ca };
                 ci.SaveAndReimport();
                 foreach (var o in AssetDatabase.LoadAllAssetsAtPath(c.path))
@@ -107,7 +108,7 @@ namespace RockBottom.EditorTools
             T(locoState, fall, 0.1f, ("Grounded", false)); T(crouchState, fall, 0.1f, ("Grounded", false));
             T(fall, locoState, 0.1f, ("Grounded", true));
             var jt = sm.AddAnyStateTransition(jump); jt.hasExitTime = false; jt.duration = 0.05f; jt.AddCondition(AnimatorConditionMode.If, 0, "Jump"); jt.canTransitionToSelf = false;
-            var jOut = jump.AddTransition(fall); jOut.hasExitTime = true; jOut.exitTime = 0.7f; jOut.duration = 0.15f;
+            var jOut = jump.AddTransition(fall); jOut.hasExitTime = true; jOut.exitTime = 0.9f; jOut.duration = 0.15f;
             var dt = sm.AddAnyStateTransition(die); dt.hasExitTime = false; dt.duration = 0.1f; dt.AddCondition(AnimatorConditionMode.If, 0, "Down"); dt.canTransitionToSelf = false;
             var dOut = die.AddTransition(locoState); dOut.hasExitTime = false; dOut.duration = 0.2f; dOut.AddCondition(AnimatorConditionMode.IfNot, 0, "Down");
             for (int i = 0; i < 3; i++)
