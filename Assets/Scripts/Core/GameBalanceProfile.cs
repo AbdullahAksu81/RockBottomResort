@@ -187,6 +187,29 @@ namespace RockBottom.Core
         [Tooltip("Seconds it is pulled toward a thrown rock's landing spot.")]
         public float alarmDistractSeconds = 7f;
 
+        [Header("Stone Shark")]
+        [Tooltip("Seconds it stays under the floor between appearances (random between the two).")]
+        public float sharkDiveMin = 25f;
+        public float sharkDiveMax = 50f;
+        [Tooltip("Players this close to its home point make it surface.")]
+        public float sharkWakeRange = 28f;
+        public float sharkCruiseSeconds = 18f;
+        public float sharkCruiseSpeed = 1.6f;
+        public float sharkHuntSpeed = 6.5f;
+        [Tooltip("A player louder than this (recent loudness) within range is attacked.")]
+        public float sharkAttackLoudness = 7f;
+        public float sharkAttackRange = 22f;
+        [Tooltip("Rumble and cracking floor before the bite.")]
+        public float sharkWarnSeconds = 1.5f;
+        [Tooltip("Moving farther than this from the spot during the warning means the target escaped.")]
+        public float sharkEscapeDistance = 4.5f;
+        [Tooltip("Seconds of continued noise after surfacing before it bites without any warning.")]
+        public float sharkPersistSeconds = 6f;
+        public float sharkPersistLoudness = 5f;
+        [Tooltip("The corpse is spat out this many seconds after the bite (random between the two).")]
+        public float sharkSpitMin = 20f;
+        public float sharkSpitMax = 30f;
+
         [Header("Crystal clusters")]
         public int crystalHitsNeeded = 3;
         [Tooltip("Hits spaced at least this far apart keep the crystals intact (2 drops).")]

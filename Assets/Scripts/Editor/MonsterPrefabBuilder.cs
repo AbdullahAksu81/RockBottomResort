@@ -22,8 +22,14 @@ namespace RockBottom.EditorTools
             });
         }
 
+        [MenuItem("Tools/Monsters/Build Stone Shark prefab")]
+        public static void BuildStoneShark()
+        {
+            Build("StoneSharkNet", "Assets/Models/Monsters/StoneShark/StoneShark_Static.fbx", go => go.AddComponent<StoneSharkAI>());
+        }
+
         [MenuItem("Tools/Monsters/Build all new monster prefabs")]
-        public static void BuildAll() { BuildAlarmLamp(); }
+        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); }
 
         /// <summary>Root with NetworkObject + server-authoritative NetworkTransform + kinematic Rigidbody, model as child.</summary>
         public static GameObject Build(string name, string modelPath, System.Action<GameObject> addParts)
