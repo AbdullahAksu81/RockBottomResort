@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace RockBottom.UI
 {
-    /// <summary>Test scene: F3 opens a panel that plays any Hazmat animation on any player or dummy, one by one.</summary>
+    /// <summary>Test scene: F4 opens a panel that plays any Hazmat animation on any player or dummy, one by one.</summary>
     public class AnimTestPanel : MonoBehaviour
     {
         static readonly string[] States = { "Walk", "Run", "Crouch", "Fall", "Jump", "Die", "Dance1", "Dance2", "Dance3", "RifleIdle", "RifleWalk", "RifleRun", "RifleCrouchWalk" };
@@ -16,7 +16,7 @@ namespace RockBottom.UI
 
         void Update()
         {
-            if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame)
+            if (Keyboard.current != null && Keyboard.current.f4Key.wasPressedThisFrame)
             {
                 open = !open;
                 if (open) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
@@ -26,13 +26,13 @@ namespace RockBottom.UI
 
         void OnGUI()
         {
-            if (!open) { GUI.Label(new Rect(Screen.width - 150, 10, 140, 24), "F3: animations"); return; }
+            if (!open) { GUI.Label(new Rect(Screen.width - 150, 10, 140, 24), "F4: animations"); return; }
             if (btn == null) { btn = new GUIStyle(GUI.skin.button) { fontSize = 14 }; hdr = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold }; }
             var drivers = FindObjectsByType<RockBottom.Player.HazmatAnimDriver>(FindObjectsSortMode.None);
             var area = new Rect(Screen.width - 250, 10, 240, Screen.height - 20);
             var prev = GUI.color; GUI.color = new Color(0.07f, 0.07f, 0.09f, 0.94f); GUI.DrawTexture(area, Texture2D.whiteTexture); GUI.color = prev;
             GUILayout.BeginArea(new Rect(area.x + 8, area.y + 6, area.width - 16, area.height - 12));
-            GUILayout.Label("ANIMATIONS (F3 hides)", hdr);
+            GUILayout.Label("ANIMATIONS (F4 hides)", hdr);
             if (drivers.Length == 0) { GUILayout.Label("No character with a body yet.\nAdd one: F2 panel > Add dummy.", GUI.skin.label); GUILayout.EndArea(); return; }
             target = Mathf.Clamp(target, 0, drivers.Length - 1);
             GUILayout.Label("Target", hdr);
@@ -43,6 +43,7 @@ namespace RockBottom.UI
                 if (GUILayout.Toggle(target == i, i + ": " + n, btn)) target = i;
             }
             var d = drivers[target];
+            GUILayout.Label(d.DebugLine(), GUI.skin.label);
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Label("States (loop)", hdr);
             foreach (var s in States) if (GUILayout.Button(s, btn)) d.Force(s);

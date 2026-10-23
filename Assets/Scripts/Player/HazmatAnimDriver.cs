@@ -66,6 +66,14 @@ namespace RockBottom.Player
             if (state == "Locomotion" && hold == "") anim.CrossFade("Locomotion", 0.15f, 0);
             else if (!state.StartsWith("Dance")) anim.CrossFade(state, 0.15f, 0);
         }
+        public string DebugLine()
+        {
+            if (anim == null) return "no animator";
+            var st = anim.GetCurrentAnimatorStateInfo(0);
+            var ci = anim.GetCurrentAnimatorClipInfo(0);
+            string clip = ci.Length > 0 ? ci[0].clip.name : "-";
+            return "hold=" + (hold == "" ? "-" : hold) + " dance=" + Dance + " clip=" + clip + (anim.IsInTransition(0) ? " (blending)" : "") + " speed=" + speed.ToString("F1");
+        }
         public void Trigger(string name) { if (anim != null) anim.SetTrigger(name); }
 
         public void PlaySwing() { if (anim != null) anim.SetTrigger("Swing"); }
