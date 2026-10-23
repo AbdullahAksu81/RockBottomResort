@@ -256,6 +256,19 @@ namespace RockBottom.Core
         public float discoHangHeight = 3.2f;
         public float discoSpinSpeed = 40f;
 
+        [Header("Neural Tick")]
+        public float tickCrawlSpeed = 4.2f;
+        public float tickDetectRange = 22f;
+        [Tooltip("Seconds it rides a player before letting go.")]
+        public float tickHoldSeconds = 25f;
+        [Tooltip("The same player cannot be grabbed again for this long.")]
+        public float tickRegrabSeconds = 30f;
+        public int tickHealth = 2;
+        [Tooltip("Only goes for players while at least two are alive, so a teammate can pick it off.")]
+        public bool tickNeedsTeam = true;
+        [Tooltip("Part carriers are this many times more attractive than other players.")]
+        public float tickCarrierBias = 2.5f;
+
         [Header("Crystal clusters")]
         public int crystalHitsNeeded = 3;
         [Tooltip("Hits spaced at least this far apart keep the crystals intact (2 drops).")]

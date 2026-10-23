@@ -84,6 +84,19 @@ namespace RockBottom.EditorTools
             });
         }
 
+        [MenuItem("Tools/Monsters/Build Neural Tick prefab")]
+        public static void BuildTick()
+        {
+            var mat = TransparentMaterial("Assets/Materials/Monsters/NeuralTick.mat", "Assets/Models/Monsters/NeuralTick/NeuralTick_tex.png", new Color(1f, 1f, 1f, 0.85f));
+            Build("NeuralTickNet", "Assets/Models/Monsters/NeuralTick/NeuralTick_Rigged.fbx", go =>
+            {
+                go.transform.Find("Model").localScale = Vector3.one * 1.5f;   // imported tick is only ~0.5 m: readable on a player's back
+                var cap = go.AddComponent<CapsuleCollider>(); cap.radius = 0.3f; cap.height = 0.9f; cap.center = new Vector3(0f, 0.25f, 0f); cap.direction = 2;
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mat;
+                go.AddComponent<NeuralTickAI>();
+            });
+        }
+
         /// <summary>Unlit URP material with alpha blending. Saved as an asset so it ships with the build.</summary>
         public static Material TransparentMaterial(string path, string texturePath, Color tint)
         {
@@ -105,7 +118,7 @@ namespace RockBottom.EditorTools
         }
 
         [MenuItem("Tools/Monsters/Build all new monster prefabs")]
-        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); BuildFoam(); BuildCrystal(); BuildScorpion(); BuildDiscoEye(); }
+        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); BuildFoam(); BuildCrystal(); BuildScorpion(); BuildDiscoEye(); BuildTick(); }
 
         /// <summary>Root with NetworkObject + server-authoritative NetworkTransform + kinematic Rigidbody, model as child.</summary>
         public static GameObject Build(string name, string modelPath, System.Action<GameObject> addParts)

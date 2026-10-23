@@ -53,6 +53,8 @@
 - **Karşı oyun:** Yere bakmak, lambayı kapatmak (güvenli ama karanlık), takım arkadaşının görüş hattını kapatması.
 - **Kural:** Yalnızca yürüyüşü çeker, kamerayı zorla döndürmez (mide bulandırır).
 - **Hasar:** Doğrudan yok; ölümcül olan çevre.
+- **Dans [Karar, kodlanmadı]:** Hipnotize olan oyuncu dans ederek küreye doğru sürüklenir (hız düşmez, ayak hareketi dansın parçası). Dans herkese görünür, takım arkadaşları durumu hemen anlar. Plan: `PlayerHealth` içinde senkron `Hypnotized` durumu; Mixamo dans klibi Hazmat avatarına bağlanır (klibi kullanıcı indirecek, indirilmezse koddan geçici sallanma); oyuncunun kendi kamerasında çok hafif ritmik sallanma, kamera serbest kalır. Hazmat avatarı oyuna bağlanınca yapılacak.
+- **Baret lambası [Not]:** Baret lambası ileride el fenerine çevrilecek; "lambayı kapat" karşı oyunu o zaman fenere göre yeniden yazılır.
 - **Model (hazır):** `Assets/Models/Monsters/DiscoEye/DiscoEye.fbx` + `DiscoEye_tex.png` (çok yüzeyli ayna küre, gözü topa gömülü, zincir). Hipnoz anında göz bebeği dokusu UV v-offset ile (+0.5) halka resmine geçer. Rig yok.
 
 ### 5. Anti-Gravity Foam (helyum baloncuğu) [Öneri]
