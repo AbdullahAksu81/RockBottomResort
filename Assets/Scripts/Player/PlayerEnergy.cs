@@ -58,7 +58,7 @@ namespace RockBottom.Player
             if (Time.time - lastRunTick < interval * 0.5f) return; // rate limit
             lastRunTick = Time.time;
             ServerSpend(Balance.P.runEnergyPerSecond * interval * (supplement != null ? supplement.EnergyDrainMult : 1f));
-            NoiseEvents.Emit(transform.position, Balance.P.runNoiseRadius);
+            NoiseEvents.Emit(transform.position, Balance.P.runNoiseRadius, OwnerClientId);
             var st = GetComponent<PlayerStats>();
             if (st != null) { st.ServerAddRun(interval); st.ServerAddNoise(Balance.P.runNoiseRadius); }
         }
@@ -74,7 +74,7 @@ namespace RockBottom.Player
             if (Time.time - lastStepNoise < 0.3f) return; // rate limit
             lastStepNoise = Time.time;
             radius = Mathf.Clamp(radius, 0f, 12f);
-            NoiseEvents.Emit(transform.position, radius);
+            NoiseEvents.Emit(transform.position, radius, OwnerClientId);
             var st = GetComponent<PlayerStats>();
             if (st != null) st.ServerAddNoise(radius);
         }

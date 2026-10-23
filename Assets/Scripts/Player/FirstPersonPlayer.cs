@@ -284,7 +284,7 @@ namespace RockBottom.Player
         void CollapseBridgeRpc(int index)
         {
             if (index < 0 || index >= RockBottom.World.CollapseZone.All.Count || RockBottom.World.CollapseZone.All[index].Collapsed) return;
-            NoiseEvents.Emit(RockBottom.World.CollapseZone.All[index].Center, 14f);   // the crash carries
+            NoiseEvents.Emit(RockBottom.World.CollapseZone.All[index].Center, 14f, OwnerClientId);   // the crash carries
             BridgeCollapsedRpc(index);
         }
 

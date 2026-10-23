@@ -87,6 +87,7 @@ namespace RockBottom.Core
             alarmsFired = 0; falseAlarms = 0; ambushes = 0; surgeUntil = 0f; ambushAt = -1f;
             Stress = 0f;
             nextSpawnFor.Clear();
+            NoiseTracker.Reset();
             Enter(DirectorState.Calm);
         }
 
@@ -284,17 +285,10 @@ namespace RockBottom.Core
 
         // ---- power-level budget: each monster type costs `power`; the pool says what may appear ----
 
-        int CountOf(string id)
-        {
-            switch (id)
-            {
-                case "spider": return FindObjectsByType<SpiderAI>(FindObjectsSortMode.None).Length;
-                case "bellboy": return FindObjectsByType<BellboyAI>(FindObjectsSortMode.None).Length;
-                default: return 0; // other monsters register here when they exist
-            }
-        }
+        // Counting and spawning go through MonsterRegistry: a new monster registers itself there, the Director needs no change.
+        int CountOf(string id) => RockBottom.Monsters.MonsterRegistry.CountOf(id);
 
-        static bool HasSpawner(string id) { return id == "spider" || id == "bellboy"; }
+        static bool HasSpawner(string id) => RockBottom.Monsters.MonsterRegistry.TryGet(id, out var d) && d.directorSpawns;
 
         float SpentPower()
         {
@@ -326,9 +320,7 @@ namespace RockBottom.Core
 
         void SpawnEntry(MonsterEntry e, Vector3 p)
         {
-            var spawner = SampleSpawner.Instance;
-            if (e.id == "spider") spawner.SpawnSpiderAt(p);
-            else if (e.id == "bellboy") spawner.SpawnBellboyAt(p);
+            RockBottom.Monsters.MonsterRegistry.Spawn(e.id, p);
         }
 
         void TrySpawn(float remaining)

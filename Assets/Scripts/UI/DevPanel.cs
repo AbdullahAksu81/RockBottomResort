@@ -220,6 +220,23 @@ namespace RockBottom.UI
             }
             GUILayout.EndHorizontal();
 
+            // Monsters added through MonsterRegistry (everything except the two buttons above) show up here by themselves.
+            GUILayout.BeginHorizontal();
+            int shown = 0;
+            foreach (var def in RockBottom.Monsters.MonsterRegistry.All)
+            {
+                if (def.id == "spider" || def.id == "bellboy") continue;
+                if (shown > 0 && shown % 4 == 0) { GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(); }
+                shown++;
+                if (Btn(def.label))
+                {
+                    if (local == null || clock == null || !clock.Running) status = "Only during the cave day";
+                    else if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer) status = "Host only";
+                    else { RockBottom.Monsters.MonsterRegistry.Spawn(def.id, local.transform.position + local.transform.forward * 10f); status = def.label + " spawned (10 m ahead)"; }
+                }
+            }
+            GUILayout.EndHorizontal();
+
             if (Director.Instance != null)
             {
                 GUILayout.Space(6f);

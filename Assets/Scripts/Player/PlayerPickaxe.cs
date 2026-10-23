@@ -128,6 +128,13 @@ namespace RockBottom.Player
                     SwingCrabRpc(new NetworkObjectReference(crab.NetworkObject));
                     return;
                 }
+                var target = hit.collider.GetComponentInParent<IPickaxeTarget>();
+                if (target is NetworkBehaviour tnb && tnb.IsSpawned && target.CanBePickaxed)
+                {
+                    hitPending = true; hitPower = target.HitFeedbackPower;
+                    SwingTargetRpc(new NetworkObjectReference(tnb.NetworkObject));
+                    return;
+                }
                 if (hit.collider.isTrigger) continue; // pickups etc.
 
                 var cluster = hit.collider.GetComponentInParent<CrystalCluster>();
@@ -162,7 +169,7 @@ namespace RockBottom.Player
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
             var cluster = no.GetComponent<CrystalCluster>();
             if (cluster == null) return;
-            NoiseEvents.Emit(transform.position, noiseRadius);
+            NoiseEvents.Emit(transform.position, noiseRadius, OwnerClientId);
             var stats = GetComponent<PlayerStats>();
             if (stats != null) stats.ServerAddNoise(noiseRadius);
             cluster.ServerHit();
@@ -176,7 +183,7 @@ namespace RockBottom.Player
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
             var spider = no.GetComponent<SpiderAI>();
             if (spider == null) return;
-            NoiseEvents.Emit(transform.position, noiseRadius);
+            NoiseEvents.Emit(transform.position, noiseRadius, OwnerClientId);
             var stats = GetComponent<PlayerStats>();
             if (stats != null) stats.ServerAddNoise(noiseRadius);
             spider.ServerStun(spiderStunSeconds, no.transform.position - transform.position, 1);
@@ -190,7 +197,7 @@ namespace RockBottom.Player
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
             var bell = no.GetComponent<BellboyAI>();
             if (bell == null) return;
-            NoiseEvents.Emit(transform.position, noiseRadius);
+            NoiseEvents.Emit(transform.position, noiseRadius, OwnerClientId);
             var stats = GetComponent<PlayerStats>();
             if (stats != null) stats.ServerAddNoise(noiseRadius);
             bell.ServerStun(spiderStunSeconds, no.transform.position - transform.position, 1);
@@ -204,17 +211,32 @@ namespace RockBottom.Player
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
             var crab = no.GetComponent<CrabAI>();
             if (crab == null) return;
-            NoiseEvents.Emit(transform.position, noiseRadius);
+            NoiseEvents.Emit(transform.position, noiseRadius, OwnerClientId);
             var stats = GetComponent<PlayerStats>();
             if (stats != null) stats.ServerAddNoise(noiseRadius);
             crab.ServerStun(spiderStunSeconds, no.transform.position - transform.position, 1);
+        }
+
+        /// <summary>Generic monster hit (anything implementing IPickaxeTarget): the host applies it.</summary>
+        [Rpc(SendTo.Server)]
+        void SwingTargetRpc(NetworkObjectReference target)
+        {
+            if (!AcceptSwing()) return;
+            if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
+            if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
+            var t = no.GetComponentInChildren<IPickaxeTarget>();
+            if (t == null || !t.CanBePickaxed) return;
+            NoiseEvents.Emit(transform.position, noiseRadius, OwnerClientId);
+            var stats = GetComponent<PlayerStats>();
+            if (stats != null) stats.ServerAddNoise(noiseRadius);
+            t.ServerPickaxeHit(OwnerClientId, transform.position);
         }
 
         [Rpc(SendTo.Server)]
         void SwingMissRpc()
         {
             if (!AcceptSwing()) return;
-            NoiseEvents.Emit(transform.position, noiseRadius * 0.4f); // a whiff is quieter
+            NoiseEvents.Emit(transform.position, noiseRadius * 0.4f, OwnerClientId); // a whiff is quieter
         }
 
         bool AcceptSwing()
