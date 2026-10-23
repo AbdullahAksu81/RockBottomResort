@@ -72,6 +72,18 @@ namespace RockBottom.EditorTools
             });
         }
 
+        [MenuItem("Tools/Monsters/Build Disco Eye prefab")]
+        public static void BuildDiscoEye()
+        {
+            var mat = TransparentMaterial("Assets/Materials/Monsters/DiscoEye.mat", "Assets/Models/Monsters/DiscoEye/DiscoEye_tex.png", new Color(1f, 1f, 1f, 1f));
+            Build("DiscoEyeNet", "Assets/Models/Monsters/DiscoEye/DiscoEye.fbx", go =>
+            {
+                var sc = go.AddComponent<SphereCollider>(); sc.radius = 0.6f; sc.center = new Vector3(0f, -1.4f, 0f); sc.isTrigger = true;
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mat;
+                go.AddComponent<DiscoEyeAI>();
+            });
+        }
+
         /// <summary>Unlit URP material with alpha blending. Saved as an asset so it ships with the build.</summary>
         public static Material TransparentMaterial(string path, string texturePath, Color tint)
         {
@@ -93,7 +105,7 @@ namespace RockBottom.EditorTools
         }
 
         [MenuItem("Tools/Monsters/Build all new monster prefabs")]
-        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); BuildFoam(); BuildCrystal(); BuildScorpion(); }
+        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); BuildFoam(); BuildCrystal(); BuildScorpion(); BuildDiscoEye(); }
 
         /// <summary>Root with NetworkObject + server-authoritative NetworkTransform + kinematic Rigidbody, model as child.</summary>
         public static GameObject Build(string name, string modelPath, System.Action<GameObject> addParts)

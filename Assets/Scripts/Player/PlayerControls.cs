@@ -63,6 +63,11 @@ namespace RockBottom.Player
         /// <summary>True while an outside source (not this player's own devices) drives this body.</summary>
         public bool Overridden => overridden;
 
+        float pullUntil; Vector3 pullTarget;
+        /// <summary>Owner side: walk this player toward a world point for the next half second (renew it to keep pulling).</summary>
+        public void SetPull(Vector3 target) { pullTarget = target; pullUntil = Time.unscaledTime + 0.5f; }
+        public bool Pulled => pullUntil > Time.unscaledTime;
+
         /// <summary>This player's own devices this frame, even while overridden (what a partner or the host should be sent).</summary>
         public Frame Local => local;
 
@@ -107,6 +112,19 @@ namespace RockBottom.Player
                 interactHeld = interactAction.IsPressed(),
                 dropPressed = kb != null && kb.fKey.wasPressedThisFrame,
             };
+
+            // Disco Eye: a monster walks the player toward a point (the player keeps full control of the camera).
+            if (pullUntil > Time.unscaledTime)
+            {
+                var d = pullTarget - transform.position; d.y = 0f;
+                if (d.magnitude > 1.2f)
+                {
+                    d.Normalize();
+                    local.move = new Vector2(Vector3.Dot(d, transform.right), Vector3.Dot(d, transform.forward));
+                    local.sprintHeld = false;
+                }
+                else local.move = Vector2.zero;
+            }
 
             if (health != null && health.Frozen.Value) { var lookOnly = default(Frame); lookOnly.look = local.look; current = lookOnly; pending = default; return; } // frozen solid: only looking around gets through
 

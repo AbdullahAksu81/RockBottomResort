@@ -248,6 +248,14 @@ namespace RockBottom.Core
         public int scorpionHealth = 2;
         public float scorpionFleeSeconds = 10f;
 
+        [Header("Disco Eye")]
+        public float discoRange = 20f;
+        [Tooltip("Half angle of the player's view cone in which the mirror ball catches them.")]
+        public float discoViewAngle = 38f;
+        [Tooltip("Hang height above the floor (high enough that only a thrown rock reaches it).")]
+        public float discoHangHeight = 3.2f;
+        public float discoSpinSpeed = 40f;
+
         [Header("Crystal clusters")]
         public int crystalHitsNeeded = 3;
         [Tooltip("Hits spaced at least this far apart keep the crystals intact (2 drops).")]

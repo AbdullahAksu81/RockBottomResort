@@ -21,6 +21,7 @@ namespace RockBottom.Player
         const string MsgOverride = "rb.in.ovr";  // host -> body owner: start or stop taking outside frames
         const string MsgFrame = "rb.in.frame";   // controller -> host
         const string MsgDrive = "rb.in.drive";   // host -> body owner
+        const string MsgPull = "rb.in.pull";     // host -> player: walk toward this point (Disco Eye)
 
         /// <summary>How often a controller streams its input, per second.</summary>
         public const float SendRate = 30f;
@@ -40,6 +41,13 @@ namespace RockBottom.Player
             routes[controllerClientId] = bodyClientId;
             Deliver(controllerClientId, MsgSend, w => w.WriteValueSafe(true));
             Deliver(bodyClientId, MsgOverride, w => w.WriteValueSafe(true));
+        }
+
+        /// <summary>Host: pull this player toward a point for the next half second. Call it again to keep pulling.</summary>
+        public static void ServerPull(ulong clientId, Vector3 target)
+        {
+            if (!IsServer) return;
+            Deliver(clientId, MsgPull, w => { w.WriteValueSafe(target); }, NetworkDelivery.UnreliableSequenced);
         }
 
         public static void ServerBeginScripted(ulong bodyClientId)
@@ -128,6 +136,11 @@ namespace RockBottom.Player
                 r.ReadValueSafe(out bool on);
                 if (local != null) PlayerControls.Of(local).SetOverride(on);
             }
+            else if (name == MsgPull)
+            {
+                r.ReadValueSafe(out Vector3 t);
+                if (local != null) PlayerControls.Of(local).SetPull(t);
+            }
             else if (name == MsgDrive)
             {
                 ReadFrame(r, out var f);
@@ -143,6 +156,7 @@ namespace RockBottom.Player
             cm.RegisterNamedMessageHandler(MsgSend, (s, r) => HandleClientSide(MsgSend, r));
             cm.RegisterNamedMessageHandler(MsgOverride, (s, r) => HandleClientSide(MsgOverride, r));
             cm.RegisterNamedMessageHandler(MsgDrive, (s, r) => HandleClientSide(MsgDrive, r));
+            cm.RegisterNamedMessageHandler(MsgPull, (s, r) => HandleClientSide(MsgPull, r));
             cm.RegisterNamedMessageHandler(MsgFrame, OnHostReceivedFrame);
             NM.OnClientDisconnectCallback += OnDisconnected;
         }

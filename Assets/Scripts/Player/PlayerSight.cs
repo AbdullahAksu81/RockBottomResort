@@ -17,10 +17,11 @@ namespace RockBottom.Player
         public static bool IsLookingAt(NetworkObject player, Vector3 point, float maxDistance = 40f, float halfAngle = 50f, LayerMask? blockers = null)
         {
             if (player == null) return false;
-            var cam = player.GetComponentInChildren<Camera>(true);
-            Vector3 eye; Vector3 fwd;
-            if (cam != null) { eye = cam.transform.position; fwd = cam.transform.forward; }
-            else { eye = player.transform.position + Vector3.up * EyeHeight; fwd = player.transform.forward; }
+            // Same on host and clients: eye height, body yaw, and the camera pitch the owner syncs through the head lamp.
+            var lamp = player.GetComponent<HeadLamp>();
+            float pitch = lamp != null ? lamp.Pitch.Value : 0f;
+            Vector3 eye = player.transform.position + Vector3.up * EyeHeight;
+            Vector3 fwd = Quaternion.Euler(pitch, player.transform.eulerAngles.y, 0f) * Vector3.forward;
             return Sees(eye, fwd, point, maxDistance, halfAngle, blockers, player.transform);
         }
 
