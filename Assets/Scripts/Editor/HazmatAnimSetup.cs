@@ -22,7 +22,7 @@ namespace RockBottom.EditorTools
         {
             (Mx + "Clip_Idle.fbx", "Idle", true), (Mx + "Clip_Walk.fbx", "Walk", true), (Mx + "Clip_Run.fbx", "Run", true),
             (Mx + "Clip_CrouchIdle.fbx", "CrouchIdle", true), (Mx + "Clip_CrouchWalk.fbx", "CrouchWalk", true), (Mx + "Clip_Fall.fbx", "Fall", true),
-            (Mx + "Clip_Jump.fbx", "Jump", false), (Mx + "Clip_JumpUp.fbx", "JumpUp", false), (Old + "Dying.fbx", "Die", false),
+            (Mx + "Clip_Jump.fbx", "Jump", false), (Mx + "Clip_JumpUp.fbx", "JumpUp", false), (Mx + "Clip_JumpNew.fbx", "JumpNew", false), (Old + "Dying.fbx", "Die", false),
             (Old + "Zombie Reaction Hit.fbx", "Hit", false), (Old + "Standing Melee Attack Downward.fbx", "Swing", false),
             (Old + "Hip Hop Dancing.fbx", "Dance1", true), (Old + "House Dancing.fbx", "Dance2", true), (Old + "Wave Hip Hop Dance.fbx", "Dance3", true),
             (Old + "Rifle Idle.fbx", "RifleIdle", true), (Old + "Rifle Walk.fbx", "RifleWalk", true), (Old + "Rifle Run.fbx", "RifleRun", true), (Old + "Rifle Crouch Walk.fbx", "RifleCrouchWalk", true),
@@ -52,9 +52,10 @@ namespace RockBottom.EditorTools
                 ci.importAnimation = true;
                 var ca = ci.defaultClipAnimations[0];
                 ca.name = c.clip; ca.loopTime = c.loop; ca.loopPose = c.loop;
-                ca.lockRootRotation = true; ca.lockRootHeightY = true; ca.lockRootPositionXZ = false;   // XZ must NOT be baked into the pose: for Mixamo runs it turned the root path into a 0.5 m side sway; with applyRootMotion off Unity drops the XZ travel anyway
+                ca.lockRootRotation = true; ca.lockRootHeightY = !(c.clip.StartsWith("Jump") || c.clip == "Fall");   // jumps/falls: the physics body already rises and falls, so the clip's own hips rise must not be added (it floated the avatar) ca.lockRootPositionXZ = false;   // XZ must NOT be baked into the pose: for Mixamo runs it turned the root path into a 0.5 m side sway; with applyRootMotion off Unity drops the XZ travel anyway
                 ca.keepOriginalOrientation = true; ca.keepOriginalPositionY = true; ca.keepOriginalPositionXZ = false;
                 if (c.clip == "JumpUp") ca.firstFrame = 13;   // skip the 0.43 s crouch wind-up: in game the player is already airborne when the jump starts, so the clip begins at the leap
+                if (c.clip == "JumpNew") { ca.firstFrame = 20; ca.lastFrame = 40; }   // only the airborne part (0.67-1.33 s): rise, apex, descent, no crouch before or landing after
                 ci.clipAnimations = new[] { ca };
                 ci.SaveAndReimport();
                 foreach (var o in AssetDatabase.LoadAllAssetsAtPath(c.path))
@@ -95,7 +96,7 @@ namespace RockBottom.EditorTools
             crouchState.motion = crouchTree;
 
             var fall = sm.AddState("Fall"); fall.motion = C("Fall");
-            var jump = sm.AddState("Jump"); jump.motion = C("JumpUp") != null ? C("JumpUp") : C("Jump");   // JumpUp is 0.83 s (fits a real jump); Jump is a 2.6 s cinematic one
+            var jump = sm.AddState("Jump"); jump.motion = C("JumpNew") != null ? C("JumpNew") : (C("JumpUp") != null ? C("JumpUp") : C("Jump"));   // JumpUp is 0.83 s (fits a real jump); Jump is a 2.6 s cinematic one
             var die = sm.AddState("Die"); die.motion = C("Die");
             var dances = new AnimatorState[3];
             for (int i = 0; i < 3; i++) { dances[i] = sm.AddState("Dance" + (i + 1)); dances[i].motion = C("Dance" + (i + 1)); }
