@@ -37,6 +37,8 @@ namespace RockBottom.Player
         {
             cc = GetComponent<CharacterController>();
             health = GetComponent<PlayerHealth>();
+            var an = GetComponentInChildren<Animator>(true);
+            if (an != null && an.GetComponent<HazmatAnimDriver>() == null) an.gameObject.AddComponent<HazmatAnimDriver>();   // dummies animate like players
         }
 
         public override void OnNetworkSpawn()

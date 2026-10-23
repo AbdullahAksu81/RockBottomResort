@@ -17,7 +17,7 @@ namespace RockBottom.Player
 
         void Start()
         {
-            body = transform.parent;
+            var ccp = GetComponentInParent<CharacterController>(); body = ccp != null ? ccp.transform : transform.parent;
             anim = GetComponentInChildren<Animator>(true);
             if (anim == null) { enabled = false; return; }
             var ctrl = Resources.Load<RuntimeAnimatorController>("Avatar/HazmatAnimator");
