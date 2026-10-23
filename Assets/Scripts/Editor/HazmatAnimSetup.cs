@@ -52,8 +52,8 @@ namespace RockBottom.EditorTools
                 ci.importAnimation = true;
                 var ca = ci.defaultClipAnimations[0];
                 ca.name = c.clip; ca.loopTime = c.loop; ca.loopPose = c.loop;
-                ca.lockRootRotation = true; ca.lockRootHeightY = true; ca.lockRootPositionXZ = true;
-                ca.keepOriginalOrientation = true; ca.keepOriginalPositionY = true; ca.keepOriginalPositionXZ = true;
+                ca.lockRootRotation = true; ca.lockRootHeightY = true; ca.lockRootPositionXZ = false;   // XZ must NOT be baked into the pose: for Mixamo runs it turned the root path into a 0.5 m side sway; with applyRootMotion off Unity drops the XZ travel anyway
+                ca.keepOriginalOrientation = true; ca.keepOriginalPositionY = true; ca.keepOriginalPositionXZ = false;
                 ci.clipAnimations = new[] { ca };
                 ci.SaveAndReimport();
                 foreach (var o in AssetDatabase.LoadAllAssetsAtPath(c.path))
