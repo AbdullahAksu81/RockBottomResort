@@ -107,7 +107,7 @@ namespace RockBottom.EditorTools
             T(crouchState, locoState, 0.15f, ("Crouch", false));
             T(locoState, fall, 0.1f, ("Grounded", false)); T(crouchState, fall, 0.1f, ("Grounded", false));
             T(fall, locoState, 0.1f, ("Grounded", true));
-            var jt = sm.AddAnyStateTransition(jump); jt.hasExitTime = false; jt.duration = 0.05f; jt.AddCondition(AnimatorConditionMode.If, 0, "Jump"); jt.canTransitionToSelf = false;
+            var jt = sm.AddAnyStateTransition(jump); jt.hasExitTime = false; jt.duration = 0.05f; jt.AddCondition(AnimatorConditionMode.If, 0, "Jump"); jt.canTransitionToSelf = true;   // a second jump restarts the clip immediately instead of waiting for the first to finish
             // the whole clip plays (crouch, leap, landing); afterwards back to normal, or to the fall pose if still in the air
             var jOut = jump.AddTransition(locoState); jOut.hasExitTime = true; jOut.exitTime = 0.95f; jOut.duration = 0.15f; jOut.AddCondition(AnimatorConditionMode.If, 0, "Grounded");
             var jOut2 = jump.AddTransition(fall); jOut2.hasExitTime = true; jOut2.exitTime = 0.95f; jOut2.duration = 0.15f; jOut2.AddCondition(AnimatorConditionMode.IfNot, 0, "Grounded");
