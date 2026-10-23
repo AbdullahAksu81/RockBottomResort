@@ -40,6 +40,18 @@ namespace RockBottom.EditorTools
             });
         }
 
+        [MenuItem("Tools/Monsters/Build Acoustic Crystal prefab")]
+        public static void BuildCrystal()
+        {
+            var mat = TransparentMaterial("Assets/Materials/Monsters/CrystalGlow.mat", "Assets/Models/Monsters/AcousticCrystal/AcousticCrystal_tex.png", new Color(1f, 1f, 1f, 0.92f));
+            Build("AcousticCrystalNet", "Assets/Models/Monsters/AcousticCrystal/AcousticCrystal.fbx", go =>
+            {
+                go.AddComponent<SphereCollider>();
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mat;
+                go.AddComponent<AcousticCrystalAI>();
+            });
+        }
+
         /// <summary>Unlit URP material with alpha blending. Saved as an asset so it ships with the build.</summary>
         public static Material TransparentMaterial(string path, string texturePath, Color tint)
         {
@@ -61,7 +73,7 @@ namespace RockBottom.EditorTools
         }
 
         [MenuItem("Tools/Monsters/Build all new monster prefabs")]
-        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); BuildFoam(); }
+        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); BuildFoam(); BuildCrystal(); }
 
         /// <summary>Root with NetworkObject + server-authoritative NetworkTransform + kinematic Rigidbody, model as child.</summary>
         public static GameObject Build(string name, string modelPath, System.Action<GameObject> addParts)

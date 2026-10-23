@@ -219,6 +219,20 @@ namespace RockBottom.Core
         public float foamTouchRadius = 0.9f;
         public float foamHeight = 1.4f;
 
+        [Header("Acoustic Crystal")]
+        public float crystalMinRadius = 0.45f;
+        public float crystalMaxRadius = 2.2f;
+        [Tooltip("Growth (radius metres) per metre of absorbed noise radius.")]
+        public float crystalGrowPerNoiseMeter = 0.012f;
+        [Tooltip("Seconds without absorbing anything before it starts shrinking.")]
+        public float crystalSilenceSeconds = 5f;
+        public float crystalShrinkPerSecond = 0.12f;
+        [Tooltip("A passage always keeps at least this much free width beside the crystal.")]
+        public float crystalMinGap = 1.3f;
+        [Tooltip("Noises this far from the crystal (centre to source) are absorbed even if the radius would not reach.")]
+        public float crystalHearBonus = 3f;
+        public int crystalPickaxeHits = 3;
+
         [Header("Crystal clusters")]
         public int crystalHitsNeeded = 3;
         [Tooltip("Hits spaced at least this far apart keep the crystals intact (2 drops).")]
