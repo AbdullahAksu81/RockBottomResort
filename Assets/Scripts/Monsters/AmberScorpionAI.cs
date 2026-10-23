@@ -240,10 +240,12 @@ namespace RockBottom.Monsters
             var go = new GameObject("ResinBurst");
             go.transform.position = at;
             var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);   // a fresh system plays at once, and its duration cannot change while playing
             var main = ps.main; main.startColor = c; main.startSize = 0.12f; main.startSpeed = 3f; main.startLifetime = 0.8f; main.gravityModifier = 1f; main.duration = 0.3f; main.loop = false;
             var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0f, count) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.2f;
             go.GetComponent<ParticleSystemRenderer>().material = new Material(Shader.Find("Sprites/Default"));
+            ps.Play();
             Object.Destroy(go, 2f);
         }
 

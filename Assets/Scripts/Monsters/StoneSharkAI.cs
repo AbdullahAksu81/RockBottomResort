@@ -323,11 +323,13 @@ namespace RockBottom.Monsters
             var go = new GameObject("SharkBlood");
             go.transform.position = at + Vector3.up * 0.2f;
             var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);   // a fresh system plays at once, and its duration cannot change while playing
             var main = ps.main; main.startColor = new Color(0.55f, 0.02f, 0.02f); main.startSize = 0.18f; main.startSpeed = 5f; main.startLifetime = 1.1f;
             main.gravityModifier = 1.2f; main.duration = 0.4f; main.loop = false;
             var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 60) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 28f; sh.rotation = new Vector3(-90f, 0f, 0f);
             var rd = go.GetComponent<ParticleSystemRenderer>(); rd.material = new Material(Shader.Find("Sprites/Default"));
+            ps.Play();
             Object.Destroy(go, 3f);
         }
 

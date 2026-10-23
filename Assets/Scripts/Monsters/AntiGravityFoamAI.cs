@@ -161,10 +161,12 @@ namespace RockBottom.Monsters
             var go = new GameObject("BubblePop");
             go.transform.position = at;
             var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);   // a fresh system plays at once, and its duration cannot change while playing
             var main = ps.main; main.startColor = new Color(0.8f, 0.95f, 1f, 0.7f); main.startSize = 0.07f; main.startSpeed = 2.2f; main.startLifetime = 0.5f; main.duration = 0.2f; main.loop = false;
             var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 30) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.25f;
             go.GetComponent<ParticleSystemRenderer>().material = new Material(Shader.Find("Sprites/Default"));
+            ps.Play();
             Object.Destroy(go, 2f);
         }
     }

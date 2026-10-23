@@ -164,10 +164,12 @@ namespace RockBottom.Monsters
             var go = new GameObject("CrystalShatter");
             go.transform.position = at;
             var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);   // a fresh system plays at once, and its duration cannot change while playing
             var main = ps.main; main.startColor = new Color(0.55f, 0.9f, 1f); main.startSize = 0.12f; main.startSpeed = 4f; main.startLifetime = 0.9f; main.gravityModifier = 1f; main.duration = 0.3f; main.loop = false;
             var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 50) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.3f;
             go.GetComponent<ParticleSystemRenderer>().material = new Material(Shader.Find("Sprites/Default"));
+            ps.Play();
             Object.Destroy(go, 2.5f);
         }
     }
