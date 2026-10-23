@@ -111,23 +111,27 @@ namespace RockBottom.UI
             if (me != null) me.OwnerSetLook(l, true); else { l.Clamp(); l.Save(); }
         }
 
-        bool Swatches(string title, Color[] colors, ref int value, float x, ref float y)
+        bool Swatches(string title, Color[] colors, ref int value, float x, ref float y, bool uniqueSuit = false)
         {
             GUI.Label(new Rect(x, y, 200f, 24f), title, label);
             y += 26f;
             bool changed = false;
             float sx = x;
+            var me = Mine();
+            ulong myId = me != null ? me.OwnerClientId : ulong.MaxValue;
             for (int i = 0; i < colors.Length; i++)
             {
-                var r = new Rect(sx, y, 30f, 30f);
+                var r = new Rect(sx, y, 28f, 28f);
+                bool taken = uniqueSuit && PlayerAppearance.SuitTaken(i, myId, false);   // another player already wears it
                 var prev = GUI.color;
                 GUI.color = i == value ? Color.white : new Color(0f, 0f, 0f, 0.6f);
-                GUI.DrawTexture(new Rect(r.x - 3f, r.y - 3f, 36f, 36f), Texture2D.whiteTexture);
-                GUI.color = colors[i];
+                GUI.DrawTexture(new Rect(r.x - 3f, r.y - 3f, 34f, 34f), Texture2D.whiteTexture);
+                GUI.color = taken ? new Color(colors[i].r, colors[i].g, colors[i].b, 0.25f) : colors[i];
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
+                if (taken) { GUI.color = new Color(1f, 1f, 1f, 0.9f); GUI.Label(new Rect(r.x, r.y, 28f, 28f), "X", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontSize = 18 }); }
                 GUI.color = prev;
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none) && value != i) { value = i; changed = true; }
-                sx += 38f;
+                if (!taken && GUI.Button(r, GUIContent.none, GUIStyle.none) && value != i) { value = i; changed = true; }
+                sx += 34f;
             }
             y += 42f;
             return changed;
@@ -187,7 +191,7 @@ namespace RockBottom.UI
             bool changed = false;
             if (t != nameText) { nameText = AvatarLook.SanitizeName(t); changed = true; }
             cy += 44f;
-            changed |= Swatches("Suit  (" + AvatarLook.SuitNames[working.suit] + ")", AvatarLook.Suits, ref working.suit, cx, ref cy);
+            changed |= Swatches("Suit  (" + AvatarLook.SuitNames[working.suit] + ")", AvatarLook.Suits, ref working.suit, cx, ref cy, true);
             changed |= Swatches("Hard hat  (" + AvatarLook.HatNames[working.hat] + ")", AvatarLook.Hats, ref working.hat, cx, ref cy);
             if (changed) Apply();
         }

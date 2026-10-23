@@ -50,6 +50,26 @@ namespace RockBottom.Player
             if (save) look.Save();
         }
 
+        float nextCheck;
+
+        void Update()
+        {
+            // Suit colours must be unique: if another player with a lower client id has the same suit (join race), this one takes the first free colour.
+            if (!IsOwner || !IsSpawned || Time.unscaledTime < nextCheck) return;
+            nextCheck = Time.unscaledTime + 0.4f;
+            if (Name.Value.Length == 0 || !SuitTaken(Suit.Value, OwnerClientId, true)) return;
+            for (int i = 0; i < AvatarLook.Suits.Length; i++)
+                if (!SuitTaken(i, OwnerClientId, false)) { Suit.Value = (byte)i; break; }
+        }
+
+        /// <summary>True if another player already wears this suit colour. With lowerOnly only players that joined earlier (lower client id) count.</summary>
+        public static bool SuitTaken(int suit, ulong exceptClient, bool lowerOnly)
+        {
+            foreach (var a in FindObjectsByType<PlayerAppearance>(FindObjectsSortMode.None))
+                if (a.IsSpawned && a.OwnerClientId != exceptClient && a.Name.Value.Length > 0 && a.Suit.Value == suit && (!lowerOnly || a.OwnerClientId < exceptClient)) return true;
+            return false;
+        }
+
         void LateUpdate()
         {
             if (IsOwner) return; // first person: no own body, no own tag

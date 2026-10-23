@@ -12,19 +12,17 @@ namespace RockBottom.Player
     {
         public const int NameMax = 16;
         public string name = "Guest";
-        public int suit = 1, hat = 1;
+        public int suit = 1, hat = 9;
 
-        public static readonly string[] SuitNames = { "Navy", "Orange", "Red", "Green", "Purple", "Yellow", "Black" };
+        // One shared palette of 10 colours (including black and white) for both the suit and the hard hat.
+        public static readonly string[] SuitNames = { "Blue", "Orange", "Red", "Green", "Purple", "Yellow", "Teal", "Pink", "Black", "White" };
         public static readonly Color[] Suits =
         {
-            new Color(0.14f, 0.22f, 0.55f), new Color(1.00f, 0.52f, 0.12f), new Color(0.86f, 0.13f, 0.13f), new Color(0.16f, 0.66f, 0.28f),
-            new Color(0.52f, 0.28f, 0.78f), new Color(0.96f, 0.82f, 0.16f), new Color(0.14f, 0.14f, 0.16f)
+            new Color(0.16f, 0.32f, 0.80f), new Color(1.00f, 0.52f, 0.12f), new Color(0.86f, 0.13f, 0.13f), new Color(0.16f, 0.66f, 0.28f), new Color(0.52f, 0.28f, 0.78f),
+            new Color(0.96f, 0.82f, 0.16f), new Color(0.10f, 0.70f, 0.72f), new Color(0.95f, 0.45f, 0.70f), new Color(0.16f, 0.16f, 0.18f), new Color(0.97f, 0.97f, 0.95f)
         };
-        public static readonly string[] HatNames = { "White", "Yellow", "Orange", "Blue", "Red" };
-        public static readonly Color[] Hats =
-        {
-            new Color(0.95f, 0.95f, 0.93f), new Color(1.00f, 0.84f, 0.12f), new Color(1.00f, 0.50f, 0.10f), new Color(0.22f, 0.45f, 0.92f), new Color(0.88f, 0.15f, 0.15f)
-        };
+        public static readonly string[] HatNames = SuitNames;
+        public static readonly Color[] Hats = Suits;
 
         public void Clamp()
         {
