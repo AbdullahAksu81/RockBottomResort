@@ -269,6 +269,17 @@ namespace RockBottom.Core
         [Tooltip("Part carriers are this many times more attractive than other players.")]
         public float tickCarrierBias = 2.5f;
 
+        [Header("Ruh Degistirici (soul swap)")]
+        public float soulSpeed = 2.2f;
+        public float soulHoverHeight = 2.0f;
+        [Tooltip("It starts looking for a pair of players this close to it.")]
+        public float soulDetectRange = 28f;
+        [Tooltip("Two players this close to each other can be swapped.")]
+        public float soulPairDistance = 5.5f;
+        public float soulSwapMinSeconds = 20f;
+        public float soulSwapMaxSeconds = 30f;
+        public int soulHealth = 2;
+
         [Header("Crystal clusters")]
         public int crystalHitsNeeded = 3;
         [Tooltip("Hits spaced at least this far apart keep the crystals intact (2 drops).")]

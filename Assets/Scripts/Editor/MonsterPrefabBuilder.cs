@@ -97,6 +97,18 @@ namespace RockBottom.EditorTools
             });
         }
 
+        [MenuItem("Tools/Monsters/Build Soul Swapper prefab")]
+        public static void BuildSoulSwapper()
+        {
+            var mat = TransparentMaterial("Assets/Materials/Monsters/SoulJelly.mat", "Assets/Models/Monsters/RuhDegistirici/RuhDegistirici_tex_gray.png", new Color(0.62f, 0.3f, 1f, 0.55f));
+            Build("SoulSwapperNet", "Assets/Models/Monsters/RuhDegistirici/RuhDegistirici.fbx", go =>
+            {
+                var sc = go.AddComponent<SphereCollider>(); sc.radius = 0.5f; sc.center = new Vector3(0f, -0.15f, 0f); sc.isTrigger = true;
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mat;
+                go.AddComponent<SoulSwapperAI>();
+            });
+        }
+
         /// <summary>Unlit URP material with alpha blending. Saved as an asset so it ships with the build.</summary>
         public static Material TransparentMaterial(string path, string texturePath, Color tint)
         {
@@ -118,7 +130,7 @@ namespace RockBottom.EditorTools
         }
 
         [MenuItem("Tools/Monsters/Build all new monster prefabs")]
-        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); BuildFoam(); BuildCrystal(); BuildScorpion(); BuildDiscoEye(); BuildTick(); }
+        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); BuildFoam(); BuildCrystal(); BuildScorpion(); BuildDiscoEye(); BuildTick(); BuildSoulSwapper(); }
 
         /// <summary>Root with NetworkObject + server-authoritative NetworkTransform + kinematic Rigidbody, model as child.</summary>
         public static GameObject Build(string name, string modelPath, System.Action<GameObject> addParts)
