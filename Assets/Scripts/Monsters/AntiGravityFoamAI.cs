@@ -13,7 +13,7 @@ namespace RockBottom.Monsters
     /// The ceiling hit is handled in FirstPersonPlayer.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class AntiGravityFoamAI : NetworkBehaviour, IPickaxeTarget, IRockTarget
+    public class AntiGravityFoamAI : NetworkBehaviour, IMeleeTarget, IRockTarget
     {
         const string Id = "foam";
 
@@ -25,7 +25,7 @@ namespace RockBottom.Monsters
                 p => MonsterSpawn.Spawn("Monsters/AntiGravityFoamNet", p + Vector3.up * Balance.P.foamHeight));
         }
 
-        public bool CanBePickaxed => IsSpawned;
+        public bool CanBeHit => IsSpawned;
         public float HitFeedbackPower => 0.2f;
 
         // host
@@ -150,7 +150,7 @@ namespace RockBottom.Monsters
             if (IsSpawned) NetworkObject.Despawn(true);
         }
 
-        public void ServerPickaxeHit(ulong attackerClientId, Vector3 fromPosition) => Pop(false);
+        public void ServerMeleeHit(in MeleeHit hit) => Pop(false);
         public void ServerRockHit(Vector3 fromPosition) => Pop(false);
 
         [Rpc(SendTo.Everyone)]

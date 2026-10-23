@@ -122,3 +122,7 @@
 2. Canavarları katlara dağıt (dikey dilim).
 3. Oyuncu girdi katmanını kur (Ruh Değiştirici ve Neural Tick için).
 4. Modelleri tek Blender betiğiyle üret (ilk dalga: Stone Shark, Alarm Lambası, Anti-Gravity Foam, Acoustic Crystal, Disco Eye: hepsi rig'siz).
+
+## Update 2026-10-23: melee weapon system + Neural Tick attack
+- Melee hits are now `IMeleeTarget.ServerMeleeHit(in MeleeHit)` (damage, attacker, position, weapon id). `MeleeWeapons` / `MeleeWeaponDef` hold reach, cooldown, noise and damage; the pickaxe is the only entry for now. Shovel, stick etc. become new entries. Monsters take hit points off instead of counting hits.
+- Neural Tick: the carried player now attacks teammates. The victim is walked toward the nearest living teammate (via `CaveGenerator.NextWaypoint`, i.e. NavMesh on hand-designed floors, room doors elsewhere) and the host applies `tickAttackDamage` (12) every `tickAttackCooldown` (1.2 s) within `tickAttackRange`. With nobody within `tickSeekRange` it keeps the old behaviour (walk toward water, drops, monsters). The tick's collider ignores the victim's character controller so it no longer shoves the victim around.

@@ -145,7 +145,7 @@ namespace RockBottom.UI
             foreach (var b in FindObjectsByType<NetworkBehaviour>(FindObjectsSortMode.None))
             {
                 if (b is DummyPlayer || b.GetComponent<DummyPlayer>() != null) continue;
-                if (!(b is IPickaxeTarget) && !(b is SpiderAI) && !(b is BellboyAI)) continue;
+                if (!(b is IMeleeTarget) && !(b is SpiderAI) && !(b is BellboyAI)) continue;
                 if (b.IsSpawned) { b.NetworkObject.Despawn(true); n++; }
             }
             return n;

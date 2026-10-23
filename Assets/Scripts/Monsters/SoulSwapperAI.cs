@@ -14,7 +14,7 @@ namespace RockBottom.Monsters
     /// A burning glow stick's light blocks the swap. Menus and the hotbar stay local (see PlayerControls / InputRelay).
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class SoulSwapperAI : NetworkBehaviour, IPickaxeTarget, IRockTarget
+    public class SoulSwapperAI : NetworkBehaviour, IMeleeTarget, IRockTarget
     {
         enum State { Drift, Seek, Swapping, Vanish }
 
@@ -28,7 +28,7 @@ namespace RockBottom.Monsters
                 p => MonsterSpawn.Spawn("Monsters/SoulSwapperNet", p + Vector3.up * Balance.P.soulHoverHeight));
         }
 
-        public bool CanBePickaxed => IsSpawned && state != State.Vanish;
+        public bool CanBeHit => IsSpawned && state != State.Vanish;
         public float HitFeedbackPower => 0.3f;
 
         // synced: 0 normal, 1 swapping (brighter glow)
@@ -191,7 +191,7 @@ namespace RockBottom.Monsters
 
         // ================= damage =================
 
-        public void ServerPickaxeHit(ulong attackerClientId, Vector3 fromPosition) => Hit(1);
+        public void ServerMeleeHit(in MeleeHit hit) => Hit(hit.Damage);
         public void ServerRockHit(Vector3 fromPosition) => Hit(1);
 
         void Hit(int dmg)

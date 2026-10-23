@@ -80,6 +80,8 @@ namespace RockBottom.Core
         public float runNoiseInterval = 0.6f;
 
         [Header("Pickaxe and throwing")]
+        [Tooltip("Hit points a pickaxe swing takes off a monster.")]
+        public int pickaxeDamage = 1;
         public float pickaxeReach = 2.8f;
         public float pickaxeCooldown = 0.45f;
         public float pickaxeNoise = 12f;
@@ -261,6 +263,14 @@ namespace RockBottom.Core
         public float tickDetectRange = 22f;
         [Tooltip("How fast the Tick walks its victim, as a fraction of normal walking speed (low enough for teammates to catch up).")]
         [Range(0.1f, 1f)] public float tickPullSpeed = 0.25f;
+        [Tooltip("While walking its victim toward a teammate to attack, as a fraction of normal walking speed.")]
+        [Range(0.1f, 1f)] public float tickChasePullSpeed = 0.35f;
+        [Tooltip("The victim looks for a teammate to attack within this distance (path-aware when a NavMesh exists).")]
+        public float tickSeekRange = 40f;
+        public int tickAttackDamage = 12;
+        public float tickAttackRange = 2.1f;
+        public float tickAttackCooldown = 1.2f;
+        public float tickAttackNoise = 14f;
         [Tooltip("Seconds it rides a player before letting go.")]
         public float tickHoldSeconds = 25f;
         [Tooltip("The same player cannot be grabbed again for this long.")]

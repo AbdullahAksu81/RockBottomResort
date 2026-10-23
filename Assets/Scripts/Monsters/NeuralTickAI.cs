@@ -14,7 +14,7 @@ namespace RockBottom.Monsters
     /// Does no damage itself; the environment is the danger.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class NeuralTickAI : NetworkBehaviour, IPickaxeTarget, IRockTarget
+    public class NeuralTickAI : NetworkBehaviour, IMeleeTarget, IRockTarget
     {
         enum State { Wander, Hunt, Attached, Flee }
 
@@ -31,12 +31,12 @@ namespace RockBottom.Monsters
 
         static readonly Dictionary<ulong, float> cooldowns = new Dictionary<ulong, float>();   // client id -> time it may be grabbed again
 
-        public bool CanBePickaxed => IsSpawned && !dead;
+        public bool CanBeHit => IsSpawned && !dead;
         public float HitFeedbackPower => 0.5f;
 
         State state = State.Wander;
         Vector3 goal;
-        float stateTimer, scanTimer, pullTimer, hazardTimer, holdLeft;
+        float stateTimer, scanTimer, pullTimer, hazardTimer, holdLeft, attackTimer;
         int health;
         bool dead;
         PlayerHealth victim;
@@ -143,12 +143,23 @@ namespace RockBottom.Monsters
 
         void Attach(GameBalanceProfile P)
         {
-            state = State.Attached; holdLeft = P.tickHoldSeconds; hazardTimer = 0f; pullTimer = 0f; haveHazard = false;
+            state = State.Attached; holdLeft = P.tickHoldSeconds; hazardTimer = 0f; pullTimer = 0f; haveHazard = false; attackTimer = 0.8f;
+            IgnoreVictimBody(true);
             AttachRpc(transform.position);
+        }
+
+        /// <summary>The tick sits on the victim's back inside their capsule's reach: without this the character controller keeps shoving the victim away from the tick's collider (that was the "too fast" drift).</summary>
+        void IgnoreVictimBody(bool ignore)
+        {
+            if (victim == null) return;
+            var cc = victim.GetComponent<CharacterController>();
+            if (cc == null) return;
+            foreach (var col in GetComponentsInChildren<Collider>(true)) if (col != null) Physics.IgnoreCollision(col, cc, ignore);
         }
 
         void Release()
         {
+            IgnoreVictimBody(false);
             if (victim != null) cooldowns[Roster.IdOf(victim)] = Time.time + Balance.P.tickRegrabSeconds;
             victim = null; haveHazard = false;
         }
@@ -164,6 +175,21 @@ namespace RockBottom.Monsters
 
         void DrivePull(float dt, GameBalanceProfile P)
         {
+            attackTimer -= dt;
+            var mate = NearestMate(P);
+            if (mate != null)
+            {
+                // A teammate is around: the victim is walked up to them (around obstacles when a NavMesh exists) and swings at them.
+                Vector3 mp = mate.transform.position, vp = victim.transform.position;
+                if (Flat(mp - vp).magnitude <= P.tickAttackRange && Mathf.Abs(mp.y - vp.y) < 1.6f && attackTimer <= 0f) Strike(mate, P);
+                pullTimer -= dt;
+                if (pullTimer > 0f) return;
+                pullTimer = 0.2f;
+                var cave = RockBottom.World.CaveGenerator.Instance;
+                Vector3 step = cave != null ? cave.NextWaypoint(vp, mp) : mp;
+                InputRelay.ServerPull(Roster.IdOf(victim), step, P.tickChasePullSpeed);
+                return;
+            }
             hazardTimer -= dt;
             if (hazardTimer <= 0f) { hazardTimer = 1f; FindHazard(); }
             pullTimer -= dt;
@@ -177,6 +203,32 @@ namespace RockBottom.Monsters
                 target = victim.transform.position + wanderDir * 6f;
             }
             InputRelay.ServerPull(Roster.IdOf(victim), target, P.tickPullSpeed);
+        }
+
+        /// <summary>Closest living teammate of the victim (not frozen, not on the elevator pad) within the seek range.</summary>
+        PlayerHealth NearestMate(GameBalanceProfile P)
+        {
+            PlayerHealth best = null; float bd = P.tickSeekRange;
+            foreach (var c in Roster.All())
+            {
+                if (c.PlayerObject == null) continue;
+                var h = c.PlayerObject.GetComponent<PlayerHealth>();
+                if (h == null || h == victim || !h.IsSpawned || h.IsDown || h.Frozen.Value) continue;
+                if (Flat(h.transform.position - Elevator.PadCenter).magnitude < 7f) continue;
+                float d = Flat(h.transform.position - victim.transform.position).magnitude;
+                if (d < bd) { bd = d; best = h; }
+            }
+            return best;
+        }
+
+        void Strike(PlayerHealth mate, GameBalanceProfile P)
+        {
+            attackTimer = P.tickAttackCooldown;
+            mate.ServerDamage(P.tickAttackDamage);
+            NoiseEvents.Emit(mate.transform.position, P.tickAttackNoise, Roster.IdOf(victim));
+            StrikeRpc(mate.transform.position + Vector3.up);
+            var swing = victim.GetComponent<PlayerPickaxe>();
+            if (swing != null && !Roster.IsDummy(Roster.IdOf(victim))) swing.ForceSwingRpc();   // the victim's own screen shows the swing
         }
 
         /// <summary>Nearest of: deep water, a drop-off, a monster.</summary>
@@ -261,7 +313,7 @@ namespace RockBottom.Monsters
 
         // ================= damage =================
 
-        public void ServerPickaxeHit(ulong attackerClientId, Vector3 fromPosition) => Hit(1);
+        public void ServerMeleeHit(in MeleeHit hit) => Hit(hit.Damage);
         public void ServerRockHit(Vector3 fromPosition) => Hit(1);
 
         void Hit(int dmg)
@@ -284,6 +336,9 @@ namespace RockBottom.Monsters
 
         [Rpc(SendTo.Everyone)]
         void AttachRpc(Vector3 at) { Sfx.PlayAt(Sfx.Load("Combat/rock_land"), at, 0.5f, 2.0f, 3f, 25f); }
+
+        [Rpc(SendTo.Everyone)]
+        void StrikeRpc(Vector3 at) { Sfx.PlayAt(Sfx.Load("Combat/hit_02"), at, 0.8f, 1.1f, 3f, 30f); }
 
         [Rpc(SendTo.Everyone)]
         void HitRpc() { Sfx.PlayAt(Sfx.Load("Combat/hit_02"), transform.position, 0.7f, 1.7f, 3f, 30f); }

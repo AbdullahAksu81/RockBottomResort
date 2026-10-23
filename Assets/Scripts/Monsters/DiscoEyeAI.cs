@@ -11,7 +11,7 @@ namespace RockBottom.Monsters
     /// Hangs out of pickaxe reach; a thrown rock shatters it. Host does the checks, every peer spins it and swaps the eye texture while someone is hypnotised.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class DiscoEyeAI : NetworkBehaviour, IPickaxeTarget, IRockTarget
+    public class DiscoEyeAI : NetworkBehaviour, IMeleeTarget, IRockTarget
     {
         const string Id = "discoeye";
 
@@ -25,7 +25,7 @@ namespace RockBottom.Monsters
 
         readonly NetworkVariable<bool> hypno = new NetworkVariable<bool>(false);
 
-        public bool CanBePickaxed => IsSpawned && !dead;
+        public bool CanBeHit => IsSpawned && !dead;
         public float HitFeedbackPower => 0.4f;
 
         float scanTimer, lastHypnoTime;
@@ -111,7 +111,7 @@ namespace RockBottom.Monsters
             if (hypno.Value != on) hypno.Value = on;
         }
 
-        public void ServerPickaxeHit(ulong attackerClientId, Vector3 fromPosition) => Shatter();
+        public void ServerMeleeHit(in MeleeHit hit) => Shatter();
         public void ServerRockHit(Vector3 fromPosition) => Shatter();
 
         void Shatter()

@@ -10,14 +10,14 @@ namespace RockBottom.Monsters
     /// and dissolves by itself after amberHoldSeconds. Ending it, in any way, thaws the player. Items stay with the player.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class AmberStatue : NetworkBehaviour, IPickaxeTarget
+    public class AmberStatue : NetworkBehaviour, IMeleeTarget
     {
         PlayerHealth victim;
         float left;
         int hits;
         bool done;
 
-        public bool CanBePickaxed => IsSpawned && !done;
+        public bool CanBeHit => IsSpawned && !done;
         public float HitFeedbackPower => 0.6f;
 
         void Awake() { var rb = GetComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false; }
@@ -43,10 +43,10 @@ namespace RockBottom.Monsters
             if (left <= 0f) End(false);
         }
 
-        public void ServerPickaxeHit(ulong attackerClientId, Vector3 fromPosition)
+        public void ServerMeleeHit(in MeleeHit hit)
         {
             if (!IsServer || done) return;
-            hits--;
+            hits -= hit.Damage;
             HitRpc();
             if (hits <= 0) End(true);
         }

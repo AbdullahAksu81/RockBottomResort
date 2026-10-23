@@ -15,9 +15,11 @@ namespace RockBottom.Player
     /// </summary>
     public class PlayerPickaxe : NetworkBehaviour
     {
-        float reach => Balance.P.pickaxeReach;
-        float swingCooldown => Balance.P.pickaxeCooldown;
-        float noiseRadius => Balance.P.pickaxeNoise;
+        /// <summary>The weapon in hand. Only the pickaxe exists for now; other weapons plug in here.</summary>
+        MeleeWeaponDef weapon => MeleeWeapons.Pickaxe;
+        float reach => weapon.Reach;
+        float swingCooldown => weapon.Cooldown;
+        float noiseRadius => weapon.Noise;
         float spiderStunSeconds => Balance.P.spiderStunSeconds;
 
         Camera cam;
@@ -127,8 +129,8 @@ namespace RockBottom.Player
                     SwingCrabRpc(new NetworkObjectReference(crab.NetworkObject));
                     return;
                 }
-                var target = hit.collider.GetComponentInParent<IPickaxeTarget>();
-                if (target is NetworkBehaviour tnb && tnb.IsSpawned && target.CanBePickaxed)
+                var target = hit.collider.GetComponentInParent<IMeleeTarget>();
+                if (target is NetworkBehaviour tnb && tnb.IsSpawned && target.CanBeHit)
                 {
                     hitPending = true; hitPower = target.HitFeedbackPower;
                     SwingTargetRpc(new NetworkObjectReference(tnb.NetworkObject));
@@ -146,6 +148,13 @@ namespace RockBottom.Player
                 break; // a wall or other solid thing
             }
             SwingMissRpc();
+        }
+
+        /// <summary>Host: make this player's tool swing on their own screen (a Neural Tick is swinging them at a teammate).</summary>
+        [Rpc(SendTo.Owner)]
+        public void ForceSwingRpc()
+        {
+            swingTime = 0f; hitPending = true; hitPower = 1f; impactFreeze = 0f;
         }
 
         void ApplyCameraKick()
@@ -216,19 +225,19 @@ namespace RockBottom.Player
             crab.ServerStun(spiderStunSeconds, no.transform.position - transform.position, 1);
         }
 
-        /// <summary>Generic monster hit (anything implementing IPickaxeTarget): the host applies it.</summary>
+        /// <summary>Generic monster hit (anything implementing IMeleeTarget): the host applies it.</summary>
         [Rpc(SendTo.Server)]
         void SwingTargetRpc(NetworkObjectReference target)
         {
             if (!AcceptSwing()) return;
             if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
-            var t = no.GetComponentInChildren<IPickaxeTarget>();
-            if (t == null || !t.CanBePickaxed) return;
+            var t = no.GetComponentInChildren<IMeleeTarget>();
+            if (t == null || !t.CanBeHit) return;
             NoiseEvents.Emit(transform.position, noiseRadius, OwnerClientId);
             var stats = GetComponent<PlayerStats>();
             if (stats != null) stats.ServerAddNoise(noiseRadius);
-            t.ServerPickaxeHit(OwnerClientId, transform.position);
+            t.ServerMeleeHit(new MeleeHit(OwnerClientId, transform.position, weapon.Damage, weapon.Id));
         }
 
         [Rpc(SendTo.Server)]

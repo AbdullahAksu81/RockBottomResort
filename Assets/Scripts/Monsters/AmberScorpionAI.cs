@@ -11,7 +11,7 @@ namespace RockBottom.Monsters
     /// the scorpion then backs off for a while. It does no damage itself; frozen players are food for other monsters.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class AmberScorpionAI : NetworkBehaviour, IPickaxeTarget
+    public class AmberScorpionAI : NetworkBehaviour, IMeleeTarget
     {
         enum State { Wander, Approach, Spit, Flee }
 
@@ -25,7 +25,7 @@ namespace RockBottom.Monsters
                 p => MonsterSpawn.Spawn("Monsters/AmberScorpionNet", p));
         }
 
-        public bool CanBePickaxed => IsSpawned && !dead;
+        public bool CanBeHit => IsSpawned && !dead;
         public float HitFeedbackPower => 0.5f;
 
         State state = State.Wander;
@@ -193,10 +193,11 @@ namespace RockBottom.Monsters
         }
 
         // ---- damage ----
-        public void ServerPickaxeHit(ulong attackerClientId, Vector3 fromPosition)
+        public void ServerMeleeHit(in MeleeHit hit)
         {
             if (!IsServer || dead) return;
-            health--;
+            Vector3 fromPosition = hit.From;
+            health -= hit.Damage;
             HitRpc();
             if (health <= 0)
             {

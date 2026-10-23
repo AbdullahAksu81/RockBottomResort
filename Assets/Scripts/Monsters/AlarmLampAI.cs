@@ -12,7 +12,7 @@ namespace RockBottom.Monsters
     /// All peers spin the rotors, flash the lamp and play the siren from synced state.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class AlarmLampAI : NetworkBehaviour, IPickaxeTarget, IRockTarget
+    public class AlarmLampAI : NetworkBehaviour, IMeleeTarget, IRockTarget
     {
         enum State { Drift, Follow, Distracted, Falling }
 
@@ -43,7 +43,7 @@ namespace RockBottom.Monsters
         AudioSource sirenSrc;
         float flashPhase;
 
-        public bool CanBePickaxed => IsSpawned && state != State.Falling;
+        public bool CanBeHit => IsSpawned && state != State.Falling;
         public float HitFeedbackPower => 0.4f;
 
         void Awake()
@@ -208,7 +208,7 @@ namespace RockBottom.Monsters
 
         // ================= damage =================
 
-        public void ServerPickaxeHit(ulong attackerClientId, Vector3 fromPosition) => TakeHit(1, fromPosition);
+        public void ServerMeleeHit(in MeleeHit hit) => TakeHit(hit.Damage, hit.From);
         public void ServerRockHit(Vector3 fromPosition) => TakeHit(Balance.P.alarmHealth, fromPosition);
 
         void TakeHit(int dmg, Vector3 from)

@@ -179,7 +179,7 @@ namespace RockBottom.Player
             haveWatch = false; float best = float.MaxValue;
             foreach (var b in Object.FindObjectsByType<NetworkBehaviour>(FindObjectsSortMode.None))
             {
-                if (b is IPickaxeTarget == false || b == this) continue;
+                if (b is IMeleeTarget == false || b == this) continue;
                 float d = (b.transform.position - transform.position).sqrMagnitude;
                 if (d < best) { best = d; watchPoint = b.transform.position; haveWatch = true; }
             }

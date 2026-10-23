@@ -10,7 +10,7 @@ namespace RockBottom.Monsters
     /// 3 pickaxe hits shatter it. Host-only logic; the radius is a synced value every peer eases toward.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class AcousticCrystalAI : NetworkBehaviour, IPickaxeTarget
+    public class AcousticCrystalAI : NetworkBehaviour, IMeleeTarget
     {
         const string Id = "crystal";
 
@@ -24,7 +24,7 @@ namespace RockBottom.Monsters
 
         readonly NetworkVariable<float> radius = new NetworkVariable<float>(0.45f);
 
-        public bool CanBePickaxed => IsSpawned && !broken;
+        public bool CanBeHit => IsSpawned && !broken;
         public float HitFeedbackPower => 0.5f;
 
         // host
@@ -136,10 +136,10 @@ namespace RockBottom.Monsters
             if (col != null) { col.radius = r; col.center = new Vector3(0f, r, 0f); }
         }
 
-        public void ServerPickaxeHit(ulong attackerClientId, Vector3 fromPosition)
+        public void ServerMeleeHit(in MeleeHit hit)
         {
             if (!IsServer || broken) return;
-            hits--;
+            hits -= hit.Damage;
             radius.Value = Mathf.Max(Balance.P.crystalMinRadius, radius.Value * 0.75f);
             HitRpc();
             if (hits <= 0)
