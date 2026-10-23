@@ -12,26 +12,26 @@ namespace RockBottom.EditorTools
     /// </summary>
     public static class HazmatAnimSetup
     {
-        const string Dir = "Assets/Models/Players/Hazmat/Anims";
-        const string ModelPath = "Assets/Models/Players/Hazmat/Hazmat_Rigged.fbx";
-        const string AnimsPath = "Assets/Models/Players/Hazmat/Hazmat_Anims.fbx";
+        const string Mx = "Assets/Models/Players/Hazmat/Mixamo/";
+        const string Old = "Assets/Models/Players/Hazmat/Anims/";
+        const string ModelPath = Mx + "Hazmat_Mixamo.fbx";
         const string ControllerPath = "Assets/Resources/Avatar/HazmatAnimator.controller";
 
-        // file name (without .fbx) -> clip name, looping
-        static readonly (string file, string clip, bool loop)[] Clips =
+        // asset path -> clip name, looping. All clips are on the standard Mixamo skeleton and share the model's avatar.
+        static readonly (string path, string clip, bool loop)[] Clips =
         {
-            ("Breathing Idle", "Idle", true), ("Walking", "Walk", true), ("Running", "Run", true),
-            ("Crouching Idle", "CrouchIdle", true), ("Crouched Walking", "CrouchWalk", true),
-            ("Jump", "Jump", false), ("Falling", "Fall", true), ("Dying", "Die", false),
-            ("Zombie Reaction Hit", "Hit", false), ("Standing Melee Attack Downward", "Swing", false),
-            ("Hip Hop Dancing", "Dance1", true), ("House Dancing", "Dance2", true), ("Wave Hip Hop Dance", "Dance3", true),
-            ("Rifle Idle", "RifleIdle", true), ("Rifle Walk", "RifleWalk", true), ("Rifle Run", "RifleRun", true), ("Rifle Crouch Walk", "RifleCrouchWalk", true),
+            (Mx + "Clip_Idle.fbx", "Idle", true), (Mx + "Clip_Walk.fbx", "Walk", true), (Mx + "Clip_Run.fbx", "Run", true),
+            (Mx + "Clip_CrouchIdle.fbx", "CrouchIdle", true), (Mx + "Clip_CrouchWalk.fbx", "CrouchWalk", true), (Mx + "Clip_Fall.fbx", "Fall", true),
+            (Old + "Jump.fbx", "Jump", false), (Old + "Dying.fbx", "Die", false),
+            (Old + "Zombie Reaction Hit.fbx", "Hit", false), (Old + "Standing Melee Attack Downward.fbx", "Swing", false),
+            (Old + "Hip Hop Dancing.fbx", "Dance1", true), (Old + "House Dancing.fbx", "Dance2", true), (Old + "Wave Hip Hop Dance.fbx", "Dance3", true),
+            (Old + "Rifle Idle.fbx", "RifleIdle", true), (Old + "Rifle Walk.fbx", "RifleWalk", true), (Old + "Rifle Run.fbx", "RifleRun", true), (Old + "Rifle Crouch Walk.fbx", "RifleCrouchWalk", true),
         };
 
         [MenuItem("Tools/Characters/Setup Hazmat animations")]
         public static void Run()
         {
-            // 1. the static model: Humanoid from itself, no clips
+            // 1. the Mixamo-rigged model: Humanoid from itself, no clips
             var mi = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
             mi.animationType = ModelImporterAnimationType.Human;
             mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
@@ -40,32 +40,26 @@ namespace RockBottom.EditorTools
             var modelAvatar = AssetDatabase.LoadAssetAtPath<Avatar>(ModelPath);
             Debug.Log("[HazmatAnimSetup] model avatar valid=" + (modelAvatar != null && modelAvatar.isValid) + " human=" + (modelAvatar != null && modelAvatar.isHuman));
 
-            // 2. the clips: baked in Blender onto this exact skeleton (Hazmat_Anims.fbx), sharing the model's avatar
-            var ai = (ModelImporter)AssetImporter.GetAtPath(AnimsPath);
-            ai.animationType = ModelImporterAnimationType.Human;
-            ai.avatarSetup = ModelImporterAvatarSetup.CopyFromOther;
-            ai.sourceAvatar = modelAvatar;
-            ai.importAnimation = true;
-            var defaults = ai.defaultClipAnimations;
-            var list = new List<ModelImporterClipAnimation>();
-            var loops = new Dictionary<string, bool>();
-            foreach (var c in Clips) loops[c.clip] = c.loop;
-            foreach (var d in defaults)
-            {
-                string nm = d.name.Contains("|") ? d.name.Substring(d.name.LastIndexOf('|') + 1) : d.name;
-                if (!loops.ContainsKey(nm)) continue;
-                var ca = d; ca.name = nm; ca.loopTime = loops[nm]; ca.loopPose = loops[nm];
-                ca.lockRootRotation = true; ca.lockRootHeightY = true; ca.lockRootPositionXZ = true;   // hips only move vertically in the baked clips
-                ca.keepOriginalOrientation = true; ca.keepOriginalPositionY = true; ca.keepOriginalPositionXZ = true;
-                list.Add(ca);
-            }
-            ai.clipAnimations = list.ToArray();
-            ai.SaveAndReimport();
-            Debug.Log("[HazmatAnimSetup] clips=" + list.Count + " of " + defaults.Length + " takes");
-
+            // 2. every clip file: Humanoid, avatar copied from the model, one clip, root baked into the pose
             var clipAssets = new Dictionary<string, AnimationClip>();
-            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(AnimsPath))
-                if (o is AnimationClip ac && !ac.name.StartsWith("__preview")) clipAssets[ac.name] = ac;
+            foreach (var c in Clips)
+            {
+                var ci = AssetImporter.GetAtPath(c.path) as ModelImporter;
+                if (ci == null) { Debug.LogWarning("[HazmatAnimSetup] missing " + c.path); continue; }
+                ci.animationType = ModelImporterAnimationType.Human;
+                ci.avatarSetup = ModelImporterAvatarSetup.CopyFromOther;
+                ci.sourceAvatar = modelAvatar;
+                ci.importAnimation = true;
+                var ca = ci.defaultClipAnimations[0];
+                ca.name = c.clip; ca.loopTime = c.loop; ca.loopPose = c.loop;
+                ca.lockRootRotation = true; ca.lockRootHeightY = true; ca.lockRootPositionXZ = true;
+                ca.keepOriginalOrientation = true; ca.keepOriginalPositionY = true; ca.keepOriginalPositionXZ = true;
+                ci.clipAnimations = new[] { ca };
+                ci.SaveAndReimport();
+                foreach (var o in AssetDatabase.LoadAllAssetsAtPath(c.path))
+                    if (o is AnimationClip ac && !ac.name.StartsWith("__preview")) clipAssets[ac.name] = ac;
+            }
+            Debug.Log("[HazmatAnimSetup] clips=" + clipAssets.Count);
 
             // 3. the controller
             if (!AssetDatabase.IsValidFolder("Assets/Resources/Avatar")) AssetDatabase.CreateFolder("Assets/Resources", "Avatar");

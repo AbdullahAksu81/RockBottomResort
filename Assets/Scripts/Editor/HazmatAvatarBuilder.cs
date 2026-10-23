@@ -11,8 +11,8 @@ namespace RockBottom.EditorTools
         [MenuItem("Tools/Characters/Build Hazmat avatar prefab")]
         public static void Build()
         {
-            var fbx = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Players/Hazmat/Hazmat_Rigged.fbx");
-            if (fbx == null) { Debug.LogError("[HazmatAvatarBuilder] Hazmat_Rigged.fbx not found"); return; }
+            var fbx = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Players/Hazmat/Mixamo/Hazmat_Mixamo.fbx");
+            if (fbx == null) { Debug.LogError("[HazmatAvatarBuilder] Hazmat_Mixamo.fbx not found"); return; }
             if (!AssetDatabase.IsValidFolder("Assets/Materials/Players")) AssetDatabase.CreateFolder("Assets/Materials", "Players");
             var suit = Mat("Assets/Materials/Players/HazmatSuit.mat", "Assets/Models/Players/Hazmat/Hazmat_Suit_Tint_512.png");
             var hat = Mat("Assets/Materials/Players/HazmatHat.mat", "Assets/Models/Players/Hazmat/Hazmat_Hat_Tint_512.png");
@@ -36,11 +36,32 @@ namespace RockBottom.EditorTools
                 m.transform.localScale = Vector3.one * k;
                 m.transform.localPosition = new Vector3(0f, -(b.min.y - m.transform.position.y) * k, 0f);
             }
+            // the hat is its own mesh (exported from the Blender scene in the body's coordinates, body 0.978 tall), parented to the Head bone
+            var hatFbx = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Players/Hazmat/Hazmat_Hat.fbx");
+            var head = FindBone(m.transform, "mixamorig:Head");
+            if (hatFbx != null && head != null && !first)
+            {
+                var h = (GameObject)PrefabUtility.InstantiatePrefab(hatFbx, root.transform);
+                h.name = "Hat";
+                float hk = Height / 0.978f;
+                h.transform.position = new Vector3(b.center.x, root.transform.position.y, b.center.z) + new Vector3(0f, 0f, 0f);
+                h.transform.localScale = Vector3.one * hk;   // keep the FBX's own -90 degree X import rotation (Blender Z-up to Unity Y-up)
+                foreach (var r in h.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = hat;
+                h.transform.SetParent(head, true);
+            }
+            else Debug.LogWarning("[HazmatAvatarBuilder] hat not attached (hat fbx=" + (hatFbx != null) + " head=" + (head != null) + ")");
             if (!AssetDatabase.IsValidFolder("Assets/Resources/Avatar")) AssetDatabase.CreateFolder("Assets/Resources", "Avatar");
             PrefabUtility.SaveAsPrefabAsset(root, "Assets/Resources/Avatar/HazmatAvatar.prefab");
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();
             Debug.Log("[HazmatAvatarBuilder] built Assets/Resources/Avatar/HazmatAvatar.prefab (" + (first ? "no renderers" : b.size.ToString()) + ")");
+        }
+
+        static Transform FindBone(Transform t, string n)
+        {
+            if (t.name == n) return t;
+            foreach (Transform c in t) { var r = FindBone(c, n); if (r != null) return r; }
+            return null;
         }
 
         static Material Mat(string path, string tex)
