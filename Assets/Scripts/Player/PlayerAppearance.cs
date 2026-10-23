@@ -74,6 +74,7 @@ namespace RockBottom.Player
         {
             if (IsOwner) return; // first person: no own body, no own tag
             if (dirty) { dirty = false; Rebuild(); }
+            RefreshNumber();
             if (tag != null)
             {
                 if (viewCam == null)
@@ -111,6 +112,25 @@ namespace RockBottom.Player
                 tag.color = Color.white;
             }
             tag.text = Name.Value.ToString();
+            numberAt = 0f;
+        }
+
+        float numberAt;
+
+        /// <summary>Back number = join order among the players now in the session (host 1). The Sahte Misafir shows a different one.</summary>
+        public static int NumberOf(ulong clientId)
+        {
+            int n = 1;
+            foreach (var a in FindObjectsByType<PlayerAppearance>(FindObjectsSortMode.None)) if (a.IsSpawned && a.OwnerClientId < clientId) n++;
+            return n;
+        }
+
+        void RefreshNumber()
+        {
+            if (avatar == null || Time.unscaledTime < numberAt) return;
+            numberAt = Time.unscaledTime + 1f;
+            var bn = avatar.GetComponent<BackNumber>();
+            if (bn != null) bn.Set(NumberOf(OwnerClientId), AvatarLook.Suits[Mathf.Clamp(Suit.Value, 0, AvatarLook.Suits.Length - 1)]);
         }
 
         /// <summary>A player's display name, or "Player N" if the look has not arrived yet.</summary>

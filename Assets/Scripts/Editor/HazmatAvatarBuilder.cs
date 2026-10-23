@@ -50,6 +50,25 @@ namespace RockBottom.EditorTools
                 h.transform.SetParent(head, true);
             }
             else Debug.LogWarning("[HazmatAvatarBuilder] hat not attached (hat fbx=" + (hatFbx != null) + " head=" + (head != null) + ")");
+            // BackMount: a point just outside the back of the torso (on Spine2) where the guest's back number is drawn
+            var spine = FindBone(m.transform, "mixamorig:Spine2");
+            var smr = m.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (spine != null && smr != null)
+            {
+                float zmin = float.MaxValue; var l2w = smr.transform.localToWorldMatrix;
+                foreach (var v in smr.sharedMesh.vertices)
+                {
+                    var w = l2w.MultiplyPoint3x4(v);
+                    if (Mathf.Abs(w.y - spine.position.y) < 0.08f && Mathf.Abs(w.x - spine.position.x) < 0.15f) zmin = Mathf.Min(zmin, w.z);
+                }
+                if (zmin < float.MaxValue)
+                {
+                    var mount = new GameObject("BackMount").transform;
+                    mount.position = new Vector3(spine.position.x, spine.position.y - 0.04f, zmin - 0.012f);
+                    mount.rotation = Quaternion.identity;   // text faces +Z: readable from behind the guest
+                    mount.SetParent(spine, true);
+                }
+            }
             if (!AssetDatabase.IsValidFolder("Assets/Resources/Avatar")) AssetDatabase.CreateFolder("Assets/Resources", "Avatar");
             PrefabUtility.SaveAsPrefabAsset(root, "Assets/Resources/Avatar/HazmatAvatar.prefab");
             Object.DestroyImmediate(root);

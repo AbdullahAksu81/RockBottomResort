@@ -7,6 +7,7 @@ namespace RockBottom.UI
     public class AnimTestPanel : MonoBehaviour
     {
         static readonly string[] States = { "Walk", "Run", "Crouch", "Fall", "Jump", "Die", "Dance1", "Dance2", "Dance3", "RifleIdle", "RifleWalk", "RifleRun", "RifleCrouchWalk" };
+        int fakeNumber;
         static readonly string[] Triggers = { "Swing", "Hit" };
 
         public static bool Open;
@@ -50,6 +51,18 @@ namespace RockBottom.UI
             foreach (var s in States) if (GUILayout.Button(s, btn)) d.Force(s);
             GUILayout.Label("One-shot (upper body)", hdr);
             foreach (var t in Triggers) if (GUILayout.Button(t, btn)) d.Trigger(t);
+            GUILayout.Label("Sahte Misafir look", hdr);
+            var fg = d.GetComponent<RockBottom.Player.FakeGuestVisual>();
+            if (GUILayout.Button(fg != null && fg.Headless ? "Head back on" : "Head gone (smoke + eyes)", btn))
+            {
+                if (fg == null) fg = d.gameObject.AddComponent<RockBottom.Player.FakeGuestVisual>();
+                fg.SetHeadless(!fg.Headless);
+            }
+            if (GUILayout.Button("Back number: next", btn))
+            {
+                var bn = d.GetComponent<RockBottom.Player.BackNumber>(); if (bn == null) bn = d.gameObject.AddComponent<RockBottom.Player.BackNumber>();
+                fakeNumber = fakeNumber % 9 + 1; bn.Set(fakeNumber, Color.white);
+            }
             GUILayout.Space(6);
             if (GUILayout.Button("Back to normal", btn)) d.Force("Locomotion");
             GUILayout.EndScrollView();
