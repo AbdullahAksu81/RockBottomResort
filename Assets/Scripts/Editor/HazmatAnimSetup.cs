@@ -52,10 +52,9 @@ namespace RockBottom.EditorTools
                 ci.importAnimation = true;
                 var ca = ci.defaultClipAnimations[0];
                 ca.name = c.clip; ca.loopTime = c.loop; ca.loopPose = c.loop;
-                ca.lockRootRotation = true; ca.lockRootHeightY = !(c.clip.StartsWith("Jump") || c.clip == "Fall");   // jumps/falls: the physics body already rises and falls, so the clip's own hips rise must not be added (it floated the avatar) ca.lockRootPositionXZ = false;   // XZ must NOT be baked into the pose: for Mixamo runs it turned the root path into a 0.5 m side sway; with applyRootMotion off Unity drops the XZ travel anyway
+                ca.lockRootRotation = true; ca.lockRootHeightY = true; ca.lockRootPositionXZ = false;   // XZ must NOT be baked into the pose (Mixamo runs turned the root path into a 0.5 m side sway); Jump_new is played exactly as downloaded
                 ca.keepOriginalOrientation = true; ca.keepOriginalPositionY = true; ca.keepOriginalPositionXZ = false;
                 if (c.clip == "JumpUp") ca.firstFrame = 13;   // skip the 0.43 s crouch wind-up: in game the player is already airborne when the jump starts, so the clip begins at the leap
-                if (c.clip == "JumpNew") { ca.firstFrame = 20; ca.lastFrame = 40; }   // only the airborne part (0.67-1.33 s): rise, apex, descent, no crouch before or landing after
                 ci.clipAnimations = new[] { ca };
                 ci.SaveAndReimport();
                 foreach (var o in AssetDatabase.LoadAllAssetsAtPath(c.path))
@@ -109,7 +108,9 @@ namespace RockBottom.EditorTools
             T(locoState, fall, 0.1f, ("Grounded", false)); T(crouchState, fall, 0.1f, ("Grounded", false));
             T(fall, locoState, 0.1f, ("Grounded", true));
             var jt = sm.AddAnyStateTransition(jump); jt.hasExitTime = false; jt.duration = 0.05f; jt.AddCondition(AnimatorConditionMode.If, 0, "Jump"); jt.canTransitionToSelf = false;
-            var jOut = jump.AddTransition(fall); jOut.hasExitTime = true; jOut.exitTime = 0.9f; jOut.duration = 0.15f;
+            // the whole clip plays (crouch, leap, landing); afterwards back to normal, or to the fall pose if still in the air
+            var jOut = jump.AddTransition(locoState); jOut.hasExitTime = true; jOut.exitTime = 0.95f; jOut.duration = 0.15f; jOut.AddCondition(AnimatorConditionMode.If, 0, "Grounded");
+            var jOut2 = jump.AddTransition(fall); jOut2.hasExitTime = true; jOut2.exitTime = 0.95f; jOut2.duration = 0.15f; jOut2.AddCondition(AnimatorConditionMode.IfNot, 0, "Grounded");
             var dt = sm.AddAnyStateTransition(die); dt.hasExitTime = false; dt.duration = 0.1f; dt.AddCondition(AnimatorConditionMode.If, 0, "Down"); dt.canTransitionToSelf = false;
             var dOut = die.AddTransition(locoState); dOut.hasExitTime = false; dOut.duration = 0.2f; dOut.AddCondition(AnimatorConditionMode.IfNot, 0, "Down");
             for (int i = 0; i < 3; i++)
