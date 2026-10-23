@@ -108,7 +108,7 @@ namespace RockBottom.Player
                 dropPressed = kb != null && kb.fKey.wasPressedThisFrame,
             };
 
-            if (health != null && health.Frozen.Value) { current = default; pending = default; return; } // frozen solid: nothing gets through
+            if (health != null && health.Frozen.Value) { var lookOnly = default(Frame); lookOnly.look = local.look; current = lookOnly; pending = default; return; } // frozen solid: only looking around gets through
 
             if (!overridden) { current = local; return; }
 

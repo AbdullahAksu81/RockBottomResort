@@ -52,6 +52,26 @@ namespace RockBottom.EditorTools
             });
         }
 
+        [MenuItem("Tools/Monsters/Build Amber Scorpion prefabs")]
+        public static void BuildScorpion()
+        {
+            var body = TransparentMaterial("Assets/Materials/Monsters/ScorpionBody.mat", "Assets/Models/Monsters/AmberScorpion/AmberScorpion_tex.png", new Color(1f, 1f, 1f, 1f));
+            var resin = TransparentMaterial("Assets/Materials/Monsters/ResinAmber.mat", "Assets/Models/Monsters/AmberScorpion/Resin_tex.png", new Color(1f, 0.75f, 0.35f, 0.55f));
+            Build("AmberScorpionNet", "Assets/Models/Monsters/AmberScorpion/AmberScorpion_Rigged.fbx", go =>
+            {
+                go.transform.Find("Model").localScale = Vector3.one * 0.6f;   // imported model is ~3 m long: scale to a ~1.8 m scorpion
+                var cap = go.AddComponent<CapsuleCollider>(); cap.radius = 0.5f; cap.height = 1.6f; cap.center = new Vector3(0f, 0.45f, 0.1f); cap.direction = 2;
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = body;
+                go.AddComponent<AmberScorpionAI>();
+            });
+            Build("AmberStatueNet", "Assets/Models/Monsters/AmberScorpion/AmberShell.fbx", go =>
+            {
+                var cap = go.AddComponent<CapsuleCollider>(); cap.radius = 0.5f; cap.height = 1.9f; cap.center = new Vector3(0f, 0.95f, 0f); cap.isTrigger = true;
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = resin;
+                go.AddComponent<AmberStatue>();
+            });
+        }
+
         /// <summary>Unlit URP material with alpha blending. Saved as an asset so it ships with the build.</summary>
         public static Material TransparentMaterial(string path, string texturePath, Color tint)
         {
@@ -73,7 +93,7 @@ namespace RockBottom.EditorTools
         }
 
         [MenuItem("Tools/Monsters/Build all new monster prefabs")]
-        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); BuildFoam(); BuildCrystal(); }
+        public static void BuildAll() { BuildAlarmLamp(); BuildStoneShark(); BuildFoam(); BuildCrystal(); BuildScorpion(); }
 
         /// <summary>Root with NetworkObject + server-authoritative NetworkTransform + kinematic Rigidbody, model as child.</summary>
         public static GameObject Build(string name, string modelPath, System.Action<GameObject> addParts)

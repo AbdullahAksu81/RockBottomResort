@@ -233,6 +233,21 @@ namespace RockBottom.Core
         public float crystalHearBonus = 3f;
         public int crystalPickaxeHits = 3;
 
+        [Header("Amber Scorpion")]
+        public float scorpionWalkSpeed = 2.2f;
+        public float scorpionDetectRange = 18f;
+        [Tooltip("It stops and spits when the target is within this range and in view.")]
+        public float scorpionSpitRange = 12f;
+        public float scorpionSpitCooldown = 5f;
+        public float scorpionBlobSpeed = 16f;
+        [Tooltip("A blob hits when the target is this close to the aim point on landing.")]
+        public float scorpionHitRadius = 1.1f;
+        [Tooltip("Seconds the amber shell holds before it dissolves.")]
+        public float amberHoldSeconds = 45f;
+        public int amberShellHits = 3;
+        public int scorpionHealth = 2;
+        public float scorpionFleeSeconds = 10f;
+
         [Header("Crystal clusters")]
         public int crystalHitsNeeded = 3;
         [Tooltip("Hits spaced at least this far apart keep the crystals intact (2 drops).")]

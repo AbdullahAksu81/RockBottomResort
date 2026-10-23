@@ -38,7 +38,7 @@ namespace RockBottom.Player
         float sweepT = -1f, sweepDuration;
         Vector3 sweepFrom, sweepTo;
         PlayerControls controls;
-        float pitch;
+        float pitch, frozenRoll;
         float verticalVelocity;
         bool wasGrounded = true;
         bool onRope;
@@ -136,7 +136,8 @@ namespace RockBottom.Player
                 Vector2 look = controls.Look * lookSensitivity;
                 transform.Rotate(0f, look.x, 0f);
                 pitch = Mathf.Clamp(pitch - look.y, -maxPitch, maxPitch);
-                cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+                frozenRoll = Mathf.MoveTowards(frozenRoll, health != null && health.Frozen.Value ? 28f : 0f, 90f * Time.deltaTime);
+                cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, frozenRoll);
             }
 
             // Carried by the current (GDD floor 3): after wading into deep water the river sweeps you to the shore ramp. No collisions, no damage.
