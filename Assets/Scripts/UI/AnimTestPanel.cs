@@ -9,7 +9,7 @@ namespace RockBottom.UI
         static readonly string[] States = { "Walk", "Run", "Crouch", "Fall", "Jump", "Die", "Dance1", "Dance2", "Dance3", "RifleIdle", "RifleWalk", "RifleRun", "RifleCrouchWalk" };
         static readonly string[] Triggers = { "Swing", "Hit" };
 
-        bool open;
+        public static bool Open;
         int target;
         Vector2 scroll;
         GUIStyle btn, hdr;
@@ -18,15 +18,16 @@ namespace RockBottom.UI
         {
             if (Keyboard.current != null && Keyboard.current.f4Key.wasPressedThisFrame)
             {
-                open = !open;
-                if (open) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+                Open = !Open;
+                if (Open) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+                else if (!MonsterTestPanel.Open) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             }
-            if (open && (Cursor.lockState != CursorLockMode.None || !Cursor.visible)) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+            if (Open && (Cursor.lockState != CursorLockMode.None || !Cursor.visible)) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
         }
 
         void OnGUI()
         {
-            if (!open) { GUI.Label(new Rect(Screen.width - 150, 10, 140, 24), "F4: animations"); return; }
+            if (!Open) { GUI.Label(new Rect(Screen.width - 150, 10, 140, 24), "F4: animations"); return; }
             if (btn == null) { btn = new GUIStyle(GUI.skin.button) { fontSize = 14 }; hdr = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold }; }
             var drivers = FindObjectsByType<RockBottom.Player.HazmatAnimDriver>(FindObjectsSortMode.None);
             var area = new Rect(Screen.width - 250, 10, 240, Screen.height - 20);

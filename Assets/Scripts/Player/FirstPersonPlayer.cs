@@ -125,7 +125,7 @@ namespace RockBottom.Player
 
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
-            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked && !RockBottom.UI.DevPanel.Open && !RockBottom.UI.MonsterTestPanel.Open
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked && !RockBottom.UI.DevPanel.Open && !RockBottom.UI.MonsterTestPanel.Open && !RockBottom.UI.AnimTestPanel.Open
                 && !RockBottom.UI.PauseMenu.Open && !SessionFlow.PlayerBlocked && !CaveWrapUp.Active)
                 SetCursorLocked(true);
             if (RockBottom.UI.DevPanel.Open) return; // the developer panel is open: no movement while typing
