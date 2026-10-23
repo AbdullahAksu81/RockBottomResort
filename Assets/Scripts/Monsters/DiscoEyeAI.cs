@@ -80,7 +80,7 @@ namespace RockBottom.Monsters
                 beams[i].intensity = hypno.Value ? 4f : 2.2f;
             }
             foreach (var r in rends)
-                if (r != null && r.sharedMaterial != null && r.sharedMaterial.HasProperty("_BaseMap"))
+                if (r != null && r.name.Contains("Eyeball") && r.sharedMaterial != null && r.sharedMaterial.HasProperty("_BaseMap"))   // only the eye swaps to the spiral; the ball and mount share the atlas
                     r.material.SetTextureOffset("_BaseMap", new Vector2(0f, hypno.Value ? 0.5f : 0f));
 
             if (!IsServer || dead) return;

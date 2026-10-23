@@ -229,6 +229,18 @@ namespace RockBottom.Monsters
             stateTimer = Random.Range(2.5f, 5f);
         }
 
+        /// <summary>Nearest floor under a point, ignoring the tick's own collider (it used to find its own back and climb into the sky).</summary>
+        bool GroundY(Vector3 from, float dist, out float y)
+        {
+            y = 0f; float best = float.MaxValue; bool found = false;
+            foreach (var h in Physics.RaycastAll(from, Vector3.down, dist, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.collider.transform.IsChildOf(transform) || h.collider.GetComponentInParent<NetworkObject>() != null) continue;
+                if (h.distance < best) { best = h.distance; y = h.point.y; found = true; }
+            }
+            return found;
+        }
+
         void Crawl(Vector3 target, float speed, float dt)
         {
             Vector3 to = Flat(target - transform.position);
@@ -242,7 +254,7 @@ namespace RockBottom.Monsters
                 step *= 0.3f;
             }
             Vector3 next = transform.position + dir * step;
-            if (Physics.Raycast(next + Vector3.up * 0.6f, Vector3.down, out var fl, 1.8f, ~0, QueryTriggerInteraction.Ignore)) { next.y = fl.point.y; transform.position = next; }
+            if (GroundY(next + Vector3.up * 0.9f, 2.1f, out float gy)) { next.y = gy; transform.position = next; }
             else if (state == State.Wander || state == State.Flee) PickWander();
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 10f * dt);
         }

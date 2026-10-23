@@ -43,15 +43,18 @@ namespace RockBottom.Monsters
         // ---- visuals ----
         // The imported model is a leaping shark (head up, mouth open). It is only used for the bite: just the head and open mouth break through the floor.
         // While cruising only a dorsal fin (built here) cuts through the floor.
-        const float SizeMul = 1.8f;      // the model is scaled up so the bite reads as a big shark
-        const float BiteCut = 1.7f;      // height of the model (after scaling) that stays under the floor during the bite: head and mouth are above it
-        const float BiteZ = -2.5f;       // the head is ahead of the model origin: shift back so the mouth comes up under the victim
+        const float SizeMul = 2.5f;      // the model is scaled up so the bite reads as a big shark
+        const float BiteTilt = 60f;      // the model leaps forward at an angle; it is tipped back so the open mouth looks up out of the floor
+        const float HeadUp = 2.0f;       // how much of the head (nose + mouth) rises above the floor
         const float FinH = 1.2f;
         Transform model, fin;
         Renderer[] rends;                // model renderers (not the fin)
         Renderer finRend;
         float height = 1.5f;
-        float shownY, shownZ, finY, shake;
+        float shownY, finY, shake;
+        Quaternion biteRot = Quaternion.identity;
+        Vector3 bitePos;                 // model local position during the bite (head centred under the root, HeadUp above the floor)
+        float hiddenY = -4f;             // model local height at which it is completely under the floor
         AudioSource rumble;
 
         void Awake()
@@ -64,7 +67,8 @@ namespace RockBottom.Monsters
             if (!first) height = Mathf.Max(0.5f, b.size.y);
             rumble = gameObject.AddComponent<AudioSource>();
             rumble.clip = RumbleClip(); rumble.loop = true; rumble.spatialBlend = 1f; rumble.minDistance = 3f; rumble.maxDistance = 40f; rumble.volume = 0f; rumble.playOnAwake = false;
-            shownY = -height - 0.3f; finY = -FinH - 0.1f;
+            ComputeBitePose();
+            shownY = hiddenY; finY = -FinH - 0.1f;
             BuildFin();
             ApplyVisual(0f);
         }
@@ -292,9 +296,8 @@ namespace RockBottom.Monsters
             byte m = mode.Value;
             bool bite = m == 3;
             float dt = Time.deltaTime;
-            float modelY = bite ? -BiteCut : -height - 0.3f;
-            shownY = Mathf.MoveTowards(shownY, modelY, (bite ? 9f : 2.5f) * dt);
-            shownZ = Mathf.MoveTowards(shownZ, bite ? BiteZ : 0f, 12f * dt);
+            float modelY = bite ? bitePos.y : hiddenY;
+            shownY = Mathf.MoveTowards(shownY, modelY, (bite ? 12f : 3f) * dt);
             float finTarget = (m == 1 || m == 2) ? 0f : -FinH - 0.1f;
             finY = Mathf.MoveTowards(finY, finTarget, (finTarget < finY ? (bite ? 8f : 2f) : 1.2f) * dt);
             shake = m == 2 ? 0.06f : 0f;
@@ -308,8 +311,8 @@ namespace RockBottom.Monsters
         void ApplyVisual(float shakeAmt)
         {
             Vector3 jitter = new Vector3(Random.Range(-shakeAmt, shakeAmt), 0f, Random.Range(-shakeAmt, shakeAmt));
-            if (model != null) model.localPosition = new Vector3(0f, shownY, shownZ) + jitter;
-            bool showModel = shownY > -height - 0.2f;
+            if (model != null) model.localPosition = new Vector3(bitePos.x, shownY, bitePos.z) + jitter;
+            bool showModel = shownY > hiddenY + 0.15f;
             foreach (var r in rends) if (r != null && r.enabled != showModel) r.enabled = showModel;
             if (fin != null)
             {
@@ -317,6 +320,25 @@ namespace RockBottom.Monsters
                 bool showFin = finY > -FinH - 0.05f;
                 if (finRend != null && finRend.enabled != showFin) finRend.enabled = showFin;
             }
+        }
+
+        /// <summary>Works out, from the mesh itself, where the (tilted) model must sit so that only its head comes out of the floor.</summary>
+        void ComputeBitePose()
+        {
+            if (model == null) return;
+            var mf = model.GetComponentInChildren<MeshFilter>();
+            if (mf == null || mf.sharedMesh == null) { bitePos = new Vector3(0f, -1.7f, -2.5f); hiddenY = -height - 0.3f; return; }
+            biteRot = Quaternion.Euler(-BiteTilt, 0f, 0f) * model.localRotation;
+            model.localRotation = biteRot; model.localPosition = Vector3.zero;
+            var verts = mf.sharedMesh.vertices;
+            var pts = new Vector3[verts.Length];
+            float ymax = float.MinValue;
+            for (int i = 0; i < verts.Length; i++) { pts[i] = transform.InverseTransformPoint(mf.transform.TransformPoint(verts[i])); ymax = Mathf.Max(ymax, pts[i].y); }
+            float cx = 0f, cz = 0f; int n = 0;
+            foreach (var p in pts) if (p.y > ymax - 0.9f) { cx += p.x; cz += p.z; n++; }
+            if (n > 0) { cx /= n; cz /= n; }
+            bitePos = new Vector3(-cx, -(ymax - HeadUp), -cz);
+            hiddenY = -ymax - 0.3f;
         }
 
         /// <summary>A curved dorsal fin, thin and swept back, in the shark's stone colour. Its tip points to the shark's tail.</summary>
