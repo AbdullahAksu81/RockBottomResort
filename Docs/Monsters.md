@@ -45,7 +45,7 @@
 - **Mekanik:** Grup içindeki bir oyuncuya (özellikle parça taşıyana) yapışır, **WASD kontrolünü ele geçirir** ve onu çukura, suya ya da canavara yürütür. Kurban fare bakışını ve sesini korur.
 - **Karşı oyun:** Takım arkadaşları kazmayla parazite vurur.
 - **Hasar:** Doğrudan yok; ölümcül olan çevre.
-- **Model:** Yarı saydam çok bacaklı izopod. Basit rig.
+- **Model (hazır):** `Assets/Models/Monsters/NeuralTick/NeuralTick_Rigged.fbx` + `NeuralTick_tex.png` (boyalı 512 px doku; yarı saydam çok bacaklı izopod, basit rig). Materyal Unity'de hafif transparent + emisyon.
 - **Kod:** Ruh Değiştirici ile aynı "oyuncu girdisi" katmanını kullanır.
 
 ### 4. Disco Eye (hipnoz küresi) [Öneri]
@@ -53,20 +53,20 @@
 - **Karşı oyun:** Yere bakmak, lambayı kapatmak (güvenli ama karanlık), takım arkadaşının görüş hattını kapatması.
 - **Kural:** Yalnızca yürüyüşü çeker, kamerayı zorla döndürmez (mide bulandırır).
 - **Hasar:** Doğrudan yok; ölümcül olan çevre.
-- **Model:** Ayna küre + zincir. Rig yok.
+- **Model (hazır):** `Assets/Models/Monsters/DiscoEye/DiscoEye.fbx` + `DiscoEye_tex.png` (çok yüzeyli ayna küre, gözü topa gömülü, zincir). Hipnoz anında göz bebeği dokusu UV v-offset ile (+0.5) halka resmine geçer. Rig yok.
 
 ### 5. Anti-Gravity Foam (helyum baloncuğu) [Öneri]
 - **Mekanik:** Yüzen şeffaf küreler; değen oyuncunun (ve taşıdığı parçanın) yerçekimini 15 sn tersine çevirir, tavana düşer; balon patlayınca düşer.
 - **Karşı oyun:** Balonlardan kaçınmak; kazmayla ya da taşla patlatmak.
 - **Hasar:** Tavan çarpması ve düşme hasarı verir ama öldürmez (en az 1 can bırakır).
-- **Model:** Küre. Rig yok. `RunModifiers.Gravity` altyapısı hazır.
+- **Model (hazır):** `Assets/Models/Monsters/AntiGravityFoam/AntiGravityFoam.fbx` + `BubbleIridescence.png` (sabun baloncuğu küresi). Esneme/titreşim Unity shader'ında vertex wobble + squash/stretch ile yapılır; materyal transparent. Rig yok. `RunModifiers.Gravity` altyapısı hazır.
 - **Kod:** Tavan çarpışması ve çıkış yolu test edilecek.
 
 ### 6. Acoustic Crystal (sesi yiyen küre) [Öneri]
 - **Mekanik:** Gürültü olaylarını (koşma 8 m, kristal 12 m, taş 22 m) emerek büyür ve dar geçidi tıkar. Proximity voice gelince mikrofona da bağlanır.
 - **Karşı oyun:** Sessiz kalmak (5 sn sessizlik küçültür), kazmayla kırmak. Tek yolu asla tamamen kapatmaz.
 - **Hasar:** Yok; yol kapatır.
-- **Model:** Parlayan ikosfer kümesi. Rig yok.
+- **Model (hazır):** `Assets/Models/Monsters/AcousticCrystal/AcousticCrystal.fbx` + `AcousticCrystal_tex.png` (parlayan kristal küme, merkez çekirdek ve dikenler ayrı parçalar). Ses emdikçe çekirdek ve dikenler Unity'de ölçeklenerek büyür. Rig yok.
 
 ### 7. Alarm Lambası (eski adı Gossip Pyramid) [Karar: kullanıcı tasarımı]
 - **Mekanik:** Helikopter gibi süzülür, en gürültülü oyuncuya yapışır ve aralıklı siren çalar. Her siren o oyuncunun konumunda büyük yarıçaplı bir gürültü olayıdır; diğer canavarları ona çeker. Alt tarafındaki lamba kırmızı-beyaz yanıp söner ve oyuncunun yerini görsel olarak da belli eder.
@@ -78,9 +78,9 @@
 - **Mekanik:** Yalnız kalan oyuncunun yanına, o anda mağarada bulunan **başka bir oyuncunun kopyası** olarak gelir. Normal bir oyuncu gibi davranır; arkanı dönünce vurur.
 - **Ayırt etme ipuçları:** Sırt numarası farklıdır (yanlış numara). Gerçek oyuncu başka yerdeyse aynı kişi iki yerde görünür. [Öneri] Baret lambası gecikmesiz/titrek, adımlar fazla düzenli, eşyaya ve parçaya dokunmaz.
 - **Hasar:** Vuruş başına **30 can**, 4. vuruşta ölür [Karar].
-- **Zayıflık:** Kazmayla **bir vuruşta maskesi düşer** ve gerçek hâlini gösterir [Karar]. [Öneri] Işığa uzun bakılırsa huzursuzlanıp çekilir.
+- **Zayıflık:** Kazmayla **bir vuruşta kafası yok olur**, yerinde siyah bir duman bulutu ve iki parlayan göz çıkar (içinde bir hayalet varmış gibi); gerçek hâli ortaya çıkar [Karar]. [Öneri] Işığa uzun bakılırsa huzursuzlanıp çekilir.
 - **Tek oyunculu:** Çıkmaz [Karar]. Co-op'ta en az 2 oyuncu gerekir (biri hedef, biri kopya kaynağı).
-- **Model:** Oyuncu modeli aynen kullanılır (sıfır modelleme).
+- **Model (hazır):** Hazmat oyuncu modeli aynen kullanılır (maske yok, kopya olduğu için aynı görünüm). `Assets/Models/Players/Hazmat/Hazmat_Rigged.fbx` içinde ayrıca kafasız gövde (`Hazmat_Body_Headless`, boyun kapaklı) var: ilk vuruşta normal gövde ve baret kapanır, kafasız gövde açılır; boyunda duman parçacık sistemi ve iki göz (emisyon) Unity'de efekt olarak eklenir.
 
 ### 9. Ruh Değiştirici [Karar: kullanıcı tasarımı]
 - **Mekanik:** Yan yana duran iki oyuncunun (yaklaşık 5 m) girdilerini birbirine verir: A'nın klavye ve mouse'u B'nin bedenini sürer, B'nin ekranı kendi kamerasıyla A'nın mouse'uyla döner. **Kameralar değişmez.**
@@ -90,7 +90,9 @@
 - **Bakış hızı sınırı:** Ekran başkası tarafından döndürüldüğü için mide bulandırmasın diye konur [Karar].
 - **Karşı oyun:** [Öneri] Yarı saydam ve havada süzüldüğü için lamba ışığında seçilebilir; kazmayla 1-2 vuruşta kaçar ya da ölür; ışığa tutulunca takas yapamaz. Takastan sonra kaybolur (ya da en az 60 sn bekler).
 - **Tek oyunculu:** Çıkmaz.
-- **Model:** Maske ya da hayalet küre. Rig yok.
+- **Model (hazır) [Karar]:** Yarı saydam denizanası (`Assets/Models/Monsters/RuhDegistirici/RuhDegistirici.fbx`, ~5 bin poligon, çan çapı 0,55 m, boy ~1,06 m, rig yok; kullanıcının Tripo asma lamba modeli, ipi silindi). Doku: `RuhDegistirici_tex.png` (renkli) ve `RuhDegistirici_tex_gray.png` (shader tint için gri). Materyal Unity'de transparent (alfa dokudan), emisyonlu; dokunaçlar shader vertex wobble ile sallanır.
+- **Renk [Karar]:** Mor, mavi, beyaz arasında yumuşakça dalgalanır; renk çandan dokunaç uçlarına dalga gibi akar. Takas anında kısa süre beyaza patlar.
+- **Takas efekti [Karar]:** Dokunaçlar uzanmaz. Takas sırasında iki oyuncunun göğsünden birer ışık hüzmesi (ruh) çıkıp birbirinin yerine uçar; hüzme renkleri oyuncuların palet renginden gelir. Efekt Unity VFX (trail/line). Açık: takas süresince ince bir bağ çizgisi kalsın mı?
 - **Kod:** Sahiplik değişmez; girdi bir yapıyla karşı istemciye gider, `FirstPersonPlayer` onu okur. `Keyboard.current`/`Mouse.current` okuyan dosyalar (PlayerPickaxe, PlayerHotbar, PlayerInteractor, PlayerThrower, PlayerBallPlay...) tek bir girdi katmanına bağlanmalı.
 
 ## Beklemede
