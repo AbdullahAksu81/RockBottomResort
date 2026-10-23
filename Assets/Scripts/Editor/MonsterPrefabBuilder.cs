@@ -120,7 +120,8 @@ namespace RockBottom.EditorTools
             root.AddComponent<RockBottom.Player.PlayerHealth>();
             root.AddComponent<RockBottom.Player.DummyPlayer>();
 
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Players/Hazmat/Hazmat_Rigged.fbx");
+            // the shared Hazmat avatar (already 1.8 m, hat on the Head bone), tinted orange/yellow for the test dummy
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Avatar/HazmatAvatar.prefab");
             if (model != null)
             {
                 var m = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
@@ -128,21 +129,9 @@ namespace RockBottom.EditorTools
                 var suit = StandardMaterial("Assets/Materials/Monsters/DummySuit.mat", "Assets/Models/Players/Hazmat/Hazmat_Suit_Tint_512.png", new Color(1f, 0.55f, 0.15f));
                 var hat = StandardMaterial("Assets/Materials/Monsters/DummyHat.mat", "Assets/Models/Players/Hazmat/Hazmat_Hat_Tint_512.png", new Color(1f, 0.85f, 0.1f));
                 foreach (var r in m.GetComponentsInChildren<Renderer>(true))
-                {
-                    if (r.name.Contains("Headless")) { r.gameObject.SetActive(false); continue; }
                     r.sharedMaterial = r.name.Contains("Hat") ? hat : suit;
-                }
-                // normalise to a 1.8 m tall figure standing on the root
-                var b = new Bounds(); bool first = true;
-                foreach (var r in m.GetComponentsInChildren<Renderer>())
-                { if (!r.gameObject.activeInHierarchy) continue; if (first) { b = r.bounds; first = false; } else b.Encapsulate(r.bounds); }
-                if (!first && b.size.y > 0.01f)
-                {
-                    float k = 1.8f / b.size.y;
-                    m.transform.localScale = Vector3.one * k;
-                    m.transform.localPosition = new Vector3(0f, -(b.min.y - m.transform.position.y) * k, 0f);
-                }
             }
+            else Debug.LogError("[MonsterPrefabBuilder] HazmatAvatar.prefab missing - run Tools/Characters/Build Hazmat avatar prefab first");
             var path = "Assets/Resources/Test/DummyPlayerNet.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
