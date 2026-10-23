@@ -90,6 +90,7 @@ namespace RockBottom.Player
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.identity;
             Tint(model, look);
+            root.gameObject.AddComponent<HazmatAnimDriver>();
             return root.gameObject;
         }
 

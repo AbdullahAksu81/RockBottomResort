@@ -1,0 +1,59 @@
+using UnityEngine;
+
+namespace RockBottom.Player
+{
+    /// <summary>Feeds the Hazmat Animator from what the player body is doing (works for local and remote players: speed is measured from movement).</summary>
+    public class HazmatAnimDriver : MonoBehaviour
+    {
+        Animator anim;
+        Transform body;
+        FirstPersonPlayer fp;
+        CharacterController cc;
+        PlayerHealth health;
+        Vector3 lastPos;
+        float speed, lastHealth = -1f;
+        bool wasGrounded = true;
+        public int Dance;   // 0 = none, 1..3 = dance clip (set by e.g. the Disco Eye hypnosis)
+
+        void Start()
+        {
+            body = transform.parent;
+            anim = GetComponentInChildren<Animator>(true);
+            if (anim == null) { enabled = false; return; }
+            var ctrl = Resources.Load<RuntimeAnimatorController>("Avatar/HazmatAnimator");
+            if (ctrl == null) { enabled = false; return; }
+            anim.runtimeAnimatorController = ctrl;
+            anim.applyRootMotion = false;
+            fp = body.GetComponent<FirstPersonPlayer>();
+            cc = body.GetComponent<CharacterController>();
+            health = body.GetComponent<PlayerHealth>();
+            lastPos = body.position;
+        }
+
+        void Update()
+        {
+            if (anim == null || body == null) return;
+            var d = body.position - lastPos; lastPos = body.position;
+            d.y = 0f;
+            float inst = Time.deltaTime > 0f ? d.magnitude / Time.deltaTime : 0f;
+            if (inst > 20f) inst = 0f;   // teleport
+            speed = Mathf.Lerp(speed, inst, 12f * Time.deltaTime);
+            anim.SetFloat("Speed", speed);
+            anim.SetBool("Crouch", fp != null && fp.IsCrouching);
+            bool grounded = cc == null || cc.isGrounded || Physics.Raycast(body.position + Vector3.up * 0.1f, Vector3.down, 0.35f);
+            if (wasGrounded && !grounded && fp != null) anim.SetTrigger("Jump");
+            wasGrounded = grounded;
+            anim.SetBool("Grounded", grounded);
+            anim.SetBool("Down", health != null && health.IsDown);
+            anim.SetInteger("Dance", Dance);
+            if (health != null)
+            {
+                float h = health.Health.Value;
+                if (lastHealth >= 0f && h < lastHealth && h > 0f) anim.SetTrigger("Hit");
+                lastHealth = h;
+            }
+        }
+
+        public void PlaySwing() { if (anim != null) anim.SetTrigger("Swing"); }
+    }
+}
