@@ -92,7 +92,7 @@ namespace RockBottom.EditorTools
             AssetDatabase.AddObjectToAsset(crouchTree, ctrl);
             if (C("CrouchIdle")) crouchTree.AddChild(C("CrouchIdle"), 0f);
             if (C("CrouchWalk")) crouchTree.AddChild(C("CrouchWalk"), 2f);
-            var cch = crouchTree.children; for (int i = 0; i < cch.Length; i++) if (cch[i].motion != null && cch[i].motion.name == "CrouchWalk") cch[i].timeScale = 1.6f;   // crouch walk plays 1.6x faster
+            var cch = crouchTree.children; for (int i = 0; i < cch.Length; i++) if (cch[i].motion != null && cch[i].motion.name == "CrouchWalk") cch[i].timeScale = 1f;
             crouchTree.children = cch;
             crouchState.motion = crouchTree;
 
@@ -105,8 +105,8 @@ namespace RockBottom.EditorTools
             foreach (var rn in new[] { "RifleIdle", "RifleWalk", "RifleRun", "RifleCrouchWalk" }) { var rs = sm.AddState(rn); rs.motion = C(rn); }   // no transitions: entered by the test panel / future weapon code
 
             sm.defaultState = locoState;
-            T(locoState, crouchState, 0.15f, ("Crouch", true));
-            T(crouchState, locoState, 0.15f, ("Crouch", false));
+            T(locoState, crouchState, 0.05f, ("Crouch", true));   // quick: the clips are already in the crouched pose from frame 0
+            T(crouchState, locoState, 0.05f, ("Crouch", false));
             T(locoState, fall, 0.1f, ("Grounded", false)); T(crouchState, fall, 0.1f, ("Grounded", false));
             T(fall, locoState, 0.1f, ("Grounded", true));
             var jt = sm.AddAnyStateTransition(jump); jt.hasExitTime = false; jt.duration = 0.05f; jt.AddCondition(AnimatorConditionMode.If, 0, "Jump"); jt.AddCondition(AnimatorConditionMode.IfNot, 0, "Down"); jt.canTransitionToSelf = true;   // a second jump restarts the clip immediately instead of waiting for the first to finish
