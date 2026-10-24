@@ -85,6 +85,8 @@ namespace RockBottom.Core
         public float pickaxeReach = 2.8f;
         public float pickaxeCooldown = 0.45f;
         public float pickaxeNoise = 12f;
+        [Tooltip("Until weapons can be found in the caves: every morning a player who owns no pickaxe gets one in the first free slot. Turn off once weapon pickups exist.")]
+        public bool startWithPickaxe = true;
         public float spiderStunSeconds = 1.8f;
         public float rockCooldown = 0.8f;
         public float throwSpeed = 13f;

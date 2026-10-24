@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace RockBottom.Player
 {
     /// <summary>Things that live on the hotbar. Samples (moss, crystal) and mechanical parts are NOT gear: they stay counters.</summary>
-    public enum GearKind : byte { None = 0, Pickaxe = 1, GlowStick = 2, LampBattery = 3, GranolaBar = 4, LunchTray = 5 }
+    public enum GearKind : byte { None = 0, Pickaxe = 1, GlowStick = 2, LampBattery = 3, GranolaBar = 4, LunchTray = 5, Bat = 6, Shovel = 7, Mop = 8, Vacuum = 9 }
 
     public struct GearSlot : INetworkSerializable, IEquatable<GearSlot>
     {
@@ -31,9 +31,15 @@ namespace RockBottom.Player
                 case GearKind.LampBattery: return "Spare Lamp Battery";
                 case GearKind.GranolaBar: return "Granola Bar";
                 case GearKind.LunchTray: return "Resort Lunch Tray";
+                case GearKind.Bat: return "Baseball Bat";
+                case GearKind.Shovel: return "Shovel";
+                case GearKind.Mop: return "Mop";
+                case GearKind.Vacuum: return "Vacuum Wand";
                 default: return "";
             }
         }
+        /// <summary>Melee weapons (and the pickaxe): one per slot, swing with the left click.</summary>
+        public static bool IsWeapon(GearKind k) => k == GearKind.Pickaxe || k == GearKind.Bat || k == GearKind.Shovel || k == GearKind.Mop || k == GearKind.Vacuum;
         public static string ShortName(GearKind k) => k == GearKind.LampBattery ? "Battery" : k == GearKind.LunchTray ? "Lunch Tray" : Name(k);
         public static int MaxStack(GearKind k)
         {
@@ -73,7 +79,7 @@ namespace RockBottom.Player
     }
 
     /// <summary>
-    /// Four-slot hotbar (GDD 3.3 / 3.20). Slot 1 holds the pickaxe for good; the rest carry stackable gear.
+    /// Four-slot hotbar (GDD 3.3 / 3.20). All four slots are equal: weapons (pickaxe included) and stackable gear. An empty hand punches.
     /// Keys 1-4 or the mouse wheel select, Q goes back to the previous slot, left click uses the held item.
     /// The host owns the contents (NetworkList); the selected slot is written by the owner so everyone can see it.
     /// </summary>
@@ -134,21 +140,29 @@ namespace RockBottom.Player
 
         // ---------------- host side ----------------
 
-        /// <summary>Morning: the pickaxe is always in slot 1, and the daily Glow Sticks are topped up to the daily amount.</summary>
+        /// <summary>Morning: the daily Glow Sticks are topped up. While Balance.startWithPickaxe is on, a player with no pickaxe gets one (slot 1 if free, else the first free slot).</summary>
         public void ServerNewDay()
         {
             if (!IsServer || Items.Count < Slots) return;
-            Items[0] = new GearSlot { kind = (byte)GearKind.Pickaxe, count = 1 };
+            if (RockBottom.Core.Balance.P.startWithPickaxe && CountOf(GearKind.Pickaxe) == 0)
+            {
+                for (int i = 0; i < Items.Count; i++)
+                {
+                    if (Items[i].kind != (byte)GearKind.None) continue;
+                    Items[i] = new GearSlot { kind = (byte)GearKind.Pickaxe, count = 1 };
+                    break;
+                }
+            }
             int have = CountOf(GearKind.GlowStick);
             if (have < DailyGlowSticks) ServerAdd(GearKind.GlowStick, DailyGlowSticks - have);
         }
 
-        /// <summary>Puts gear into a matching stack, or the first empty slot (never slot 1). Returns how many did not fit.</summary>
+        /// <summary>Puts gear into a matching stack, or the first empty slot. Returns how many did not fit.</summary>
         public int ServerAdd(GearKind kind, int amount)
         {
             if (!IsServer || kind == GearKind.None || amount <= 0) return amount;
             int max = Gear.MaxStack(kind);
-            for (int i = 1; i < Items.Count && amount > 0; i++)
+            for (int i = 0; i < Items.Count && amount > 0; i++)
             {
                 var s = Items[i];
                 if (s.kind != (byte)kind || s.count >= max) continue;
@@ -157,7 +171,7 @@ namespace RockBottom.Player
                 Items[i] = s;
                 amount -= add;
             }
-            for (int i = 1; i < Items.Count && amount > 0; i++)
+            for (int i = 0; i < Items.Count && amount > 0; i++)
             {
                 if (Items[i].kind != (byte)GearKind.None) continue;
                 int add = Mathf.Min(max, amount);
@@ -167,27 +181,33 @@ namespace RockBottom.Player
             return amount;
         }
 
-        /// <summary>True if one more of this kind fits (a matching stack with room, or an empty slot other than slot 1).</summary>
+        /// <summary>True if one more of this kind fits (a matching stack with room, or an empty slot).</summary>
         public bool CanFit(GearKind kind)
         {
             if (kind == GearKind.None || Items.Count < Slots) return false;
             int max = Gear.MaxStack(kind);
-            for (int i = 1; i < Items.Count; i++)
+            for (int i = 0; i < Items.Count; i++)
                 if (Items[i].kind == (byte)GearKind.None || (Items[i].kind == (byte)kind && Items[i].count < max)) return true;
             return false;
         }
 
-        /// <summary>Host, on death: empties every slot except the pickaxe and returns the gear packed for the lost bag (one byte per kind).</summary>
+        /// <summary>Host, on death: empties the hotbar and returns the gear packed for the lost bag (4 bits per kind, kinds 1-15; what does not fit stays on the slot).</summary>
         public ulong ServerTakeAllGearPacked()
         {
             ulong packed = 0;
             if (!IsServer) return 0;
-            for (int i = 1; i < Items.Count; i++)
+            for (int i = 0; i < Items.Count; i++)
             {
                 var s = Items[i];
-                if (s.kind == 0 || s.kind > 7 || s.count == 0) continue;
-                packed += (ulong)s.count << (8 * s.kind);
-                Items[i] = new GearSlot();
+                if (s.kind == 0 || s.kind > 15 || s.count == 0) continue;
+                int shift = 4 * s.kind;
+                int cur = (int)((packed >> shift) & 0xFUL);
+                int take = Mathf.Min(s.count, 15 - cur);
+                if (take <= 0) continue;
+                packed += (ulong)take << shift;
+                s.count = (byte)(s.count - take);
+                if (s.count == 0) s.kind = (byte)GearKind.None;
+                Items[i] = s;
             }
             return packed;
         }
@@ -195,8 +215,8 @@ namespace RockBottom.Player
         /// <summary>Uses up one (or more) of a gear kind; empty stacks free their slot.</summary>
         public bool ServerConsume(GearKind kind, int amount = 1)
         {
-            if (!IsServer || kind == GearKind.None || kind == GearKind.Pickaxe || CountOf(kind) < amount) return false;
-            for (int i = Items.Count - 1; i >= 1 && amount > 0; i--)
+            if (!IsServer || kind == GearKind.None || Gear.IsWeapon(kind) || CountOf(kind) < amount) return false;
+            for (int i = Items.Count - 1; i >= 0 && amount > 0; i--)
             {
                 var s = Items[i];
                 if (s.kind != (byte)kind) continue;

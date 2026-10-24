@@ -21,12 +21,13 @@ namespace RockBottom.Player
             public Vector2 look;      // raw mouse delta (pixels); FirstPersonPlayer multiplies by sensitivity
             public bool jumpPressed, sprintHeld, crouchHeld;
             public bool primaryPressed;   // left click: swing the pickaxe, use item, throw glow stick, hit the ball
+            public bool primaryHeld;      // left button is down (charged swings: hold to wind up, release to strike)
             public bool secondaryPressed; // right click: throw a rock
             public bool interactPressed, interactHeld; // E
             public bool dropPressed;      // F: put a carried part down
 
             public bool IsIdle => move.sqrMagnitude < 1e-4f && look.sqrMagnitude < 1e-4f && !jumpPressed && !sprintHeld && !crouchHeld
-                                  && !primaryPressed && !secondaryPressed && !interactPressed && !interactHeld && !dropPressed;
+                                  && !primaryPressed && !primaryHeld && !secondaryPressed && !interactPressed && !interactHeld && !dropPressed;
         }
 
         /// <summary>While another player's input drives this body, the look speed is limited so a stranger's mouse cannot make you sick (raw pixels per second).</summary>
@@ -55,6 +56,7 @@ namespace RockBottom.Player
         public bool SprintHeld => current.sprintHeld;
         public bool CrouchHeld => current.crouchHeld;
         public bool PrimaryPressed => current.primaryPressed;
+        public bool PrimaryHeld => current.primaryHeld;
         public bool SecondaryPressed => current.secondaryPressed;
         public bool InteractPressed => current.interactPressed;
         public bool InteractHeld => current.interactHeld;
@@ -107,6 +109,7 @@ namespace RockBottom.Player
                 sprintHeld = sprintAction.IsPressed(),
                 crouchHeld = kb != null && (kb.leftCtrlKey.isPressed || kb.cKey.isPressed),
                 primaryPressed = mouse != null && mouse.leftButton.wasPressedThisFrame,
+                primaryHeld = mouse != null && mouse.leftButton.isPressed,
                 secondaryPressed = mouse != null && mouse.rightButton.wasPressedThisFrame,
                 interactPressed = interactAction.WasPressedThisFrame(),
                 interactHeld = interactAction.IsPressed(),
@@ -130,6 +133,7 @@ namespace RockBottom.Player
             if (health != null && health.Hypnotized.Value)
             {
                 local.jumpPressed = local.primaryPressed = local.secondaryPressed = local.dropPressed = false;
+                local.primaryHeld = false;
                 local.crouchHeld = false; local.sprintHeld = false;
                 if (pullUntil <= Time.unscaledTime) local.move = Vector2.zero;
             }
@@ -162,7 +166,7 @@ namespace RockBottom.Player
             lastOverridePush = Time.unscaledTime;
             pending.move = f.move;
             pending.look += f.look;
-            pending.sprintHeld = f.sprintHeld; pending.crouchHeld = f.crouchHeld; pending.interactHeld = f.interactHeld;
+            pending.sprintHeld = f.sprintHeld; pending.crouchHeld = f.crouchHeld; pending.interactHeld = f.interactHeld; pending.primaryHeld = f.primaryHeld;
             pending.jumpPressed |= f.jumpPressed; pending.primaryPressed |= f.primaryPressed; pending.secondaryPressed |= f.secondaryPressed;
             pending.interactPressed |= f.interactPressed; pending.dropPressed |= f.dropPressed;
         }

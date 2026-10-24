@@ -237,12 +237,34 @@ namespace RockBottom.UI
             }
             GUILayout.EndHorizontal();
 
+            GUILayout.Space(6f);
+            GUILayout.Label("Weapons (host): put in the selected hotbar slot", header);
+            var wHotbar = local != null ? local.GetComponent<PlayerHotbar>() : null;
+            GUILayout.Label("In hand: " + (wHotbar == null ? "-" : wHotbar.SelectedKind == GearKind.None ? "Fists (empty slot)" : Gear.Name(wHotbar.SelectedKind)), label);
+            GUILayout.BeginHorizontal();
+            if (Btn("Fists")) GiveWeapon(local, GearKind.None);
+            foreach (var wk in new[] { GearKind.Pickaxe, GearKind.Bat, GearKind.Shovel, GearKind.Mop, GearKind.Vacuum })
+                if (Btn(Gear.Name(wk))) GiveWeapon(local, wk);
+            GUILayout.EndHorizontal();
+
             if (Director.Instance != null)
             {
                 GUILayout.Space(6f);
                 GUILayout.Label("Director", header);
                 GUILayout.Label(Director.Instance.DebugText.Replace("  ", "\n"), label);
             }
+        }
+
+        /// <summary>Replaces whatever is in the selected hotbar slot with the weapon (None = empty hand, so the fists).</summary>
+        void GiveWeapon(NetworkObject local, GearKind kind)
+        {
+            if (local == null) { status = "No local player"; return; }
+            if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer) { status = "Host only"; return; }
+            var hb = local.GetComponent<PlayerHotbar>();
+            if (hb == null || hb.Items.Count < PlayerHotbar.Slots) { status = "No hotbar"; return; }
+            int slot = Mathf.Clamp(hb.Selected.Value, 0, PlayerHotbar.Slots - 1);
+            hb.Items[slot] = kind == GearKind.None ? new GearSlot() : new GearSlot { kind = (byte)kind, count = 1 };
+            status = kind == GearKind.None ? "Slot " + (slot + 1) + " emptied (fists)" : Gear.Name(kind) + " in slot " + (slot + 1);
         }
 
         void CompleteList(PlayerInventory inv)

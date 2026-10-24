@@ -45,6 +45,13 @@ namespace RockBottom.UI
 
         void OnGUI()
         {
+            var oldMatrix = GUI.matrix;
+            GUI.matrix = HudSway.Matrix() * oldMatrix;
+            try { DrawHud(); } finally { GUI.matrix = oldMatrix; }
+        }
+
+        void DrawHud()
+        {
             if (CaveWrapUp.Active || SessionFlow.PlayerBlocked) return;
             var nm = NetworkManager.Singleton;
             if (nm == null || nm.LocalClient == null || nm.LocalClient.PlayerObject == null) return;

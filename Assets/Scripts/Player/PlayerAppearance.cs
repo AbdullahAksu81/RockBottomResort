@@ -72,7 +72,12 @@ namespace RockBottom.Player
 
         void LateUpdate()
         {
-            if (IsOwner) return; // first person: no own body, no own tag
+            if (IsOwner)
+            {
+                // first person with a body: the owner builds the avatar too (head hidden, arms visible), but no name tag
+                if (dirty) { dirty = false; Rebuild(); }
+                return;
+            }
             if (dirty) { dirty = false; Rebuild(); }
             RefreshNumber();
             if (tag != null)
@@ -98,6 +103,12 @@ namespace RockBottom.Player
             if (body != null) { var r = body.GetComponent<Renderer>(); if (r != null) r.enabled = false; }
             if (avatar != null) Destroy(avatar);
             avatar = AvatarBuilder.Build(CurrentLook(), baseMat != null ? baseMat : SharedMat, transform);
+            if (IsOwner)
+            {
+                var bn = avatar.GetComponent<BackNumber>(); if (bn != null) Destroy(bn);
+                avatar.AddComponent<FirstPersonBody>();
+                return;
+            }
             if (tag == null)
             {
                 var go = new GameObject("NameTag");

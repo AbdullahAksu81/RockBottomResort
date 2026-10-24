@@ -39,6 +39,23 @@ namespace RockBottom.Player
         Vector3 sweepFrom, sweepTo;
         PlayerControls controls;
         float pitch, frozenRoll;
+        /// <summary>Look pitch in degrees (positive = down). The first-person body leans its spine with it.</summary>
+        public float Pitch => pitch;
+
+        /// <summary>Degrees added to the field of view while running (a little speed feel).</summary>
+        public static float SprintFovBoost = 3f;
+        public bool IsRunning { get; private set; }
+        Camera povCam; PlayerHallucination hallu; float fovBase = -1f;
+
+        void UpdateFov()
+        {
+            if (povCam == null) { povCam = cameraPivot.GetComponentInChildren<Camera>(true); hallu = GetComponent<PlayerHallucination>(); fovBase = -1f; }
+            if (povCam == null) return;
+            if (fovBase < 0f) fovBase = povCam.fieldOfView;
+            if (hallu != null && hallu.Active) return;   // the hallucination drives the field of view itself
+            float target = fovBase + (IsRunning ? SprintFovBoost : 0f);
+            povCam.fieldOfView = Mathf.Lerp(povCam.fieldOfView, target, 1f - Mathf.Exp(-6f * Time.deltaTime));
+        }
         float flip;              // 0 upright .. 1 upside down (Anti-Gravity Foam): camera rolls 180 and the eye moves to the other end of the capsule
         bool wasFlipped, ceilingContact;
         float verticalVelocity;
@@ -122,6 +139,7 @@ namespace RockBottom.Player
         void Update()
         {
             if (!IsOwner) return;
+            RockBottom.UI.HudSway.Tick(Time.deltaTime);
 
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
@@ -141,6 +159,7 @@ namespace RockBottom.Player
                 // upside down the screen is mirrored: mouse right/up must still move the view right/up on the screen
                 float fs = flip > 0.5f ? -1f : 1f;
                 Vector2 look = controls.Look * lookSensitivity;
+                RockBottom.UI.HudSway.Push(controls.Look);
                 transform.Rotate(0f, look.x * fs, 0f);
                 pitch = Mathf.Clamp(pitch - look.y * fs, -maxPitch, maxPitch);
                 frozenRoll = Mathf.MoveTowards(frozenRoll, health != null && health.Frozen.Value ? 28f : 0f, 90f * Time.deltaTime);
@@ -188,6 +207,7 @@ namespace RockBottom.Player
             bool deepWater = waterDepth > RockBottom.World.WaterZone.DeepDepth;
             bool wading = waterDepth > RockBottom.World.WaterZone.WadeDepth && !deepWater;
             if (deepWater) running = false;
+            IsRunning = running;
             if (wading) speed *= Balance.P.wadeSpeedMult;
             if (deepWater)
             {
@@ -284,6 +304,7 @@ namespace RockBottom.Player
         void LateUpdate()
         {
             if (!IsOwner || cameraPivot == null || controller == null) return;
+            UpdateFov();
             if (flip <= 0f && !wasFlipped) return;
             wasFlipped = flip > 0f;
             // eye height mirrored about the capsule centre: upside down the head is at the bottom end

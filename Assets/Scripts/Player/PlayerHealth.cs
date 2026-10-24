@@ -100,7 +100,7 @@ namespace RockBottom.Player
             if (inv == null || RockBottom.World.SampleSpawner.Instance == null) return;
             int moss = inv.Moss.Value, crystal = inv.Crystal.Value;
             var hb = GetComponent<PlayerHotbar>();
-            ulong gear = hb != null ? hb.ServerTakeAllGearPacked() : 0UL; // everything but the pickaxe goes in the bag
+            ulong gear = hb != null ? hb.ServerTakeAllGearPacked() : 0UL; // the whole hotbar (weapons included) goes in the bag
             if (moss + crystal <= 0 && gear == 0) return;
             inv.ServerConfiscate();
             RockBottom.World.SampleSpawner.Instance.ServerDropBag(transform.position, OwnerClientId, moss, crystal, gear);

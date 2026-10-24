@@ -12,7 +12,7 @@ namespace RockBottom.World
     {
         public NetworkVariable<int> Moss = new NetworkVariable<int>();
         public NetworkVariable<int> Crystal = new NetworkVariable<int>();
-        public NetworkVariable<ulong> Gear = new NetworkVariable<ulong>(); // one byte per GearKind (index = kind)
+        public NetworkVariable<ulong> Gear = new NetworkVariable<ulong>(); // 4 bits per GearKind (index = kind, kinds 1-15)
         public NetworkVariable<ulong> OriginalOwner = new NetworkVariable<ulong>();
         /// <summary>Money inside (only secret-room stashes carry any).</summary>
         public NetworkVariable<int> Cash = new NetworkVariable<int>();
@@ -20,8 +20,8 @@ namespace RockBottom.World
         public const ulong StashOwner = ulong.MaxValue;
         public bool IsStash => OriginalOwner.Value == StashOwner;
 
-        public int GearCount(GearKind k) => (int)((Gear.Value >> (8 * (int)k)) & 0xFF);
-        public int GearTotal { get { int n = 0; for (int k = 1; k <= 7; k++) n += GearCount((GearKind)k); return n; } }
+        public int GearCount(GearKind k) => (int)((Gear.Value >> (4 * (int)k)) & 0xFUL);
+        public int GearTotal { get { int n = 0; for (int k = 1; k <= 15; k++) n += GearCount((GearKind)k); return n; } }
 
         /// <summary>Host: move everything in the bag to the taker and remove the bag. Gear that does not fit on the hotbar stays in the bag.</summary>
         public void ServerTakeAll(PlayerInventory taker, PlayerHotbar hotbar = null)
@@ -40,11 +40,11 @@ namespace RockBottom.World
             if (hotbar != null)
             {
                 left = 0;
-                for (int k = 1; k <= 7; k++)
+                for (int k = 1; k <= 15; k++)
                 {
                     int n = GearCount((GearKind)k);
                     if (n > 0) n = hotbar.ServerAdd((GearKind)k, n);
-                    left += (ulong)n << (8 * k);
+                    left += (ulong)n << (4 * k);
                 }
             }
             Gear.Value = left;

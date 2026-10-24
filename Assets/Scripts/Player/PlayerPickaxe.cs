@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RockBottom.Core;
 using RockBottom.Monsters;
 using RockBottom.World;
@@ -15,8 +16,27 @@ namespace RockBottom.Player
     /// </summary>
     public class PlayerPickaxe : NetworkBehaviour
     {
-        /// <summary>The weapon in hand. Only the pickaxe exists for now; other weapons plug in here.</summary>
-        MeleeWeaponDef weapon => MeleeWeapons.Pickaxe;
+        /// <summary>The weapon in hand (bare fists when the slot is empty). The host reads the owner's selected slot, so a client cannot claim a better weapon.</summary>
+        GearKind HeldKind => hotbar == null ? GearKind.Pickaxe : hotbar.SelectedKind;
+        MeleeWeaponDef cachedWeapon; GearKind cachedKind; int cachedFrame = -1;
+        MeleeWeaponDef weapon
+        {
+            get
+            {
+                var k = HeldKind;
+                if (cachedWeapon == null || cachedFrame != Time.frameCount || cachedKind != k)
+                { cachedWeapon = MeleeWeapons.Of(k); cachedKind = k; cachedFrame = Time.frameCount; }
+                return cachedWeapon;
+            }
+        }
+        GameObject pickaxeBox;                                           // the hand-tuned pickaxe model
+        readonly Dictionary<GearKind, GameObject> heldModels = new Dictionary<GearKind, GameObject>();
+        float damageCarry;                                               // host: fractional damage left over from earlier swings
+        bool charging, resolvePending;                                   // heavy swing: winding up (click held) / released, waiting for the impact moment
+        const float StrikeSeconds = 0.13f, RecoverSeconds = 0.30f;       // heavy swing: release to impact, impact to ready
+        GearKind gripKind = (GearKind)255;
+        readonly Dictionary<GearKind, Vector3> heldGripEuler = new Dictionary<GearKind, Vector3>();
+        readonly Dictionary<GearKind, Transform> leftGrips = new Dictionary<GearKind, Transform>();
         float reach => weapon.Reach;
         float swingCooldown => weapon.Cooldown;
         float noiseRadius => weapon.Noise;
@@ -28,11 +48,20 @@ namespace RockBottom.Player
         PlayerEnergy energy;
         PlayerHotbar hotbar;
         Transform pickaxeVisual;
+        public static Vector3 ModelOffset = new Vector3(-0.092f, 0.222f, 0.112f), ModelEuler = new Vector3(337.59f, 54.22f, 242.88f);
+        public static float ArmArc = 0.55f, ArmArcDown = 0.3f;   // share of the swing angle that moves the arm (the rest is the wrist)
+        public static Vector3 HeldBasePos = new Vector3(0.33f, -0.17f, 0.50f);
+        public static float HeldLeanDeg = 25f;   // how far the new weapons lean forward from upright in the hand (read when the models are built)
+        public static bool DebugIgnoreCursorLock;   // test hook: swing without a locked mouse cursor (editor automation)
+        public static float ModelScale = 0.4f;
+        public static Vector3 GripPos = new Vector3(0f, 0f, 0f), GripEuler = Vector3.zero;   // where the right hand sits on the pickaxe visual
         float lastLocalSwing = -99f;
         float lastServerSwing = -99f;
         float swingTime = 1f;
-        const float SwingSeconds = 0.38f, SwingWindup = 0.26f, SwingImpact = 0.46f;
-        const float WindupAngle = -50f, StrikeAngle = 100f;
+        const float SwingWindup = 0.26f, SwingImpact = 0.46f;
+        float SwingSeconds => Mathf.Min(0.38f, weapon.Cooldown * 0.85f);   // a fast weapon swings fast too
+        float WindupAngle => weapon.WindupAngle;
+        float StrikeAngle => weapon.StrikeAngle;
         bool hitPending;
         float hitPower = 1f;          // 1 = crystal/crab, more for a spider
         float impactFreeze;
@@ -47,35 +76,144 @@ namespace RockBottom.Player
             energy = GetComponent<PlayerEnergy>();
             hotbar = GetComponent<PlayerHotbar>();
             pickaxeVisual = transform.Find("CameraPivot/Pickaxe");
+            if (pickaxeVisual != null) pickaxeVisual.localPosition = HeldBasePos;
             // Blockbench model (Resources/HeldModels/Pickaxe): the head lies in the swing plane, pick end forward (yaw 180).
-            ModelVisual.AttachBare(pickaxeVisual, "HeldModels/Pickaxe", new Vector3(0f, -0.25f, 0f), 180f, 0.65f);
+            var pkModel = ModelVisual.AttachBare(pickaxeVisual, "HeldModels/PickaxePainted", ModelOffset, 0f, ModelScale);
+            if (pkModel != null) pkModel.transform.parent.localRotation = Quaternion.Euler(ModelEuler);
+            pickaxeBox = pkModel != null ? pkModel.transform.parent.gameObject : null;
             if (pickaxeVisual != null) pickaxeBasePos = pickaxeVisual.localPosition;
+            bodyHook = true;
             if (cam != null) camBasePos = cam.transform.localPosition;
         }
 
         public override void OnNetworkSpawn()
         {
-            if (!IsOwner) enabled = false; // other players' tools are decorative
+            if (!IsOwner) { enabled = false; return; } // other players' tools are decorative
+            BuildWeaponModels();
+        }
+
+        /// <summary>Owner only: put the models of the other weapons in the hand (hidden until their slot is selected), grip at the hand.</summary>
+        void BuildWeaponModels()
+        {
+            if (pickaxeVisual == null) return;
+            foreach (var kind in new[] { GearKind.Bat, GearKind.Shovel, GearKind.Mop, GearKind.Vacuum })
+            {
+                var spec = MeleeWeapons.Spec(kind);
+                var prefab = spec == null ? null : Resources.Load<GameObject>(spec.Resource);
+                if (prefab == null) continue;
+                var box = new GameObject("Held_" + kind);
+                box.transform.SetParent(pickaxeVisual, false);
+                var model = Instantiate(prefab, box.transform);
+                model.transform.localPosition = Vector3.zero;
+                foreach (var col in model.GetComponentsInChildren<Collider>()) Destroy(col);
+                Vector3 up = (spec.Axis * spec.TipSign).normalized;                     // handle -> business end
+                Vector3 thin = Vector3.ProjectOnPlane(spec.Thin, up).normalized;          // blade normal
+                Vector3 grip = spec.Centroid + spec.Axis * spec.HandleAt + up * (spec.GripFrac * spec.Length);
+                float lean = HeldLeanDeg * Mathf.Deg2Rad;                                  // rest pose: tip up and forward; the hand follows the same angle, so a smaller lean also straightens the wrist
+                Vector3 dUp = new Vector3(-0.08f, Mathf.Cos(lean), Mathf.Sin(lean)).normalized;
+                Vector3 dFwd = Vector3.Cross(Vector3.right, dUp);                         // the chop moves this way: blade face leads
+                var rot = Quaternion.LookRotation(dFwd, dUp) * Quaternion.Inverse(Quaternion.LookRotation(thin, up));
+                float sc = spec.HeldLength / spec.Length;
+                box.transform.localScale = Vector3.one * sc;
+                box.transform.localRotation = rot;
+                box.transform.localPosition = -(rot * (grip * sc));
+                heldGripEuler[kind] = Quaternion.FromToRotation(Vector3.up, dUp).eulerAngles;   // the right hand wraps the shaft, not the swing plane
+                if (spec.LeftReach > 0f) leftGrips[kind] = MakeLeftGrip("LeftGrip_" + kind, dUp, -spec.LeftReach);
+                box.SetActive(false);
+                heldModels[kind] = box;
+            }
+        }
+
+        void ShowHeldModel(GearKind kind)
+        {
+            if (pickaxeBox != null && pickaxeBox.activeSelf != (kind == GearKind.Pickaxe)) pickaxeBox.SetActive(kind == GearKind.Pickaxe);
+            foreach (var kv in heldModels)
+            {
+                bool on = kv.Key == kind;
+                if (kv.Value.activeSelf != on) kv.Value.SetActive(on);
+            }
+        }
+
+        /// <summary>Host: turn a weapon's (possibly fractional) damage into whole hit points; the remainder carries to the next swing.</summary>
+        int RollDamage(float d)
+        {
+            damageCarry += d;
+            int whole = Mathf.FloorToInt(damageCarry + 0.0001f);
+            damageCarry -= whole;
+            return whole;
+        }
+
+        bool bodyHook;
+        FirstPersonBody fpBody;
+
+        /// <summary>A transform on the shaft where the left hand holds (two-handed weapons). Its Y axis runs along the shaft, its X axis points to the right.</summary>
+        Transform MakeLeftGrip(string name, Vector3 shaftDir, float along)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(pickaxeVisual, false);
+            Vector3 shaft = shaftDir.normalized;
+            Vector3 right = Vector3.ProjectOnPlane(Vector3.right, shaft).normalized;
+            go.transform.localPosition = shaft * along;   // measured from the right hand along the shaft towards the head (negative = towards the handle end)
+            go.transform.localRotation = Quaternion.LookRotation(Vector3.Cross(right, shaft), shaft);
+            return go.transform;
+        }
+
+        /// <summary>Tell the arms where to hold the tool in hand: the right hand along the shaft, the left hand too for two-handed weapons.</summary>
+        void ApplyGrips(GearKind kind)
+        {
+            if (fpBody == null || pickaxeVisual == null || gripKind == kind) return;
+            gripKind = kind;
+            Vector3 euler = GripEuler;
+            if (kind != GearKind.Pickaxe && heldGripEuler.TryGetValue(kind, out var e)) euler = e;
+            fpBody.SetGrip(pickaxeVisual, GripPos, euler);
+            Transform left = null;
+            if (MeleeWeapons.Of(kind).TwoHanded) leftGrips.TryGetValue(kind, out left);
+            fpBody.SetGripLeft(left, Vector3.zero, Vector3.zero);
+        }
+
+        void CancelSwing() { charging = false; resolvePending = false; hitPending = false; swingTime = 1f; }
+
+        /// <summary>Moves the swing along its timeline. Light weapons run it straight through; a heavy weapon winds up for at least ChargeMin seconds,
+        /// holds the pose while the click is held, then strikes fast and recovers.</summary>
+        void AdvanceSwing(float dt)
+        {
+            if (swingTime >= 1f) return;
+            if (!weapon.Charged) { swingTime += dt / SwingSeconds; return; }
+            if (swingTime < SwingWindup)
+            {
+                swingTime += dt * SwingWindup / weapon.ChargeMin;
+                if (charging && swingTime > SwingWindup) swingTime = SwingWindup;
+            }
+            else if (swingTime == SwingWindup && charging) { }   // holding the wound-up pose
+            else if (swingTime < SwingImpact) swingTime += dt * (SwingImpact - SwingWindup) / StrikeSeconds;
+            else swingTime += dt * (1f - SwingImpact) / RecoverSeconds;
         }
 
         void Update()
         {
-            bool holding = hotbar == null || hotbar.Holding(GearKind.Pickaxe);
-            // Swing animation (owner only; others see the tool at rest). The pickaxe is only in hand while its slot is selected.
+            if (bodyHook && fpBody == null) fpBody = GetComponentInChildren<FirstPersonBody>(true);
+            var kind = HeldKind;
+            bool holding = MeleeWeapons.IsMelee(kind);   // fists, pickaxe and the other melee weapons
+            ShowHeldModel(kind);
+            ApplyGrips(kind);
+            if ((charging || resolvePending) && (!holding || !weapon.Charged)) CancelSwing();   // the weapon was swapped away mid-swing
+            float dt = Time.deltaTime;
+            pickaxeBasePos = Vector3.Lerp(pickaxeBasePos, holding && weapon.TwoHanded ? weapon.TwoHandBase : HeldBasePos, 1f - Mathf.Exp(-12f * dt));
+            // Swing animation (owner only; others see the tool at rest). Wind up (tool pulls back), chop forward and down with a lunge,
+            // freeze on impact when something was hit (plus a camera kick and shake), then recover.
             if (pickaxeVisual != null)
             {
                 if (pickaxeVisual.gameObject.activeSelf != holding) pickaxeVisual.gameObject.SetActive(holding);
-                // Wind up (tool pulls back), fast chop forward and down with a lunge, freeze on impact when something was hit
-                // (plus a camera kick and shake), then recover.
+                if (resolvePending && swingTime >= SwingImpact) { resolvePending = false; ResolveSwing(); }   // heavy swing: the hit is decided at the impact moment
                 if (hitPending && swingTime >= SwingImpact)
                 {
                     hitPending = false;
                     impactFreeze = 0.09f;
-                    camKick = 2.6f * hitPower;
-                    camShake = 1f * hitPower;
+                    camKick = 2.6f * hitPower * weapon.Kick;
+                    camShake = 1f * hitPower * weapon.Kick;
                 }
-                if (impactFreeze > 0f) impactFreeze -= Time.deltaTime;
-                else swingTime += Time.deltaTime / SwingSeconds;
+                if (impactFreeze > 0f) impactFreeze -= dt;
+                else AdvanceSwing(dt);
                 float angle = 0f;
                 if (swingTime < 1f)
                 {
@@ -83,31 +221,73 @@ namespace RockBottom.Player
                     else if (swingTime < SwingImpact) { float k = (swingTime - SwingWindup) / (SwingImpact - SwingWindup); angle = Mathf.Lerp(WindupAngle, StrikeAngle, k * k); }
                     else angle = Mathf.Lerp(StrikeAngle, 0f, Mathf.SmoothStep(0f, 1f, (swingTime - SwingImpact) / (1f - SwingImpact)));
                 }
-                float lunge = Mathf.Max(0f, angle) / StrikeAngle, pull = Mathf.Max(0f, -angle) / -WindupAngle;
-                pickaxeVisual.localPosition = pickaxeBasePos + new Vector3(0f, -0.08f * lunge + 0.03f * pull, 0.2f * lunge - 0.07f * pull);
+                float lunge = Mathf.Max(0f, angle) / StrikeAngle * weapon.Lunge, pull = Mathf.Max(0f, -angle) / -WindupAngle;
+                pickaxeVisual.localPosition = pickaxeBasePos + new Vector3(0f, -0.10f * lunge + 0.06f * pull, 0.30f * lunge - 0.12f * pull);
                 pickaxeVisual.localRotation = Quaternion.Euler(angle, 0f, 0f);
             }
 
             ApplyCameraKick();
 
             if (!holding) return;
-            if (health != null && health.IsDown) return;
-            if (energy != null && energy.Exhausted) return; // no energy, no swinging
-            if (RockBottom.World.PartItem.BlocksToolsFor(OwnerClientId)) return; // both hands on a heavy part
-            if (Cursor.lockState != CursorLockMode.Locked) return;
-            if (!PlayerControls.Of(this).PrimaryPressed) return;
+            bool canAct = !(health != null && health.IsDown) && !(energy != null && energy.Exhausted)   // no energy, no swinging
+                          && !RockBottom.World.PartItem.BlocksToolsFor(OwnerClientId)                    // both hands on a heavy part
+                          && (Cursor.lockState == CursorLockMode.Locked || DebugIgnoreCursorLock);
+            if (!canAct) { if (charging || resolvePending) CancelSwing(); return; }
+            var controls = PlayerControls.Of(this);
+            if (weapon.Charged)
+            {
+                if (!charging)
+                {
+                    if (controls.PrimaryPressed && swingTime >= 1f && Time.time - lastLocalSwing >= swingCooldown)
+                    { charging = true; swingTime = 0f; hitPending = false; impactFreeze = 0f; }
+                }
+                else if (!controls.PrimaryHeld)
+                { charging = false; lastLocalSwing = Time.time; resolvePending = true; }   // released: strike (AdvanceSwing still honours the minimum wind-up)
+                return;
+            }
+            if (!controls.PrimaryPressed) return;
             if (Time.time - lastLocalSwing < swingCooldown) return;
             lastLocalSwing = Time.time;
             swingTime = 0f;
             hitPending = false;
             impactFreeze = 0f;
-            if (hallucination != null && hallucination.TryHitFakeSpider()) return; // hit a hallucinated spider: it dissolves
+            ResolveSwing();
+        }
 
-            // First thing in reach that matters: solid things block the swing, trigger volumes only count if they are a spider hit box.
-            var hits = Physics.RaycastAll(new Ray(cam.transform.position, cam.transform.forward), reach, ~0, QueryTriggerInteraction.Collide);
+        /// <summary>Anything a swing can land on (so it does not count as a wall).</summary>
+        static bool IsSwingTarget(Collider c)
+            => c.GetComponentInParent<SpiderAI>() != null || c.GetComponentInParent<BellboyAI>() != null || c.GetComponentInParent<CrabAI>() != null
+            || c.GetComponentInParent<IMeleeTarget>() != null || c.GetComponentInParent<CrystalCluster>() != null;
+
+        /// <summary>How far along the view a sweep hit lies. A collider that already overlapped the start of the sweep reports a zero point; use its centre then.</summary>
+        static float Along(Transform ct, RaycastHit h)
+        {
+            Vector3 p = h.point;
+            if (h.distance <= 0.0001f && p == Vector3.zero) p = h.collider.bounds.center;
+            return Mathf.Max(0f, Vector3.Dot(p - ct.position, ct.forward));
+        }
+
+        /// <summary>Owner: find what the swing hits and tell the host. The hit volume is a fat sphere along the view, so a target near the aim line still gets hit;
+        /// the first solid thing dead ahead still blocks the swing (nothing is hit through a wall).</summary>
+        void ResolveSwing()
+        {
+            if (hallucination != null && hallucination.TryHitFakeSpider()) return; // hit a hallucinated spider: it dissolves
+            var ct = cam.transform;
+            Vector3 fwd = ct.forward;
+            float wallDist = reach + 1f;
+            var rays = Physics.RaycastAll(new Ray(ct.position, fwd), reach, ~0, QueryTriggerInteraction.Ignore);
+            Array.Sort(rays, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var rh in rays)
+            {
+                if (IsSwingTarget(rh.collider)) continue;
+                wallDist = rh.distance; break;
+            }
+            float radius = weapon.HitRadius, back = radius * 0.9f;   // start a little behind the eye so a target right in front is not inside the sphere
+            var hits = Physics.SphereCastAll(ct.position - fwd * back, radius, fwd, reach + back, ~0, QueryTriggerInteraction.Collide);
             Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
             foreach (var hit in hits)
             {
+                if (Along(ct, hit) > wallDist + 0.05f) break;   // behind a wall
                 var spider = hit.collider.GetComponentInParent<SpiderAI>();
                 if (spider != null && spider.IsSpawned && !spider.Dying)
                 {
@@ -141,11 +321,11 @@ namespace RockBottom.Player
                 var cluster = hit.collider.GetComponentInParent<CrystalCluster>();
                 if (cluster != null && cluster.IsSpawned)
                 {
+                    if (!weapon.Mines) break; // too blunt for crystal: it just blocks the swing
                     hitPending = true; hitPower = 1f;
                     SwingHitRpc(new NetworkObjectReference(cluster.NetworkObject));
                     return;
                 }
-                break; // a wall or other solid thing
             }
             SwingMissRpc();
         }
@@ -172,6 +352,7 @@ namespace RockBottom.Player
         [Rpc(SendTo.Server)]
         void SwingHitRpc(NetworkObjectReference target)
         {
+            if (!weapon.Mines) return;
             if (!AcceptSwing()) return;
             if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
@@ -237,7 +418,8 @@ namespace RockBottom.Player
             NoiseEvents.Emit(transform.position, noiseRadius, OwnerClientId);
             var stats = GetComponent<PlayerStats>();
             if (stats != null) stats.ServerAddNoise(noiseRadius);
-            t.ServerMeleeHit(new MeleeHit(OwnerClientId, transform.position, weapon.Damage, weapon.Id));
+            int dmg = RollDamage(weapon.Damage);
+            if (dmg > 0) t.ServerMeleeHit(new MeleeHit(OwnerClientId, transform.position, dmg, weapon.Id));
         }
 
         [Rpc(SendTo.Server)]
