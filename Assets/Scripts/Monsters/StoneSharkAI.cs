@@ -234,11 +234,49 @@ namespace RockBottom.Monsters
             Snap();
         }
 
+        /// <summary>Highest-ground hit below a point that is NOT a player, dummy or monster (their capsules must not lift the shark or its fin).</summary>
+        static bool GroundBelow(Vector3 from, float dist, out RaycastHit best)
+        {
+            best = default; bool found = false; float bd = float.MaxValue;
+            foreach (var h in Physics.RaycastAll(from, Vector3.down, dist, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.collider.GetComponentInParent<NetworkObject>() != null) continue;
+                if (h.distance < bd) { bd = h.distance; best = h; found = true; }
+            }
+            return found;
+        }
+
         void Snap()
         {
-            if (Physics.Raycast(transform.position + Vector3.up * 2f, Vector3.down, out var h, 6f, ~0, QueryTriggerInteraction.Ignore))
+            if (GroundBelow(transform.position + Vector3.up * 2f, 6f, out var h))
                 transform.position = new Vector3(transform.position.x, h.point.y, transform.position.z);
         }
+
+        // ---- test panel hooks (host only) ----
+        public string DebugState => state + " / mode " + mode.Value;
+
+        public void DebugSurface()
+        {
+            if (!IsServer) return;
+            if (state == State.Under || state == State.Sink || state == State.Rise) { Surface(); }
+        }
+
+        public void DebugAttack(PlayerHealth target)
+        {
+            if (!IsServer || target == null || target.IsDown) return;
+            if (state == State.Bite || state == State.Warn) return;
+            if (state == State.Under || state == State.Sink || state == State.Rise)
+            {
+                // come up a few metres from the target
+                var dir = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
+                var p = target.transform.position + dir * 6f;
+                if (GroundBelow(p + Vector3.up * 3f, 8f, out var g)) p = g.point;
+                transform.position = p; RiseRpc(p);
+            }
+            victim = target; targetId = NoiseEvents.NoSource; state = State.Hunt; timer = 14f; mode.Value = 1;
+        }
+
+        public void DebugDive() { if (IsServer) Dive(); }
 
         void PickGoal()
         {

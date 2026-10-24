@@ -87,6 +87,25 @@ namespace RockBottom.UI
             if (GUILayout.Button("Clear all monsters", button)) status = "Removed " + ClearMonsters() + " monster(s)";
 
             GUILayout.Space(8);
+            var shark = FindFirstObjectByType<StoneSharkAI>();
+            GUILayout.Label("Stone Shark" + (shark != null ? "  [" + shark.DebugState + "]" : "  (none spawned)"), header);
+            if (shark != null)
+            {
+                var meH = LocalPlayer != null ? LocalPlayer.GetComponent<PlayerHealth>() : null;
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Surface (fin)", button)) shark.DebugSurface();
+                if (GUILayout.Button("Dive", button)) shark.DebugDive();
+                GUILayout.EndHorizontal();
+                if (GUILayout.Button("Attack ME (warn + bite)", button) && meH != null) { shark.DebugAttack(meH); status = "Shark hunts you"; }
+                if (GUILayout.Button("Attack nearest dummy", button))
+                {
+                    DummyPlayer best = null; float bd = 1e9f;
+                    foreach (var d in Roster.Dummies) if (d != null && LocalPlayer != null) { float dd = (d.transform.position - LocalPlayer.transform.position).sqrMagnitude; if (dd < bd) { bd = dd; best = d; } }
+                    if (best != null) { shark.DebugAttack(best.GetComponent<PlayerHealth>()); status = "Shark hunts a dummy"; } else status = "No dummies";
+                }
+            }
+
+            GUILayout.Space(8);
             GUILayout.Label("Dummy players (" + Roster.Dummies.Count + ")", header);
             if (GUILayout.Button("Add dummy (4 m ahead)", button)) AddDummy();
             if (GUILayout.Button("Remove all dummies", button)) RemoveDummies();
