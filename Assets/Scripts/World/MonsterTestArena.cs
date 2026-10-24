@@ -18,7 +18,7 @@ namespace RockBottom.World
 
         const float Height = 4.7f, Half = 28f, Cell = 8f;
 
-        void Awake() { Build(); }
+        void Awake() { Build(); gameObject.AddComponent<CollectiblesShowcase>(); }
 
         IEnumerator Start()
         {

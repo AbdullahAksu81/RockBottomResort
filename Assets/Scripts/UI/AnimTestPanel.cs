@@ -6,9 +6,9 @@ namespace RockBottom.UI
     /// <summary>Test scene: F4 opens a panel that plays any Hazmat animation on any player or dummy, one by one.</summary>
     public class AnimTestPanel : MonoBehaviour
     {
-        static readonly string[] States = { "Walk", "Run", "Crouch", "Fall", "Jump", "Die", "Dance1", "Dance2", "Dance3", "RifleIdle", "RifleWalk", "RifleRun", "RifleCrouchWalk" };
+        public static readonly string[] States = { "Walk", "Run", "Crouch", "Fall", "Jump", "Die", "Dance1", "Dance2", "Dance3", "RifleIdle", "RifleWalk", "RifleRun", "RifleCrouchWalk" };
         int fakeNumber;
-        static readonly string[] Triggers = { "Swing", "Hit" };
+        public static readonly string[] Triggers = { "Swing", "Hit" };
 
         public static bool Open;
         int target;

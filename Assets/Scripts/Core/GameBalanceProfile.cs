@@ -22,7 +22,7 @@ namespace RockBottom.Core
 
         [Header("Rent and market (GDD 3.24)")]
         [Tooltip("Rent = listValueBase + listValueStep x level, plus this much more for every 3 days played (Buck's innovation fee).")]
-        public int rentNoveltyStep = 10;
+        public int rentNoveltyStep = 20;
         [Tooltip("Price drop for each unit of the same item sold on one day (shared market).")]
         public float marketDropPerSale = 0.08f;
         public float marketMaxDrop = 0.5f;

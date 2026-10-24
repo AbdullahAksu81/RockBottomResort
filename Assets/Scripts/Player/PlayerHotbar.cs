@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace RockBottom.Player
 {
     /// <summary>Things that live on the hotbar. Samples (moss, crystal) and mechanical parts are NOT gear: they stay counters.</summary>
-    public enum GearKind : byte { None = 0, Pickaxe = 1, GlowStick = 2, LampBattery = 3, GranolaBar = 4, LunchTray = 5, Bat = 6, Shovel = 7, Mop = 8, Vacuum = 9 }
+    public enum GearKind : byte { None = 0, Pickaxe = 1, GlowStick = 2, LampBattery = 3, GranolaBar = 4, LunchTray = 5, Bat = 6, Shovel = 7, Mop = 8, Vacuum = 9, Flashlight = 10, Walkie = 11 }
 
     public struct GearSlot : INetworkSerializable, IEquatable<GearSlot>
     {
@@ -35,6 +35,8 @@ namespace RockBottom.Player
                 case GearKind.Shovel: return "Shovel";
                 case GearKind.Mop: return "Mop";
                 case GearKind.Vacuum: return "Vacuum Wand";
+                case GearKind.Flashlight: return "Flashlight";
+                case GearKind.Walkie: return "Walkie-Talkie";
                 default: return "";
             }
         }
@@ -130,6 +132,9 @@ namespace RockBottom.Player
         }
 
         public bool Holding(GearKind kind) => SelectedKind == kind;
+
+        /// <summary>Flashlight switched on (owner writes, everyone reads, so others see the beam).</summary>
+        public NetworkVariable<bool> FlashOn = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         public int CountOf(GearKind kind)
         {

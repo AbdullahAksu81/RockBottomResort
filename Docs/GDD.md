@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.46 (düşman kadrosu: personel/misafir/mutasyon, Bellboy ve Animatör: 6.1; önceki v0.45: eğlence odaklı yön kararları: co-op ana mod, kayıp eşyalar, kat başına ana parça, muhasebe katmanları donduruldu: 3.25; önceki v0.44: mağara yüzey ve dekor üretim hattı kararları: 9.1; önceki: v0.17 kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 19 Ekim 2026
+**Sürüm:** 0.47 (kayıp eşya kataloğu, değer ve nadirlik: 3.28; kira günlük 100, 3 günde bir +20; önceki v0.46: düşman kadrosu: personel/misafir/mutasyon, Bellboy ve Animatör: 6.1; önceki v0.45: eğlence odaklı yön kararları: co-op ana mod, kayıp eşyalar, kat başına ana parça, muhasebe katmanları donduruldu: 3.25; önceki v0.44: mağara yüzey ve dekor üretim hattı kararları: 9.1; önceki: v0.17 kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 25 Ekim 2026
 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi · **\[Tahmin\]** hesap veya öngörü · **\[Uygulandı\]** Prototip 0'da kodlandı ve test edildi
 
 ---
@@ -63,6 +63,7 @@
 | v0.44 | **Mağara yüzey ve dekor üretim hattı (9.1, 8.4):** Tripo yalnızca şekil için; mağara yüzeyleri ve kaya dekoru kendi ürettiğimiz boyalı dikişsiz dokularla, dünya uzayında triplanar shader ile kaplanır (UV'siz, tam çözünürlük). Zemin/duvar/tavan tek materyalde eğime göre yumuşak karışır (ayrı materyaller sert geçiş yapıyordu). Normal map boyalı dokudan üretilir; tekrar rastgele ofset+döndürme ile kırılır. Mağaralar arası palet bu materyal kopyalarıyla verilir. Bilinen açık: duvar-zemin geçişi hâlâ biraz sert. |
 | v0.45 | **Eğlence odaklı yön kararları (3.25):** tek başına test oyunu boş hissettirdi; teşhis: dış döngü (kira, piyasa, borç, değerlendirme) zengin, an an oynanış ince, kayıp korkusu zayıf. Kararlar: co-op ana mod (önce arkadaşlarla test); kira ve yerde uyuma kalır ve daha görünür/komik yapılır; piyasa dalgalanması ve borç defteri panosu dondurulur (sabit fiyat); kristal/yosun/mantar spa ve restoran ürünü olarak yeniden çerçevelenir (kristal terapisi, kil/yosun maskesi, gurme menü); ana para kaynağı önceki misafirlerin **kayıp eşyaları** olur (fiziksel, kırılgan, çeşitli); kat başına bir büyük **ana parça** + 2-3 küçük parça, tek kişide ana parça sürüklenir. |
 | v0.46 | **Düşman kadrosu (6, 6.1):** düşmanlar eski otel çalışanları, eski ziyaretçiler ve mutasyona uğramış canlılardan esinlenir; insansı olanlar tek "ölü otel personeli" iskelet/animasyon rigini paylaşır. İlk katın düşmanları: örümcek (mutasyon, uygulandı) + **Bellboy**. İkinci özgün canavar **Animatör** (oyuncuya mini oyun oynatır: Deve–Cüce, Kırmızı Işık–Yeşil Işık). Kristal böceği ve Welcome Crab kadrodan çıkarıldı (yengeç kodu prototipte duruyor). |
+| v0.47 | **Kayıp eşya kataloğu (3.28):** mağaradan toplanıp lobide satılan 33 eşya, her biri için değer, nadirlik (Yaygın / Nadir / Epik / Efsane) ve gerçek boyut belirlendi. **Kira:** günlük taban 100, her 3 günde bir +20 (kodda `rentNoveltyStep` 20). |
 | v0.18 | **Otel ve asansör kabini Prototip 0'da:** sabah/akşam otelde, gün mağarada; asansör iki yerde de fiziksel bir kabin (tek kapı, kol, düğme, kat paneli); kapı kapanınca ışınlanma (3.6, 3.7, 8.1). |
 | v0.17 | **Kat yapısı Prototip 0'da:** asansör çubuğu, derinlik/mağara seviyesine göre büyüyen liste, kat başına ayrı düzen, kat seçimi ve mağara sonu ekranı (3.7, 3.16). |
 | v0.16 | **Kira sistemi sipariş listesiyle birleştirildi:** ayrı para kirası ve gün bazlı kira artışı kalktı; kira = listenin değeri, artış kat/mağara derinliğine göre (3.5). |
@@ -780,6 +781,65 @@ Ortak kurallar: kat başına 13–16 oda, 2 döngü, 2 çıkmaz, 1 gizli oda; lo
 - Kaynak ses dosyaları Freesound'dan; kaynak ve yaratıcı listesi `Docs/AudioCredits.md`, işleme kayıtları `Docs/AudioManifest.csv`.
 
 **Sıradaki ses işleri \[Öneri\].** Kazma ve kristal vuruşu (pakette `Impact/axe_hit_*` hazır, bağlanmadı), örümcek adım/ısırık/ölüm, Buck hoparlörü, kalp atışı (`Danger/heartbeat_pulse`) canavar yakınken, lobi ambiyansı.
+
+---
+
+### 3.28 Kayıp Eşya Kataloğu: Değer, Nadirlik ve Boyut (v0.47) \[Karar: kademeler ve fiyat aralıkları; tek tek değerler Öneri, denge testiyle değişir\]
+
+Kayıp eşyalar (3.25 madde 5) mağaralardan toplanır ve lobide satılır. Bu bölüm ilk kataloğu verir; kod `CollectibleCatalog.cs` (kimlik, ad, nadirlik, değer), prefab'lar `Resources/Collectibles/` altındadır. Değerler satış taban fiyatıdır; piyasa dalgalanması dondurulduğu için (3.25 madde 3) sabittir.
+
+**Kira ile ilişki \[Karar\].** Günlük kira **100** ile başlar ve **her 3 günde bir 20 artar** (1-3. gün 100, 4-6. gün 120, 7-9. gün 140, 10-12. gün 160...). Kod: `GameRules.Rent` = liste değeri (taban + kat derinliği) + `rentNoveltyStep` (20) × ((gün - 1) / 3). Katalog, ilk günkü 100'lük kirayı 4-5 yaygın eşya ya da bir nadir eşya ile birkaç yaygın eşya satarak karşılamaya göre ayarlıdır.
+
+**Kademeler \[Karar\].**
+
+| Kademe | Değer aralığı | Nasıl bulunur \[Öneri\] |
+| --- | --- | --- |
+| Yaygın (9 eşya) | $12-36 | Sık, geniş yerlerde; ağır ve büyük eşyalar buraya düşer (taşıması zor, değeri düşük) |
+| Nadir (14 eşya) | $48-96 | Orta sıklıkta, odalarda ve dallarda |
+| Epik (7 eşya) | $136-208 | Seyrek, tehlikeli ya da gizli köşelerde |
+| Efsane (3 eşya) | $280-360 | Çok seyrek, katın en tehlikeli yerlerinde (açgözlülük ikilemi, 3.25) |
+
+**Katalog.** Boyut, eşyanın en uzun kenarıdır (metre karşılığı, oyundaki gerçek ölçek). Başlangıç kuralı: değer eşyanın ne kadar kıymetli göründüğüne göre verilir, ağırlığa ya da büyüklüğe göre değil; ağır ve büyük eşya ucuzdur.
+
+| Eşya | Nadirlik | Değer | Boyut |
+| --- | --- | --- | --- |
+| Wooden Hand Brush | Yaygın | $12 | 22 cm |
+| Tire | Yaygın | $16 | 60 cm |
+| Black Kitchen Pan | Yaygın | $20 | 45 cm |
+| VHS Tape | Yaygın | $20 | 19 cm |
+| Dumbbell | Yaygın | $24 | 30 cm |
+| Danger Sign | Yaygın | $24 | 50 cm |
+| Black Duffel Bag | Yaygın | $28 | 60 cm |
+| Car Steering Wheel | Yaygın | $32 | 38 cm |
+| Radiator | Yaygın | $36 | 80 cm |
+| Car Side Mirror | Nadir | $48 | 30 cm |
+| Kettle | Nadir | $52 | 25 cm |
+| Vintage Thermos | Nadir | $56 | 30 cm |
+| Toy Car | Nadir | $60 | 20 cm |
+| Glasses | Nadir | $64 | 15 cm |
+| Lifebuoy | Nadir | $64 | 75 cm |
+| Vintage Desk Fan | Nadir | $68 | 40 cm |
+| Rusty Red Alarm Clock | Nadir | $72 | 14 cm |
+| Pink Pressure Pump | Nadir | $72 | 40 cm |
+| Telephone | Nadir | $80 | 25 cm |
+| Vintage Computer Monitor | Nadir | $80 | 35 cm |
+| Vintage Radio | Nadir | $84 | 35 cm |
+| Retro CRT Monitor | Nadir | $88 | 40 cm |
+| Water Cooler | Nadir | $96 | 90 cm |
+| Rugged Handheld GPS | Epik | $136 | 18 cm |
+| Aurix Headphones | Epik | $144 | 20 cm |
+| Gaming Console | Epik | $152 | 30 cm |
+| Futuristic UFO Toy | Epik | $160 | 25 cm |
+| Handheld Camera | Epik | $176 | 20 cm |
+| Retro Boombox | Epik | $192 | 50 cm |
+| Drone Quadcopter | Epik | $208 | 35 cm |
+| Gold Rim Plate | Efsane | $280 | 27 cm |
+| Ancient Pottery Vase | Efsane | $320 | 45 cm |
+| Gold Horseshoe Pendant | Efsane | $360 | 10 cm |
+
+Toplam katalog değeri $3324. Tek bir eşya kirayı çözmez; kiranın çoğunu birkaç eşya ve diğer kaynaklar (yosun, kristal) birlikte karşılar.
+
+**Açık konular \[Açık\].** Ağırlık ve kırılganlık değerleri (3.25 madde 5) henüz yok; hangi eşyanın iki kişi taşıması gerektiği (radyatör, su sebili, lastik, can simidi adayları); çarpınca değer kaybı oranı; hangi eşyanın uzaylı teknolojisi ipucu olduğu (3.25); kademe bulunma ağırlıkları ve kata göre dağılım; bazı eşyaların mağara temasına göre filtrelenmesi; antik vazonun çok parçalı alternatif modeli (şimdilik kullanılmıyor).
 
 ---
 

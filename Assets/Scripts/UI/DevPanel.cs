@@ -26,8 +26,8 @@ namespace RockBottom.UI
         [SerializeField] SupplementProfile supplementProfile;
         [SerializeField] ModifierProfile modifierProfile;
 
-        enum Tab { Cheats, Balance, Director, Light, Visual, Supplements, Activities, Audio }
-        static readonly string[] TabNames = { "Cheats", "Balance", "Director", "Light", "Visual", "Supplements", "Activities", "Audio" };
+        enum Tab { Cheats, Balance, Director, Light, Visual, Supplements, Activities, Audio, Dummies }
+        static readonly string[] TabNames = { "Cheats", "Balance", "Director", "Light", "Visual", "Supplements", "Activities", "Audio", "Dummies" };
 
         Tab tab;
         Vector2 scroll;
@@ -93,11 +93,71 @@ namespace RockBottom.UI
                 case Tab.Visual: DrawVisual(); break;
                 case Tab.Supplements: DrawProfile(supplementProfile, "Spa supplements (this window only)"); break;
                 case Tab.Activities: DrawActivities(); break;
+                case Tab.Dummies: DrawDummies(); break;
                 case Tab.Audio: DrawProfile(CaveAmbience.Profile, "Cave soundscape (this window only)"); GUILayout.Space(6f); GUILayout.Label(CaveAmbience.DebugLine, label); break;
             }
             GUILayout.EndScrollView();
             if (!string.IsNullOrEmpty(status)) GUILayout.Label(status, header);
             GUILayout.EndArea();
+        }
+
+        /// <summary>Test dummies: one button per held item and per animation, applied to every dummy in the scene (visual only, on this machine).</summary>
+        void DrawDummies()
+        {
+            var dummies = new List<DummyPlayer>(Roster.Dummies);
+            GUILayout.Label("Dummy players (" + dummies.Count + ") - buttons apply to all of them", header);
+            if (dummies.Count == 0) { GUILayout.Label("No dummy yet. F2 panel > Add dummy.", label); return; }
+            GUILayout.Label("Held item", header);
+            if (Btn("Empty hand")) HoldAll(dummies, GearKind.None);
+            foreach (var k in RemoteHoldDriver.AllKinds) if (Btn(Gear.Name(k))) HoldAll(dummies, k);
+            GUILayout.Space(6f);
+            DrawHoldTuning();
+            GUILayout.Label("Animations (loop)", header);
+            foreach (var st in AnimTestPanel.States) if (Btn(st)) foreach (var d in dummies) { var a = d.GetComponentInChildren<HazmatAnimDriver>(true); if (a != null) a.Force(st); }
+            if (Btn("Back to normal")) foreach (var d in dummies) { var a = d.GetComponentInChildren<HazmatAnimDriver>(true); if (a != null) a.Force("Locomotion"); }
+            GUILayout.Label("One-shot (upper body)", header);
+            foreach (var tr in AnimTestPanel.Triggers) if (Btn(tr)) foreach (var d in dummies) { var a = d.GetComponentInChildren<HazmatAnimDriver>(true); if (a != null) a.Trigger(tr); }
+        }
+
+        GearKind tuneKind = GearKind.None;
+
+        float Slider(string name, float v, float min, float max)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(name, label, GUILayout.Width(70f));
+            float nv = GUILayout.HorizontalSlider(v, min, max);
+            GUILayout.Label(nv.ToString("F3", CultureInfo.InvariantCulture), label, GUILayout.Width(52f));
+            GUILayout.EndHorizontal();
+            return nv;
+        }
+
+        /// <summary>Per-item correction of how it sits in a hand: the item picked above, live on the dummies.</summary>
+        void DrawHoldTuning()
+        {
+            if (tuneKind == GearKind.None) { GUILayout.Label("Pick an item above to adjust how it sits in the hand.", label); return; }
+            var t = HandHoldTuning.Get(tuneKind);
+            GUILayout.Label("Hand fit: " + Gear.Name(tuneKind), header);
+            var p = t.pos; var e = t.euler; float sc = t.scale;
+            p.x = Slider("Move X", p.x, -0.4f, 0.4f); p.y = Slider("Move Y", p.y, -0.4f, 0.4f); p.z = Slider("Move Z", p.z, -0.4f, 0.4f);
+            e.x = Slider("Turn X", e.x, -180f, 180f); e.y = Slider("Turn Y", e.y, -180f, 180f); e.z = Slider("Turn Z", e.z, -180f, 180f);
+            sc = Slider("Size", sc, 0.5f, 1.6f);
+            if (p != t.pos || e != t.euler || sc != t.scale) { t.pos = p; t.euler = e; t.scale = sc; HandHoldTuning.Touch(); }
+            GUILayout.Label("Move: X back of hand, Y thumb side, Z towards the knuckles. Turn pivots in the fist.", label);
+            if (Btn("Reset this item")) HandHoldTuning.Reset(tuneKind);
+            if (Btn("SAVE all items (Resources/HandSocketTuning.json)")) status = HandHoldTuning.Save();
+            GUILayout.Space(6f);
+        }
+
+        void HoldAll(List<DummyPlayer> dummies, GearKind kind)
+        {
+            tuneKind = kind;
+            foreach (var d in dummies)
+            {
+                var h = d.GetComponent<RemoteHoldDriver>();
+                if (h == null) h = d.gameObject.AddComponent<RemoteHoldDriver>();
+                h.SetKind(kind);
+            }
+            status = kind == GearKind.None ? "Dummies: empty hand" : "Dummies hold: " + Gear.Name(kind);
         }
 
         void DrawActivities()
@@ -238,12 +298,12 @@ namespace RockBottom.UI
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6f);
-            GUILayout.Label("Weapons (host): put in the selected hotbar slot", header);
+            GUILayout.Label("Weapons / flashlight (host): put in the selected hotbar slot", header);
             var wHotbar = local != null ? local.GetComponent<PlayerHotbar>() : null;
             GUILayout.Label("In hand: " + (wHotbar == null ? "-" : wHotbar.SelectedKind == GearKind.None ? "Fists (empty slot)" : Gear.Name(wHotbar.SelectedKind)), label);
             GUILayout.BeginHorizontal();
             if (Btn("Fists")) GiveWeapon(local, GearKind.None);
-            foreach (var wk in new[] { GearKind.Pickaxe, GearKind.Bat, GearKind.Shovel, GearKind.Mop, GearKind.Vacuum })
+            foreach (var wk in new[] { GearKind.Pickaxe, GearKind.Bat, GearKind.Shovel, GearKind.Mop, GearKind.Vacuum, GearKind.Flashlight, GearKind.Walkie })
                 if (Btn(Gear.Name(wk))) GiveWeapon(local, wk);
             GUILayout.EndHorizontal();
 

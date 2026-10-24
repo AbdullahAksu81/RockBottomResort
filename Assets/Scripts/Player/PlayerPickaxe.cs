@@ -31,6 +31,14 @@ namespace RockBottom.Player
         }
         GameObject pickaxeBox;                                           // the hand-tuned pickaxe model
         readonly Dictionary<GearKind, GameObject> heldModels = new Dictionary<GearKind, GameObject>();
+        public static float WalkieHeight = 0.34f;                        // metres, antenna included
+        public static Vector3 WalkieUp = new Vector3(-0.20f, 0.93f, 0.30f), WalkieFace = new Vector3(-0.20f, 0.35f, -1f);   // long axis (top leans away and left) and the screen normal (towards the eye)
+        GameObject flashBox;                                             // the flashlight in hand (Held_Flashlight)
+        Light flashLight;
+        bool flashOn;                                                    // toggled with the left click while the flashlight is selected
+        public static Vector3 FlashDir = new Vector3(-0.12f, 0.20f, 0.97f);   // where the lens points in the hand (Lethal Company: forward, a little up)
+        public static float FlashLength = 0.25f;
+        float lastFlashToggle;
         float damageCarry;                                               // host: fractional damage left over from earlier swings
         bool charging, resolvePending;                                   // heavy swing: winding up (click held) / released, waiting for the impact moment
         const float StrikeSeconds = 0.13f, RecoverSeconds = 0.30f;       // heavy swing: release to impact, impact to ready
@@ -88,40 +96,36 @@ namespace RockBottom.Player
 
         public override void OnNetworkSpawn()
         {
-            if (!IsOwner) { enabled = false; return; } // other players' tools are decorative
+            if (!IsOwner) { enabled = false; if (GetComponent<RemoteHoldDriver>() == null) gameObject.AddComponent<RemoteHoldDriver>(); return; } // other players' hands: RemoteHoldDriver + RemoteArmIK
             BuildWeaponModels();
         }
 
-        /// <summary>Owner only: put the models of the other weapons in the hand (hidden until their slot is selected), grip at the hand.</summary>
+        /// <summary>Owner only: put the models of the other weapons, the flashlight and the walkie-talkie in the hand (hidden until their slot is selected).
+        /// The shapes and poses come from HeldItemBuilder, which other players' avatars use too.</summary>
         void BuildWeaponModels()
         {
             if (pickaxeVisual == null) return;
-            foreach (var kind in new[] { GearKind.Bat, GearKind.Shovel, GearKind.Mop, GearKind.Vacuum })
+            foreach (var kind in new[] { GearKind.Bat, GearKind.Shovel, GearKind.Mop, GearKind.Vacuum, GearKind.Flashlight, GearKind.Walkie })
             {
-                var spec = MeleeWeapons.Spec(kind);
-                var prefab = spec == null ? null : Resources.Load<GameObject>(spec.Resource);
-                if (prefab == null) continue;
-                var box = new GameObject("Held_" + kind);
-                box.transform.SetParent(pickaxeVisual, false);
-                var model = Instantiate(prefab, box.transform);
-                model.transform.localPosition = Vector3.zero;
-                foreach (var col in model.GetComponentsInChildren<Collider>()) Destroy(col);
-                Vector3 up = (spec.Axis * spec.TipSign).normalized;                     // handle -> business end
-                Vector3 thin = Vector3.ProjectOnPlane(spec.Thin, up).normalized;          // blade normal
-                Vector3 grip = spec.Centroid + spec.Axis * spec.HandleAt + up * (spec.GripFrac * spec.Length);
-                float lean = HeldLeanDeg * Mathf.Deg2Rad;                                  // rest pose: tip up and forward; the hand follows the same angle, so a smaller lean also straightens the wrist
-                Vector3 dUp = new Vector3(-0.08f, Mathf.Cos(lean), Mathf.Sin(lean)).normalized;
-                Vector3 dFwd = Vector3.Cross(Vector3.right, dUp);                         // the chop moves this way: blade face leads
-                var rot = Quaternion.LookRotation(dFwd, dUp) * Quaternion.Inverse(Quaternion.LookRotation(thin, up));
-                float sc = spec.HeldLength / spec.Length;
-                box.transform.localScale = Vector3.one * sc;
-                box.transform.localRotation = rot;
-                box.transform.localPosition = -(rot * (grip * sc));
-                heldGripEuler[kind] = Quaternion.FromToRotation(Vector3.up, dUp).eulerAngles;   // the right hand wraps the shaft, not the swing plane
-                if (spec.LeftReach > 0f) leftGrips[kind] = MakeLeftGrip("LeftGrip_" + kind, dUp, -spec.LeftReach);
-                box.SetActive(false);
-                heldModels[kind] = box;
+                var built = HeldItemBuilder.Build(kind, pickaxeVisual);
+                if (built.box == null) continue;
+                heldGripEuler[kind] = built.gripEuler;
+                heldModels[kind] = built.box;
+                if (kind == GearKind.Flashlight) { flashBox = built.box; flashLight = built.light; }
             }
+        }
+
+        /// <summary>Flashlight in hand: the left click switches the light on or off. No swing, no energy cost.</summary>
+        void UpdateFlashlight()
+        {
+            bool canAct = !(health != null && health.IsDown) && !RockBottom.World.PartItem.BlocksToolsFor(OwnerClientId)
+                          && (Cursor.lockState == CursorLockMode.Locked || DebugIgnoreCursorLock);
+            if (canAct && PlayerControls.Of(this).PrimaryPressed && Time.time - lastFlashToggle > 0.2f) { lastFlashToggle = Time.time; flashOn = !flashOn; if (hotbar != null && hotbar.FlashOn.Value != flashOn) hotbar.FlashOn.Value = flashOn; }
+            // the hotel has its own lighting (same rule as the helmet lamp)
+            if (flashLight != null) flashLight.enabled = flashOn && transform.position.x < Hotel.Origin.x - 100f;
+            // the beam goes where you look (the hand only sets where it starts), with a little lag like the helmet lamp
+            if (flashLight != null && cam != null)
+                flashLight.transform.rotation = Quaternion.Slerp(flashLight.transform.rotation, cam.transform.rotation, 1f - Mathf.Exp(-14f * Time.deltaTime));
         }
 
         void ShowHeldModel(GearKind kind)
@@ -171,6 +175,10 @@ namespace RockBottom.Player
             fpBody.SetGripLeft(left, Vector3.zero, Vector3.zero);
         }
 
+        /// <summary>Other players see this player's avatar play its melee swing (the held item is parented to the hand bone, so it swings along).</summary>
+        [Rpc(SendTo.NotMe)]
+        void SwingFxRpc() { var d = GetComponentInChildren<HazmatAnimDriver>(true); if (d != null) d.PlaySwing(); }
+
         void CancelSwing() { charging = false; resolvePending = false; hitPending = false; swingTime = 1f; }
 
         /// <summary>Moves the swing along its timeline. Light weapons run it straight through; a heavy weapon winds up for at least ChargeMin seconds,
@@ -193,7 +201,7 @@ namespace RockBottom.Player
         {
             if (bodyHook && fpBody == null) fpBody = GetComponentInChildren<FirstPersonBody>(true);
             var kind = HeldKind;
-            bool holding = MeleeWeapons.IsMelee(kind);   // fists, pickaxe and the other melee weapons
+            bool holding = MeleeWeapons.IsMelee(kind) || kind == GearKind.Flashlight || kind == GearKind.Walkie;   // fists, pickaxe, the other melee weapons, the flashlight or the walkie-talkie (the same hand rig)
             ShowHeldModel(kind);
             ApplyGrips(kind);
             if ((charging || resolvePending) && (!holding || !weapon.Charged)) CancelSwing();   // the weapon was swapped away mid-swing
@@ -229,6 +237,8 @@ namespace RockBottom.Player
             ApplyCameraKick();
 
             if (!holding) return;
+            if (kind == GearKind.Flashlight) { UpdateFlashlight(); return; }
+            if (kind == GearKind.Walkie) return;   // nothing to swing; the walkie-talkie is only held for now
             bool canAct = !(health != null && health.IsDown) && !(energy != null && energy.Exhausted)   // no energy, no swinging
                           && !RockBottom.World.PartItem.BlocksToolsFor(OwnerClientId)                    // both hands on a heavy part
                           && (Cursor.lockState == CursorLockMode.Locked || DebugIgnoreCursorLock);
@@ -239,7 +249,7 @@ namespace RockBottom.Player
                 if (!charging)
                 {
                     if (controls.PrimaryPressed && swingTime >= 1f && Time.time - lastLocalSwing >= swingCooldown)
-                    { charging = true; swingTime = 0f; hitPending = false; impactFreeze = 0f; }
+                    { charging = true; swingTime = 0f; hitPending = false; impactFreeze = 0f; SwingFxRpc(); }
                 }
                 else if (!controls.PrimaryHeld)
                 { charging = false; lastLocalSwing = Time.time; resolvePending = true; }   // released: strike (AdvanceSwing still honours the minimum wind-up)
@@ -251,6 +261,7 @@ namespace RockBottom.Player
             swingTime = 0f;
             hitPending = false;
             impactFreeze = 0f;
+            SwingFxRpc();
             ResolveSwing();
         }
 
