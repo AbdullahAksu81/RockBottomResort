@@ -44,9 +44,11 @@ namespace RockBottom.EditorTools
                 var h = (GameObject)PrefabUtility.InstantiatePrefab(hatFbx, root.transform);
                 h.name = "Hat";
                 float hk = Height / 0.978f;
+                const float HatUp = 0.025f, HatBack = 0.015f;
                 h.transform.position = new Vector3(b.center.x, root.transform.position.y, b.center.z) + new Vector3(0f, 0f, 0f);
                 h.transform.localScale = Vector3.one * hk;   // keep the FBX's own -90 degree X import rotation (Blender Z-up to Unity Y-up)
                 foreach (var r in h.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = hat;
+                h.transform.position += new Vector3(0f, HatUp, -HatBack);   // the brim covered the top of the mask lenses: lifted and moved back a little
                 h.transform.SetParent(head, true);
             }
             else Debug.LogWarning("[HazmatAvatarBuilder] hat not attached (hat fbx=" + (hatFbx != null) + " head=" + (head != null) + ")");
