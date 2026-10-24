@@ -45,6 +45,10 @@ namespace RockBottom.Player
         /// <summary>Frozen solid (Amber Scorpion): no movement, looking or tool use; talking still works. Gravity still applies.</summary>
         public NetworkVariable<bool> Frozen = new NetworkVariable<bool>(false);
 
+        /// <summary>Hypnotised by a Disco Eye: walked to it, dances, no tool use, no jumping. Only breaking the eye (or dying) ends it.</summary>
+        public NetworkVariable<bool> Hypnotized = new NetworkVariable<bool>(false);
+        public void ServerSetHypnotized(bool on) { if (IsServer) Hypnotized.Value = on && !IsDown; }
+
         public void ServerSetGravityMult(float mult) { if (IsServer) GravityMult.Value = mult; }
         public void ServerSetFrozen(bool frozen) { if (IsServer && !IsDown) Frozen.Value = frozen; }
 
@@ -126,6 +130,7 @@ namespace RockBottom.Player
             Doomed.Value = false;
             GravityMult.Value = 1f;
             Frozen.Value = false;
+            Hypnotized.Value = false;
         }
     }
 }

@@ -90,26 +90,47 @@ namespace RockBottom.Monsters
             Scan();
         }
 
+        PlayerHealth victim;   // the one hypnotised player (the eye takes one at a time)
+
         void Scan()
         {
             var P = Balance.P;
             var nm = NetworkManager.Singleton; if (nm == null) return;
-            bool any = false;
             Vector3 eye = BallCenter;
-            foreach (var c in Roster.All())
-            {
-                var po = c.PlayerObject; if (po == null) continue;
-                var h = po.GetComponent<PlayerHealth>();
-                if (h == null || h.IsDown || h.Frozen.Value) continue;
-                if (new Vector3(po.transform.position.x - Elevator.PadCenter.x, 0f, po.transform.position.z - Elevator.PadCenter.z).magnitude < 7f) continue;
-                if (!PlayerSight.IsLookingAt(po, eye, P.discoRange, P.discoViewAngle)) continue;
-                InputRelay.ServerPull(c.ClientId, new Vector3(eye.x, po.transform.position.y, eye.z));
-                any = true;
+
+            if (victim != null && (!victim.IsSpawned || victim.IsDown)) Release();
+
+            if (victim == null)
+            {   // the first player who looks at the eye (and is not already in another eye's trance) is caught
+                foreach (var c in Roster.All())
+                {
+                    var po = c.PlayerObject; if (po == null) continue;
+                    var h = po.GetComponent<PlayerHealth>();
+                    if (h == null || h.IsDown || h.Frozen.Value || h.Hypnotized.Value) continue;
+                    if (new Vector3(po.transform.position.x - Elevator.PadCenter.x, 0f, po.transform.position.z - Elevator.PadCenter.z).magnitude < 7f) continue;
+                    if (!PlayerSight.IsLookingAt(po, eye, P.discoRange, P.discoViewAngle)) continue;
+                    victim = h; h.ServerSetHypnotized(true);
+                    break;
+                }
             }
-            if (any) lastHypnoTime = Time.time;
-            bool on = any || Time.time - lastHypnoTime < 0.4f;
+
+            if (victim != null)
+            {   // once caught, looking away does not help: the walk and the dance go on until the eye breaks
+                var po = victim.NetworkObject;
+                InputRelay.ServerPull(Roster.IdOf(victim), new Vector3(eye.x, po.transform.position.y, eye.z));
+                lastHypnoTime = Time.time;
+            }
+            bool on = victim != null;
             if (hypno.Value != on) hypno.Value = on;
         }
+
+        void Release()
+        {
+            if (victim != null && victim.IsSpawned) victim.ServerSetHypnotized(false);
+            victim = null;
+        }
+
+        public override void OnNetworkDespawn() { if (IsServer) Release(); }
 
         public void ServerMeleeHit(in MeleeHit hit) => Shatter();
         public void ServerRockHit(Vector3 fromPosition) => Shatter();
@@ -118,6 +139,8 @@ namespace RockBottom.Monsters
         {
             if (!IsServer || dead) return;
             dead = true;
+            Release();
+            hypno.Value = false;
             NoiseEvents.Emit(transform.position, 14f);
             ShatterRpc(BallCenter);
             Invoke(nameof(Despawn), 0.1f);

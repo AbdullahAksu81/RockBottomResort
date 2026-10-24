@@ -46,7 +46,9 @@ namespace RockBottom.Player
             wasGrounded = grounded;
             anim.SetBool("Grounded", grounded && hold != "Fall");
             anim.SetBool("Down", hold == "Die" || (health != null && health.IsDown));
-            anim.SetInteger("Dance", Dance);
+            int dance = Dance;
+            if (dance == 0 && health != null && health.Hypnotized.Value) dance = 1 + (int)(health.OwnerClientId % 3);   // hypnotised by a Disco Eye: dances
+            anim.SetInteger("Dance", dance);
             if (health != null)
             {
                 float h = health.Health.Value;

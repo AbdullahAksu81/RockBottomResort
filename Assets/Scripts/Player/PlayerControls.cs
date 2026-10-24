@@ -126,6 +126,14 @@ namespace RockBottom.Player
                 else local.move = Vector2.zero;
             }
 
+            // Hypnotised (Disco Eye): the walk comes from the pull only; no jumping, hitting, throwing or dropping while in the trance.
+            if (health != null && health.Hypnotized.Value)
+            {
+                local.jumpPressed = local.primaryPressed = local.secondaryPressed = local.dropPressed = false;
+                local.crouchHeld = false; local.sprintHeld = false;
+                if (pullUntil <= Time.unscaledTime) local.move = Vector2.zero;
+            }
+
             if (health != null && health.Frozen.Value) { var lookOnly = default(Frame); lookOnly.look = local.look; current = lookOnly; pending = default; return; } // frozen solid: only looking around gets through
 
             if (!overridden) { current = local; return; }
