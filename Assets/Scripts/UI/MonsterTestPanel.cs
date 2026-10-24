@@ -96,7 +96,7 @@ namespace RockBottom.UI
                 if (GUILayout.Button("Surface (fin)", button)) shark.DebugSurface();
                 if (GUILayout.Button("Dive", button)) shark.DebugDive();
                 GUILayout.EndHorizontal();
-                if (GUILayout.Button("Attack ME (warn + bite)", button) && meH != null) { shark.DebugAttack(meH); status = "Shark hunts you"; }
+                if (GUILayout.Button("Attack ME (bite)", button) && meH != null) { shark.DebugAttack(meH); status = "Shark hunts you"; }
                 if (GUILayout.Button("Attack nearest dummy", button))
                 {
                     DummyPlayer best = null; float bd = 1e9f;

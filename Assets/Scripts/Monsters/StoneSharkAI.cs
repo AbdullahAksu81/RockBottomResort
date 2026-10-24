@@ -38,7 +38,7 @@ namespace RockBottom.Monsters
         ulong targetId = NoiseEvents.NoSource;
         PlayerHealth victim;
         float spitAt = -1f; PlayerHealth spitVictim; Vector3 spitPos;
-        float dragAt = -1f; PlayerHealth dragVictim;
+        float dragAt = -1f, killAt = -1f; PlayerHealth dragVictim, killVictim;
         Vector3 home;
 
         // ---- visuals ----
@@ -47,8 +47,10 @@ namespace RockBottom.Monsters
         const float SizeMul = 2.5f;      // the model is scaled up so the bite reads as a big shark
         const float BiteTilt = 60f;      // the model leaps forward at an angle; it is tipped back so the open mouth looks up out of the floor
         const float HeadUp = 2.0f;       // how much of the head (nose + mouth) rises above the floor
-        const float FinH = 1.2f;
-        const float BiteStandOff = 1.8f;   // metres in front of the victim where the bite head comes up
+        const float FinScale = 0.5f;     // fin mesh is authored 1.2 m tall; shown at half size
+        const float FinH = 1.2f * FinScale;
+        const float RiseT = 0.3f, HoldT = 0.5f, FallT = 0.3f;   // bite timeline: erupt under the victim, jaws closed around them, sink back
+        const float BiteTotal = RiseT + HoldT + FallT;
         Transform model, fin;
         Renderer[] rends;                // model renderers (not the fin)
         Renderer finRend;
@@ -72,11 +74,17 @@ namespace RockBottom.Monsters
             ComputeBitePose();
             shownY = hiddenY; finY = -FinH - 0.1f;
             BuildFin();
+            BuildBlood();
+            foreach (var r in rends) if (r != null) foreach (var mt in r.materials) { if (mt.HasProperty("_Cull")) mt.SetFloat("_Cull", 0f); bodyMats.Add(mt); }   // the victim sees the inside of the mouth
             ApplyVisual(0f);
         }
 
+        float biteStart = -1f;
+        void OnModeChanged(byte o, byte n) { if (n == 3) biteStart = Time.time; }
+
         public override void OnNetworkSpawn()
         {
+            mode.OnValueChanged += OnModeChanged;
             if (!IsServer) return;
             home = transform.position;
             state = State.Under; timer = Random.Range(3f, 8f);   // first appearance is soon after spawning
@@ -84,7 +92,7 @@ namespace RockBottom.Monsters
             NoiseEvents.Emitted += OnNoise;
         }
 
-        public override void OnNetworkDespawn() { NoiseEvents.Emitted -= OnNoise; }
+        public override void OnNetworkDespawn() { mode.OnValueChanged -= OnModeChanged; NoiseEvents.Emitted -= OnNoise; }
 
         void OnNoise(Vector3 p, float r) { /* loudness is read from NoiseTracker */ }
 
@@ -97,6 +105,7 @@ namespace RockBottom.Monsters
             float dt = Time.deltaTime;
             var P = Balance.P;
 
+            if (killAt > 0f && Time.time >= killAt) { killAt = -1f; DoKill(); }
             if (dragAt > 0f && Time.time >= dragAt) { dragAt = -1f; if (dragVictim != null) Roster.Teleport(dragVictim, spitPos + Vector3.down * 30f); dragVictim = null; }
             if (spitAt > 0f && Time.time >= spitAt) Spit();
 
@@ -118,24 +127,9 @@ namespace RockBottom.Monsters
                     Scan(dt);
                     if (timer <= 0f) Dive();
                     break;
-                case State.Hunt:
-                    if (!TargetAlive()) { state = State.Cruise; timer = 6f; mode.Value = 1; break; }
-                    Move(FlatPos(victim.transform.position), P.sharkHuntSpeed, dt);
-                    if (Flat(victim.transform.position - transform.position).magnitude < 0.6f) BeginWarn();
-                    timer -= dt; if (timer <= 0f) { state = State.Cruise; timer = 6f; mode.Value = 1; }
-                    break;
-                case State.Warn:
-                    timer -= dt;
-                    if (!TargetAlive()) { Dive(); break; }
-                    if (Flat(victim.transform.position - warnSpot).magnitude > P.sharkEscapeDistance) { MissRpc(); Dive(); break; }
-                    // follow the target's feet a little so a slow step does not shake it off
-                    transform.position = Vector3.MoveTowards(transform.position, FlatPos(victim.transform.position), 2.5f * dt);
-                    Snap();
-                    if (timer <= 0f) DoBite();
-                    break;
                 case State.Bite:
                     timer -= dt;
-                    if (timer <= 0f) { state = State.Sink; timer = 1.2f; mode.Value = 0; }
+                    if (timer <= 0f) { state = State.Sink; timer = 0.2f; mode.Value = 0; }
                     break;
                 case State.Sink:
                     timer -= dt;
@@ -167,7 +161,7 @@ namespace RockBottom.Monsters
             if (ph == null || ph.IsDown || SafeSpot(ph)) return;
             if (loud >= P.sharkAttackLoudness)
             {
-                victim = ph; targetId = id; state = State.Hunt; timer = 14f; mode.Value = 1;
+                Strike(ph);
                 return;
             }
             if (loud >= P.sharkPersistLoudness)
@@ -175,40 +169,34 @@ namespace RockBottom.Monsters
                 noisyTime += 0.3f;
                 if (noisyTime >= P.sharkPersistSeconds && Flat(ph.transform.position - transform.position).magnitude < P.sharkAttackRange * 0.7f)
                 {   // keeps making noise after it surfaced: no warning
-                    victim = ph; targetId = id; state = State.Hunt; timer = 14f; mode.Value = 1; noisyTime = 0f;
+                    Strike(ph); noisyTime = 0f;
                 }
             }
             else noisyTime = Mathf.Max(0f, noisyTime - 0.3f);
         }
 
-        void BeginWarn()
+        /// <summary>No chase and no warning: the shark erupts straight up under the victim and swallows them. Rise 0.3 s, jaws closed 0.5 s, sink 0.3 s.</summary>
+        void Strike(PlayerHealth v)
         {
-            warnSpot = victim.transform.position;
-            // Persistent-noise punishment: a hunt that began after "noisyTime" skips the rumble; otherwise warn.
-            state = State.Warn; timer = Balance.P.sharkWarnSeconds; mode.Value = 2;
-            WarnRpc(true);
+            if (v == null) return;
+            killVictim = v; targetId = NoiseEvents.NoSource;
+            Vector3 at = v.transform.position;
+            transform.position = at;
+            Snap();
+            state = State.Bite; timer = BiteTotal; mode.Value = 3;
+            killAt = Time.time + RiseT;
+            spitPos = transform.position + Vector3.up * 0.3f;
+            BiteRpc(transform.position);
         }
 
-        void DoBite()
+        void DoKill()
         {
-            WarnRpc(false);
-            state = State.Bite; timer = 1.6f; mode.Value = 3;
-            Vector3 at = victim != null ? victim.transform.position : transform.position;
-            if (victim != null)
-            {   // the head must not rise around the victim's camera (it would be inside the mesh and invisible): lunge from just in front of the victim's feet
-                Vector3 fwd = Flat(transform.forward); fwd = fwd.sqrMagnitude < 0.01f ? Vector3.forward : fwd.normalized;
-                transform.position = new Vector3(at.x, transform.position.y, at.z) - fwd * BiteStandOff;
-                Snap();
-            }
-            BiteRpc(at);
-            if (victim != null && !victim.IsDown && !victim.Invulnerable.Value && !victim.GodMode)
-            {
-                victim.ServerKillNoRevive();
-                spitVictim = victim; spitPos = transform.position + Vector3.up * 0.3f;
-                spitAt = Time.time + Random.Range(Balance.P.sharkSpitMin, Balance.P.sharkSpitMax);
-                dragAt = Time.time + 1.0f; dragVictim = victim;   // dragged under the floor after the jaws have been seen (so the victim sees the bite)
-            }
-            victim = null;
+            var v = killVictim; killVictim = null;
+            if (v == null || v.IsDown || v.Invulnerable.Value || v.GodMode) return;
+            v.ServerKillNoRevive();
+            spitVictim = v;
+            spitAt = Time.time + Random.Range(Balance.P.sharkSpitMin, Balance.P.sharkSpitMax);
+            dragVictim = v; dragAt = Time.time + (RiseT + HoldT) - RiseT;   // pulled under as the shark sinks
         }
 
         void Spit()
@@ -267,22 +255,14 @@ namespace RockBottom.Monsters
         public void DebugSurface()
         {
             if (!IsServer) return;
-            if (state == State.Under || state == State.Sink || state == State.Rise) { Surface(); }
+            if (state == State.Under || state == State.Sink || state == State.Rise) Surface();
         }
 
         public void DebugAttack(PlayerHealth target)
         {
             if (!IsServer || target == null || target.IsDown) return;
-            if (state == State.Bite || state == State.Warn) return;
-            if (state == State.Under || state == State.Sink || state == State.Rise)
-            {
-                // come up a few metres from the target
-                var dir = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
-                var p = target.transform.position + dir * 6f;
-                if (GroundBelow(p + Vector3.up * 3f, 8f, out var g)) p = g.point;
-                transform.position = p; RiseRpc(p);
-            }
-            victim = target; targetId = NoiseEvents.NoSource; state = State.Hunt; timer = 14f; mode.Value = 1;
+            if (state == State.Bite) return;
+            Strike(target);
         }
 
         public void DebugDive() { if (IsServer) Dive(); }
@@ -343,8 +323,30 @@ namespace RockBottom.Monsters
             byte m = mode.Value;
             bool bite = m == 3;
             float dt = Time.deltaTime;
-            float modelY = bite ? bitePos.y : hiddenY;
-            shownY = Mathf.MoveTowards(shownY, modelY, (bite ? 12f : 3f) * dt);
+            if (bite && biteStart > 0f)
+            {
+                float t = Time.time - biteStart;
+                if (t < RiseT) shownY = Mathf.Lerp(hiddenY, bitePos.y, Mathf.SmoothStep(0f, 1f, t / RiseT));
+                else if (t < RiseT + HoldT) shownY = bitePos.y;
+                else shownY = Mathf.Lerp(bitePos.y, hiddenY, Mathf.SmoothStep(0f, 1f, (t - RiseT - HoldT) / FallT));
+            }
+            else shownY = hiddenY;
+            if (bloodPs != null)
+            {
+                var em = bloodPs.emission;
+                if (bite != em.enabled) { em.enabled = bite; if (bite) bloodPs.Play(); }
+            }
+            if (mouthLight != null) mouthLight.enabled = bite;
+            if (bite != glowOn)
+            {   // the inside of the mouth is back-faces (unlit by normal): a dim red emission makes it readable from inside
+                glowOn = bite;
+                foreach (var mt in bodyMats)
+                {
+                    if (mt == null || !mt.HasProperty("_EmissionColor")) continue;
+                    if (bite) mt.EnableKeyword("_EMISSION"); 
+                    mt.SetColor("_EmissionColor", bite ? new Color(0.45f, 0.1f, 0.1f) : Color.black);
+                }
+            }
             float finTarget = (m == 1 || m == 2) ? 0f : -FinH - 0.1f;
             finY = Mathf.MoveTowards(finY, finTarget, (finTarget < finY ? (bite ? 8f : 2f) : 1.2f) * dt);
             shake = m == 2 ? 0.06f : 0f;
@@ -401,7 +403,7 @@ namespace RockBottom.Monsters
             {
                 float sx = side == 0 ? -1f : 1f;
                 foreach (var chain in new[] { lead, back })
-                    foreach (var p in chain) verts.Add(new Vector3(sx * (0.09f * (1f - p.y / FinH) + 0.015f), p.y, p.x));
+                    foreach (var p in chain) verts.Add(new Vector3(sx * (0.09f * (1f - p.y / 1.2f) + 0.015f) * FinScale, p.y * FinScale, p.x * FinScale));
             }
             // index of (side, chain, i) = side * 10 + chain * 5 + i
             for (int side = 0; side < 2; side++)
@@ -435,6 +437,21 @@ namespace RockBottom.Monsters
             finRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
+        ParticleSystem bloodPs; Light mouthLight; readonly List<Material> bodyMats = new List<Material>(); bool glowOn;
+        void BuildBlood()
+        {
+            var lg = new GameObject("MouthLight"); lg.transform.SetParent(transform, false); lg.transform.localPosition = Vector3.up * 1.1f;
+            mouthLight = lg.AddComponent<Light>(); mouthLight.type = LightType.Point; mouthLight.color = new Color(1f, 0.4f, 0.3f); mouthLight.range = 5f; mouthLight.intensity = 6f; mouthLight.shadows = LightShadows.None; mouthLight.enabled = false;
+            var go = new GameObject("BiteBlood"); go.transform.SetParent(transform, false); go.transform.localPosition = Vector3.up * 0.2f;
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main; main.loop = true; main.playOnAwake = false; main.startColor = new Color(0.55f, 0.02f, 0.02f); main.startSize = 0.18f; main.startSpeed = 4f; main.startLifetime = 0.9f; main.gravityModifier = 1.2f; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 300;
+            var em = ps.emission; em.rateOverTime = 160f; em.enabled = false;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 35f; sh.radius = 0.5f; sh.rotation = new Vector3(-90f, 0f, 0f);
+            go.GetComponent<ParticleSystemRenderer>().material = RockBottom.Core.ParticleFx.Soft();
+            bloodPs = ps;
+        }
+
         [Rpc(SendTo.Everyone)]
         void RiseRpc(Vector3 where) { Sfx.PlayAt(Sfx.Load("Combat/rock_land"), where, 0.4f, 0.6f, 4f, 30f); }
 
@@ -448,7 +465,6 @@ namespace RockBottom.Monsters
         void BiteRpc(Vector3 at)
         {
             Sfx.PlayAt(Sfx.Load("Combat/hit_02"), at, 1f, 0.5f, 5f, 45f);
-            Blood(at);
         }
 
         [Rpc(SendTo.Everyone)]
