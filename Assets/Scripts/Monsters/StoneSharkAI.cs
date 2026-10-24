@@ -51,6 +51,7 @@ namespace RockBottom.Monsters
         const float FinH = 1.2f * FinScale;
         const float RiseT = 0.3f, HoldT = 0.5f, FallT = 0.3f;   // bite timeline: erupt under the victim, jaws closed around them, sink back
         const float BiteTotal = RiseT + HoldT + FallT;
+        const float MouthShift = 1.1f;
         Transform model, fin;
         Renderer[] rends;                // model renderers (not the fin)
         Renderer finRend;
@@ -386,7 +387,7 @@ namespace RockBottom.Monsters
             float cx = 0f, cz = 0f; int n = 0;
             foreach (var p in pts) if (p.y > ymax - 0.9f) { cx += p.x; cz += p.z; n++; }
             if (n > 0) { cx /= n; cz /= n; }
-            bitePos = new Vector3(-cx, -(ymax - HeadUp), -cz);
+            bitePos = new Vector3(-cx, -(ymax - HeadUp), -cz - MouthShift);   // MouthShift: the mouth gap is ahead of the nose-top centre; move the head back so the victim stands inside the gap
             hiddenY = -ymax - 0.3f;
         }
 
