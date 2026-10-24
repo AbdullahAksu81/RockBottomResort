@@ -38,6 +38,7 @@ namespace RockBottom.Monsters
         ulong targetId = NoiseEvents.NoSource;
         PlayerHealth victim;
         float spitAt = -1f; PlayerHealth spitVictim; Vector3 spitPos;
+        float dragAt = -1f; PlayerHealth dragVictim;
         Vector3 home;
 
         // ---- visuals ----
@@ -47,6 +48,7 @@ namespace RockBottom.Monsters
         const float BiteTilt = 60f;      // the model leaps forward at an angle; it is tipped back so the open mouth looks up out of the floor
         const float HeadUp = 2.0f;       // how much of the head (nose + mouth) rises above the floor
         const float FinH = 1.2f;
+        const float BiteStandOff = 1.8f;   // metres in front of the victim where the bite head comes up
         Transform model, fin;
         Renderer[] rends;                // model renderers (not the fin)
         Renderer finRend;
@@ -95,6 +97,7 @@ namespace RockBottom.Monsters
             float dt = Time.deltaTime;
             var P = Balance.P;
 
+            if (dragAt > 0f && Time.time >= dragAt) { dragAt = -1f; if (dragVictim != null) Roster.Teleport(dragVictim, spitPos + Vector3.down * 30f); dragVictim = null; }
             if (spitAt > 0f && Time.time >= spitAt) Spit();
 
             switch (state)
@@ -191,13 +194,19 @@ namespace RockBottom.Monsters
             WarnRpc(false);
             state = State.Bite; timer = 1.6f; mode.Value = 3;
             Vector3 at = victim != null ? victim.transform.position : transform.position;
+            if (victim != null)
+            {   // the head must not rise around the victim's camera (it would be inside the mesh and invisible): lunge from just in front of the victim's feet
+                Vector3 fwd = Flat(transform.forward); fwd = fwd.sqrMagnitude < 0.01f ? Vector3.forward : fwd.normalized;
+                transform.position = new Vector3(at.x, transform.position.y, at.z) - fwd * BiteStandOff;
+                Snap();
+            }
             BiteRpc(at);
             if (victim != null && !victim.IsDown && !victim.Invulnerable.Value && !victim.GodMode)
             {
                 victim.ServerKillNoRevive();
                 spitVictim = victim; spitPos = transform.position + Vector3.up * 0.3f;
                 spitAt = Time.time + Random.Range(Balance.P.sharkSpitMin, Balance.P.sharkSpitMax);
-                Roster.Teleport(victim, spitPos + Vector3.down * 30f);   // dragged under the floor until it is spat out
+                dragAt = Time.time + 1.0f; dragVictim = victim;   // dragged under the floor after the jaws have been seen (so the victim sees the bite)
             }
             victim = null;
         }
