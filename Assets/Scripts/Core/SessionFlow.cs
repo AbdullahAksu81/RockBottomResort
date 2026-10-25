@@ -17,6 +17,9 @@ namespace RockBottom.Core
         public const float ArriveSeconds = 14f, CountdownSeconds = 3f, LegSeconds = 12f;
 
         public static SessionFlow Instance { get; private set; }
+        /// <summary>When the boat phase last ended (Time.time). Keys pressed to skip the arrival must not also act on the hotel (e.g. Enter forcing the elevator down).</summary>
+        public static float PlayingSince = -99f;
+        public static bool JustStartedPlaying => Time.time - PlayingSince < 1.0f;
         public static bool PlayerBlocked => Instance != null && Instance.IsSpawned && Instance.Phase.Value != Playing;
 
         public NetworkVariable<byte> Phase = new NetworkVariable<byte>(Lobby);
@@ -46,6 +49,7 @@ namespace RockBottom.Core
             var boat = BoatScene.Instance;
             if (p == Playing)
             {
+                PlayingSince = Time.time;
                 if (boat != null) boat.Hide();
                 Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
             }

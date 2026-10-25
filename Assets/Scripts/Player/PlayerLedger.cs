@@ -10,12 +10,18 @@ namespace RockBottom.Player
         public override void OnNetworkSpawn()
         {
             if (!IsServer) return;
+            RoomOpen.OnValueChanged += OnRoomOpenChanged;
             AssignRoom();
             SaveSystem.RestorePlayer(this);
             HasBed.Value = !Unpaid.Value;
             var clock = DayClock.Instance;
             RoomOpen.Value = clock == null || !clock.DayOver.Value;   // joining in the evening: the door is locked like everyone's
         }
+
+        public override void OnNetworkDespawn() { RoomOpen.OnValueChanged -= OnRoomOpenChanged; }
+
+        /// <summary>Locking the room also shuts its door; unlocking never opens it (the guest presses [E] on the door).</summary>
+        void OnRoomOpenChanged(bool oldValue, bool newValue) { if (IsServer && !newValue) DoorAjar.Value = false; }
 
         /// <summary>Each guest gets the lowest free hotel room (0-3 in the east wing).</summary>
         void AssignRoom()
@@ -36,6 +42,8 @@ namespace RockBottom.Player
         public NetworkVariable<int> Room = new NetworkVariable<int>(0);
         /// <summary>The door is locked in the evening until the rent is settled at the front desk; open in the morning.</summary>
         public NetworkVariable<bool> RoomOpen = new NetworkVariable<bool>(true);
+        /// <summary>The room door is physically open. Only changes when someone presses [E] on the door (needs RoomOpen); resets when the room locks.</summary>
+        public NetworkVariable<bool> DoorAjar = new NetworkVariable<bool>(false);
         /// <summary>The bed is missing from the room after a night the rent was not paid.</summary>
         public NetworkVariable<bool> HasBed = new NetworkVariable<bool>(true);
 

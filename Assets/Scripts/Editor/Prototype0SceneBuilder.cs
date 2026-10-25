@@ -424,6 +424,7 @@ namespace RockBottom.EditorTools
             var balanceSo = new SerializedObject(balanceGo.AddComponent<BalanceHolder>());
             balanceSo.FindProperty("profile").objectReferenceValue = GetBalanceProfile();
             balanceSo.ApplyModifiedPropertiesWithoutUndo();
+            new GameObject("AnimTestPanel").AddComponent<RockBottom.UI.AnimTestPanel>();   // F4: animations on any player or dummy
             var devGo = new GameObject("DevPanel");
             var devSo = new SerializedObject(devGo.AddComponent<DevPanel>());
             devSo.FindProperty("balanceProfile").objectReferenceValue = GetBalanceProfile();

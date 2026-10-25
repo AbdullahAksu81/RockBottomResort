@@ -175,7 +175,9 @@ namespace RockBottom.Player
                 var cabinPart = hit.collider.GetComponentInParent<CabinInteractable>();
                 if (cabinPart != null && CabinController.Instance != null)
                 {
-                    PromptText = cabinPart.part == CabinPart.Bed ? CabinController.BedPrompt(GetComponent<PlayerLedger>(), cabinPart.room) : CabinController.PromptFor(cabinPart.part, cabinPart.inHotel);
+                    PromptText = cabinPart.part == CabinPart.Bed ? CabinController.BedPrompt(GetComponent<PlayerLedger>(), cabinPart.room)
+                        : cabinPart.part == CabinPart.Door ? CabinController.DoorPrompt(cabinPart.room)
+                        : CabinController.PromptFor(cabinPart.part, cabinPart.inHotel);
                     if (!string.IsNullOrEmpty(PromptText) && PromptText.StartsWith("[E]") && Ctl.InteractPressed)
                         CabinController.Instance.UseRpc((int)cabinPart.part, cabinPart.inHotel, cabinPart.room);
                     return;
@@ -359,12 +361,12 @@ namespace RockBottom.Player
                 led.HasBed.Value = true; led.Unpaid.Value = false; led.RoomOpen.Value = true;
                 var st = GetComponent<PlayerStats>();
                 if (st != null) st.ServerRentPaid();
-                NoticeRpc($"Rent paid: ${rent}. Your room is unlocked. Enjoy your stay. Indefinitely.");
+                NoticeRpc($"Rent paid: ${rent}. Your room is unlocked: press [E] on your door to open it. Enjoy your stay. Indefinitely.");
             }
             else
             {
                 led.HasBed.Value = false; led.Unpaid.Value = true; led.RoomOpen.Value = true;
-                NoticeRpc("Insufficient funds. Your room is unlocked; your bed is not. The floor is complimentary.");
+                NoticeRpc("Insufficient funds. Your room is unlocked; your bed is not. The floor is complimentary. Press [E] on your door to open it.");
             }
         }
 

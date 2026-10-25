@@ -26,7 +26,7 @@ namespace RockBottom.UI
                 Elevator.Instance.ToggleHoldRpc();
             if (nm == null || clock == null || !nm.IsServer) return;
             // Host fallback (AFK players): [Enter] ends the evening, or forces the descent in the morning.
-            if (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
+            if (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame && !SessionFlow.JustStartedPlaying)   // the Enter that skipped the boat arrival must not also send the elevator down
             {
                 if (clock.DayOver.Value) DayManager.Instance.RequestNextDay();
                 else if (!clock.Started.Value && CabinController.Instance != null) CabinController.Instance.ServerRequestDescend(true, nm.LocalClientId);
@@ -258,7 +258,7 @@ namespace RockBottom.UI
                 var aw = (Award)st.AwardWon.Value;
                 if (aw != Award.None) text += $"   * {PlayerStats.Title(aw)}: \"{PlayerStats.BuckLine(aw)}\" - Mr. Vale\n";
             }
-            text += $"\nGo to bed: your room is behind door {led.Room.Value % 4 + 1} on the east side, press [E] on the bed.   Asleep {(ctl != null ? ctl.Sleepers.Value : 0)}/{(ctl != null ? ctl.PlayerCount.Value : 0)}\n";
+            text += $"\nGo to bed: your room is behind door {led.Room.Value % 4 + 1} on the east side, press [E] on the door to open it, then [E] on the bed.   Asleep {(ctl != null ? ctl.Sleepers.Value : 0)}/{(ctl != null ? ctl.PlayerCount.Value : 0)}\n";
             if (isHost) text += "Host: [Enter] skips to the morning.";
             Lbl(new Rect(x + 15f, 80, w - 30f, Screen.height - 160f), text, style);
         }

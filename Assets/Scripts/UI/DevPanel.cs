@@ -106,7 +106,24 @@ namespace RockBottom.UI
         {
             var dummies = new List<DummyPlayer>(Roster.Dummies);
             GUILayout.Label("Dummy players (" + dummies.Count + ") - buttons apply to all of them", header);
-            if (dummies.Count == 0) { GUILayout.Label("No dummy yet. F2 panel > Add dummy.", label); return; }
+            var nm = NetworkManager.Singleton;
+            bool host = nm != null && nm.IsServer;
+            var me = host && nm.LocalClient != null ? nm.LocalClient.PlayerObject : null;
+            if (!host) GUILayout.Label("Adding dummies needs the host.", label);
+            else
+            {
+                GUILayout.BeginHorizontal();
+                if (Btn("Add dummy (4 m ahead)")) AddDummy(me);
+                if (Btn("Remove all")) { foreach (var d in dummies) if (d != null) d.GetComponent<NetworkObject>().Despawn(true); status = "Dummies removed"; }
+                GUILayout.EndHorizontal();
+                GUILayout.BeginHorizontal();
+                if (Btn("Stand")) SetDummyMode(DummyPlayer.Mode.Stand);
+                if (Btn("Follow me")) SetDummyMode(DummyPlayer.Mode.FollowHost);
+                if (Btn("Wander")) SetDummyMode(DummyPlayer.Mode.Wander);
+                GUILayout.EndHorizontal();
+                if (me != null && Btn("Bring dummies to me")) { int i = 0; foreach (var d in dummies) d.ServerTeleport(me.transform.position + me.transform.forward * (3f + i++ * 1.2f) + Vector3.up * 0.2f); }
+            }
+            if (dummies.Count == 0) { GUILayout.Label("No dummy yet.", label); return; }
             GUILayout.Label("Held item", header);
             if (Btn("Empty hand")) HoldAll(dummies, GearKind.None);
             foreach (var k in RemoteHoldDriver.AllKinds) if (Btn(Gear.Name(k))) HoldAll(dummies, k);
@@ -147,6 +164,19 @@ namespace RockBottom.UI
             if (Btn("SAVE all items (Resources/HandSocketTuning.json)")) status = HandHoldTuning.Save();
             GUILayout.Space(6f);
         }
+
+        void AddDummy(NetworkObject me)
+        {
+            var prefab = Resources.Load<GameObject>("Test/DummyPlayerNet");
+            if (prefab == null) { status = "Dummy prefab missing (Resources/Test/DummyPlayerNet)"; return; }
+            Vector3 p = me != null ? me.transform.position + me.transform.forward * 4f : Vector3.up;
+            if (Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out var hit, 12f, ~0, QueryTriggerInteraction.Ignore)) p = hit.point;
+            var go = Instantiate(prefab, p + Vector3.up * 0.2f, Quaternion.identity);
+            go.GetComponent<NetworkObject>().Spawn(true);
+            status = "Dummy added";
+        }
+
+        void SetDummyMode(DummyPlayer.Mode m) { foreach (var d in Roster.Dummies) d.mode = m; status = "Dummy mode: " + m; }
 
         void HoldAll(List<DummyPlayer> dummies, GearKind kind)
         {

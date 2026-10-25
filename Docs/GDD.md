@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.47 (kayıp eşya kataloğu, değer ve nadirlik: 3.28; kira günlük 100, 3 günde bir +20; önceki v0.46: düşman kadrosu: personel/misafir/mutasyon, Bellboy ve Animatör: 6.1; önceki v0.45: eğlence odaklı yön kararları: co-op ana mod, kayıp eşyalar, kat başına ana parça, muhasebe katmanları donduruldu: 3.25; önceki v0.44: mağara yüzey ve dekor üretim hattı kararları: 9.1; önceki: v0.17 kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 25 Ekim 2026
+**Sürüm:** 0.49 (otel zemin planı ve oda ölçüleri: 3.30; önceki v0.48: silah sistemi, fener, telsiz, elde tutma sistemi: 3.4, 3.29; önceki v0.47: kayıp eşya kataloğu, değer ve nadirlik: 3.28; kira günlük 100, 3 günde bir +20; önceki v0.46: düşman kadrosu: personel/misafir/mutasyon, Bellboy ve Animatör: 6.1; önceki v0.45: eğlence odaklı yön kararları: co-op ana mod, kayıp eşyalar, kat başına ana parça, muhasebe katmanları donduruldu: 3.25; önceki v0.44: mağara yüzey ve dekor üretim hattı kararları: 9.1; önceki: v0.17 kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 25 Ekim 2026
 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi · **\[Tahmin\]** hesap veya öngörü · **\[Uygulandı\]** Prototip 0'da kodlandı ve test edildi
 
 ---
@@ -63,6 +63,8 @@
 | v0.44 | **Mağara yüzey ve dekor üretim hattı (9.1, 8.4):** Tripo yalnızca şekil için; mağara yüzeyleri ve kaya dekoru kendi ürettiğimiz boyalı dikişsiz dokularla, dünya uzayında triplanar shader ile kaplanır (UV'siz, tam çözünürlük). Zemin/duvar/tavan tek materyalde eğime göre yumuşak karışır (ayrı materyaller sert geçiş yapıyordu). Normal map boyalı dokudan üretilir; tekrar rastgele ofset+döndürme ile kırılır. Mağaralar arası palet bu materyal kopyalarıyla verilir. Bilinen açık: duvar-zemin geçişi hâlâ biraz sert. |
 | v0.45 | **Eğlence odaklı yön kararları (3.25):** tek başına test oyunu boş hissettirdi; teşhis: dış döngü (kira, piyasa, borç, değerlendirme) zengin, an an oynanış ince, kayıp korkusu zayıf. Kararlar: co-op ana mod (önce arkadaşlarla test); kira ve yerde uyuma kalır ve daha görünür/komik yapılır; piyasa dalgalanması ve borç defteri panosu dondurulur (sabit fiyat); kristal/yosun/mantar spa ve restoran ürünü olarak yeniden çerçevelenir (kristal terapisi, kil/yosun maskesi, gurme menü); ana para kaynağı önceki misafirlerin **kayıp eşyaları** olur (fiziksel, kırılgan, çeşitli); kat başına bir büyük **ana parça** + 2-3 küçük parça, tek kişide ana parça sürüklenir. |
 | v0.46 | **Düşman kadrosu (6, 6.1):** düşmanlar eski otel çalışanları, eski ziyaretçiler ve mutasyona uğramış canlılardan esinlenir; insansı olanlar tek "ölü otel personeli" iskelet/animasyon rigini paylaşır. İlk katın düşmanları: örümcek (mutasyon, uygulandı) + **Bellboy**. İkinci özgün canavar **Animatör** (oyuncuya mini oyun oynatır: Deve–Cüce, Kırmızı Işık–Yeşil Işık). Kristal böceği ve Welcome Crab kadrodan çıkarıldı (yengeç kodu prototipte duruyor). |
+| v0.48 | **Silah sistemi, fener, telsiz ve elde tutma (3.3, 3.4, 3.29):** yumruk, kazma, sopa, kürek, paspas ve elektrikli süpürge sol tıkla vurur (sayılar kazma değerinin katları, ağır silahlar tık basılı tutularak yüklenir); el feneri (sol tık aç/kapa, diğer oyuncular ışığı görür) ve telsiz (şimdilik yalnız elde tutulur) eklendi. Tutulan eşyalar diğer oyuncuların avatarında sağ el kemiğine bağlı bir sokete takılır, animasyonu izler, vuruş animasyonu ağdan herkese gider. F1 paneline Dummies sekmesi eklendi (eşya ver, animasyon oynat, elde duruşu sürgüyle ayarla). |
+| v0.49 | **Otel zemin planı ve oda ölçüleri (3.30):** oda önce tek başına gerçek ölçekte yerleştirildi (yatak, sürgülü dolap, TV ünitesi, dışarıda banyo), ölçü ondan çıktı: **iç 4,5 × 5,2 m**; banyo odanın dışında, kuzey duvarının arkasında (2 × 1,6 m, kapısında "OUT OF ORDER" kâğıdı); ardından ölçekli otel planı onaylandı: ana salon 20 × 16 m, 30 m koridor, bar, havuz salonu, 6 oda (5-6 kilitli), Hall of Fame koridorun sonunda. |
 | v0.47 | **Kayıp eşya kataloğu (3.28):** mağaradan toplanıp lobide satılan 33 eşya, her biri için değer, nadirlik (Yaygın / Nadir / Epik / Efsane) ve gerçek boyut belirlendi. **Kira:** günlük taban 100, her 3 günde bir +20 (kodda `rentNoveltyStep` 20). |
 | v0.18 | **Otel ve asansör kabini Prototip 0'da:** sabah/akşam otelde, gün mağarada; asansör iki yerde de fiziksel bir kabin (tek kapı, kol, düğme, kat paneli); kapı kapanınca ışınlanma (3.6, 3.7, 8.1). |
 | v0.17 | **Kat yapısı Prototip 0'da:** asansör çubuğu, derinlik/mağara seviyesine göre büyüyen liste, kat başına ayrı düzen, kat seçimi ve mağara sonu ekranı (3.7, 3.16). |
@@ -144,6 +146,8 @@
 - **Karanlık mağara \[Karar, Uygulandı: Prototip 0\]:** Mağarada ortam ışığı, sis ve yansımalar neredeyse sıfıra iner; ışık yalnızca lambadan, glow stick'lerden, parlayan kristal ve mantarlardan gelir. Karanlık seviyesi tek bir değerdir (`CaveLightingProfile.caveDarkness`, 0-1, varsayılan 0,85) ve Inspector'dan, oyun sırasında da ayarlanır; lamba koni açısı, menzil, parlaklık ve takip hızı aynı dosyadadır. Otel her zaman aydınlıktır. Karanlık ayarının ileride oyuncu parlaklık seçeneğiyle birleşmesi gerekir \[Öneri\].
 - Lamba ışığı canavarlara karşı bir araçtır (örümcek ışıktan kaçar) ve değiştiricilerle etkileşir (Candlelight Experience, 3.19).
 - **Hotbar \[Karar, Uygulandı: Prototip 0\]:** 4 slot. Slot 1 kalıcı olarak kazma; diğer slotlarda yığılabilir ekipman durur (Glow Stick x5'e kadar, günlük 2'ye tamamlanır). 1-4 tuşları ya da fare tekerleği seçer, **Q** önceki slota döner, **sol tık elindeki eşyayı kullanır** (kazma yalnızca slot 1 seçiliyken savrulur). Taş atma sağ tıkta bedava kalır. Numuneler (yosun, kristal) ve mekanik parçalar hotbar'a girmez. Daha fazla slot ileride ücretli satın alınır \[Öneri\]. **Ölünce kazma dışındaki tüm hotbar eşyaları kayıp çantaya düşer** \[Karar, Uygulandı\]; çantayı alan kişinin hotbar'ına sığmayanlar çantada kalır. Minibar ürünleri: Spare Lamp Battery $12 (lambayı doldurur, yığın 2), Glow Stick $6 (yığın 5), Granola Bar $5 (+20 enerji, yığın 3), Resort Lunch Tray $14 (+55 enerji, yığın 2); sol tıkla kullanılır, dolu lamba/enerjide kullanılmaz \[Placeholder fiyatlar\].
+- **El feneri \[Karar, Uygulandı\]:** Hotbar'da tutulan bir eşyadır; sol tık açar/kapatır. Baret lambasından farklı olarak elde taşınır ve baktığın yöne gider (geniş koni: yaklaşık 62°, 26 m menzil, sıcak renk, gölge yok). Açık/kapalı durumu herkese senkronlanır, diğer oyuncular elindeki feneri ve ışığını görür. Otelde ışık kapalıdır. Pil tüketimi ve fenerin mağarada bulunması ya da satın alınması \[Açık\].
+- **Telsiz (walkie-talkie) \[Karar: kavram; Uygulandı: yalnız elde tutma\]:** Uzaktaki oyuncularla konuşmak için ekipman. Şimdilik yalnızca elde tutulur, sol tık bir şey yapmaz. Yakınlık sohbeti ve telsizle uzaktan konuşma planlanıyor; ses altyapısı (Unity Vivox mı, Netcode üzerinden kendi sesimiz mi) \[Açık\].
 - Ekipmanlara sağlık/dayanıklılık eklenebilir \[Karar\]. Resepsiyonda yedek pil, ip, fişek gibi ekipmanlar satılır \[Öneri\].
 
 ### 3.4 Silahlar
@@ -151,6 +155,18 @@
 - **Kılıç yoktur** \[Karar\]. Mağara savunmasının geçerli tasarımı **3.20**'dedir (kazma + Safety Amenities).
 - **Ateşli silahlar şimdilik tasarımda kalır** \[Karar, v0.12\]; mermi az ve pahalıdır, silahlar "son çare"dir. Savunmayı canavar avına çevirme riski izlenecek; gerekirse çıkarılır \[Açık\].
 - Asansördeki ağır makineli tüfek fikri 3.6'da \[Açık\].
+- **Yakın dövüş silahları \[Karar: sistem; sayılar Öneri, Uygulandı\]:** Hotbar'daki eşya sol tıkla vurur. Boş el = yumruk. Sayılar kazmanın değerlerinin katıdır (`GameBalanceProfile`'daki kazma hasarı, menzili, bekleme süresi ve gürültüsü), böylece denge tek yerden ayarlanır. Hasar canavar başına host'ta hesaplanır, istemci daha iyi silah ilan edemez.
+
+| Silah | Hasar | Menzil | Vuruş | Gürültü | Kristal kırar | Not |
+| --- | --- | --- | --- | --- | --- | --- |
+| Yumruk | x0,3 | x0,45 | tek tık, hızlı | x0,15 | hayır | boş el |
+| Kazma | x1,0 | x1,0 | tek tık | x1,0 | evet | slot 1, kalıcı |
+| Sopa (bat) | x1,4 | x0,9 | tık basılı tut, bırak | x1,4 | hayır | geniş vuruş, güçlü sarsıntı |
+| Kürek | x1,2 | x1,1 | tık basılı tut, bırak (yavaş) | x1,0 | evet | en geniş vuruş alanı |
+| Paspas | x0,5 | x1,4 | tek tık, hızlı | x0,25 | hayır | uzun menzil, sessiz |
+| Elektrikli süpürge | x0,6 | x1,2 | tek tık | x2,0 | hayır | gürültülü, dikkat çeker |
+
+  Ağır vuruşta (sopa, kürek) tık basılı tutulur, en az kısa bir hazırlık süresi geçince bırakılınca vurulur; vuruş anı animasyonun darbe anıdır. Silahların mağarada bulunması ya da satın alınması, kırılma ve dayanıklılık \[Açık\]; şu an test için oyuncu silahlarla başlar (`startWithPickaxe` geçici çözümü). Ayrıntılı elde tutma ve görünüm sistemi 3.29'da.
 
 ### 3.5 Ekonomi, Kira ve Borç \[Karar, v0.16: liste = kira\]
 
@@ -759,8 +775,9 @@ Ortak kurallar: kat başına 13–16 oda, 2 döngü, 2 çıkmaz, 1 gizli oda; lo
 4. **Ortak dinlenme köşesi:** Koltuklar, sahte içecek makinesi, kısa bir mini oyun; yakınlık sesli sohbeti burada da mekanik olur. Orta öncelik.
 5. **Kira günü ve yerde uyanma sahnesi:** Kirasını ödeyemeyen oyuncu lobide uyanır, diğerleri yardım eder ya da anlatır (3.25 madde 2). Orta öncelik.
 6. **Ortak eşya yerleşimi:** Oyuncular lobiye eşya bırakır, lobi zamanla dolup değişir. Düşük öncelik.
+7. **Kilitli odalar ve akşam sesleri \[Karar: fikir; ses listesi ve üretim Öneri\]:** Lobi planında 6 oda vardır, oyuncu 4'tür; **oda 5 ve 6 her zaman kilitlidir** (anahtar yoktur, kapı açılmaz). Her akşam bu odalardan içeriden **farklı bir ses** gelir; amaç yalnızca tekinsizlik ve merak üretmektir (canavar ya da sonuç getirmez). İlk ses havuzu: darbeli matkap, kırılma sesleri, gülüşmeler, çığlıklar, uzaylı sesleri; sonra çeşitlendirilir. Kurallar \[Öneri\]: aynı ses art arda iki akşam gelmez, iki oda aynı akşam aynı sesi çıkarmaz; ses yalnız akşam fazında, kapıya yaklaşınca duyulur (3B, mesafeye bağlı); ses akşam başında host tarafından seçilir ve herkes aynısını duyar (Bölüm 9: çok oyunculuda ses olaydan tetiklenir). Yapay zekâyla üretilen sesler kayıt altında tutulur. Düşük öncelik; ilk dilimde yalnız yer tutucu kapılar yeter.
 
-**Açık konular \[Açık\].** Kira ve yerde uyumanın ayrıntıları; lobi personeli (Housekeeping ertelendi, 6); lobide yakınlık sohbetinin rolü.
+**Açık konular \[Açık\].** Kira ve yerde uyumanın ayrıntıları; lobi personeli (Housekeeping ertelendi, 6); lobide yakınlık sohbetinin rolü. Oda 5-6 ses havuzunun büyüklüğü, üretim yöntemi (yapay zekâ ya da hazır ses) ve seslerin hikâyeyle (Buck'ın gemisi, diğer misafirler) bağı.
 
 ---
 
@@ -842,6 +859,30 @@ Toplam katalog değeri $3324. Tek bir eşya kirayı çözmez; kiranın çoğunu 
 **Açık konular \[Açık\].** Ağırlık ve kırılganlık değerleri (3.25 madde 5) henüz yok; hangi eşyanın iki kişi taşıması gerektiği (radyatör, su sebili, lastik, can simidi adayları); çarpınca değer kaybı oranı; hangi eşyanın uzaylı teknolojisi ipucu olduğu (3.25); kademe bulunma ağırlıkları ve kata göre dağılım; bazı eşyaların mağara temasına göre filtrelenmesi; antik vazonun çok parçalı alternatif modeli (şimdilik kullanılmıyor).
 
 ---
+
+### 3.29 Elde Tutulan Eşyalar: Görünüm ve Test Araçları (v0.48) \[Karar: sistem; Uygulandı\]
+
+- **İki görünüm, tek model:** Kendi elin birinci şahıs elinde, diğer oyuncuların elindeki eşya ise onların avatarında (üçüncü şahıs) görünür. İkisi aynı model prefab'larını kullanır (`Resources/HeldModels`: kazma, sopa, kürek, paspas, süpürge, fener, telsiz). Her prefab'ın pivotu tutma noktasında (sapın tutulan yeri) durur; yeni bir eşya eklerken önce pivot oraya konur.
+- **Üçüncü şahıs elde tutma \[Uygulandı\]:** Eşya avatarın sağ el kemiğine bağlı bir "el soketine" takılır; IK yoktur, kol animasyonuyla birlikte oynar (yürüme, zıplama, vuruş). Tutarken dirsek biraz bükülür ve parmaklar (dört parmak tek zincir, baş parmak ayrı zincir) sapı sarar; vuruş animasyonunda bu iptal olur ve animasyon kolu tamamen alır. Sap yumruktan baş parmak yönünde çıkar, silahlar ileri-yukarı yaklaşık 30° eğik durur.
+- **Vuruşun başkalarına gösterilmesi \[Uygulandı\]:** Oyuncu vurduğunda diğer istemcilere bir bildirim gider ve onun avatarı vuruş animasyonunu oynar (ağır silahlarda şarj başlarken).
+- **Ayar dosyası:** Her eşyanın elde konumu, dönüşü ve boyutu için elle düzeltme `Assets/Resources/HandSocketTuning.json` dosyasındadır (F1 paneli, Dummies sekmesi, "Hand fit" sürgüleri, "SAVE"). Boyut düzeltmesi birinci şahıs eline de uygulanır; paspas x1,2 ve süpürge x1,5 gibi değerler oradan gelir.
+- **F1 > Dummies sekmesi \[Uygulandı, test aracı\]:** Sahnedeki tüm dummy'lere her silahı/eşyayı vermek, tüm animasyonları (yürü, koş, çömel, düş, zıpla, öl, dans, tüfek hareketleri) ve vuruş/darbe tek seferlik animasyonlarını oynatmak, elde duruşu canlı ayarlamak için.
+- **Açık konular \[Açık\]:** Telsizin işlevi ve ses sistemi (3.3); mağarada silah toplama ve silahın kırılması (3.4); koleksiyon eşyalarının (3.28) elde taşınması için aynı pivot ve el soketi kuralları; iki oyuncuyla (host + istemci) gerçek test; modelde kavrayış yetersizse parmak kemikleri.
+
+### 3.30 Otel Zemin Planı ve Oda Ölçüleri (v0.49) \[Karar: plan ve ölçüler; ayrıntılar Öneri\]
+
+**Yöntem \[Karar\].** Önce tek bir oda düz zeminde gerçek ölçekte yerleştirildi, oda boyutu mobilyadan çıkarıldı, sonra otelin geri kalanı o ölçüye göre ölçeklendi. Plan görseli: `hotel_plan.png`.
+
+**Konuk odası \[Karar\].** İç ölçü **4,5 × 5,2 m**, pencere yok. Kapı koridora bakan duvarda; karşıda sürgülü dolap (arka duvar, sol kapısı açık, içinde iki beyaz havlu), yatak kapıya göre sağda ve başı yan duvarda, yatağın tam karşısında duvar boyunca TV ünitesi ve TV, yatağın baş ucunda komodin ve lamba (yatak modelinden ayrılıp yanına konuldu). **Banyo odanın dışındadır:** 2 × 1,6 m, kapısı odanın arka duvarındadır ve tüm oyun boyunca **kapalıdır**; kapısında bantla yapıştırılmış çizgili A4 kâğıda "OUT OF ORDER" yazılıdır. Oda bloğunun toplam derinliği duvarlarla 7,7 m.
+
+**Plan (iç ölçüler, metre) \[Karar\]; ölçüler Öneri**
+- Ana salon 20 × 16, köşeler 1,5 m pahlı. Ana giriş güneyde (3 m çift kapı), resepsiyon kuzey duvarında (7 m), arkasında personel odası 8 × 5 (kürek).
+- Batı kanat: asansör 6,7 × 5,4 (ortada), müdür ofisi 6,7 × 5 (kuzey), güvenlik odası 6,7 × 5 (güney; beyzbol sopası).
+- Doğu girişi: WC 4,7 × 6,4 (kuzey) ve temizlik odası 4,7 × 6,3 (güney; paspas, süpürge); aralarından 2,6 m geniş, yaklaşık 30 m koridor.
+- Koridorun kuzeyinde bar 10 × 8, güneyinde havuz salonu 10 × 8; sonra odalar: kuzeyde 1-3-5, güneyde 2-4-6 (5 ve 6 en uçta, kilitli, akşam sesleri: 3.26 madde 7).
+- Koridorun sonunda Hall of Fame (Peak Amusement Wing) 14 × 12, şimdilik "yenileme için kapalı" yer tutucu (3.23).
+
+**Etkilenen kod \[Açık\]:** `Hotel.cs` (şu an tek salon + 4 oda), asansör kabini konumu ve `Prototype0SceneBuilder`, oda sayısı 4'ten 6'ya (`PlayerLedger.Room`), lobi doğuş noktası, havuz ve bildirim panosu yeri. Oda mobilyaları Unity'ye aktarılacak (Blender sahnesi `RoomLayout`).
 
 ## 4. Dünya ve İlerleme
 

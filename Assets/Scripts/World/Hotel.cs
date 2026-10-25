@@ -15,6 +15,8 @@ namespace RockBottom.World
         public static readonly Vector3 Origin = new Vector3(600f, 0f, 0f);
         public static readonly Vector3 CabinCenter = Origin + new Vector3(0f, 0f, 5.5f);
         /// <summary>Four guest rooms in the east wing, one per guest (4 m wide each along z).</summary>
+        /// <summary>Middle of a guest room's door in the hall's east wall (the leaf's closed position).</summary>
+        public static Vector3 DoorCenterFor(int room) => Origin + new Vector3(10.15f, 1f, -6f + 4f * Mathf.Clamp(room, 0, 3));
         public static Vector3 BedCenterFor(int room) => Origin + new Vector3(16.4f, 0f, -6f + 4f * Mathf.Clamp(room, 0, 3));
         public static Hotel Instance { get; private set; }
 
@@ -56,6 +58,26 @@ namespace RockBottom.World
             go.transform.localScale = size;
             if (mat != null) go.GetComponent<Renderer>().sharedMaterial = mat;
             return go;
+        }
+
+        static GameObject doorPrefab;
+
+        /// <summary>Hinged room door (frame + leaf, Resources/Hotel/RoomDoorPrefab). Returns the leaf, which swings about its hinge pivot.</summary>
+        GameObject BuildDoor(int room, float zc)
+        {
+            if (doorPrefab == null) doorPrefab = Resources.Load<GameObject>("Hotel/RoomDoorPrefab");
+            if (doorPrefab == null) { Debug.LogWarning("Hotel: Resources/Hotel/RoomDoorPrefab is missing, room " + room + " has no door"); return null; }
+            // the door width runs along z in the east wall; with this yaw the hinge sits on the -z side and +90 deg on the leaf swings it east, into the room
+            var go = Instantiate(doorPrefab, transform);
+            go.name = "RoomDoor" + room;
+            go.transform.position = Origin + new Vector3(10.15f, 0f, zc);
+            go.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
+            var leaf = go.transform.Find("Door_Leaf");
+            if (leaf == null) return null;
+            // [E] on the leaf opens or closes the door (host validates in CabinController, GDD 3.24); paying the rent only unlocks it
+            var ci = leaf.gameObject.AddComponent<CabinInteractable>();
+            ci.part = CabinPart.Door; ci.inHotel = true; ci.room = room;
+            return leaf.gameObject;
         }
 
         TextMesh Label(string name, Vector3 local, float yaw, string text, float size, Color color)
@@ -129,11 +151,13 @@ namespace RockBottom.World
             for (int i = 0; i < 4; i++)
             {
                 float zc = -6f + 4f * i;
-                // door frame in the hall's east wall: two jambs, a lintel and the sliding door
-                Box("DoorJambA" + i, new Vector3(10.15f, H / 2f, zc - 1.45f), new Vector3(T, H, 1.1f), wallMat);
-                Box("DoorJambB" + i, new Vector3(10.15f, H / 2f, zc + 1.45f), new Vector3(T, H, 1.1f), wallMat);
-                Box("DoorLintel" + i, new Vector3(10.15f, 2.6f + (H - 2.6f) / 2f, zc), new Vector3(T, H - 2.6f, 1.8f), wallMat);
-                doors[i] = Box("RoomDoor" + i, new Vector3(10.15f, 1.3f, zc), new Vector3(0.2f, 2.6f, 1.8f), deskMat);
+                // door in the hall's east wall: two jambs and a lintel around a 1.13 x 2.1 m opening, with the hinged RoomDoor prefab
+                const float openW = 1.13f, openH = 2.1f;
+                float jambW = 2f - openW / 2f;
+                Box("DoorJambA" + i, new Vector3(10.15f, H / 2f, zc - openW / 2f - jambW / 2f), new Vector3(T, H, jambW), wallMat);
+                Box("DoorJambB" + i, new Vector3(10.15f, H / 2f, zc + openW / 2f + jambW / 2f), new Vector3(T, H, jambW), wallMat);
+                Box("DoorLintel" + i, new Vector3(10.15f, openH + (H - openH) / 2f, zc), new Vector3(T, H - openH, openW), wallMat);
+                doors[i] = BuildDoor(i, zc);
 
                 // bed (removed when the rent was not paid); the invisible BedHit stays as the sleeping spot (the floor)
                 var root = new GameObject("Bed" + i);
@@ -269,7 +293,7 @@ namespace RockBottom.World
                 foreach (var led in FindObjectsByType<PlayerLedger>(FindObjectsSortMode.None))
                 {
                     int r = Mathf.Clamp(led.Room.Value % 4, 0, 3);
-                    doorTarget[r] = led.RoomOpen.Value;
+                    doorTarget[r] = led.RoomOpen.Value && led.DoorAjar.Value;
                     if (bedRoots[r] != null) bedRoots[r].SetActive(led.HasBed.Value);
                     if (roomLabels[r] != null) roomLabels[r].text = $"ROOM {r + 1}\n{PlayerAppearance.NameOf(led.OwnerClientId)}";
                 }
@@ -277,11 +301,9 @@ namespace RockBottom.World
             for (int i = 0; i < 4; i++)
             {
                 if (doors[i] == null) continue;
-                doorOpen[i] = Mathf.MoveTowards(doorOpen[i], doorTarget[i] ? 1f : 0f, Time.deltaTime * 2.5f);
-                float zc = -6f + 4f * i;
-                doors[i].transform.position = Origin + new Vector3(10.15f, 1.3f + 2.55f * doorOpen[i], zc);
-                var col = doors[i].GetComponent<Collider>();
-                if (col != null) col.enabled = doorOpen[i] < 0.5f;
+                doorOpen[i] = Mathf.MoveTowards(doorOpen[i], doorTarget[i] ? 1f : 0f, Time.deltaTime * 1.8f);
+                // the leaf is a child of the door root; it swings about its hinge pivot (+90 deg opens into the room, see BuildDoor)
+                doors[i].transform.localRotation = Quaternion.Euler(0f, 90f * Mathf.SmoothStep(0f, 1f, doorOpen[i]), 0f);
             }
         }
 

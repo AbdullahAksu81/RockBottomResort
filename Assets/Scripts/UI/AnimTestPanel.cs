@@ -21,7 +21,7 @@ namespace RockBottom.UI
             {
                 Open = !Open;
                 if (Open) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
-                else if (!MonsterTestPanel.Open) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+                else if (!DevPanel.Open && (!MonsterTestPanel.Open || FindAnyObjectByType<MonsterTestPanel>() == null)) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             }
             if (Open && (Cursor.lockState != CursorLockMode.None || !Cursor.visible)) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
         }

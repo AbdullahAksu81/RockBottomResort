@@ -85,6 +85,17 @@ namespace RockBottom.Core
             return (led.HasBed.Value ? "[E] Go to bed" : "[E] Sleep on the floor (the bed was removed)") + $" ({ctl.Sleepers.Value}/{ctl.PlayerCount.Value} asleep)";
         }
 
+        /// <summary>Guest room door prompt: locked until the rent is settled; once unlocked anyone opens or closes it with [E].</summary>
+        public static string DoorPrompt(int room)
+        {
+            PlayerLedger owner = null;
+            foreach (var l in FindObjectsByType<PlayerLedger>(FindObjectsSortMode.None))
+                if (l.IsSpawned && l.Room.Value % 4 == room) { owner = l; break; }
+            if (owner == null) return $"Room {room + 1} is vacant. The door is locked.";
+            if (!owner.RoomOpen.Value) return $"Room {room + 1} is locked. Rent is settled at the front desk.";
+            return owner.DoorAjar.Value ? "[E] Close the door" : "[E] Open the door";
+        }
+
         public static string PromptFor(CabinPart part, bool inHotel)
         {
             var ctl = Instance; var prog = CaveProgress.Instance;
@@ -147,6 +158,18 @@ namespace RockBottom.Core
                     {
                         if (Cabin.Cave == null || Vector3.Distance(pos, Cabin.Cave.Center) > UseReach) return;
                         if (Elevator.Instance != null) Elevator.Instance.ServerToggleHold(id);
+                    }
+                    break;
+
+                case CabinPart.Door:
+                    if (health != null && health.IsDown) return;
+                    var dc = Hotel.DoorCenterFor(room);
+                    if (Vector3.Distance(new Vector3(pos.x, 0f, pos.z), new Vector3(dc.x, 0f, dc.z)) > UseReach + 1.5f) return;
+                    foreach (var l in FindObjectsByType<PlayerLedger>(FindObjectsSortMode.None))
+                    {
+                        if (!l.IsSpawned || l.Room.Value % 4 != room) continue;
+                        if (l.RoomOpen.Value) l.DoorAjar.Value = !l.DoorAjar.Value;
+                        break;
                     }
                     break;
 
