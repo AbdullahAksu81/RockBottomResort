@@ -140,6 +140,58 @@ def lamp_lights():
                     'dir': list(d) if d else [0, 0, -1], 'angle': float(ang)})
     return out
 
+
+# ---- oyun koordinatlarina yerlesim (HotelLayout.cs): asansor kabini merkezi = Hotel.CabinCenter (600,0,5.5), yaw -90 ----
+GAME_G = (600.0, 0.0, 5.5)
+CABIN_B = (-12.8, 41.0)          # Blender'da kabin ic merkezi (4 x 5 m kabin; kapi duzlemi x=-10.3)
+
+def to_game(b):
+    ux, uy, uz = -b[0], b[2], -b[1]                   # Blender -> Unity (FBX): (-x, z, -y)
+    cx, cz = -CABIN_B[0] * 1.0, -(-CABIN_B[1]) * -1.0  # u_c = (12.8, 0, -41)
+    cx, cz = 12.8, -41.0
+    dx, dz = ux - cx, uz - cz
+    return (GAME_G[0] + (-dz), GAME_G[1] + uy, GAME_G[2] + dx)   # yaw -90: (x,z) -> (-z, x)
+
+def _bbox_center(name_prefix):
+    for o in bpy.data.objects:
+        if o.name.startswith(name_prefix) and o.type == 'MESH':
+            mn, mx = bbox(o); return [(mn[i] + mx[i]) / 2 for i in range(3)], mn, mx
+    return None
+
+def write_layout():
+    def v(t): return 'new Vector3(%.3ff, %.3ff, %.3ff)' % t
+    doors = []; beds = []
+    for n in range(1, 7):
+        o = bpy.data.objects.get('RDoor_10%d' % n)
+        loc = o.matrix_world.translation if o else Vector((0, 0, 0))
+        doors.append(v(to_game((loc.x, loc.y, 1.0))))
+        c = _bbox_center('R%d_tripo_54f0fc' % n)
+        beds.append(v(to_game((c[0][0], c[0][1], 0.0))) if c else v(GAME_G))
+    pool = _bbox_center('Pool_Basin'); hub = (4.0, 41.0, 0.0)
+    ru = _bbox_center('Reception'); chalk = _bbox_center('WallChalkboard')
+    root = to_game((0, 0, 0))                                          # model (0,0,0) -> oyun
+    # kok konumu: modelin FBX-cercevesi basi (u=0) oyundaki karsiligi
+    ux0 = (0 - 12.8, 0, 0 - (-41.0))
+    rootpos = (GAME_G[0] + (-(0 - (-41.0))), 0.0, GAME_G[2] + (0 - 12.8))
+    src = ('using UnityEngine;\n\nnamespace RockBottom.World\n{\n'
+           '    /// <summary>Tools/export_hotel.py tarafindan uretilir; elle degistirmeyin.</summary>\n'
+           '    public static class HotelLayout\n    {\n'
+           '        public static readonly Vector3 RootPosition = %s;\n        public const float RootYaw = -90f;\n'
+           '        public static readonly Vector3[] Doors = { %s };\n        public static readonly Vector3[] Beds = { %s };\n'
+           '        public static readonly Vector3 Hub = %s;\n        public static readonly Vector3 Pool = %s;\n'
+           '        public static readonly Vector3 Reception = %s;     // masa ust yuzu, lobiye bakan on kenar ortasi\n'
+           '        public static readonly Vector3 Board = %s;         // kara tahta merkezi (canli pano yazisi)\n'
+           '        /// <summary>Blender metre koordinatini oyun koordinatina cevirir.</summary>\n'
+           '        public static Vector3 FromBlender(float bx, float by, float bz)\n        {\n'
+           '            // Unity FBX: (-x, z, -y); kabin merkezine gore yaw -90\n'
+           '            float dx = -bx - 12.8f, dz = -by + 41f;\n'
+           '            return new Vector3(600f + (-dz), bz, 5.5f + dx);\n        }\n    }\n}\n') % (
+        v(rootpos), ',\n            '.join(doors), ',\n            '.join(beds), v(to_game(hub)),
+        v(to_game((pool[0][0], pool[0][1], 0.0))) if pool else v(GAME_G),
+        v(to_game((5.5, 49.13, 1.08))), v(to_game((-9.95, 37.1, 1.85))))
+    open(os.path.join(OUT, 'HotelLayout.cs'), 'w', encoding='utf-8').write(src)
+    return src
+
 def export_modules(which='all', export_fbx=True):
     os.makedirs(MODELS, exist_ok=True); os.makedirs(TEX, exist_ok=True)
     mods = collect(); names = ALL_MODULES if which == 'all' else list(which)
@@ -186,5 +238,6 @@ def export_modules(which='all', export_fbx=True):
                      for o in bpy.data.objects if o.type == 'EMPTY' and o.name.startswith('Spawn_')]
     man['material_list'] = [dict(v, name=k, base_color=v.pop('base', None) or v.get('base_color')) if False else {**{kk: vv for kk, vv in v.items() if kk != 'base'}, 'name': k, 'base_color': v.get('base', v.get('base_color'))} for k, v in man['materials'].items()]
     json.dump(man, open(MANIFEST, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    write_layout()
     report['_gorsel_verisi_olmayan'] = sorted(set(MISSING))
     return report

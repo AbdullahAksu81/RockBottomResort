@@ -15,15 +15,17 @@ namespace RockBottom.World
         public static readonly Vector3 Origin = new Vector3(600f, 0f, 0f);
         public static readonly Vector3 CabinCenter = Origin + new Vector3(0f, 0f, 5.5f);
         /// <summary>Middle of the main hall (shops, notice board): interactions with the front desk and shops are only allowed near here.</summary>
-        public static readonly Vector3 HubCenter = Origin + new Vector3(0f, 0f, -7f);
+        public static readonly Vector3 HubCenter = UseImported ? HotelLayout.Hub : Origin + new Vector3(0f, 0f, -7f);
+        /// <summary>true: Blender'dan aktarılan otel (Resources/Hotel/HotelImported) kullanılır; false: eski kodla kurulan otel.</summary>
+        public const bool UseImported = true;
         public const int RoomCount = 6;
         const float T = 0.3f, H = 4.5f, RoomPitch = 4.8f;
         /// <summary>Six guest rooms along the corridor (GDD 3.30): rooms 1-4 belong to the guests, 5 and 6 are always locked. Even index = east side of the corridor, odd = west side; two rooms per pitch.</summary>
         static float RoomSide(int room) => room % 2 == 0 ? 1f : -1f;
         static float RoomZ(int room) => -32.9f - RoomPitch * (Mathf.Clamp(room, 0, RoomCount - 1) / 2) - 2.25f;
         /// <summary>Middle of a guest room's door in the corridor wall (the leaf's closed position).</summary>
-        public static Vector3 DoorCenterFor(int room) => Origin + new Vector3(1.45f * RoomSide(Mathf.Clamp(room, 0, RoomCount - 1)), 1f, RoomZ(room));
-        public static Vector3 BedCenterFor(int room) => Origin + new Vector3(5.2f * RoomSide(Mathf.Clamp(room, 0, RoomCount - 1)), 0f, RoomZ(room));
+        public static Vector3 DoorCenterFor(int room) => UseImported ? HotelLayout.Doors[Mathf.Clamp(room, 0, RoomCount - 1)] : Origin + new Vector3(1.45f * RoomSide(Mathf.Clamp(room, 0, RoomCount - 1)), 1f, RoomZ(room));
+        public static Vector3 BedCenterFor(int room) => UseImported ? HotelLayout.Beds[Mathf.Clamp(room, 0, RoomCount - 1)] : Origin + new Vector3(5.2f * RoomSide(Mathf.Clamp(room, 0, RoomCount - 1)), 0f, RoomZ(room));
         public static Hotel Instance { get; private set; }
 
         [SerializeField] Material floorMat, wallMat, ceilingMat, accentMat, deskMat, bedMat, boardMat;
@@ -48,8 +50,9 @@ namespace RockBottom.World
             "Management loves feedback! Please direct it to the suggestion box. It is a very deep box.",
         };
 
-        public static Vector3 LobbySpawn(ulong clientId) =>
-            Origin + new Vector3(-3.75f + (clientId % 6) * 1.5f, 0.1f, -1f - (clientId / 6) * 1.2f);
+        public static Vector3 LobbySpawn(ulong clientId) => UseImported
+            ? CabinCenter + new Vector3(-3.75f + (clientId % 6) * 1.5f, 0.1f, -4.5f - (clientId / 6) * 1.2f)
+            : Origin + new Vector3(-3.75f + (clientId % 6) * 1.5f, 0.1f, -1f - (clientId / 6) * 1.2f);
 
         void Awake() { Instance = this; Build(); }
         void OnDestroy() { if (Instance == this) Instance = null; }
@@ -182,10 +185,11 @@ namespace RockBottom.World
             Light("PoolLight", new Vector3(xc, 2.2f, zc), 9f, 1.0f, new Color(0.6f, 0.85f, 1f));
         }
 
-        public static Vector3 PoolCenter => Origin + new Vector3(-5.6f, 0f, -27.6f);
+        public static Vector3 PoolCenter => UseImported ? HotelLayout.Pool : Origin + new Vector3(-5.6f, 0f, -27.6f);
 
         void Build()
         {
+            if (UseImported) { BuildImported(); return; }
             // ---------------- main hall: x -8..8, z -17.3..2.7, corners chamfered 1.5 m ----------------
             var hall = P(0f, 0f, 20f, 16f);
             Space("Hall", hall, H);
@@ -381,6 +385,109 @@ namespace RockBottom.World
             }
 
             Label("ElevatorSign", new Vector3(0f, 3.45f, 2.6f), 0f, "CAVE TOUR EXPERIENCE", 0.07f, new Color(1f, 0.85f, 0.4f));
+        }
+
+
+        // ---------------- Blender'dan aktarılan otel (GDD 3.32): modeller + oyun etkileşimleri ----------------
+        static Vector3 FromB(float bx, float by, float bz) => HotelLayout.FromBlender(bx, by, bz);
+
+        void BuildImported()
+        {
+            var prefab = Resources.Load<GameObject>("Hotel/HotelImported");
+            if (prefab == null) { Debug.LogError("Hotel: Resources/Hotel/HotelImported.prefab yok (menü: Hotel > Build Game Prefab)"); return; }
+            var root = Instantiate(prefab, transform);
+            root.name = "HotelImported";
+            root.transform.SetPositionAndRotation(HotelLayout.RootPosition, Quaternion.Euler(0f, HotelLayout.RootYaw, 0f));
+            // modelin birleşik kapı+çerçeveleri yerine dönen kapı prefab'ı kullanılır
+            var drop = new System.Collections.Generic.List<GameObject>();
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("RDoor_")) drop.Add(t.gameObject);
+            foreach (var g in drop) Destroy(g);
+
+            for (int i = 0; i < RoomCount; i++)
+            {
+                float side = RoomSide(i);
+                doors[i] = BuildDoorImported(i, side);
+                // yatak: ödenmeyen kirada kalkar; yatılan yer (BedHit) yataktan biraz geniş görünmez kutu
+                Transform bed = null;
+                foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("R" + (i + 1) + "_tripo_54f0fc")) { bed = t; break; }
+                var bedRoot = new GameObject("Bed" + i); bedRoot.transform.SetParent(transform, false); bedRoots[i] = bed != null ? bed.gameObject : bedRoot;
+                Bounds bb = new Bounds(BedCenterFor(i) + Vector3.up * 0.4f, new Vector3(2.2f, 0.9f, 2.0f));
+                if (bed != null) { var rr = bed.GetComponentInChildren<Renderer>(); if (rr != null) bb = rr.bounds; }
+                var hit = new GameObject("BedHit" + i); hit.transform.SetParent(transform, false); hit.transform.position = bb.center;
+                var bc = hit.AddComponent<BoxCollider>(); bc.size = bb.size + new Vector3(1.0f, 0.6f, 1.0f);
+                var bi = hit.AddComponent<CabinInteractable>(); bi.part = CabinPart.Bed; bi.inHotel = true; bi.room = i;
+                var dc = DoorCenterFor(i);
+                roomLabels[i] = Label("RoomSign" + i, new Vector3(dc.x - Origin.x - side * 0.18f, 1.75f, dc.z - Origin.z + 0.95f), side > 0f ? 90f : -90f, "ROOM " + (i + 1), 0.022f, new Color(1f, 0.9f, 0.5f));
+            }
+
+            // canlı pano yazısı: asansörün solundaki kara tahta (+x Blender = lobiye bakar)
+            boardText = Label("BoardText", HotelLayout.Board - Origin + new Vector3(0f, 0f, -0.03f), 0f, "", 0.0095f, new Color(0.95f, 0.97f, 0.9f));
+            BuildReceptionImported();
+        }
+
+        /// <summary>Hinged room door in the corridor wall of the imported hotel (same prefab and swing as the old build).</summary>
+        GameObject BuildDoorImported(int room, float side)
+        {
+            if (doorPrefab == null) doorPrefab = Resources.Load<GameObject>("Hotel/RoomDoorPrefab");
+            if (doorPrefab == null) { Debug.LogWarning("Hotel: Resources/Hotel/RoomDoorPrefab is missing, room " + room + " has no door"); return null; }
+            var dc = DoorCenterFor(room);
+            var go = Instantiate(doorPrefab, transform);
+            go.name = "RoomDoor" + room;
+            go.transform.position = new Vector3(dc.x, 0f, dc.z);
+            go.transform.rotation = Quaternion.Euler(0f, side > 0f ? -90f : 90f, 0f);
+            var leaf = go.transform.Find("Door_Leaf");
+            if (leaf == null) return null;
+            var ci = leaf.gameObject.AddComponent<CabinInteractable>();
+            ci.part = CabinPart.Door; ci.inHotel = true; ci.room = room;
+            return leaf.gameObject;
+        }
+
+        /// <summary>Reception desk of the imported hotel: free credit, sell spots, rent, minibar and spa items on its top (Blender coordinates; the desk's long axis is Blender x).</summary>
+        void BuildReceptionImported()
+        {
+            const float yFront = 49.55f, zTop = 1.08f; const float yawFront = 90f;
+            Vector3 L(float bx, float h) => FromB(bx, yFront, zTop + h) - Origin;
+            GameObject Item(string name, float bx, Vector3 size, Color color)
+            {
+                var g = Box(name, L(bx, size.y / 2f), size, null);
+                var r = g.GetComponent<Renderer>(); if (accentMat != null) r.material = new Material(accentMat) { color = color }; else r.material.color = color;
+                return g;
+            }
+            // free credit: the whole front of the desk, proud of the desk box so rays hit it first
+            var desk = Box("ReceptionDeskHit", FromB(5.5f, 49.2f, 0.55f) - Origin, new Vector3(0.5f, 1.1f, 3.4f), null, true);
+            Destroy(desk.GetComponent<Renderer>());
+            desk.AddComponent<ShopInteractable>().credit = true;
+            Label("ReceptionSign", FromB(5.5f, 49.0f, 2.05f) - Origin, yawFront, "RECEPTION  -  free resort credit (once per guest)", 0.02f, new Color(1f, 0.9f, 0.5f));
+
+            float x = 4.0f; const float step = 0.31f;
+            Vector3 sz = new Vector3(0.28f, 0.3f, 0.28f);
+            var pay = Item("PayRent", x, new Vector3(0.28f, 0.3f, 0.28f), new Color(1f, 0.8f, 0.25f)); pay.AddComponent<PayRentInteractable>();
+            Label("PayRentLabel", L(x, 0.55f), yawFront, "PAY\nRENT", 0.018f, Color.white); x += step;
+            for (int i = 0; i < 2; i++)
+            {
+                var spot = Item(i == 0 ? "SellMoss" : "SellCrystal", x, sz, i == 0 ? new Color(0.45f, 0.8f, 0.35f) : new Color(0.4f, 1f, 1f));
+                spot.AddComponent<SellInteractable>().type = i == 0 ? ItemType.Moss : ItemType.Crystal;
+                Label(i == 0 ? "SellMossLabel" : "SellCrystalLabel", L(x, 0.55f), yawFront, i == 0 ? "SELL\nMOSS" : "SELL\nCRYSTAL", 0.018f, Color.white); x += step;
+            }
+            GearKind[] stock = { GearKind.LampBattery, GearKind.GlowStick, GearKind.GranolaBar, GearKind.LunchTray };
+            Color[] tint = { new Color(0.3f, 0.6f, 1f), new Color(0.4f, 1f, 0.5f), new Color(0.9f, 0.7f, 0.3f), new Color(1f, 0.5f, 0.45f) };
+            string[] shortLabel = { "Spare Lamp\nBattery", "Glow\nStick", "Granola\nBar", "Lunch\nTray" };
+            for (int i = 0; i < stock.Length; i++)
+            {
+                var item = Item("Minibar_" + stock[i], x, sz, tint[i]); item.AddComponent<ShopInteractable>().kind = stock[i];
+                Label("MinibarLabel_" + stock[i], L(x, 0.58f), yawFront, shortLabel[i] + "\n$" + Gear.Price(stock[i]), 0.015f, Color.white); x += step;
+            }
+            if (supplementProfile != null)
+            {
+                Supplement[] bottles = { Supplement.Vitality, Supplement.NightSight, Supplement.GlowGel };
+                Color[] bt = { new Color(1f, 0.55f, 0.2f), new Color(0.5f, 0.7f, 1f), new Color(0.5f, 1f, 0.55f) };
+                string[] bl = { "Vitality\nShot", "Night Sight\nDrops", "Glow\nGel" };
+                for (int i = 0; i < bottles.Length; i++)
+                {
+                    var bottle = Item("Spa_" + bottles[i], x, new Vector3(0.22f, 0.4f, 0.22f), bt[i]); bottle.AddComponent<ShopInteractable>().supplement = bottles[i];
+                    Label("SpaLabel_" + bottles[i], L(x, 0.7f), yawFront, bl[i] + "\n$" + supplementProfile.Price(bottles[i]), 0.015f, Color.white); x += step;
+                }
+            }
         }
 
         // The shop desks keep their old south-wall coordinates (z = -7, front towards +z); these helpers turn them onto the east wall
