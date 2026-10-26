@@ -84,7 +84,7 @@ public class HotelImporter : AssetPostprocessor
 
     static readonly string[] SkipPrefix = { "RDoor_", "Arch", "BathTrim_", "BathSill_", "Sign_", "Plate_", "Num_", "Pic_", "Cor_", "CorLight", "Corridor_", "Note_", "Elev_Lbl_", "Elev_Btn", "Elevator_Handrail", "Elevator_ButtonPlate", "Elevator_Ceiling", "Elev_Door", "Elev_Frame", "PoolFixture", "Casino_NeonSign", "Cage_Sides" };
     static readonly string[] SkipContains = { "OutOfOrder", "Paper", "Chandelier", "Sconce", "Frame", "NoticeBoard", "WallChalkboard", "Tape", "Handrail" };
-    static readonly string[] MeshPrefix = { "Hotel_", "Bath_", "Pool_Deck", "Pool_Basin", "Pool_Coping", "Elevator_Walls", "Elevator_Floor", "Casino_Bar", "Casino_Cage" };
+    static readonly string[] MeshPrefix = { "Hotel_", "Bath_", "Pool_Deck", "Pool_Basin", "Pool_Coping", "Elevator_Walls", "Elevator_Floor", "Casino_Bar", "Casino_Cage", "CaveFrame" };
 
     static bool StartsAny(string n, string[] a) { foreach (var s in a) if (n.StartsWith(s)) return true; return false; }
     static bool ContainsAny(string n, string[] a) { foreach (var s in a) if (n.Contains(s)) return true; return false; }
@@ -120,6 +120,7 @@ public class HotelImporter : AssetPostprocessor
         int nm = 0;
         foreach (var f in Directory.GetFiles(Root + "/Models", "*.fbx"))
         {
+            if (Path.GetFileNameWithoutExtension(f) == "cave_frame") continue;
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(f.Replace('\\', '/'));
             if (prefab == null) continue;
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
@@ -146,41 +147,53 @@ public class HotelImporter : AssetPostprocessor
         Debug.Log("[Hotel] sahne kuruldu: " + nm + " model, " + nc + " collider, " + man.lights.Count + " ışık, " + man.spawns.Count + " yer işaretçisi.");
     }
 
-    // Oyun için prefab: bütün modüller (asansör kabini dahil; mantığı Cabin.cs bağlar), collider ve ışıklar içinde.
+    // Oyun için prefab'lar (Resources/Hotel): HotelImported (otel, asansör kabini hariç), CabinImported (kabin; otelde ve mağarada Cabin.cs
+    // örnekler), CaveFrameImported (mağarada kabinin önündeki çelik duvar plakası). Collider ve ışıklar içlerinde.
     [MenuItem("Hotel/Build Game Prefab")]
     public static void BuildGamePrefab()
     {
         var man = JsonUtility.FromJson<HManifest>(File.ReadAllText(Root + "/hotel_manifest.json"));
+        BuildOnePrefab("HotelImported", man, n => n != "elevator" && n != "cave_frame", l => l != "Elevator_Light");
+        BuildOnePrefab("CabinImported", man, n => n == "elevator", l => l == "Elevator_Light");
+        BuildOnePrefab("CaveFrameImported", man, n => n == "cave_frame", l => false);
+    }
+
+    static void BuildOnePrefab(string prefabName, HManifest man, System.Func<string, bool> useModel, System.Func<string, bool> useLight)
+    {
         var scene = SceneManager.GetActiveScene();
-        var rootGo = new GameObject("HotelImported");
-        try {
-        var models = new GameObject("Models"); models.transform.SetParent(rootGo.transform, false);
-        int nm = 0;
-        foreach (var f in Directory.GetFiles(Root + "/Models", "*.fbx"))
+        var rootGo = new GameObject(prefabName);
+        try
         {
-            string name = Path.GetFileNameWithoutExtension(f);
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(f.Replace('\\', '/'));
-            if (prefab == null) continue;
-            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-            inst.name = name; inst.transform.SetParent(models.transform, false); nm++;
+            var models = new GameObject("Models"); models.transform.SetParent(rootGo.transform, false);
+            int nm = 0;
+            foreach (var f in Directory.GetFiles(Root + "/Models", "*.fbx"))
+            {
+                string name = Path.GetFileNameWithoutExtension(f);
+                if (!useModel(name)) continue;
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(f.Replace('\\', '/'));
+                if (prefab == null) continue;
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                inst.name = name; inst.transform.SetParent(models.transform, false); nm++;
+            }
+            int nc = AddColliders(models);
+            var lights = new GameObject("Lights"); lights.transform.SetParent(rootGo.transform, false);
+            foreach (var d in man.lights)
+            {
+                if (!useLight(d.name)) continue;
+                var g = new GameObject(d.name); g.transform.SetParent(lights.transform, false); g.transform.localPosition = B2U(d.pos);
+                var l = g.AddComponent<Light>(); l.type = d.type == "SPOT" ? LightType.Spot : LightType.Point; l.shadows = LightShadows.None;
+                l.color = new Color(d.color[0], d.color[1], d.color[2]);
+                l.intensity = d.intensity > 0 ? d.intensity : Mathf.Clamp(d.energy / 60f, 0.3f, 4f);
+                l.range = d.range > 0 ? d.range : (d.name.StartsWith("Elevator") ? 4.5f : d.name.StartsWith("Pool") ? 9f : 8f);
+                if (d.name == "Elevator_Light") g.AddComponent<FlickerLight>();
+                if (d.type == "SPOT") { var fwd = B2U(d.dir == null || d.dir.Length < 3 ? new float[]{0,0,-1} : d.dir).normalized; g.transform.localRotation = Quaternion.LookRotation(fwd, Mathf.Abs(Vector3.Dot(fwd, Vector3.up)) > 0.99f ? Vector3.forward : Vector3.up); l.spotAngle = d.angle > 0 ? d.angle : 90f; l.innerSpotAngle = l.spotAngle * 0.6f; }
+            }
+            Directory.CreateDirectory("Assets/Resources/Hotel");
+            PrefabUtility.SaveAsPrefabAsset(rootGo, "Assets/Resources/Hotel/" + prefabName + ".prefab");
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Hotel] oyun prefab'ı kuruldu: " + prefabName + " (" + nm + " model, " + nc + " collider).");
         }
-        int nc = AddColliders(models);
-        var lights = new GameObject("Lights"); lights.transform.SetParent(rootGo.transform, false);
-        foreach (var d in man.lights)
-        {
-            var g = new GameObject(d.name); g.transform.SetParent(lights.transform, false); g.transform.localPosition = B2U(d.pos);
-            var l = g.AddComponent<Light>(); l.type = d.type == "SPOT" ? LightType.Spot : LightType.Point; l.shadows = LightShadows.None;
-            l.color = new Color(d.color[0], d.color[1], d.color[2]);
-            l.intensity = d.intensity > 0 ? d.intensity : Mathf.Clamp(d.energy / 60f, 0.3f, 4f);
-            l.range = d.range > 0 ? d.range : (d.name.StartsWith("Elevator") ? 4.5f : d.name.StartsWith("Pool") ? 9f : 8f);
-            if (d.name == "Elevator_Light") g.AddComponent<FlickerLight>();
-            if (d.type == "SPOT") { var fwd = B2U(d.dir == null || d.dir.Length < 3 ? new float[]{0,0,-1} : d.dir).normalized; g.transform.localRotation = Quaternion.LookRotation(fwd, Mathf.Abs(Vector3.Dot(fwd, Vector3.up)) > 0.99f ? Vector3.forward : Vector3.up); l.spotAngle = d.angle > 0 ? d.angle : 90f; l.innerSpotAngle = l.spotAngle * 0.6f; }
-        }
-        Directory.CreateDirectory("Assets/Resources/Hotel");
-        PrefabUtility.SaveAsPrefabAsset(rootGo, "Assets/Resources/Hotel/HotelImported.prefab");
-        AssetDatabase.SaveAssets();
-        Debug.Log("[Hotel] oyun prefab'ı kuruldu: " + nm + " model, " + nc + " collider.");
-        } finally { Object.DestroyImmediate(rootGo); }
+        finally { Object.DestroyImmediate(rootGo); }
     }
 
     [MenuItem("Hotel/Add Walkthrough Player")]

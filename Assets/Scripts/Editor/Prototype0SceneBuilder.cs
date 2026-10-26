@@ -398,7 +398,7 @@ namespace RockBottom.EditorTools
             hotelSo.FindProperty("supplementProfile").objectReferenceValue = GetSupplementProfile();
             hotelSo.ApplyModifiedPropertiesWithoutUndo();
             BuildCabin("CabinHotel", Hotel.CabinCenter, true);
-            BuildCabin("CabinCave", Vector3.zero, false);
+            BuildCabin("CabinCave", new Vector3(0f, 0f, 11.5f), false);   // niche in the north wall of the start cavern (F1_Start)
             EnsureFolder("Assets/Settings");
             var dirProfile = AssetDatabase.LoadAssetAtPath<DirectorProfile>("Assets/Settings/DirectorProfile.asset");
             if (dirProfile == null)

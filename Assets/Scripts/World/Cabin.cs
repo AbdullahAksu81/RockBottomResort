@@ -31,7 +31,7 @@ namespace RockBottom.World
         void Awake()
         {
             if (inHotel) Hotel = this; else Cave = this;
-            if (inHotel && RockBottom.World.Hotel.UseImported) BuildImported(); else Build();
+            if (RockBottom.World.Hotel.UseImported) BuildImported(); else Build();
         }
 
         void OnDestroy() { if (Hotel == this) Hotel = null; if (Cave == this) Cave = null; }
@@ -132,11 +132,11 @@ namespace RockBottom.World
         }
 
 
-        // ---------------- Blender'dan aktarılan otel kabini (GDD 3.32) ----------------
-        // Duvarlar, zemin, tavan, kapılar ve düğme paneli Resources/Hotel/HotelImported içindeki 'elevator' modelinden gelir; burada yalnızca
-        // mantık var: kapı çarpıştırıcıları, kapıların kayması, düğme etkileşimleri ve renkleri, kat göstergesi.
+        // ---------------- Blender'dan aktarılan kabin (GDD 3.32): otelde ve mağarada aynı model ----------------
+        // Duvarlar, zemin, tavan, kapılar ve düğme paneli Resources/Hotel/CabinImported prefab'ından gelir; burada yalnızca mantık var:
+        // kapı çarpıştırıcıları, kapıların kayması, düğme etkileşimleri ve renkleri, kat göstergesi. Mağarada kabinin önüne çelik duvar plakası konur.
         bool imported, impBound;
-        Transform impDoorL, impDoorR; Vector3 impClosedL, impClosedR;
+        Transform modelRoot, impDoorL, impDoorR; Vector3 impClosedL, impClosedR;
         BoxCollider impColL, impColR;
         struct ImpBtn { public Renderer r; public int floor; public CabinPart part; }
         readonly System.Collections.Generic.List<ImpBtn> impBtns = new System.Collections.Generic.List<ImpBtn>();
@@ -144,6 +144,23 @@ namespace RockBottom.World
         void BuildImported()
         {
             imported = true;
+            var prefab = Resources.Load<GameObject>("Hotel/CabinImported");
+            if (prefab != null)
+            {
+                var go = Instantiate(prefab, transform); go.name = "CabinModel"; modelRoot = go.transform;
+                modelRoot.SetPositionAndRotation(transform.position + HotelLayout.CabinRootOffset, Quaternion.Euler(0f, HotelLayout.RootYaw, 0f));
+                if (inHotel) RockBottom.World.Hotel.RegisterLights(go);
+            }
+            else Debug.LogError("Cabin: Resources/Hotel/CabinImported.prefab yok (menü: Hotel > Build Game Prefab)");
+            if (!inHotel)
+            {
+                var frame = Resources.Load<GameObject>("Hotel/CaveFrameImported");
+                if (frame != null)
+                {
+                    var fg = Instantiate(frame, transform); fg.name = "CabinFrame";
+                    fg.transform.SetPositionAndRotation(transform.position + HotelLayout.CabinRootOffset, Quaternion.Euler(0f, HotelLayout.RootYaw, 0f));
+                }
+            }
             // kapıları kapatan görünmez çarpıştırıcılar (kapı düzlemi kabin ön yüzünün 0,18 m önünde)
             BoxCollider Blocker(string n, float cx)
             {
@@ -163,23 +180,35 @@ namespace RockBottom.World
             panelText.characterSize = 0.034f; panelText.fontSize = 48; panelText.color = new Color(1f, 0.85f, 0.4f);
         }
 
+        static Transform FindDeep(Transform root, string name)
+        {
+            if (root == null) return null;
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t;
+            return null;
+        }
+
         void TryBindImported()
         {
-            var l = GameObject.Find("Elev_Door_0"); var r = GameObject.Find("Elev_Door_1");
+            if (modelRoot == null) return;
+            var l = FindDeep(modelRoot, "Elev_Door_0"); var r = FindDeep(modelRoot, "Elev_Door_1");
             if (l == null || r == null) return;
-            impDoorL = l.transform; impDoorR = r.transform; impClosedL = impDoorL.position; impClosedR = impDoorR.position;
+            impDoorL = l; impDoorR = r; impClosedL = impDoorL.position; impClosedR = impDoorR.position;
             string[] names = { "Elev_Btn_L", "Elev_Btn_m1", "Elev_Btn_m2", "Elev_Btn_m3", "Elev_Btn_m4", "Elev_Btn_m5", "Elev_Btn_Alarm" };
             for (int i = 0; i < names.Length; i++)
             {
-                var g = GameObject.Find(names[i]); if (g == null) continue;
+                var g = FindDeep(modelRoot, names[i]); if (g == null) continue;
                 var rend = g.GetComponent<Renderer>(); var mf = g.GetComponent<MeshFilter>();
                 if (rend == null || mf == null) continue;
-                var bc = g.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.center = mf.sharedMesh.bounds.center; bc.size = mf.sharedMesh.bounds.size + Vector3.one * 0.05f;
-                var ci = g.AddComponent<CabinInteractable>(); ci.inHotel = true;
-                CabinPart part = i == 0 ? CabinPart.LobbyButton : (i == names.Length - 1 ? CabinPart.AlarmButton : CabinPart.FloorButton);
-                ci.part = part; ci.room = (part == CabinPart.FloorButton) ? i : 0;       // 'room' carries the floor number
+                // hotel: L / floors / alarm; cave: the L button holds the elevator (the only working button), floors only show where you are
+                CabinPart part = i == 0 ? (inHotel ? CabinPart.LobbyButton : CabinPart.Button) : (i == names.Length - 1 ? CabinPart.AlarmButton : CabinPart.FloorButton);
+                bool interactive = inHotel || part == CabinPart.Button || part == CabinPart.AlarmButton;
+                if (interactive)
+                {
+                    var bc = g.gameObject.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.center = mf.sharedMesh.bounds.center; bc.size = mf.sharedMesh.bounds.size + Vector3.one * 0.05f;
+                    var ci = g.gameObject.AddComponent<CabinInteractable>(); ci.inHotel = inHotel; ci.part = part; ci.room = (part == CabinPart.FloorButton) ? i : 0;   // 'room' carries the floor number
+                }
                 rend.material = new Material(rend.sharedMaterial);                          // own copy: colours change at runtime
-                impBtns.Add(new ImpBtn { r = rend, floor = ci.room, part = part });
+                impBtns.Add(new ImpBtn { r = rend, floor = (part == CabinPart.FloorButton) ? i : 0, part = part });
             }
             impBound = true;
         }
@@ -199,12 +228,15 @@ namespace RockBottom.World
             impDoorR.position = impClosedR + transform.right * slide;
             bool solid = closed > 0.05f; impColL.enabled = solid; impColR.enabled = solid;
             var green = new Color(0.10f, 0.85f, 0.20f); var red = new Color(0.90f, 0.08f, 0.06f); var amber = new Color(0.70f, 0.50f, 0.03f);
+            var clock = DayClock.Instance;
+            bool caveOpen = !inHotel && clock != null && clock.ElevatorOpen.Value && !clock.DayOver.Value;
             foreach (var b in impBtns)
             {
                 if (b.part == CabinPart.LobbyButton) { SetBtn(b.r, green, 0.5f); continue; }
+                if (b.part == CabinPart.Button) { SetBtn(b.r, caveOpen ? green : amber, caveOpen ? 0.8f + 0.4f * Mathf.Sin(Time.time * 4f) : 0.25f); continue; }
                 if (b.part == CabinPart.AlarmButton) { SetBtn(b.r, amber, 0.3f); continue; }
-                bool open = prog != null && b.floor <= prog.OpenFloors.Value;
-                bool sel = prog != null && b.floor == prog.SelectedFloor.Value && open;
+                bool open = inHotel ? (prog != null && b.floor <= prog.OpenFloors.Value) : (prog != null && b.floor == prog.Floor.Value);
+                bool sel = prog != null && open && (inHotel ? b.floor == prog.SelectedFloor.Value : true);
                 float glow = open ? (sel ? 1.3f + 0.5f * Mathf.Sin(Time.time * 6f) : 0.55f) : 0.4f;
                 if (busy) glow *= 0.4f;
                 SetBtn(b.r, open ? green : red, glow);

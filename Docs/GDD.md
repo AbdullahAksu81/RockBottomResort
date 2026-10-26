@@ -958,6 +958,8 @@ Bu bölümün tamamı Blender'da hazırlandı \[Uygulandı: Blender\]; Unity'ye 
 
 **Erteleme \[Karar\].** **Güvenlik odası, müdür ofisi, personel odası, WC ve Hall of Fame iç mekânı oyun çıktıktan sonra güncellemeyle gelir.** Bu odalar şimdilik kilitli kapıdır. Dolayısıyla çıkışta otelde bulunacak silahlar paspas ve süpürgedir; **beyzbol sopası (güvenlik) ve kürek (personel) için yeni yer gerekir** \[Açık\].
 
+**Mağara asansörü \[Karar, Uygulandı: Prototip 0\].** Mağaradaki kabin de aynı modeldir ve artık ilk odanın (F1_Start) ortasında durmaz: kuzey duvarındaki bir nişe gömülüdür, kapıları oda tarafına, güneye açılır; kabinin önünde koyu çelik bir duvar plakası ve sarı çerçeve vardır. Kabin merkezi (0, 0, 11,5). Mağarada tek çalışan düğme **L**'dir ('asansörü tut/bırak'); kat düğmeleri yalnızca bulunulan katı gösterir, panel 'UP ONLY' yazar.
+
 **Resepsiyon ve pano \[Karar, Uygulandı\].** Resepsiyon masasında yalnızca ücretsiz kredi ve kira ödeme kalır; mum/kristal satışı, minibar ve spa şişeleri kaldırıldı. Canlı gün ve fiyat yazısı asansörün solundaki kara tahtada gösterilir. Yatak etkileşimi için görünmez, yürümeyi engellemeyen bir alan kullanılır.
 
 **Aktarım yöntemi \[Karar\].** Otel tek seferde ama **modüler** aktarılır: kabuk, lobi, koridor, casino, havuz, konuk odası (tek model, 6 örnek), banyo, temizlik odası, asansör, Hall of Fame kapısı. Tek betik Blender'dan FBX'leri (nesne adları sabit) ve 2048 px dokuları dışa aktarır, Unity'de prefab ve malzemeleri kurar; Blender'daki değişiklik aynı betikle yalnızca ilgili modülü günceller. Etkilenen kod: `Hotel.cs`, `Prototype0SceneBuilder`, asansör kabini ve düğme paneli, oda sayısı 4 → 6.

@@ -58,14 +58,17 @@ namespace RockBottom.EditorTools
         {
             var L = new List<RoomSdf>();
 
-            // A: elevator cavern. The cabin stands at the local origin, its door toward -z. West ledge (A2) with a ramp.
+            // A: elevator cavern. The cabin stands in a niche of the north wall (centre (0,0,11.5)), its door toward -z. West ledge (A2) with a ramp.
             var st = new RoomSdf("F1_Start");
             st.tags.AddRange(new[] { "start", "parts" });
-            st.Box(new Vector3(-24, -2, -14), new Vector3(12, 14, 12));
+            st.Box(new Vector3(-24, -2, -14), new Vector3(12, 14, 18));
             st.Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);
+            // elevator niche in the north wall: a tunnel-shaped cavity for the 4 x 5 m cabin (door plane z = 9, cabin centre z = 11.5);
+            // the steel facade plate (CaveFrame) closes the mouth. The cabin no longer stands in the middle of the cavern.
+            st.Tunnel(new Vector3(0, 0, 9.0f), new Vector3(0, 0, 14.4f), 2.9f, 3.4f);
             st.Room(new Vector3(-14, 3.5f, -4), new Vector3(8, 6.5f, 8), 3.5f);
             st.Wedge(new Vector3(-3, 0, -11), new Vector3(-14, 3.5f, -9), 2.4f, 6f);
-            st.Marker("cabin", Vector3.zero);
+            st.Marker("cabin", new Vector3(0, 0, 11.5f));
             st.Socket(new Vector3(0, 0, -14), Vector3.back);
             st.Socket(new Vector3(12, 0, -2), Vector3.right);
             L.Add(st);

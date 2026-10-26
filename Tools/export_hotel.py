@@ -11,7 +11,7 @@ MAXTEX = 2048
 MISSING = []
 SHELL = ('Hotel_Walls', 'Hotel_Floors', 'Hotel_Ceilings', 'Hotel_Thresholds', 'Hotel_Props')
 CORR_PREF = ('RDoor_', 'Arch', 'Plate_10', 'Pic_', 'Cor_', 'Corridor', 'Sign_10', 'Num_', 'CorLight_')
-ALL_MODULES = ['shell', 'lobby', 'corridor', 'casino', 'pool', 'guest_rooms', 'bathrooms', 'cleaning', 'elevator', 'hof_door']
+ALL_MODULES = ['shell', 'lobby', 'corridor', 'casino', 'pool', 'guest_rooms', 'bathrooms', 'cleaning', 'elevator', 'hof_door', 'cave_frame']
 
 def safe(n): return re.sub(r'[^A-Za-z0-9_.-]', '_', n)
 
@@ -23,6 +23,7 @@ def module_of(o):
     n = o.name; cols = {c.name for c in o.users_collection}
     if o.hide_render or n.startswith('_') or o.name not in bpy.context.view_layer.objects: return None
     if n in SHELL: return 'shell'
+    if n.startswith('CaveFrame'): return 'cave_frame'
     if 'ElevatorCabin' in cols or n.startswith('Elev_'): return 'elevator'
     if 'Bathrooms' in cols: return 'bathrooms'
     if 'HallDoor' in cols: return 'hof_door'
@@ -178,6 +179,7 @@ def write_layout():
            '    public static class HotelLayout\n    {\n'
            '        public static readonly Vector3 RootPosition = %s;\n        public const float RootYaw = -90f;\n'
            '        public static readonly Vector3[] Doors = { %s };\n        public static readonly Vector3[] Beds = { %s };\n'
+           '        public static readonly Vector3 CabinRootOffset = %s;      // model kökü - kabin merkezi (Cabin.cs, otel ve mağara)\n'
            '        public static readonly Vector3 Hub = %s;\n        public static readonly Vector3 Pool = %s;\n'
            '        public static readonly Vector3 Reception = %s;     // masa ust yuzu, lobiye bakan on kenar ortasi\n'
            '        public static readonly Vector3 Board = %s;         // kara tahta merkezi (canli pano yazisi)\n'
@@ -186,7 +188,7 @@ def write_layout():
            '            // Unity FBX: (-x, z, -y); kabin merkezine gore yaw -90\n'
            '            float dx = -bx - 12.8f, dz = -by + 41f;\n'
            '            return new Vector3(600f + (-dz), bz, 5.5f + dx);\n        }\n    }\n}\n') % (
-        v(rootpos), ',\n            '.join(doors), ',\n            '.join(beds), v(to_game(hub)),
+        v(rootpos), ',\n            '.join(doors), ',\n            '.join(beds), v((rootpos[0] - GAME_G[0], 0.0, rootpos[2] - GAME_G[2])), v(to_game(hub)),
         v(to_game((pool[0][0], pool[0][1], 0.0))) if pool else v(GAME_G),
         v(to_game((5.5, 49.13, 1.08))), v(to_game((-9.95, 37.1, 1.85))))
     open(os.path.join(OUT, 'HotelLayout.cs'), 'w', encoding='utf-8').write(src)

@@ -29,6 +29,12 @@ namespace RockBottom.World
             get { if (lightScale < 0f) lightScale = PlayerPrefs.GetFloat("hotel.lightScale", 1f); return lightScale; }
             set { lightScale = Mathf.Clamp(value, 0f, 3f); PlayerPrefs.SetFloat("hotel.lightScale", lightScale); ApplyLightScale(); }
         }
+        /// <summary>Lights created by other hotel parts (the elevator cabin) join the F1 light-amount slider.</summary>
+        public static void RegisterLights(GameObject root)
+        {
+            foreach (var l in root.GetComponentsInChildren<Light>(true)) hotelLights.Add((l, l.intensity));
+            ApplyLightScale();
+        }
         static void ApplyLightScale()
         {
             foreach (var (l, b) in hotelLights)
@@ -418,7 +424,7 @@ namespace RockBottom.World
             var root = Instantiate(prefab, transform);
             root.name = "HotelImported";
             root.transform.SetPositionAndRotation(HotelLayout.RootPosition, Quaternion.Euler(0f, HotelLayout.RootYaw, 0f));
-            hotelLights.Clear();
+            hotelLights.RemoveAll(x => x.light == null);
             foreach (var l in root.GetComponentsInChildren<Light>(true)) hotelLights.Add((l, l.intensity));
             ApplyLightScale();
             // modelin birleşik kapı+çerçeveleri yerine dönen kapı prefab'ı kullanılır
