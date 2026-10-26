@@ -382,6 +382,7 @@ namespace RockBottom.UI
             if (c == null) { GUILayout.Label("(PS1LookController is not running)", label); return; }
 
             PS1LookController.Enabled = GUILayout.Toggle(PS1LookController.Enabled, "  Look on  (F3 also toggles)", toggle);
+            PS1LookController.CaveLookInHotel = GUILayout.Toggle(PS1LookController.CaveLookInHotel, "  Cave look in the hotel / lobby  (saved)", toggle);
             GUILayout.BeginHorizontal();
             GUILayout.Label("Preview look", label, GUILayout.Width(230f));
             c.force = (PS1LookController.ForceLook)GUILayout.SelectionGrid((int)c.force, new[] { "Auto", "Hotel", "Cave" }, 3, button);

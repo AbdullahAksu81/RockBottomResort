@@ -87,6 +87,12 @@ namespace RockBottom.Core
 
         public static PS1LookController Instance { get; private set; }
         public static bool Enabled { get => enabledFx; set => enabledFx = value; }
+        /// <summary>F1 panel: use the cave look (Lethal Company style) in the hotel as well. Saved between sessions.</summary>
+        public static bool CaveLookInHotel
+        {
+            get => PlayerPrefs.GetInt("ps1.caveLookInHotel", 0) == 1;
+            set => PlayerPrefs.SetInt("ps1.caveLookInHotel", value ? 1 : 0);
+        }
         Look hotel0, cave0;
 
         public void ResetToDefaults() { hotel = hotel0; cave = cave0; }
@@ -208,7 +214,7 @@ namespace RockBottom.Core
             Shader.SetGlobalFloat(EOn, 0f);
             if (!enabledFx) return;
 
-            float target = force == ForceLook.Hotel ? 0f : force == ForceLook.Cave ? 1f : (CaveLighting.InCave ? 1f : 0f);
+            float target = force == ForceLook.Hotel ? 0f : force == ForceLook.Cave ? 1f : (CaveLighting.InCave || CaveLookInHotel ? 1f : 0f);
             t = t < 0f ? target : Mathf.MoveTowards(t, target, Time.unscaledDeltaTime * blendSpeed);
 
             // ── Resolution (snaps) ──
