@@ -97,7 +97,7 @@ namespace RockBottom.Core
             return owner.DoorAjar.Value ? "[E] Close the door" : "[E] Open the door";
         }
 
-        public static string PromptFor(CabinPart part, bool inHotel)
+        public static string PromptFor(CabinPart part, bool inHotel, int floor = 0)
         {
             var ctl = Instance; var prog = CaveProgress.Instance;
             if (ctl == null || prog == null) return "";
@@ -116,6 +116,17 @@ namespace RockBottom.Core
                     }
                     var clock = DayClock.Instance;
                     return clock != null && clock.ElevatorOpen.Value && !clock.DayOver.Value ? "[E] Hold / release the elevator (majority holds it until the timer ends)" : "The elevator is called at 18:00.";
+                case CabinPart.FloorButton:
+                    if (!inHotel) return "";
+                    if (phase != DayPhase.Morning) return "The elevator is away.";
+                    if (ctl.Busy.Value) return "";
+                    if (floor > prog.OpenFloors.Value) return $"Floor {floor} is not open yet. Extend the elevator first.";
+                    if (floor == prog.SelectedFloor.Value) return $"[E] Press again to descend to Cave {prog.Cave.Value}, Floor {floor} (everyone must be inside)";
+                    return $"[E] Select Floor {floor}";
+                case CabinPart.LobbyButton:
+                    return "You are already in the lobby.";
+                case CabinPart.AlarmButton:
+                    return "The alarm button is out of order. Typical.";
                 case CabinPart.Bed:
                     if (phase != DayPhase.Evening) return "You are not tired yet. Work first, sleep after 18:00.";
                     return ctl.Busy.Value ? "" : $"[E] Go to bed ({ctl.Sleepers.Value}/{ctl.PlayerCount.Value} asleep)";
@@ -147,6 +158,22 @@ namespace RockBottom.Core
                     prog.ServerSelectFloor(prog.SelectedFloor.Value >= prog.OpenFloors.Value ? 1 : prog.SelectedFloor.Value + 1);
                     if (DayManager.Instance != null) DayManager.Instance.ServerRefreshLists();
                     break;
+
+                case CabinPart.FloorButton:
+                {
+                    if (!inHotel || phase != DayPhase.Morning || stage != Stage.None || Cabin.Hotel == null) return;
+                    if (health != null && health.IsDown) return;
+                    if (Vector3.Distance(pos, Cabin.Hotel.Center) > UseReach) return;
+                    var fprog = CaveProgress.Instance;
+                    if (fprog == null || room < 1 || room > fprog.OpenFloors.Value) return;   // 'room' carries the floor number for floor buttons
+                    if (fprog.SelectedFloor.Value != room)
+                    {
+                        fprog.ServerSelectFloor(room);
+                        if (DayManager.Instance != null) DayManager.Instance.ServerRefreshLists();
+                    }
+                    else ServerRequestDescend(false, id);                                       // second press on the selected floor: go
+                    break;
+                }
 
                 case CabinPart.Button:
                     if (health != null && health.IsDown) return;

@@ -177,7 +177,7 @@ namespace RockBottom.Player
                 {
                     PromptText = cabinPart.part == CabinPart.Bed ? CabinController.BedPrompt(GetComponent<PlayerLedger>(), cabinPart.room)
                         : cabinPart.part == CabinPart.Door ? CabinController.DoorPrompt(cabinPart.room)
-                        : CabinController.PromptFor(cabinPart.part, cabinPart.inHotel);
+                        : CabinController.PromptFor(cabinPart.part, cabinPart.inHotel, cabinPart.room);
                     if (!string.IsNullOrEmpty(PromptText) && PromptText.StartsWith("[E]") && Ctl.InteractPressed)
                         CabinController.Instance.UseRpc((int)cabinPart.part, cabinPart.inHotel, cabinPart.room);
                     return;

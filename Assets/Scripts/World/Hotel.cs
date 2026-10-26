@@ -414,7 +414,7 @@ namespace RockBottom.World
                 Bounds bb = new Bounds(BedCenterFor(i) + Vector3.up * 0.4f, new Vector3(2.2f, 0.9f, 2.0f));
                 if (bed != null) { var rr = bed.GetComponentInChildren<Renderer>(); if (rr != null) bb = rr.bounds; }
                 var hit = new GameObject("BedHit" + i); hit.transform.SetParent(transform, false); hit.transform.position = bb.center;
-                var bc = hit.AddComponent<BoxCollider>(); bc.size = bb.size + new Vector3(1.0f, 0.6f, 1.0f);
+                var bc = hit.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.size = bb.size + new Vector3(0.3f, 0.3f, 0.3f);   // yalnız bakış için; yürümeyi engellemez
                 var bi = hit.AddComponent<CabinInteractable>(); bi.part = CabinPart.Bed; bi.inHotel = true; bi.room = i;
                 var dc = DoorCenterFor(i);
                 roomLabels[i] = Label("RoomSign" + i, new Vector3(dc.x - Origin.x - side * 0.18f, 1.75f, dc.z - Origin.z + 0.95f), side > 0f ? 90f : -90f, "ROOM " + (i + 1), 0.022f, new Color(1f, 0.9f, 0.5f));
@@ -446,48 +446,18 @@ namespace RockBottom.World
         void BuildReceptionImported()
         {
             const float yFront = 49.55f, zTop = 1.08f; const float yawFront = 90f;
-            Vector3 L(float bx, float h) => FromB(bx, yFront, zTop + h) - Origin;
-            GameObject Item(string name, float bx, Vector3 size, Color color)
-            {
-                var g = Box(name, L(bx, size.y / 2f), size, null);
-                var r = g.GetComponent<Renderer>(); if (accentMat != null) r.material = new Material(accentMat) { color = color }; else r.material.color = color;
-                return g;
-            }
-            // free credit: the whole front of the desk, proud of the desk box so rays hit it first
+            // free credit: the front of the desk, proud of the desk box so rays hit it first (trigger: does not block walking)
             var desk = Box("ReceptionDeskHit", FromB(5.5f, 49.2f, 0.55f) - Origin, new Vector3(0.5f, 1.1f, 3.4f), null, true);
             Destroy(desk.GetComponent<Renderer>());
+            desk.GetComponent<Collider>().isTrigger = true;
             desk.AddComponent<ShopInteractable>().credit = true;
             Label("ReceptionSign", FromB(5.5f, 49.0f, 2.05f) - Origin, yawFront, "RECEPTION  -  free resort credit (once per guest)", 0.02f, new Color(1f, 0.9f, 0.5f));
 
-            float x = 4.0f; const float step = 0.31f;
-            Vector3 sz = new Vector3(0.28f, 0.3f, 0.28f);
-            var pay = Item("PayRent", x, new Vector3(0.28f, 0.3f, 0.28f), new Color(1f, 0.8f, 0.25f)); pay.AddComponent<PayRentInteractable>();
-            Label("PayRentLabel", L(x, 0.55f), yawFront, "PAY\nRENT", 0.018f, Color.white); x += step;
-            for (int i = 0; i < 2; i++)
-            {
-                var spot = Item(i == 0 ? "SellMoss" : "SellCrystal", x, sz, i == 0 ? new Color(0.45f, 0.8f, 0.35f) : new Color(0.4f, 1f, 1f));
-                spot.AddComponent<SellInteractable>().type = i == 0 ? ItemType.Moss : ItemType.Crystal;
-                Label(i == 0 ? "SellMossLabel" : "SellCrystalLabel", L(x, 0.55f), yawFront, i == 0 ? "SELL\nMOSS" : "SELL\nCRYSTAL", 0.018f, Color.white); x += step;
-            }
-            GearKind[] stock = { GearKind.LampBattery, GearKind.GlowStick, GearKind.GranolaBar, GearKind.LunchTray };
-            Color[] tint = { new Color(0.3f, 0.6f, 1f), new Color(0.4f, 1f, 0.5f), new Color(0.9f, 0.7f, 0.3f), new Color(1f, 0.5f, 0.45f) };
-            string[] shortLabel = { "Spare Lamp\nBattery", "Glow\nStick", "Granola\nBar", "Lunch\nTray" };
-            for (int i = 0; i < stock.Length; i++)
-            {
-                var item = Item("Minibar_" + stock[i], x, sz, tint[i]); item.AddComponent<ShopInteractable>().kind = stock[i];
-                Label("MinibarLabel_" + stock[i], L(x, 0.58f), yawFront, shortLabel[i] + "\n$" + Gear.Price(stock[i]), 0.015f, Color.white); x += step;
-            }
-            if (supplementProfile != null)
-            {
-                Supplement[] bottles = { Supplement.Vitality, Supplement.NightSight, Supplement.GlowGel };
-                Color[] bt = { new Color(1f, 0.55f, 0.2f), new Color(0.5f, 0.7f, 1f), new Color(0.5f, 1f, 0.55f) };
-                string[] bl = { "Vitality\nShot", "Night Sight\nDrops", "Glow\nGel" };
-                for (int i = 0; i < bottles.Length; i++)
-                {
-                    var bottle = Item("Spa_" + bottles[i], x, new Vector3(0.22f, 0.4f, 0.22f), bt[i]); bottle.AddComponent<ShopInteractable>().supplement = bottles[i];
-                    Label("SpaLabel_" + bottles[i], L(x, 0.7f), yawFront, bl[i] + "\n$" + supplementProfile.Price(bottles[i]), 0.015f, Color.white); x += step;
-                }
-            }
+            // front desk button: settle tonight's rent and unlock the room door (GDD 3.24)
+            var pay = Box("PayRent", FromB(5.5f, yFront, zTop + 0.15f) - Origin, new Vector3(0.28f, 0.3f, 0.5f), null);
+            if (accentMat != null) pay.GetComponent<Renderer>().material = new Material(accentMat) { color = new Color(1f, 0.8f, 0.25f) }; else pay.GetComponent<Renderer>().material.color = new Color(1f, 0.8f, 0.25f);
+            pay.AddComponent<PayRentInteractable>();
+            Label("PayRentLabel", FromB(5.5f, yFront, zTop + 0.55f) - Origin, yawFront, "FRONT DESK\nPAY RENT", 0.022f, Color.white);
         }
 
         // The shop desks keep their old south-wall coordinates (z = -7, front towards +z); these helpers turn them onto the east wall

@@ -31,7 +31,7 @@ namespace RockBottom.World
         void Awake()
         {
             if (inHotel) Hotel = this; else Cave = this;
-            Build();
+            if (inHotel && RockBottom.World.Hotel.UseImported) BuildImported(); else Build();
         }
 
         void OnDestroy() { if (Hotel == this) Hotel = null; if (Cave == this) Cave = null; }
@@ -131,6 +131,86 @@ namespace RockBottom.World
             light.color = new Color(1f, 0.93f, 0.8f);
         }
 
+
+        // ---------------- Blender'dan aktarılan otel kabini (GDD 3.32) ----------------
+        // Duvarlar, zemin, tavan, kapılar ve düğme paneli Resources/Hotel/HotelImported içindeki 'elevator' modelinden gelir; burada yalnızca
+        // mantık var: kapı çarpıştırıcıları, kapıların kayması, düğme etkileşimleri ve renkleri, kat göstergesi.
+        bool imported, impBound;
+        Transform impDoorL, impDoorR; Vector3 impClosedL, impClosedR;
+        BoxCollider impColL, impColR;
+        struct ImpBtn { public Renderer r; public int floor; public CabinPart part; }
+        readonly System.Collections.Generic.List<ImpBtn> impBtns = new System.Collections.Generic.List<ImpBtn>();
+
+        void BuildImported()
+        {
+            imported = true;
+            // kapıları kapatan görünmez çarpıştırıcılar (kapı düzlemi kabin ön yüzünün 0,18 m önünde)
+            BoxCollider Blocker(string n, float cx)
+            {
+                var g = new GameObject(n); g.transform.SetParent(transform, false); g.transform.localPosition = new Vector3(cx, DoorHeight / 2f, -HalfDepth - 0.18f);
+                var bc = g.AddComponent<BoxCollider>(); bc.size = new Vector3(DoorHalf, DoorHeight, 0.16f); return bc;
+            }
+            impColL = Blocker("DoorBlockL", -DoorHalf / 2f); impColR = Blocker("DoorBlockR", DoorHalf / 2f);
+            // kat göstergesi: arka duvarda siyah panel ve yazı
+            Box("PanelFrame", new Vector3(0f, 2.3f, HalfDepth - 0.04f), new Vector3(2.3f, 0.95f, 0.04f), panelMat, false);
+            var tmGo = new GameObject("PanelText");
+            tmGo.transform.SetParent(transform, false);
+            tmGo.transform.localPosition = new Vector3(0f, 2.3f, HalfDepth - 0.07f);
+            panelText = tmGo.AddComponent<TextMesh>();
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font != null) { panelText.font = font; tmGo.GetComponent<MeshRenderer>().sharedMaterial = font.material; }
+            panelText.anchor = TextAnchor.MiddleCenter; panelText.alignment = TextAlignment.Center;
+            panelText.characterSize = 0.034f; panelText.fontSize = 48; panelText.color = new Color(1f, 0.85f, 0.4f);
+        }
+
+        void TryBindImported()
+        {
+            var l = GameObject.Find("Elev_Door_0"); var r = GameObject.Find("Elev_Door_1");
+            if (l == null || r == null) return;
+            impDoorL = l.transform; impDoorR = r.transform; impClosedL = impDoorL.position; impClosedR = impDoorR.position;
+            string[] names = { "Elev_Btn_L", "Elev_Btn_m1", "Elev_Btn_m2", "Elev_Btn_m3", "Elev_Btn_m4", "Elev_Btn_m5", "Elev_Btn_Alarm" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                var g = GameObject.Find(names[i]); if (g == null) continue;
+                var rend = g.GetComponent<Renderer>(); var mf = g.GetComponent<MeshFilter>();
+                if (rend == null || mf == null) continue;
+                var bc = g.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.center = mf.sharedMesh.bounds.center; bc.size = mf.sharedMesh.bounds.size + Vector3.one * 0.05f;
+                var ci = g.AddComponent<CabinInteractable>(); ci.inHotel = true;
+                CabinPart part = i == 0 ? CabinPart.LobbyButton : (i == names.Length - 1 ? CabinPart.AlarmButton : CabinPart.FloorButton);
+                ci.part = part; ci.room = (part == CabinPart.FloorButton) ? i : 0;       // 'room' carries the floor number
+                rend.material = new Material(rend.sharedMaterial);                          // own copy: colours change at runtime
+                impBtns.Add(new ImpBtn { r = rend, floor = ci.room, part = part });
+            }
+            impBound = true;
+        }
+
+        static void SetBtn(Renderer r, Color c, float glow)
+        {
+            var m = r.material; c.a = 0.85f; m.SetFloat("_Smoothness", 0.3f);
+            m.SetColor("_BaseColor", c);
+            m.SetColor("_EmissionColor", new Color(c.r, c.g, c.b) * glow);
+        }
+
+        void UpdateImported(CaveProgress prog, bool busy)
+        {
+            if (!impBound) { TryBindImported(); if (!impBound) return; }
+            float slide = (1f - closed) * (DoorHalf + 0.15f);                                // slides into the wall thickness (hidden by the walls)
+            impDoorL.position = impClosedL - transform.right * slide;
+            impDoorR.position = impClosedR + transform.right * slide;
+            bool solid = closed > 0.05f; impColL.enabled = solid; impColR.enabled = solid;
+            var green = new Color(0.10f, 0.85f, 0.20f); var red = new Color(0.90f, 0.08f, 0.06f); var amber = new Color(0.70f, 0.50f, 0.03f);
+            foreach (var b in impBtns)
+            {
+                if (b.part == CabinPart.LobbyButton) { SetBtn(b.r, green, 0.5f); continue; }
+                if (b.part == CabinPart.AlarmButton) { SetBtn(b.r, amber, 0.3f); continue; }
+                bool open = prog != null && b.floor <= prog.OpenFloors.Value;
+                bool sel = prog != null && b.floor == prog.SelectedFloor.Value && open;
+                float glow = open ? (sel ? 1.3f + 0.5f * Mathf.Sin(Time.time * 6f) : 0.55f) : 0.4f;
+                if (busy) glow *= 0.4f;
+                SetBtn(b.r, open ? green : red, glow);
+            }
+        }
+
         // ---------------- runtime ----------------
 
         void Update()
@@ -158,6 +238,7 @@ namespace RockBottom.World
             }
 
             var prog = CaveProgress.Instance;
+            if (imported) UpdateImported(prog, ctl != null && ctl.Busy.Value);
             if (panelText != null) panelText.text = PanelString(ctl, prog);
             if (leverHandle != null && prog != null)
             {
