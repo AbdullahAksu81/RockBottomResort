@@ -18,6 +18,9 @@ namespace RockBottom.World
         public static readonly Vector3 HubCenter = UseImported ? HotelLayout.Hub : Origin + new Vector3(0f, 0f, -7f);
         /// <summary>true: Blender'dan aktarılan otel (Resources/Hotel/HotelImported) kullanılır; false: eski kodla kurulan otel.</summary>
         public const bool UseImported = true;
+        /// <summary>Ambient light and reflection strength inside the imported hotel (dark: the lamps do the lighting). CaveLighting uses these in the hotel.</summary>
+        public static readonly Color ImportedAmbient = new Color(0.10f, 0.09f, 0.09f);
+        public const float ImportedReflection = 0.3f;
         public const int RoomCount = 6;
         const float T = 0.3f, H = 4.5f, RoomPitch = 4.8f;
         /// <summary>Six guest rooms along the corridor (GDD 3.30): rooms 1-4 belong to the guests, 5 and 6 are always locked. Even index = east side of the corridor, odd = west side; two rooms per pitch.</summary>
