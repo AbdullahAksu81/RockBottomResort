@@ -30,7 +30,7 @@ namespace RockBottom.Core
             // Brightness is perceived roughly cubically: a cubic ramp makes the darkness slider feel even across its range.
             float lit = Mathf.Pow(1f - current, 3f);
             // the imported hotel is lit by its own lamps: dim ambient and reflections (see Hotel.ImportedAmbient)
-            var hotelAmbient = Hotel.UseImported ? Hotel.ImportedAmbient : profile.brightAmbient;
+            var hotelAmbient = Hotel.UseImported ? Hotel.ImportedAmbient * Hotel.LightScale : profile.brightAmbient;
             RenderSettings.ambientLight = Color.Lerp(profile.darkAmbient, hotelAmbient, lit);
             RenderSettings.reflectionIntensity = lit * (Hotel.UseImported ? Hotel.ImportedReflection : 1f);   // the skybox would otherwise still light every surface through reflections
             var fog = Color.Lerp(profile.darkFog, profile.brightFog, lit);

@@ -21,6 +21,23 @@ namespace RockBottom.World
         /// <summary>Ambient light and reflection strength inside the imported hotel (dark: the lamps do the lighting). CaveLighting uses these in the hotel.</summary>
         public static readonly Color ImportedAmbient = new Color(0.10f, 0.09f, 0.09f);
         public const float ImportedReflection = 0.3f;
+        // F1 panel slider: scales every lamp in the imported hotel and its ambient light (1 = as built). Saved between sessions.
+        static readonly System.Collections.Generic.List<(Light light, float baseIntensity)> hotelLights = new System.Collections.Generic.List<(Light, float)>();
+        static float lightScale = -1f;
+        public static float LightScale
+        {
+            get { if (lightScale < 0f) lightScale = PlayerPrefs.GetFloat("hotel.lightScale", 1f); return lightScale; }
+            set { lightScale = Mathf.Clamp(value, 0f, 3f); PlayerPrefs.SetFloat("hotel.lightScale", lightScale); ApplyLightScale(); }
+        }
+        static void ApplyLightScale()
+        {
+            foreach (var (l, b) in hotelLights)
+            {
+                if (l == null) continue;
+                l.intensity = b * LightScale;
+                var f = l.GetComponent<FlickerLight>(); if (f != null) f.baseIntensity = b * LightScale;
+            }
+        }
         public const int RoomCount = 6;
         const float T = 0.3f, H = 4.5f, RoomPitch = 4.8f;
         /// <summary>Six guest rooms along the corridor (GDD 3.30): rooms 1-4 belong to the guests, 5 and 6 are always locked. Even index = east side of the corridor, odd = west side; two rooms per pitch.</summary>
@@ -401,6 +418,9 @@ namespace RockBottom.World
             var root = Instantiate(prefab, transform);
             root.name = "HotelImported";
             root.transform.SetPositionAndRotation(HotelLayout.RootPosition, Quaternion.Euler(0f, HotelLayout.RootYaw, 0f));
+            hotelLights.Clear();
+            foreach (var l in root.GetComponentsInChildren<Light>(true)) hotelLights.Add((l, l.intensity));
+            ApplyLightScale();
             // modelin birleşik kapı+çerçeveleri yerine dönen kapı prefab'ı kullanılır
             var drop = new System.Collections.Generic.List<GameObject>();
             foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("RDoor_")) drop.Add(t.gameObject);

@@ -384,6 +384,11 @@ namespace RockBottom.UI
             PS1LookController.Enabled = GUILayout.Toggle(PS1LookController.Enabled, "  Look on  (F3 also toggles)", toggle);
             PS1LookController.CaveLookInHotel = GUILayout.Toggle(PS1LookController.CaveLookInHotel, "  Cave look in the hotel / lobby  (saved)", toggle);
             GUILayout.BeginHorizontal();
+            GUILayout.Label("Hotel light amount (lamps + ambient)", label, GUILayout.Width(230f));
+            float hl = Sld("visual.hotellight", RockBottom.World.Hotel.LightScale, 0f, 3f);
+            if (!Mathf.Approximately(hl, RockBottom.World.Hotel.LightScale)) RockBottom.World.Hotel.LightScale = hl;
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
             GUILayout.Label("Preview look", label, GUILayout.Width(230f));
             c.force = (PS1LookController.ForceLook)GUILayout.SelectionGrid((int)c.force, new[] { "Auto", "Hotel", "Cave" }, 3, button);
             GUILayout.EndHorizontal();
