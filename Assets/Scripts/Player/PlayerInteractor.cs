@@ -352,7 +352,7 @@ namespace RockBottom.Player
             if (CabinController.Current != CabinController.DayPhase.Evening) return;
             var led = GetComponent<PlayerLedger>();
             if (led == null || led.Asleep.Value || led.RoomOpen.Value) return;
-            if (Vector3.Distance(transform.position, Hotel.Origin) > 25f) return;
+            if (Vector3.Distance(transform.position, Hotel.HubCenter) > 25f) return;
             int rent = Market.RentTonight();
             led.LastRent.Value = rent;
             if (led.Money.Value >= rent)
@@ -379,7 +379,7 @@ namespace RockBottom.Player
             if (clock == null || clock.Running) return;
             var led = GetComponent<PlayerLedger>();
             if (led == null || led.Asleep.Value) return;
-            if (Vector3.Distance(transform.position, Hotel.Origin) > 25f) return;
+            if (Vector3.Distance(transform.position, Hotel.HubCenter) > 25f) return;
             var type = (ItemType)typeByte;
             if (Market.ServerSell(GetComponent<PlayerInventory>(), led, type, out int price))
                 NoticeRpc($"Sold 1 {Market.ItemName(type)} for ${price}");
@@ -394,7 +394,7 @@ namespace RockBottom.Player
             if (clock == null || clock.Running) return;   // the hotel is only open in the morning and the evening
             var led = GetComponent<PlayerLedger>();
             if (led == null || led.Asleep.Value) return;
-            if (Vector3.Distance(transform.position, Hotel.Origin) > 25f) return;
+            if (Vector3.Distance(transform.position, Hotel.HubCenter) > 25f) return;
             if (credit)
             {
                 if (led.CreditClaimed.Value) return;

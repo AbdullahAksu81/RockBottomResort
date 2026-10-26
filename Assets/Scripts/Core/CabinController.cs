@@ -88,6 +88,7 @@ namespace RockBottom.Core
         /// <summary>Guest room door prompt: locked until the rent is settled; once unlocked anyone opens or closes it with [E].</summary>
         public static string DoorPrompt(int room)
         {
+            if (room >= 4) return "This door is locked. Nobody has the key.";   // rooms 5 and 6 are never rented (GDD 3.26 item 7)
             PlayerLedger owner = null;
             foreach (var l in FindObjectsByType<PlayerLedger>(FindObjectsSortMode.None))
                 if (l.IsSpawned && l.Room.Value % 4 == room) { owner = l; break; }

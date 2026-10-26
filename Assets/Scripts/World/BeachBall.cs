@@ -41,7 +41,7 @@ namespace RockBottom.World
         void Update()
         {
             if (!IsServer || !IsSpawned) return;
-            if (transform.position.y < -6f || (transform.position - Hotel.Origin).sqrMagnitude > 40f * 40f)
+            if (transform.position.y < -6f || (transform.position - Hotel.HubCenter).sqrMagnitude > 60f * 60f)
             {
                 rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
                 transform.position = home;

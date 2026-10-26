@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.49 (otel zemin planı ve oda ölçüleri: 3.30; önceki v0.48: silah sistemi, fener, telsiz, elde tutma sistemi: 3.4, 3.29; önceki v0.47: kayıp eşya kataloğu, değer ve nadirlik: 3.28; kira günlük 100, 3 günde bir +20; önceki v0.46: düşman kadrosu: personel/misafir/mutasyon, Bellboy ve Animatör: 6.1; önceki v0.45: eğlence odaklı yön kararları: co-op ana mod, kayıp eşyalar, kat başına ana parça, muhasebe katmanları donduruldu: 3.25; önceki v0.44: mağara yüzey ve dekor üretim hattı kararları: 9.1; önceki: v0.17 kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 25 Ekim 2026
+**Sürüm:** 0.52 (otel mekânları: koridor, havuz, odalar, banyolar, asansör, lobi süsleri: 3.32; önceki v0.51: casino salon dekoru, masalar, bar ve kasa, video slot sistemi: 3.31; önceki v0.50: casino ve slot makineleri: 3.31; önceki v0.49: otel zemin planı ve oda ölçüleri: 3.30; önceki v0.48: silah sistemi, fener, telsiz, elde tutma sistemi: 3.4, 3.29; önceki v0.47: kayıp eşya kataloğu, değer ve nadirlik: 3.28; kira günlük 100, 3 günde bir +20; önceki v0.46: düşman kadrosu: personel/misafir/mutasyon, Bellboy ve Animatör: 6.1; önceki v0.45: eğlence odaklı yön kararları: co-op ana mod, kayıp eşyalar, kat başına ana parça, muhasebe katmanları donduruldu: 3.25; önceki v0.44: mağara yüzey ve dekor üretim hattı kararları: 9.1; önceki: v0.17 kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 26 Ekim 2026
 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi · **\[Tahmin\]** hesap veya öngörü · **\[Uygulandı\]** Prototip 0'da kodlandı ve test edildi
 
 ---
@@ -65,6 +65,9 @@
 | v0.46 | **Düşman kadrosu (6, 6.1):** düşmanlar eski otel çalışanları, eski ziyaretçiler ve mutasyona uğramış canlılardan esinlenir; insansı olanlar tek "ölü otel personeli" iskelet/animasyon rigini paylaşır. İlk katın düşmanları: örümcek (mutasyon, uygulandı) + **Bellboy**. İkinci özgün canavar **Animatör** (oyuncuya mini oyun oynatır: Deve–Cüce, Kırmızı Işık–Yeşil Işık). Kristal böceği ve Welcome Crab kadrodan çıkarıldı (yengeç kodu prototipte duruyor). |
 | v0.48 | **Silah sistemi, fener, telsiz ve elde tutma (3.3, 3.4, 3.29):** yumruk, kazma, sopa, kürek, paspas ve elektrikli süpürge sol tıkla vurur (sayılar kazma değerinin katları, ağır silahlar tık basılı tutularak yüklenir); el feneri (sol tık aç/kapa, diğer oyuncular ışığı görür) ve telsiz (şimdilik yalnız elde tutulur) eklendi. Tutulan eşyalar diğer oyuncuların avatarında sağ el kemiğine bağlı bir sokete takılır, animasyonu izler, vuruş animasyonu ağdan herkese gider. F1 paneline Dummies sekmesi eklendi (eşya ver, animasyon oynat, elde duruşu sürgüyle ayarla). |
 | v0.49 | **Otel zemin planı ve oda ölçüleri (3.30):** oda önce tek başına gerçek ölçekte yerleştirildi (yatak, sürgülü dolap, TV ünitesi, dışarıda banyo), ölçü ondan çıktı: **iç 4,5 × 5,2 m**; banyo odanın dışında, kuzey duvarının arkasında (2 × 1,6 m, kapısında "OUT OF ORDER" kâğıdı); ardından ölçekli otel planı onaylandı: ana salon 20 × 16 m, 30 m koridor, bar, havuz salonu, 6 oda (5-6 kilitli), Hall of Fame koridorun sonunda. |
+| v0.50 | **Casino ve slot makineleri (3.31):** otelin "bar" salonu **Casino** oldu; ana para harcama yeri slot makineleri: her makinenin ödül havuzu ve çekim bedeli farklı (silah, para, kazma/kürek, kat parçası, medkit); oyuncular parayı kaybetmeyi göze alarak oynar. 6 makine (3 klasik kollu, 3 video) Blender'da parçalı (makara, kol, ekran, tabela) hazırlandı. Casino halısı ve duvarı onaylandı. Minibar ve spa tezgâhı lobiden şimdilik çıkarıldı. |
+| v0.51 | **Casino salon dekoru ve sistemleri (3.31):** tavan, avize, neon tabela, rulet ve blackjack masaları, bar (64 şişe) ve kasa kafesi, video slot sistemi. |
+| v0.52 | **Otel mekânları (3.32):** koridor dekoru ve Hall of Fame kapısı, kapalı yüzme havuzu, 6 konuk odası ve döşeli banyoları, temizlik odası (silah noktaları), asansör kabini (düğme paneli), lobi süsleri. Güvenlik odası, müdür ofisi, personel odası, WC ve Hall of Fame iç mekânı **oyun çıktıktan sonra güncellemeyle** gelecek. Aktarım modüler ve betikle yapılacak. |
 | v0.47 | **Kayıp eşya kataloğu (3.28):** mağaradan toplanıp lobide satılan 33 eşya, her biri için değer, nadirlik (Yaygın / Nadir / Epik / Efsane) ve gerçek boyut belirlendi. **Kira:** günlük taban 100, her 3 günde bir +20 (kodda `rentNoveltyStep` 20). |
 | v0.18 | **Otel ve asansör kabini Prototip 0'da:** sabah/akşam otelde, gün mağarada; asansör iki yerde de fiziksel bir kabin (tek kapı, kol, düğme, kat paneli); kapı kapanınca ışınlanma (3.6, 3.7, 8.1). |
 | v0.17 | **Kat yapısı Prototip 0'da:** asansör çubuğu, derinlik/mağara seviyesine göre büyüyen liste, kat başına ayrı düzen, kat seçimi ve mağara sonu ekranı (3.7, 3.16). |
@@ -875,18 +878,91 @@ Toplam katalog değeri $3324. Tek bir eşya kirayı çözmez; kiranın çoğunu 
 
 **Konuk odası \[Karar\].** İç ölçü **4,5 × 5,2 m**, pencere yok. Kapı koridora bakan duvarda; karşıda sürgülü dolap (arka duvar, sol kapısı açık, içinde iki beyaz havlu), yatak kapıya göre sağda ve başı yan duvarda, yatağın tam karşısında duvar boyunca TV ünitesi ve TV, yatağın baş ucunda komodin ve lamba (yatak modelinden ayrılıp yanına konuldu). **Banyo odanın dışındadır:** 2 × 1,6 m, kapısı odanın arka duvarındadır ve tüm oyun boyunca **kapalıdır**; kapısında bantla yapıştırılmış çizgili A4 kâğıda "OUT OF ORDER" yazılıdır. Oda bloğunun toplam derinliği duvarlarla 7,7 m.
 
-**Plan (iç ölçüler, metre) \[Karar\]; ölçüler Öneri**
-- Ana salon 20 × 16, köşeler 1,5 m pahlı. Ana giriş güneyde (3 m çift kapı), resepsiyon kuzey duvarında (7 m), arkasında personel odası 8 × 5 (kürek).
-- Batı kanat: asansör 6,7 × 5,4 (ortada), müdür ofisi 6,7 × 5 (kuzey), güvenlik odası 6,7 × 5 (güney; beyzbol sopası).
-- Doğu girişi: WC 4,7 × 6,4 (kuzey) ve temizlik odası 4,7 × 6,3 (güney; paspas, süpürge); aralarından 2,6 m geniş, yaklaşık 30 m koridor.
-- Koridorun kuzeyinde bar 10 × 8, güneyinde havuz salonu 10 × 8; sonra odalar: kuzeyde 1-3-5, güneyde 2-4-6 (5 ve 6 en uçta, kilitli, akşam sesleri: 3.26 madde 7).
+**Plan (iç ölçüler, metre) \[Karar: v2, 25 Ekim\]**
+- Lobi **28 × 22**, köşeler 1,5 m pahlı. Ana giriş güneyde (3 m çift kapı), resepsiyon kuzey duvarında (8 m), arkasında personel odası 10 × 5,7 (kürek).
+- Batı kanat: asansör 6,7 × 6 (ortada), müdür ofisi 6,7 × 7,7 (kuzey), güvenlik odası 6,7 × 7,7 (güney; beyzbol sopası).
+- Doğu duvarı: ortada koridor ağzı (2,6 m); iki yanında **WC (kuzey, 5 × 6,4)** ve **temizlik odası (güney, 5 × 6,4; paspas, süpürge)**, ikisinin kapısı **lobiye** açılır.
+- Koridor 2,6 m geniş, yaklaşık 36 m. Kuzeyinde **casino 16 × 16** (3.31; eski adı "bar"), güneyinde **havuz salonu 16 × 16**; sonra odalar: kuzeyde 1-3-5, güneyde 2-4-6 (5 ve 6 en uçta, kilitli, akşam sesleri: 3.26 madde 7).
 - Koridorun sonunda Hall of Fame (Peak Amusement Wing) 14 × 12, şimdilik "yenileme için kapalı" yer tutucu (3.23).
+- Plan görseli: `Docs/hotel_plan.png` (v2).
+
+**Üretim yöntemi \[Karar\]:** otelin kabuğu (duvar, zemin, tavan, kapı boşlukları, dolu oda mobilyaları) Blender'da bir oda tablosundan **tek betikle** üretilir (sahne: `HotelPlan` koleksiyonu); sayılar değişince betik yeniden çalıştırılır. Çarpışma için sade ayrı mesh; parçalar ayrı dışa aktarılır (lobi, koridor, casino, havuz salonu, oda). Banyo kapısı ve banyo bloğu sonraki dilimde eklenir \[Açık\].
 
 **Etkilenen kod \[Açık\]:** `Hotel.cs` (şu an tek salon + 4 oda), asansör kabini konumu ve `Prototype0SceneBuilder`, oda sayısı 4'ten 6'ya (`PlayerLedger.Room`), lobi doğuş noktası, havuz ve bildirim panosu yeri. Oda mobilyaları Unity'ye aktarılacak (Blender sahnesi `RoomLayout`).
 
+### 3.31 Casino ve Slot Makineleri (v0.50, salon ve sistemler v0.51) \[Karar: kavram ve makine kadrosu; sayılar Öneri\]
+
+**Kavram \[Karar\].** Koridorun kuzeyindeki 16 × 16 m salon artık bir **casino**dur (eski adı bar). Oyuncunun kira için kazandığı parayı harcayabileceği tek yer budur: **slot makineleri**. Her makine tek bir ödül kategorisi verir, oyuncu ne istediğini bilerek makineyi seçer. Oyuncular **parayı kaybetmeyi göze alarak** oynar; çekimin çoğu boş ya da küçük ödüldür. Kira baskısı altında "bir daha çevirelim mi, yoksa parayı kiraya mı ayıralım" ikilemi co-op tartışması yaratır.
+
+**Lobiden çıkarılanlar \[Karar: şimdilik\].** Minibar ve spa tezgâhı lobiden kaldırıldı; işlevleri (yiyecek, takviye, 3.3 ve 3.14) başka bir yerde yeniden düşünülecek \[Açık\]. Casino içinde küçük bir bar köşesi (içki, kısa süreli etki) \[Öneri\].
+
+**Makine kadrosu \[Karar: 6 makine ve ödül kategorileri; fiyat ve şans değerleri Placeholder\]**
+
+| Makine | Model | Ödül kategorisi | Çekim bedeli | Kazanma şansı |
+| --- | --- | --- | --- | --- |
+| **Gold Rush** | Klasik (kollu) | Para: küçük ödeme (bedele yakın), nadir jackpot (bedelin 5-10 katı) | orta | ~%25 |
+| **Lucky Pickaxe** | Klasik (kollu) | Kazma veya kürek, nadiren fener | orta | ~%15 |
+| **Med-Kit Mania** | Klasik (kollu) | Medkit, bazen bandaj/enerji içeceği | ucuz | ~%30 |
+| **Lucky Shot** | Video | Ateşli silah (tabanca), bazen mermi | çok pahalı | ~%5 |
+| **Double Barrel** | Video | Ateşli silah (pompalı), bazen kovan; tabancadan nadir ve pahalı | en pahalı | ~%3 |
+| **Parts & Pieces** | Video | O katın ana parçası (mağarada da bulunur) | pahalı | ~%12 |
+
+**Kurallar \[Öneri\]**
+- **Kat parçası iki yolla edinilir \[Karar\]:** mağarada bulunur ya da Parts & Pieces makinesinden çıkar. Şanssız oyuncu takılmasın diye makine bir "pity" sayacı tutar (ör. 5 boş çekimden sonra parça garanti).
+- Çıkan ödül makinenin önündeki tepsiye/yere düşer, herkes alabilir (kim kazandı, kim aldı tartışması).
+- Gold Rush'ın beklenen getirisi **negatif** olmalıdır; kumar cazibesi riskten gelir.
+- Çekim sonucu **host'ta** belirlenir, animasyon istemcide oynar (Netcode: yalnızca "çekim başladı, sonuç X" senkronlanır).
+- Silah makineleri iki kademe: tabanca orta, pompalı en nadir/pahalı (3.4 silah sistemiyle uyumlu olmalı \[Açık\]).
+
+**Görünüm ve parça yapısı \[Uygulandı: Blender\]**
+- **Klasik makine (1,6 m):** gövde, 3 ayrı **gerçek silindir makara** (altı sembol, her biri 60°; makara X ekseninde döndürülür, sonuç sembolüne yumuşak duruş), kol (hub'ından döner), taç üzerinde **tema adı tabelası**. Her tema için ayrı sembol şeridi dokusu.
+- **Video makine (1,9 m):** gövde ve iki ayrı ekran: **üst ekran ödül tablosu**, **alt ekran oyun ekranı** (boştayken "INSERT COIN", çekim sırasında sütunlar kayar \[Öneri\]). Ekranlar emissive materyaldir.
+- Tüm makineler bir ana nesne altında parçalıdır (`Slot_<Ad>`), Unity'de makara/kol/ekran ayrı kontrol edilir.
+- Görseller yapay zekâ ile üretildi ve kesilip oranlandı; üretim komutları ve dosyalar `luggage/_slotA` ve `_slotB` klasörlerindedir.
+
+**Salon dekoru \[Karar: yön; Uygulandı: Blender\].** Salon 16 × 16 m, kapı güney duvarında. Zemin: bordo kumarhane halısı (kupa, maça, karo, yıldız motifleri). Duvar: koyu yeşil damask, altı koyu maun lambri. Tavan: bordo, altın çıtalı kasetli, gömme spot ışıklar, ortada avize (lobideki avizenin küçültülmüş kopyası). Duvarda "CASINO / ROCK BOTTOM RESORT" neon tabelası (yapay zekâ ile üretilmiş görsel, düz panel).
+
+**Masalar \[Uygulandı: Blender; kurallar Açık\]**
+- **Rulet:** masa 3,6 m (sahada çark ile arası açıldı), çark masanın batı ucunda, sahte kumaş dokulu rulet sahası (`roulette_felt2.png`). Ahşap kısmı blackjack masasıyla aynı (`casino_wood2.jpg`).
+- **Blackjack (2 masa):** yeşil çuha sahası, yay şeklinde 8 kart yeri (±7/21/35/49°), masanın gerisinde "ROCK BOTTOM RESORT BLACKJACK" yazısı. Eski krupiye tepsisi ve kart ayakkabısı kaldırıldı, yerine tamamen boyalı yeni saha geldi.
+- **Tabureler:** her slot makinesinin önünde bir tane (6) ve barda 3 tane; deri minder ve fırçalanmış pirinç dokulu.
+- Masaların oyun kuralları, bahis ve ödeme düzeni henüz tasarlanmadı \[Açık\].
+
+**Slot makine görünümü \[Uygulandı: Blender\].** Her makine kendi temasına göre boyandı: A (klasik) makinelerde gövde boyası ayrıntılı, üstte **kemer biçimli, ışıklı isim levhası** (Gold Rush, Lucky Pickaxe, Med-Kit Mania, yazılar makinenin kendi yüzeyinde); B (video) makinelerde tema boyası ve etiketler. Lucky Pickaxe ön yüz detayları ve Med-Kit beyaz yüzey yumuşatması kaldı.
+
+**Video slot sistemi \[Öneri\].** Üç video makinenin oyun ekranı bir **Render Texture**'dır; gizli bir Canvas 5 × 3 sembol ızgarasını gösterir, sütunlar kayarak döner. Host sonucu belirler, istemciler animasyonu oynatır; ~5 boş çekimden sonra "pity" garantisi. Semboller: 1-7 normal, 8 Wild, 9 Scatter. Her makine için 9 sembol, yapay zekâ ile üretilmiş sayfadan kesilmiş sprite'lardır (`luggage/_symbols/<luckyshot|parts|barrel>/sym_01..09.png`); boş ekran dokuları `_slotB/screen_*_empty.png` dosyalarındadır ve yalnızca Unity'de uygulanır.
+
+**Kasa (gişe) \[Uygulandı: Blender\].** Doğu duvarında 4,4 m genişliğinde **kasiyer kafesi**: ahşap ön tezgâh, krem renkli parmaklıklar, tezgâh üstünde fiş yığınları, üstte "CASHIER · CHIPS · PRIZES · NO REFUNDS" tabelası. Arka duvar tam boy ahşap kaplama (yapay zekâ ile üretilmiş görsel `cashier_back_2k.jpg`): ödül rafı (oyuncak ayılar, kupa, küre, fil, yelkenli, zil...), saat, iki otel posteri ve boş "Employee of the Month" panosu. Kasa işlevi (fiş alma/satma, ödül verme) henüz kodlanmadı \[Açık\].
+
+**Bar köşesi \[Uygulandı: Blender; işlev Açık\].** Batı duvarında L biçimli bar: maun ön panolar ve pirinç çıtalar, cilalı maun tezgâh üstü (`bar_top2.jpg`), alt ayak demirleri, arkada aynalı üç raflı arka bar. Rafta **64 şişe**: kullanıcının getirdiği 10 şişelik FBX paketinden 9 form, yarı saydam renkli cam, mantar kapak ve 10 farklı kurgusal etiket (Old Buck bourbon, Sunset Rum, Palm Gin, Arctic Vodka, El Diablo Tequila, Rock Bottom Reserve, Coco Loco, Blue Lagoon, Casino Royale brandy, Island Breeze). Etiketler cam rengine uygun şişelere rastgele dağıtılmıştır (`luggage/lbl_0..9.png`). Barın oyuncu için işlevi (içki, kısa süreli etki) hâlâ \[Öneri\].
+
+**Üretim kuralı \[Karar, güncellendi v0.52\].** Tüm dokular önce Blender'da deneme render'ıyla kontrol edilir. Aktarım **modüler ve betikle** yapılır (kabuk, lobi, koridor, casino, havuz, konuk odası, banyo, temizlik odası, asansör, Hall of Fame kapısı); her modül ayrı FBX, nesne adları sabit tutulur, Unity'de eklenen bileşenler yeniden aktarımda korunur. Aktarımda 4096 px dokular 2048'e indirilir.
+
+### 3.32 Otel Mekânları: Koridor, Havuz, Odalar, Banyolar, Asansör ve Lobi Süsleri (v0.52) \[Karar: görünüm ve yön; işlevler Açık\]
+
+Bu bölümün tamamı Blender'da hazırlandı \[Uygulandı: Blender\]; Unity'ye aktarım ve kodlama sonraki adımdır \[Açık\]. Doku yöntemi: dokuları kullanıcı yapay zekâ ile üretir, Blender'da yerleştirilir.
+
+**Koridor \[Uygulandı: Blender\].** Tavan kirli krem sıva dokulu; her 6 m'de bir tavan paneli (sıcak beyaz, toplam 6) ve altında alan ışığı. Duvarda 6 turistik poster (90'lar tur ofisi tarzı), 101-106 oda plakaları (koyu ahşap, pirinç rakam), yön tabelaları (LOBBY, CASINO, POOL, ROOMS 101-106, HALL OF FAME, WELCOME TO PARADISE). **Hall of Fame kapısı:** çift kanat maun, altın çerçeve, pirinç "HALL OF FAME" plakası, üstünde "CLOSED FOR RENOVATION" kâğıdı ve çapraz sarı-siyah bant; açılmaz (3.23).
+
+**Havuz salonu \[Karar: kapalı yüzme havuzu; Uygulandı: Blender\].** 16 × 16 m; 10 × 6 m dikdörtgen havuz, derinlik 0,9 m (kapı tarafı) → 1,8 m (güney), eğimli taban; solmuş turkuaz mozaik fayans, terakota zemin, beyaz fayans duvar (1,5 m) + teal şerit + dalga çizgisi, sararmış asma tavan. Havuz kenarında derinlik şeridi (0.9 m … DEEP END). 8 eskimiş beyaz plastik şezlong (6'sı dizili, 1 ayakta, 1 devrik), havuz dibinde plaj topu (fizik Unity'de). Avize ve şemsiye yok; merdiven kaldırıldı. Tavanda 9 floresan armatür (gerçek ışıklar Unity'de \[Açık\]).
+
+**Konuk odaları 101-106 \[Uygulandı: Blender\].** Ölçü ve mobilya düzeni 3.30'daki gibi. Yüzeyler: tropikal hibiskus duvar kâğıdı (tekrarı azaltılmış), halı, krem sıvalı tavan; dolap ve TV ünitesi bal rengi çam, komodin lambası (ahşap masa, kumaş abajur, lacivert-altın seramik gövde). Kapı çerçeveleri ceviz. 5 ve 6 kilitli ve akşam sesleri 3.26'daki gibi \[Karar\].
+
+**Banyolar \[Karar: kapalı kalır; içleri döşeli\].** Her odanın dışında, oda duvarının arkasında 2,4 × 2,5 m (3.30'daki 2 × 1,6 m ölçüsü yerine) bir banyo bloğu: duş (gri metalik), klozet ve lavabo (kirli seramik, gri metalik musluk). Kapısı açık krem boyalı ahşap, **oyun boyunca kapalıdır** ve üstünde bantlı "OUT OF ORDER" kâğıdı vardır; içeri girilemez. İçleri sonraki güncellemelerde kullanılabilir \[Açık\]. Boya: nane duvar, koyu gri-mavi zemin, beyaz tavan.
+
+**Temizlik odası \[Uygulandı: Blender; silah kodu Açık\].** Temizlik arabası ve malzemeler kuzeydoğu köşede. Silah doğuş noktaları: `Spawn_Weapon_Mop` ve `Spawn_Weapon_Vacuum` (doğu duvarı); Blender'da boş nesne olarak durur, Unity'de okunur.
+
+**Asansör kabini \[Karar: tasarım; Uygulandı: Blender\].** 90'lar otel asansörü, kapı arkasındaki 6,7 × 6 m odanın içinde 3,0 × 2,7 × 3,0 m'lik kabin: sade dikey ahşap paneller ve ince siyah şeritler (ayna yok), lobi halısı, üç duvarda pirinç tutamak, tavanda ışık paneli (titreyen ışık Unity'de \[Açık\]). İki kanatlı fırçalanmış çelik kapı. **Düğme paneli:** üstte **L (lobi, en üst kat)**, altında **-1 … -5** (mağara katları, 3.22'ye göre mağara başına 5 kat); erişilebilir katların düğmesi **yeşil** yanar, erişilemeyenler **kırmızı**; alarm düğmesi koyu sarı; düğmeler yarı saydam, pirinç çerçeveli yuvada. Kat seçimi ve oylama 3.6 ve 3.16 ile bağlanacak \[Açık\]. Güvenlik odası ve müdür ofisi bu bloğun yanında kapalı kalır.
+
+**Lobi süsleri \[Uygulandı: Blender\].** 6 palmiye (saksı, gövde, yaprak dokulu), asansörün sağında **çerçeveli mantar pano** (3.26 bildirimleri) ve solunda eşboyutlu **çerçeveli kara tahta**, ortadaki sehpa ceviz dokulu, casino barında pirinç çıta.
+
+**Erteleme \[Karar\].** **Güvenlik odası, müdür ofisi, personel odası, WC ve Hall of Fame iç mekânı oyun çıktıktan sonra güncellemeyle gelir.** Bu odalar şimdilik kilitli kapıdır. Dolayısıyla çıkışta otelde bulunacak silahlar paspas ve süpürgedir; **beyzbol sopası (güvenlik) ve kürek (personel) için yeni yer gerekir** \[Açık\].
+
+**Aktarım yöntemi \[Karar\].** Otel tek seferde ama **modüler** aktarılır: kabuk, lobi, koridor, casino, havuz, konuk odası (tek model, 6 örnek), banyo, temizlik odası, asansör, Hall of Fame kapısı. Tek betik Blender'dan FBX'leri (nesne adları sabit) ve 2048 px dokuları dışa aktarır, Unity'de prefab ve malzemeleri kurar; Blender'daki değişiklik aynı betikle yalnızca ilgili modülü günceller. Etkilenen kod: `Hotel.cs`, `Prototype0SceneBuilder`, asansör kabini ve düğme paneli, oda sayısı 4 → 6.
+
 ## 4. Dünya ve İlerleme
 
-- **Ada:** Otel (lobi, resepsiyon, minibar, spa tezgâhı, odalar, Hall of Fame salonu) ve iskele; altında mağaralar.
+- **Ada:** Otel (lobi, resepsiyon, casino, odalar, Hall of Fame salonu; minibar ve spa tezgâhı şimdilik çıkarıldı, 3.31) ve iskele; altında mağaralar.
 - Tam oyunda **5 mağara, her mağarada 5 kat** (toplam 25 kat); lansmanda 3 mağara \[Karar\].
 - Yeni kat, asansör uzatma çubuğu dolunca **ertesi gün** açılır (3.16) \[Karar\].
 - Yeni mağara, önceki mağaranın **5. katı tamamlanınca** açılır; arada ada molası ve ara sahneler vardır (3.22) \[Karar\].
