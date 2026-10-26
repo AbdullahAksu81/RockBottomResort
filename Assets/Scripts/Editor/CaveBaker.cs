@@ -10,7 +10,7 @@ namespace RockBottom.EditorTools
 {
     /// <summary>
     /// Bakes a hand-designed organic cave (SDF + Surface Nets) into a CaveLayout asset.
-    /// Coordinates: cabin at origin, door toward -z. Submeshes: 0 floor, 1 wall, 2 ceiling.
+    /// Coordinates: the cabin stands in a niche of the lobby cavern's north wall (centre (0,0,11.5)), door toward -z. Submeshes: 0 floor, 1 wall, 2 ceiling.
     /// </summary>
     public static class CaveBaker
     {
@@ -79,6 +79,8 @@ namespace RockBottom.EditorTools
         {
             // A: elevator cavern (flat floor y=0 around the cabin)
             Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);
+            // elevator niche in the north wall of the lobby cavern (cabin centre (0,0,11.5), door plane z = 9): cavity for the 4 x 5 m cabin
+            Tunnel(new Vector3(0, 0, 9.0f), new Vector3(0, 0, 14.4f), 2.9f, 3.4f);
             // A2: ledge above A (west) + ramp up
             Room(new Vector3(-14, 3.5f, -4), new Vector3(8, 6.5f, 8), 3.5f);
             Wedge(new Vector3(-3, 0, -11), new Vector3(-14, 3.5f, -9), 2.4f, 6f);
@@ -140,6 +142,8 @@ namespace RockBottom.EditorTools
         {
             const float tw = 2.2f, th = 3.5f;
             Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);                       // Lobby Cavern
+            // elevator niche in the north wall of the lobby cavern (cabin centre (0,0,11.5), door plane z = 9): cavity for the 4 x 5 m cabin
+            Tunnel(new Vector3(0, 0, 9.0f), new Vector3(0, 0, 14.4f), 2.9f, 3.4f);
             Room(new Vector3(-31, -2, -18), new Vector3(10, 6.5f, 7.5f), -2f);            // Souvenir Gallery
             Room(new Vector3(-17, -3, -38), new Vector3(8, 5.5f, 6f), -3f);               // Tour Path
             Room(new Vector3(4, -4, -52), new Vector3(17, 8, 11), -4f);                   // Overlook Hall
@@ -250,6 +254,8 @@ namespace RockBottom.EditorTools
         {
             const float tw = 2.2f, th = 3.5f;
             Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);                       // A  Lobby Cavern
+            // elevator niche in the north wall of the lobby cavern (cabin centre (0,0,11.5), door plane z = 9): cavity for the 4 x 5 m cabin
+            Tunnel(new Vector3(0, 0, 9.0f), new Vector3(0, 0, 14.4f), 2.9f, 3.4f);
             // --- the river: three trench reaches along x=0, the Pump Chamber island in the middle ---
             Room(new Vector3(0, -9.5f, -31), new Vector3(9, 9, 8.5f), -9.5f);              // north reach
             Room(new Vector3(0, -9.5f, -50), new Vector3(14, 9, 12), -9.5f);               // middle reach
@@ -317,6 +323,8 @@ namespace RockBottom.EditorTools
         {
             const float tw = 2.2f, th = 3.5f;
             Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);                        // A  Lobby Cavern
+            // elevator niche in the north wall of the lobby cavern (cabin centre (0,0,11.5), door plane z = 9): cavity for the 4 x 5 m cabin
+            Tunnel(new Vector3(0, 0, 9.0f), new Vector3(0, 0, 14.4f), 2.9f, 3.4f);
             Room(new Vector3(0, -0.5f, -18), new Vector3(5.5f, 5f, 5f), -0.5f);             // B  Cold Corridor
             Room(new Vector3(0, -3f, -42), new Vector3(14.6f, 8f, 11.2f), -3f);             // C  Old Camp (hub)
             Pillar(-8, -35, 1.5f);
@@ -363,6 +371,8 @@ namespace RockBottom.EditorTools
         {
             const float tw = 2.2f, th = 3.5f;
             Room(new Vector3(0, 0, -2), new Vector3(11, 9, 12), 0f);                        // Lobby Cavern
+            // elevator niche in the north wall of the lobby cavern (cabin centre (0,0,11.5), door plane z = 9): cavity for the 4 x 5 m cabin
+            Tunnel(new Vector3(0, 0, 9.0f), new Vector3(0, 0, 14.4f), 2.9f, 3.4f);
             Room(new Vector3(0, -1f, -20), new Vector3(5f, 5f, 5f), -1f);                   // Service Corridor
             Room(new Vector3(-28, -3f, -34), new Vector3(9f, 6f, 7f), -3f);                 // Boiler Room
             Room(new Vector3(28, -3f, -34), new Vector3(9f, 6f, 7f), -3f);                  // Generator Room
@@ -570,7 +580,7 @@ namespace RockBottom.EditorTools
             decorMinY = floor >= 2 ? -20f : -7.2f;
             BuildShapes();
             Vector3 min = floor == 5 ? new Vector3(-72, -30, -124) : floor == 4 ? new Vector3(-68, -22, -114) : floor == 3 ? new Vector3(-62, -16, -112) : floor == 2 ? new Vector3(-62, -24, -100) : new Vector3(-50, -18, -136);
-            Vector3 max = floor == 5 ? new Vector3(72, 14, 14) : floor == 4 ? new Vector3(68, 14, 14) : floor == 3 ? new Vector3(66, 14, 14) : floor == 2 ? new Vector3(70, 16, 14) : new Vector3(68, 22, 14);
+            Vector3 max = floor == 5 ? new Vector3(72, 14, 18) : floor == 4 ? new Vector3(68, 14, 18) : floor == 3 ? new Vector3(66, 14, 18) : floor == 2 ? new Vector3(70, 16, 18) : new Vector3(68, 22, 18);
             int nx = Mathf.RoundToInt((max.x - min.x) / Cell), ny = Mathf.RoundToInt((max.y - min.y) / Cell), nz = Mathf.RoundToInt((max.z - min.z) / Cell);
             int gx = nx + 1, gy = ny + 1, gz = nz + 1;
             float[] f = new float[gx * gy * gz];
@@ -733,7 +743,7 @@ namespace RockBottom.EditorTools
                 Vector3 p = verts[v], n = normals[v];
                 int kind = n.y > 0.85f ? 0 : (n.y < -0.7f ? 2 : (Mathf.Abs(n.y) < 0.5f ? 1 : -1));
                 if (kind < 0 || placed[kind].Count >= cap[kind]) continue;
-                if (new Vector2(p.x, p.z).magnitude < 5f) continue; // keep the elevator pad clear
+                if (new Vector2(p.x, p.z).magnitude < 5f || new Vector2(p.x, p.z - 7f).magnitude < 5f) continue; // keep the elevator pad and the cabin door area clear
                 if (kind == 0 && p.y < decorMinY) continue;           // lake bed
                 if (kind == 1 && (p.y < decorMinY)) continue;
                 bool far = true;
