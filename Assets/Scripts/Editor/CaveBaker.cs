@@ -540,8 +540,15 @@ namespace RockBottom.EditorTools
             d = Mathf.Max(d, -pillar);
             float r = Mathf.Sqrt(p.x * p.x + p.z * p.z);
             float w = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((r - 7f) / 5f));
+            // elevator pad: no surface noise in the niche and the landing in front of it (cabin floor is a flat plane at y=0; noise made a 0.5 m trough at the door)
+            float padDz = Mathf.Max(0f, Mathf.Max(5.5f - p.z, p.z - 14.5f));
+            w *= Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Mathf.Sqrt(p.x * p.x + padDz * padDz) - 3.0f) / 3.0f));
             if (w > 0f)
                 d += (Noise(p, 0.11f) * 0.45f + Noise(p + new Vector3(31, 7, 12), 0.45f) * 0.07f) * w;
+            // elevator pad: the smooth union of the cavern and the niche carves a ~0.4 m trough at the door; keep the floor flat at y=0 under the cabin and its landing (cut plane eases down to -1.5 away from the pad)
+            float padD = Mathf.Sqrt(p.x * p.x + padDz * padDz);
+            float pm = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((padD - 3.2f) / 2.5f));
+            d = Mathf.Max(d, Mathf.Lerp(-1.5f, 0f, pm) - p.y);
             return d;
         }
 

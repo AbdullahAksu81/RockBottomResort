@@ -42,30 +42,37 @@ namespace RockBottom.Player
 
 
         // Revive (GDD 3.8): hold [E] on a down teammate for 5 s. The server runs the timer.
-        public static float ReviveSeconds => Balance.P.reviveSeconds;
+        // Hands no longer revive: a Pill Bottle (3 s) lifts a fainted guest, a Medkit (8 s) one who died for the day. Hold the left click with it selected;
+        // the host runs the timer, a hit on the reviver or a change of target cancels it and nothing is used up.
+        public static float ReviveSecondsFor(GearKind k) => k == GearKind.Medkit ? Balance.P.reviveMedkitSeconds : Balance.P.revivePillSeconds;
         bool reviveSent;
         PlayerHealth reviveTarget;
+        GearKind reviveKind;
         float reviveTimer;
         int reviveLastHp;
 
         void ServerReviveTick()
         {
             if (reviveTarget == null) return;
-            bool ok = reviveTarget.IsSpawned && reviveTarget.IsDown && !reviveTarget.Doomed.Value && health != null && !health.IsDown
+            var hb = GetComponent<PlayerHotbar>();
+            bool ok = reviveTarget.IsSpawned && reviveTarget.IsDown && reviveTarget.Doomed.Value == (reviveKind == GearKind.Medkit) && health != null && !health.IsDown
+                      && hb != null && hb.SelectedKind == reviveKind && hb.CountOf(reviveKind) > 0                       // the right item stays selected
                       && !(DayClock.Instance != null && DayClock.Instance.DayOver.Value)
                       && health.Health.Value >= reviveLastHp // hurt while reviving = interrupted
                       && Vector3.Distance(transform.position, reviveTarget.transform.position) <= reach + 1.5f;
             if (!ok) { ServerStopRevive(); return; }
             reviveLastHp = health.Health.Value;
             reviveTimer += Time.deltaTime;
-            reviveTarget.ReviveProgress.Value = Mathf.Clamp01(reviveTimer / ReviveSeconds);
-            if (reviveTimer < ReviveSeconds) return;
-            var done = reviveTarget;
+            float secs = ReviveSecondsFor(reviveKind);
+            reviveTarget.ReviveProgress.Value = Mathf.Clamp01(reviveTimer / secs);
+            if (reviveTimer < secs) return;
+            var done = reviveTarget; var used = reviveKind;
             ServerStopRevive();
-            done.ServerRevive();
+            if (!hb.ServerConsume(used)) return;                                                              // the item is used up when the guest is up
+            done.ServerReviveWith(used == GearKind.Medkit ? Balance.P.reviveMedkitHealth : PlayerHealth.ReviveHealth, used == GearKind.Medkit);
             var rs = GetComponent<PlayerStats>();
             if (rs != null) rs.ServerAddRevive();
-            NoticeRpc($"You revived {PlayerAppearance.NameOf(done.OwnerClientId)}");
+            NoticeRpc($"You revived {PlayerAppearance.NameOf(done.OwnerClientId)} with a {Gear.Name(used)}");
             var di = done.GetComponent<PlayerInteractor>();
             if (di != null) di.NoticeRpc($"{PlayerAppearance.NameOf(OwnerClientId)} revived you");
         }
@@ -78,16 +85,20 @@ namespace RockBottom.Player
         }
 
         [Rpc(SendTo.Server)]
-        void ReviveRpc(NetworkObjectReference target, bool start)
+        void ReviveRpc(NetworkObjectReference target, bool start, byte kindByte)
         {
             if (!start) { ServerStopRevive(); return; }
+            var kind = (GearKind)kindByte;
+            if (kind != GearKind.PillBottle && kind != GearKind.Medkit) return;
             if (health == null || health.IsDown) return;
+            var hb = GetComponent<PlayerHotbar>();
+            if (hb == null || hb.SelectedKind != kind || hb.CountOf(kind) <= 0) return;
             if (!target.TryGet(out NetworkObject no) || !no.IsSpawned) return;
             var h = no.GetComponent<PlayerHealth>();
-            if (h == null || h == health || !h.IsDown || h.Doomed.Value) return;
+            if (h == null || h == health || !h.IsDown || h.Doomed.Value != (kind == GearKind.Medkit)) return;
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 1.5f) return;
             ServerStopRevive();
-            reviveTarget = h;
+            reviveTarget = h; reviveKind = kind;
             reviveLastHp = health.Health.Value;
         }
 
@@ -103,7 +114,7 @@ namespace RockBottom.Player
             float bestDot = 0.93f;
             foreach (var h in FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None))
             {
-                if (h == health || !h.IsSpawned || h.IsDown != wantDown || (wantDown && h.Doomed.Value)) continue;
+                if (h == health || !h.IsSpawned || h.IsDown != wantDown) continue;
                 Vector3 to = h.transform.position + Vector3.up * 0.9f - eye;
                 if (to.magnitude > reach + 0.5f) continue;
                 float d = Vector3.Dot(fwd, to.normalized);
@@ -112,19 +123,31 @@ namespace RockBottom.Player
             return best;
         }
 
-        /// <summary>Owner: returns true while looking at a down teammate (prompt set, hold-E sent).</summary>
+        /// <summary>
+        /// Owner: returns true while looking at a down teammate. A fainted guest needs a Pill Bottle, one who died for the day needs a Medkit: with the right item
+        /// selected, hold the left click (the host runs the timer); without it the prompt says what is missing.
+        /// </summary>
         bool HandleRevive()
         {
             PlayerHealth downMate = (health != null && health.IsDown) ? null : LookedAtMate(true);
-            bool hold = downMate != null && Ctl.InteractHeld;
-            if (downMate != null)
+            if (downMate == null)
             {
-                float p = downMate.ReviveProgress.Value;
-                PromptText = hold || p > 0f ? $"Reviving {PlayerAppearance.NameOf(downMate.OwnerClientId)}... {Mathf.RoundToInt(p * 100f)}%" : $"Hold [E] to revive {PlayerAppearance.NameOf(downMate.OwnerClientId)} ({ReviveSeconds:0} s)";
+                if (reviveSent) { ReviveRpc(default, false, 0); reviveSent = false; }
+                return false;
             }
-            if (hold && !reviveSent) { ReviveRpc(new NetworkObjectReference(downMate.NetworkObject), true); reviveSent = true; }
-            else if (!hold && reviveSent) { ReviveRpc(default, false); reviveSent = false; }
-            return downMate != null;
+            var hb = GetComponent<PlayerHotbar>();
+            bool dead = downMate.Doomed.Value;
+            var need = dead ? GearKind.Medkit : GearKind.PillBottle;
+            string who = PlayerAppearance.NameOf(downMate.OwnerClientId), item = Gear.Name(need);
+            bool has = hb != null && hb.CountOf(need) > 0, selected = hb != null && hb.SelectedKind == need;
+            bool hold = has && selected && Ctl.PrimaryHeld;
+            float p = downMate.ReviveProgress.Value;
+            if (!has) PromptText = dead ? $"{who} is dead for the day: a Medkit can bring them back" : $"{who} has fainted: a Pill Bottle can bring them round";
+            else if (!selected) PromptText = $"Select your {item} to revive {who}";
+            else PromptText = hold || p > 0f ? $"Reviving {who}... {Mathf.RoundToInt(p * 100f)}%" : $"Hold [Left Click] to revive {who} ({item}, {ReviveSecondsFor(need):0} s)";
+            if (hold && !reviveSent) { ReviveRpc(new NetworkObjectReference(downMate.NetworkObject), true, (byte)need); reviveSent = true; }
+            else if (!hold && reviveSent) { ReviveRpc(default, false, 0); reviveSent = false; }
+            return true;
         }
 
         void Update()
@@ -189,6 +212,13 @@ namespace RockBottom.Player
                 {
                     PromptText = shop.PromptFor(GetComponent<PlayerLedger>(), GetComponent<PlayerHotbar>(), GetComponent<PlayerSupplement>());
                     if (PromptText.StartsWith("[E]") && Ctl.InteractPressed) ShopRpc(shop.credit, (byte)shop.kind, (byte)shop.supplement);
+                    return;
+                }
+                var slot = hit.collider.GetComponentInParent<SlotInteractable>();
+                if (slot != null)
+                {
+                    PromptText = slot.PromptFor(GetComponent<PlayerLedger>());
+                    if (PromptText.StartsWith("[E]") && Ctl.InteractPressed) SlotSpinRpc((byte)slot.id);
                     return;
                 }
                 var pay = hit.collider.GetComponentInParent<PayRentInteractable>();
@@ -362,6 +392,7 @@ namespace RockBottom.Player
                 var st = GetComponent<PlayerStats>();
                 if (st != null) st.ServerRentPaid();
                 NoticeRpc($"Rent paid: ${rent}. Your room is unlocked: press [E] on your door to open it. Enjoy your stay. Indefinitely.");
+                DeskBellRpc(0, transform.position);
             }
             else
             {
@@ -385,6 +416,30 @@ namespace RockBottom.Player
                 NoticeRpc($"Sold 1 {Market.ItemName(type)} for ${price}");
         }
 
+        /// <summary>Front desk bell (rent paid / resort credit claimed), heard by everyone nearby.</summary>
+        [Rpc(SendTo.Everyone)]
+        void DeskBellRpc(byte which, Vector3 at) { CueAudio.PlayDeskBell(which, at); }
+
+        /// <summary>Casino slot machine (GDD 3.31): everything is checked and rolled on the host.</summary>
+        [Rpc(SendTo.Server)]
+        void SlotSpinRpc(byte machine)
+        {
+            if (health != null && health.IsDown) return;
+            var clock = DayClock.Instance;
+            if (clock == null || clock.Running) return;   // the casino is only open in the morning and the evening
+            var led = GetComponent<PlayerLedger>();
+            if (led == null || led.Asleep.Value || machine >= SlotMachines.Count) return;
+            SlotMachines.ServerSpin(this, led, (SlotMachineId)machine);
+        }
+
+        /// <summary>Everyone sees the pull: lever, spinning reels, flickering screens.</summary>
+        [Rpc(SendTo.Everyone)]
+        public void SlotResultRpc(byte machine, bool win, bool big, byte seed, Vector3 from)
+        {
+            var view = SlotMachineView.Get((SlotMachineId)machine);
+            if (view != null) view.Play(win, big, seed, from);
+        }
+
         /// <summary>Hotel shop: buy a minibar item onto the hotbar, or claim the reception credit. Everything is checked on the host.</summary>
         [Rpc(SendTo.Server)]
         void ShopRpc(bool credit, byte kindByte, byte supplementByte)
@@ -401,6 +456,7 @@ namespace RockBottom.Player
                 led.CreditClaimed.Value = true;
                 led.Money.Value += ShopInteractable.StartCredit;
                 NoticeRpc($"Reception: ${ShopInteractable.StartCredit} resort credit. Enjoy your stay.");
+                DeskBellRpc(1, transform.position);
                 return;
             }
             if (supplementByte != 0)

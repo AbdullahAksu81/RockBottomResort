@@ -36,13 +36,18 @@ namespace RockBottom.Core
 
         readonly Dictionary<ulong, Walker> walkers = new Dictionary<ulong, Walker>();
         AudioClip gravel, mud, water;
+        AudioClip[] lobby;   // three variants of one lobby step (Resources/Audio/Footsteps/step_lobby_*)
 
         void Update()
         {
             var nm = NetworkManager.Singleton;
             if (nm == null || !nm.IsListening) { walkers.Clear(); return; }
             var P = CaveAmbience.Profile;
-            if (gravel == null) { gravel = Sfx.Load("Footsteps/step_gravel"); mud = Sfx.Load("Footsteps/step_mud"); water = Sfx.Load("Footsteps/step_water"); }
+            if (gravel == null)
+            {
+                gravel = Sfx.Load("Footsteps/step_gravel"); mud = Sfx.Load("Footsteps/step_mud"); water = Sfx.Load("Footsteps/step_water");
+                lobby = new[] { Sfx.Load("Footsteps/step_lobby_1"), Sfx.Load("Footsteps/step_lobby_2"), Sfx.Load("Footsteps/step_lobby_3") };
+            }
 
             foreach (var kv in nm.ConnectedClients)
             {
@@ -76,6 +81,7 @@ namespace RockBottom.Core
             AudioClip clip;
             float vol = inHotel ? P.hotelFootstepVolume : P.footstepVolume;
             if (WaterZone.DepthAt(feet) > WaterZone.WadeDepth) { clip = water; vol *= 1f; }
+            else if (inHotel && lobby != null && lobby[0] != null) clip = lobby[Random.Range(0, lobby.Length)];   // hotel floor: the lobby step
             else clip = gravel;   // stone steps were dropped (did not sound right); bridge boards share the gravel step for now
             if (clip == null) return;
             if (running) vol *= 1.25f;

@@ -333,7 +333,7 @@ namespace RockBottom.UI
             GUILayout.Label("In hand: " + (wHotbar == null ? "-" : wHotbar.SelectedKind == GearKind.None ? "Fists (empty slot)" : Gear.Name(wHotbar.SelectedKind)), label);
             GUILayout.BeginHorizontal();
             if (Btn("Fists")) GiveWeapon(local, GearKind.None);
-            foreach (var wk in new[] { GearKind.Pickaxe, GearKind.Bat, GearKind.Shovel, GearKind.Mop, GearKind.Vacuum, GearKind.Flashlight, GearKind.Walkie })
+            foreach (var wk in new[] { GearKind.Pickaxe, GearKind.Bat, GearKind.Shovel, GearKind.Mop, GearKind.Vacuum, GearKind.Flashlight, GearKind.Walkie, GearKind.Revolver, GearKind.Sawnoff, GearKind.Medkit, GearKind.PillBottle })
                 if (Btn(Gear.Name(wk))) GiveWeapon(local, wk);
             GUILayout.EndHorizontal();
 
@@ -353,7 +353,7 @@ namespace RockBottom.UI
             var hb = local.GetComponent<PlayerHotbar>();
             if (hb == null || hb.Items.Count < PlayerHotbar.Slots) { status = "No hotbar"; return; }
             int slot = Mathf.Clamp(hb.Selected.Value, 0, PlayerHotbar.Slots - 1);
-            hb.Items[slot] = kind == GearKind.None ? new GearSlot() : new GearSlot { kind = (byte)kind, count = 1 };
+            hb.Items[slot] = kind == GearKind.None ? new GearSlot() : new GearSlot { kind = (byte)kind, count = 1, ammo = (byte)Gear.Capacity(kind) };
             status = kind == GearKind.None ? "Slot " + (slot + 1) + " emptied (fists)" : Gear.Name(kind) + " in slot " + (slot + 1);
         }
 

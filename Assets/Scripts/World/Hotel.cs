@@ -452,6 +452,7 @@ namespace RockBottom.World
             // canlı pano yazısı: asansörün solundaki kara tahta (+x Blender = lobiye bakar)
             boardText = Label("BoardText", HotelLayout.Board - Origin + new Vector3(0f, 0f, -0.03f), 0f, "", 0.0095f, new Color(0.95f, 0.97f, 0.9f));
             BuildReceptionImported();
+            SlotMachineView.Build(root.transform);   // casino slot machines (GDD 3.31)
         }
 
         /// <summary>Hinged room door in the corridor wall of the imported hotel (same prefab and swing as the old build).</summary>

@@ -6,18 +6,20 @@ using UnityEngine.InputSystem;
 namespace RockBottom.Player
 {
     /// <summary>Things that live on the hotbar. Samples (moss, crystal) and mechanical parts are NOT gear: they stay counters.</summary>
-    public enum GearKind : byte { None = 0, Pickaxe = 1, GlowStick = 2, LampBattery = 3, GranolaBar = 4, LunchTray = 5, Bat = 6, Shovel = 7, Mop = 8, Vacuum = 9, Flashlight = 10, Walkie = 11 }
+    public enum GearKind : byte { None = 0, Pickaxe = 1, GlowStick = 2, LampBattery = 3, GranolaBar = 4, LunchTray = 5, Bat = 6, Shovel = 7, Mop = 8, Vacuum = 9, Flashlight = 10, Walkie = 11, Revolver = 12, Sawnoff = 13, Medkit = 14, PillBottle = 15 }
 
     public struct GearSlot : INetworkSerializable, IEquatable<GearSlot>
     {
         public byte kind;
         public byte count;
+        public byte ammo;   // rounds loaded in a gun (revolver 6, sawn-off 2); 0 for everything else
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref kind);
             serializer.SerializeValue(ref count);
+            serializer.SerializeValue(ref ammo);
         }
-        public bool Equals(GearSlot other) => kind == other.kind && count == other.count;
+        public bool Equals(GearSlot other) => kind == other.kind && count == other.count && ammo == other.ammo;
     }
 
     public static class Gear
@@ -37,12 +39,24 @@ namespace RockBottom.Player
                 case GearKind.Vacuum: return "Vacuum Wand";
                 case GearKind.Flashlight: return "Flashlight";
                 case GearKind.Walkie: return "Walkie-Talkie";
+                case GearKind.Revolver: return "Revolver";
+                case GearKind.Sawnoff: return "Sawn-off Shotgun";
+                case GearKind.Medkit: return "Medkit";
+                case GearKind.PillBottle: return "Pill Bottle";
                 default: return "";
             }
         }
         /// <summary>Melee weapons (and the pickaxe): one per slot, swing with the left click.</summary>
-        public static bool IsWeapon(GearKind k) => k == GearKind.Pickaxe || k == GearKind.Bat || k == GearKind.Shovel || k == GearKind.Mop || k == GearKind.Vacuum;
+        /// <summary>Firearms: held in one hand, no melee swing (the shooting comes with the fire system).</summary>
+        public static bool IsGun(GearKind k) => k == GearKind.Revolver || k == GearKind.Sawnoff;
+        public static bool IsWeapon(GearKind k) => k == GearKind.Pickaxe || k == GearKind.Bat || k == GearKind.Shovel || k == GearKind.Mop || k == GearKind.Vacuum || IsGun(k);
         public static string ShortName(GearKind k) => k == GearKind.LampBattery ? "Battery" : k == GearKind.LunchTray ? "Lunch Tray" : Name(k);
+        /// <summary>Rounds a gun holds when full: the revolver 6, the sawn-off 2.</summary>
+        public static int Capacity(GearKind k) => k == GearKind.Revolver ? 6 : k == GearKind.Sawnoff ? 2 : 0;
+        /// <summary>Most spare rounds a guest can carry for this gun (Balance).</summary>
+        public static int ReserveMax(GearKind k) => k == GearKind.Revolver ? RockBottom.Core.Balance.P.reserveMaxRevolver : k == GearKind.Sawnoff ? RockBottom.Core.Balance.P.reserveMaxSawnoff : 0;
+        /// <summary>Spare rounds one ammo prize from the slot machines gives.</summary>
+        public static int AmmoPerPrize(GearKind k) => k == GearKind.Revolver ? RockBottom.Core.Balance.P.ammoPerRevolverPrize : k == GearKind.Sawnoff ? RockBottom.Core.Balance.P.ammoPerSawnoffPrize : 0;
         public static int MaxStack(GearKind k)
         {
             switch (k)
@@ -93,6 +107,20 @@ namespace RockBottom.Player
         [SerializeField] Material glowHeldMat;
 
         public NetworkList<GearSlot> Items = new NetworkList<GearSlot>();
+        /// <summary>Spare rounds for the revolver / the sawn-off (they stay with the guest; the rounds IN a gun are on its slot).</summary>
+        public NetworkVariable<byte> ReserveRevolver = new NetworkVariable<byte>(0);
+        public NetworkVariable<byte> ReserveSawnoff = new NetworkVariable<byte>(0);
+        public int Reserve(GearKind k) => k == GearKind.Revolver ? ReserveRevolver.Value : k == GearKind.Sawnoff ? ReserveSawnoff.Value : 0;
+
+        /// <summary>Host: add (or with a negative amount spend) spare rounds, clamped to 0..max. Returns how many really changed.</summary>
+        public int ServerAddReserve(GearKind k, int amount, int max)
+        {
+            var v = k == GearKind.Revolver ? ReserveRevolver : k == GearKind.Sawnoff ? ReserveSawnoff : null;
+            if (!IsServer || v == null) return 0;
+            int target = Mathf.Clamp(v.Value + amount, 0, Mathf.Max(0, max)), changed = target - v.Value;
+            v.Value = (byte)target;
+            return changed;
+        }
         public NetworkVariable<int> Selected = new NetworkVariable<int>(0,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
@@ -180,8 +208,21 @@ namespace RockBottom.Player
             {
                 if (Items[i].kind != (byte)GearKind.None) continue;
                 int add = Mathf.Min(max, amount);
-                Items[i] = new GearSlot { kind = (byte)kind, count = (byte)add };
+                Items[i] = new GearSlot { kind = (byte)kind, count = (byte)add, ammo = (byte)Gear.Capacity(kind) };   // a new gun comes fully loaded
                 amount -= add;
+            }
+            return amount;
+        }
+
+        /// <summary>Host: add guns that carry <paramref name="loaded"/> rounds (taken out of a lost bag). Returns how many did not fit.</summary>
+        public int ServerAddGun(GearKind kind, int amount, int loaded)
+        {
+            if (!IsServer || !Gear.IsGun(kind) || amount <= 0) return amount;
+            for (int i = 0; i < Items.Count && amount > 0; i++)
+            {
+                if (Items[i].kind != (byte)GearKind.None) continue;
+                Items[i] = new GearSlot { kind = (byte)kind, count = 1, ammo = (byte)Mathf.Clamp(loaded, 0, Gear.Capacity(kind)) };
+                amount--;
             }
             return amount;
         }
@@ -197,9 +238,12 @@ namespace RockBottom.Player
         }
 
         /// <summary>Host, on death: empties the hotbar and returns the gear packed for the lost bag (4 bits per kind, kinds 1-15; what does not fit stays on the slot).</summary>
-        public ulong ServerTakeAllGearPacked()
+        public ulong ServerTakeAllGearPacked() => ServerTakeAllGearPacked(out _);
+
+        /// <summary>Same, and <paramref name="loaded"/> carries the rounds that were in the guns (4 bits per kind, same layout), so they stay in the gun inside the bag.</summary>
+        public ulong ServerTakeAllGearPacked(out ulong loaded)
         {
-            ulong packed = 0;
+            ulong packed = 0; loaded = 0;
             if (!IsServer) return 0;
             for (int i = 0; i < Items.Count; i++)
             {
@@ -210,8 +254,13 @@ namespace RockBottom.Player
                 int take = Mathf.Min(s.count, 15 - cur);
                 if (take <= 0) continue;
                 packed += (ulong)take << shift;
+                if (Gear.IsGun((GearKind)s.kind))
+                {
+                    int l = Mathf.Min(15, (int)((loaded >> shift) & 0xFUL) + s.ammo);
+                    loaded = (loaded & ~(0xFUL << shift)) | ((ulong)l << shift);
+                }
                 s.count = (byte)(s.count - take);
-                if (s.count == 0) s.kind = (byte)GearKind.None;
+                if (s.count == 0) { s.kind = (byte)GearKind.None; s.ammo = 0; }
                 Items[i] = s;
             }
             return packed;

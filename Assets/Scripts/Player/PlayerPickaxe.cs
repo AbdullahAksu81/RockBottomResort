@@ -38,6 +38,8 @@ namespace RockBottom.Player
         bool flashOn;                                                    // toggled with the left click while the flashlight is selected
         public static Vector3 FlashDir = new Vector3(-0.12f, 0.20f, 0.97f);   // where the lens points in the hand (Lethal Company: forward, a little up)
         public static float FlashLength = 0.25f;
+        public static Vector3 GunDir = new Vector3(-0.10f, 0.06f, 0.99f);   // where the barrel points in the hand: forward, a little to the left and up (the revolver and the sawn-off)
+        public static float GunScale = 1.25f;                                // a little bigger than real life so it reads in the hand
         float lastFlashToggle;
         float damageCarry;                                               // host: fractional damage left over from earlier swings
         bool charging, resolvePending;                                   // heavy swing: winding up (click held) / released, waiting for the impact moment
@@ -74,6 +76,7 @@ namespace RockBottom.Player
         float hitPower = 1f;          // 1 = crystal/crab, more for a spider
         float impactFreeze;
         Vector3 pickaxeBasePos, camBasePos;
+        float gunKick;                // recoil of the held gun model (1 = a revolver shot), decays fast
         float camKick, camShake;      // impact kick (degrees, look-down) and positional shake, both decay fast
 
         void Awake()
@@ -105,7 +108,7 @@ namespace RockBottom.Player
         void BuildWeaponModels()
         {
             if (pickaxeVisual == null) return;
-            foreach (var kind in new[] { GearKind.Bat, GearKind.Shovel, GearKind.Mop, GearKind.Vacuum, GearKind.Flashlight, GearKind.Walkie })
+            foreach (var kind in new[] { GearKind.Bat, GearKind.Shovel, GearKind.Mop, GearKind.Vacuum, GearKind.Flashlight, GearKind.Walkie, GearKind.Revolver, GearKind.Sawnoff })
             {
                 var built = HeldItemBuilder.Build(kind, pickaxeVisual);
                 if (built.box == null) continue;
@@ -201,7 +204,7 @@ namespace RockBottom.Player
         {
             if (bodyHook && fpBody == null) fpBody = GetComponentInChildren<FirstPersonBody>(true);
             var kind = HeldKind;
-            bool holding = MeleeWeapons.IsMelee(kind) || kind == GearKind.Flashlight || kind == GearKind.Walkie;   // fists, pickaxe, the other melee weapons, the flashlight or the walkie-talkie (the same hand rig)
+            bool holding = MeleeWeapons.IsMelee(kind) || kind == GearKind.Flashlight || kind == GearKind.Walkie || Gear.IsGun(kind);   // fists, pickaxe, the other melee weapons, the flashlight or the walkie-talkie (the same hand rig)
             ShowHeldModel(kind);
             ApplyGrips(kind);
             if ((charging || resolvePending) && (!holding || !weapon.Charged)) CancelSwing();   // the weapon was swapped away mid-swing
@@ -232,13 +235,19 @@ namespace RockBottom.Player
                 float lunge = Mathf.Max(0f, angle) / StrikeAngle * weapon.Lunge, pull = Mathf.Max(0f, -angle) / -WindupAngle;
                 pickaxeVisual.localPosition = pickaxeBasePos + new Vector3(0f, -0.10f * lunge + 0.06f * pull, 0.30f * lunge - 0.12f * pull);
                 pickaxeVisual.localRotation = Quaternion.Euler(angle, 0f, 0f);
+                if (gunKick > 0.001f)
+                {
+                    gunKick = Mathf.MoveTowards(gunKick, 0f, dt * 7f);
+                    pickaxeVisual.localPosition += new Vector3(0f, 0.012f * gunKick, -0.07f * gunKick);
+                    pickaxeVisual.localRotation = Quaternion.Euler(angle - 10f * gunKick, 0f, 0f);
+                }
             }
 
             ApplyCameraKick();
 
             if (!holding) return;
             if (kind == GearKind.Flashlight) { UpdateFlashlight(); return; }
-            if (kind == GearKind.Walkie) return;   // nothing to swing; the walkie-talkie is only held for now
+            if (kind == GearKind.Walkie || Gear.IsGun(kind)) return;   // nothing to swing; the guns fire from PlayerGun
             bool canAct = !(health != null && health.IsDown) && !(energy != null && energy.Exhausted)   // no energy, no swinging
                           && !RockBottom.World.PartItem.BlocksToolsFor(OwnerClientId)                    // both hands on a heavy part
                           && (Cursor.lockState == CursorLockMode.Locked || DebugIgnoreCursorLock);
@@ -348,14 +357,22 @@ namespace RockBottom.Player
             swingTime = 0f; hitPending = true; hitPower = 1f; impactFreeze = 0f;
         }
 
+        /// <summary>A shot was fired from this player's gun (owner screen): the gun jumps back and the camera kicks up.</summary>
+        public void GunRecoil(float cameraDegrees, float modelKick)
+        {
+            gunKick = Mathf.Max(gunKick, modelKick);
+            if (Mathf.Abs(camKick) < cameraDegrees) camKick = -cameraDegrees;                 // negative = the view jumps UP
+            camShake = Mathf.Max(camShake, 0.6f * modelKick);
+        }
+
         void ApplyCameraKick()
         {
-            if (cam == null || (camKick <= 0.001f && camShake <= 0.001f)) return;
+            if (cam == null || (Mathf.Abs(camKick) <= 0.001f && camShake <= 0.001f)) return;
             float dt = Time.deltaTime;
             camKick = Mathf.MoveTowards(camKick, 0f, dt * 14f);
             camShake = Mathf.MoveTowards(camShake, 0f, dt * 6f);
             var t = cam.transform;
-            if (camKick <= 0.001f && camShake <= 0.001f) { t.localRotation = Quaternion.identity; t.localPosition = camBasePos; return; }
+            if (Mathf.Abs(camKick) <= 0.001f && camShake <= 0.001f) { t.localRotation = Quaternion.identity; t.localPosition = camBasePos; return; }
             t.localRotation = Quaternion.Euler(camKick, UnityEngine.Random.Range(-1f, 1f) * camShake * 0.8f, UnityEngine.Random.Range(-1f, 1f) * camShake * 0.6f);
             t.localPosition = camBasePos + UnityEngine.Random.insideUnitSphere * (0.012f * camShake);
         }
@@ -375,6 +392,16 @@ namespace RockBottom.Player
             cluster.ServerHit();
         }
 
+        /// <summary>Host: everyone hears this tool land on a monster (pickaxe, shovel, mop, vacuum; the bat and fists keep the monster's own sound).</summary>
+        void WeaponHitSound(Vector3 at)
+        {
+            int k = weapon.Id == "pickaxe" ? 1 : weapon.Id == "shovel" ? 2 : weapon.Id == "mop" ? 3 : weapon.Id == "vacuum" ? 4 : 0;
+            if (k != 0) WeaponHitSfxRpc((byte)k, at);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void WeaponHitSfxRpc(byte kind, Vector3 at) { CueAudio.PlayWeaponHit(kind, at); }
+
         [Rpc(SendTo.Server)]
         void SwingSpiderRpc(NetworkObjectReference target)
         {
@@ -383,6 +410,7 @@ namespace RockBottom.Player
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
             var spider = no.GetComponent<SpiderAI>();
             if (spider == null) return;
+            WeaponHitSound(no.transform.position);
             NoiseEvents.Emit(transform.position, noiseRadius, OwnerClientId);
             var stats = GetComponent<PlayerStats>();
             if (stats != null) stats.ServerAddNoise(noiseRadius);
@@ -397,6 +425,7 @@ namespace RockBottom.Player
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
             var bell = no.GetComponent<BellboyAI>();
             if (bell == null) return;
+            WeaponHitSound(no.transform.position);
             NoiseEvents.Emit(transform.position, noiseRadius, OwnerClientId);
             var stats = GetComponent<PlayerStats>();
             if (stats != null) stats.ServerAddNoise(noiseRadius);
@@ -411,6 +440,7 @@ namespace RockBottom.Player
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
             var crab = no.GetComponent<CrabAI>();
             if (crab == null) return;
+            WeaponHitSound(no.transform.position);
             NoiseEvents.Emit(transform.position, noiseRadius, OwnerClientId);
             var stats = GetComponent<PlayerStats>();
             if (stats != null) stats.ServerAddNoise(noiseRadius);
@@ -426,6 +456,7 @@ namespace RockBottom.Player
             if (Vector3.Distance(transform.position, no.transform.position) > reach + 2f) return;
             var t = no.GetComponentInChildren<IMeleeTarget>();
             if (t == null || !t.CanBeHit) return;
+            WeaponHitSound(no.transform.position);
             NoiseEvents.Emit(transform.position, noiseRadius, OwnerClientId);
             var stats = GetComponent<PlayerStats>();
             if (stats != null) stats.ServerAddNoise(noiseRadius);

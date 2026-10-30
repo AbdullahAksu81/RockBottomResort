@@ -142,6 +142,7 @@ namespace RockBottom.UI
             Lbl(new Rect(14, 44, 366, listLines * 25f), list, style);
 
             DrawHotbar(hotbar);
+            DrawAmmo(hotbar, player.GetComponent<PlayerGun>());
 
             if (health != null && health.IsDown && !(clock != null && clock.DayOver.Value))
                 Lbl(new Rect(0, Screen.height * 0.4f, Screen.width, 60), "YOU ARE DOWN - wait for your team or the next day", big);
@@ -181,6 +182,22 @@ namespace RockBottom.UI
                 string how = carried.CarriersNeeded == 2 && !carried.Lifted ? "waiting for a second player" : "carry it into the elevator";
                 Lbl(new Rect(0, Screen.height / 2f + 92, Screen.width, 30), $"Carrying {carried.DisplayName} - {how}   [F] drop", centered);
             }
+        }
+
+        /// <summary>Above the hotbar while a gun is selected: rounds in the gun / its size, spare rounds, reload progress.</summary>
+        void DrawAmmo(PlayerHotbar hotbar, PlayerGun gun)
+        {
+            if (hotbar == null) return;
+            var kind = hotbar.SelectedKind;
+            int slot = hotbar.Selected.Value;
+            if (!Gear.IsGun(kind) || slot < 0 || slot >= hotbar.Items.Count) return;
+            var s = hotbar.Items[slot];
+            int reserve = hotbar.Reserve(kind);
+            bool reloading = gun != null && gun.ReloadProgress.Value > 0f;
+            string text = reloading ? $"RELOADING {Mathf.RoundToInt(gun.ReloadProgress.Value * 100f)}%" : s.ammo > 0 ? $"{s.ammo} / {Gear.Capacity(kind)}" : reserve > 0 ? "RELOADING" : "EMPTY";
+            var st = new GUIStyle(GUI.skin.label) { fontSize = 24, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            st.normal.textColor = s.ammo > 0 && !reloading ? Color.white : new Color(1f, 0.55f, 0.3f);
+            Lbl(new Rect(0, Screen.height - 56f - 14f - 40f, Screen.width, 32f), text + $"     spare {reserve}", st);
         }
 
         void DrawHotbar(PlayerHotbar hotbar)

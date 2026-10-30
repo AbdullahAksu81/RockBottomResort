@@ -19,11 +19,18 @@ namespace RockBottom.Player
         /// <summary>Finger curl while holding (degrees per joint) and thumb curl. This glove has only index and thumb bones.</summary>
         public static float FingerDeg = 85f, ThumbDeg = 50f;
 
+        /// <summary>Gun pose: the whole arm comes up in front (degrees at level view; looking down or up lowers or raises it), the forearm bends less.</summary>
+        public static float AimRaiseDeg = 78f, AimBendDeg = 12f, AimTwistDeg = -20f;
+
         public bool Holding;
+        /// <summary>Holding a gun: arm out in front, following <see cref="AimPitch"/> (degrees, positive = looking down).</summary>
+        public bool Aiming;
+        public float AimPitch;
         public Transform Socket { get; private set; }
 
         Animator anim;
-        Transform hand, fore, body;
+        Transform hand, fore, upper, body;
+        float wa;
         readonly Transform[] fing = new Transform[3];
         readonly Quaternion[] fingBind = new Quaternion[3];
         readonly Transform[] thumb = new Transform[3];
@@ -39,7 +46,8 @@ namespace RockBottom.Player
             anim = GetComponent<Animator>();
             hand = Find(transform, "mixamorig:RightHand");
             fore = Find(transform, "mixamorig:RightForeArm");
-            if (anim == null || hand == null || fore == null) { enabled = false; return; }
+            upper = Find(transform, "mixamorig:RightArm");
+            if (anim == null || hand == null || fore == null || upper == null) { enabled = false; return; }
             var cc = GetComponentInParent<CharacterController>();
             body = cc != null ? cc.transform : transform;
             for (int j = 0; j < 3; j++)
@@ -82,13 +90,18 @@ namespace RockBottom.Player
         {
             if (!ready) return;
             float dt = Time.deltaTime;
-            w = Mathf.MoveTowards(w, Holding && !Swinging ? 1f : 0f, 5f * dt);
+            bool free = Holding && !Swinging;
+            w = Mathf.MoveTowards(w, free ? 1f : 0f, 5f * dt);
+            wa = Mathf.MoveTowards(wa, free && Aiming ? 1f : 0f, 6f * dt);
+            float bend = Mathf.Lerp(BendDeg, AimBendDeg, wa), twist = Mathf.Lerp(TwistDeg, AimTwistDeg, wa);
+            if (wa > 0.001f)
+                upper.rotation = Quaternion.AngleAxis(-Mathf.Clamp(AimRaiseDeg - AimPitch, 10f, 160f) * wa, body.right) * upper.rotation;   // arm up in front, the barrel follows the view
             if (w > 0.001f)
             {
-                fore.rotation = Quaternion.AngleAxis(-BendDeg * w, body.right) * fore.rotation;   // forearm forward, on top of the animation
+                fore.rotation = Quaternion.AngleAxis(-bend * w, body.right) * fore.rotation;   // forearm forward, on top of the animation
                 Vector3 axis = (hand.position - fore.position).normalized;                       // forearm length
-                fore.rotation = Quaternion.AngleAxis(TwistDeg * (1f - TwistHandShare) * w, axis) * fore.rotation;
-                hand.rotation = Quaternion.AngleAxis(TwistDeg * TwistHandShare * w, axis) * hand.rotation;
+                fore.rotation = Quaternion.AngleAxis(twist * (1f - TwistHandShare) * w, axis) * fore.rotation;
+                hand.rotation = Quaternion.AngleAxis(twist * TwistHandShare * w, axis) * hand.rotation;
             }
             curl = Mathf.MoveTowards(curl, Holding ? 1f : 0f, 6f * dt);
             if (curl <= 0.001f) return;

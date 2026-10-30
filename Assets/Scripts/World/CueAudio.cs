@@ -23,6 +23,29 @@ namespace RockBottom.World
             AudioSource.PlayClipAtPoint(clip, position, 1f);
         }
 
+        /// <summary>Front desk bell (Resources/Audio/Hotel): 0 = rent paid, 1 = resort credit claimed.</summary>
+        public static void PlayDeskBell(int which, Vector3 at)
+        {
+            var clip = RockBottom.Core.Sfx.Load(which == 0 ? "Hotel/bell_rent" : "Hotel/bell_credit");
+            if (clip != null) RockBottom.Core.Sfx.PlayAt(clip, at, RockBottom.Core.CaveAmbience.Profile.deskBellVolume, Random.Range(0.98f, 1.02f), 4f, 35f);
+        }
+
+        /// <summary>A tool landing on a monster: 1 pickaxe, 2 shovel, 3 mop, 4 vacuum (Resources/Audio/Weapons).</summary>
+        /// <summary>A gun sound from Resources/Audio/Weapons (shots, reloads, dry click), 3D at the gun.</summary>
+        public static void PlayGunSfx(string name, Vector3 at, float volume)
+        {
+            var clip = RockBottom.Core.Sfx.Load("Weapons/" + name);
+            if (clip != null) RockBottom.Core.Sfx.PlayAt(clip, at, volume, Random.Range(0.96f, 1.04f), 5f, 90f);
+        }
+
+        public static void PlayWeaponHit(int kind, Vector3 at)
+        {
+            string name = kind == 1 ? "hit_pickaxe" : kind == 2 ? "hit_shovel" : kind == 3 ? "hit_mop" : kind == 4 ? "hit_vacuum" : null;
+            if (name == null) return;
+            var clip = RockBottom.Core.Sfx.Load("Weapons/" + name);
+            if (clip != null) RockBottom.Core.Sfx.PlayAt(clip, at, RockBottom.Core.CaveAmbience.Profile.weaponHitVolume, Random.Range(0.95f, 1.05f), 4f, 40f);
+        }
+
         static AudioClip alarm;
 
         /// <summary>Two-tone hotel bell/siren for the 16:00+ alarms (placeholder).</summary>

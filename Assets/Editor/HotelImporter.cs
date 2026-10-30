@@ -84,7 +84,7 @@ public class HotelImporter : AssetPostprocessor
 
     static readonly string[] SkipPrefix = { "RDoor_", "Arch", "BathTrim_", "BathSill_", "Sign_", "Plate_", "Num_", "Pic_", "Cor_", "CorLight", "Corridor_", "Note_", "Elev_Lbl_", "Elev_Btn", "Elevator_Handrail", "Elevator_ButtonPlate", "Elevator_Ceiling", "Elev_Door", "Elev_Frame", "PoolFixture", "Casino_NeonSign", "Cage_Sides" };
     static readonly string[] SkipContains = { "OutOfOrder", "Paper", "Chandelier", "Sconce", "Frame", "NoticeBoard", "WallChalkboard", "Tape", "Handrail" };
-    static readonly string[] MeshPrefix = { "Hotel_", "Bath_", "Pool_Deck", "Pool_Basin", "Pool_Coping", "Elevator_Walls", "Elevator_Floor", "Casino_Bar", "Casino_Cage", "CaveFrame" };
+    static readonly string[] MeshPrefix = { "Hotel_", "Bath_", "Pool_Deck", "Pool_Basin", "Pool_Coping", "Elevator_Walls", "Elevator_Floor", "Casino_Bar", "Casino_Cage", "CaveFrame", "cave_frame" };   // cave_frame: mesh collider (kapı deliği açık kalsın; kutu collider kapıyı kapatıyordu)
 
     static bool StartsAny(string n, string[] a) { foreach (var s in a) if (n.StartsWith(s)) return true; return false; }
     static bool ContainsAny(string n, string[] a) { foreach (var s in a) if (n.Contains(s)) return true; return false; }

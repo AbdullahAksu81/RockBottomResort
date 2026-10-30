@@ -96,9 +96,19 @@ namespace RockBottom.Core
         [Tooltip("Horizontal speed (m/s) above which steps count as running.")]
         [Range(2f, 12f)] public float runSpeedThreshold = 5.2f;
         [Range(0f, 1.5f)] public float pickaxeHitVolume = 1f;
+        [Tooltip("The dull thump the local player hears when losing health (bites, falls).")]
+        [Range(0f, 1.5f)] public float hurtThudVolume = 0.8f;
         [Range(0f, 1.5f)] public float rockLandVolume = 1f;
         [Range(0f, 1.5f)] public float spiderChatterVolume = 0.9f;
         [Tooltip("Seconds before the same spider may chatter again.")]
         [Range(2f, 60f)] public float spiderChatterCooldown = 15f;
+
+        [Header("Hotel sounds (lobby music, desk bell, tool hits)")]
+        [Tooltip("Lobby music while the local player is in the hotel (not in the elevator cabin).")]
+        [Range(0f, 1f)] public float lobbyMusicVolume = 0.35f;
+        [Range(0.2f, 10f)] public float lobbyMusicFadeSeconds = 2.5f;
+        [Range(0f, 1.5f)] public float deskBellVolume = 0.8f;
+        [Tooltip("Mop, shovel, pickaxe and vacuum landing on a monster (Resources/Audio/Weapons).")]
+        [Range(0f, 1.5f)] public float weaponHitVolume = 0.9f;
     }
 }

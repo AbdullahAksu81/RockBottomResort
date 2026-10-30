@@ -1,0 +1,53 @@
+{
+ "weapons": [
+  {
+   "name": "Revolver",
+   "kind": "gun",
+   "fbx": "Models/Revolver.fbx",
+   "slots": [
+    "revolver_texture.png"
+   ],
+   "source": "revolver.dff",
+   "size_blender": [
+    0.029,
+    0.2,
+    0.14
+   ],
+   "triangles": 4604
+  },
+  {
+   "name": "Sawnoff",
+   "kind": "gun",
+   "fbx": "Models/Sawnoff.fbx",
+   "slots": [
+    "sawnoff_Barrel_D.png",
+    "sawnoff_Long_Barrel.png",
+    "sawnoff_Barrel_D.png",
+    "sawnoff_Sawn_off_D.png",
+    "sawnoff_Trigger_D.png"
+   ],
+   "source": "sawnoff.dff",
+   "size_blender": [
+    0.102,
+    0.449,
+    0.183
+   ],
+   "triangles": 2564
+  },
+  {
+   "name": "Satchel",
+   "kind": "item",
+   "fbx": "Models/Satchel.fbx",
+   "slots": [
+    "satchel_67f9e7a1.png"
+   ],
+   "source": "satchel.dff",
+   "size_blender": [
+    0.36,
+    0.153,
+    0.248
+   ],
+   "triangles": 1320
+  }
+ ]
+}

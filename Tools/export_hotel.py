@@ -194,9 +194,18 @@ def write_layout():
     open(os.path.join(OUT, 'HotelLayout.cs'), 'w', encoding='utf-8').write(src)
     return src
 
+def hotel_scene_present():
+    """Blender'da gercek otel sahnesi acik mi? Bos/baska bir sahnede export, isik listesini ve HotelLayout.cs'i
+    varsayilanlarla ezip oyunu bozuyordu (26 Ekim 2026). Yoksa o iki cikti dokunulmadan birakilir."""
+    n = bpy.data.objects.keys()
+    return 'RDoor_101' in n and any(x.startswith('Pool_Basin') for x in n) and any(x.startswith('Reception') for x in n)
+
+
 def export_modules(which='all', export_fbx=True):
     os.makedirs(MODELS, exist_ok=True); os.makedirs(TEX, exist_ok=True)
     mods = collect(); names = ALL_MODULES if which == 'all' else list(which)
+    full = hotel_scene_present()
+    if not full: print('[export_hotel] UYARI: otel sahnesi Blender\'da yok (RDoor_101/Pool_Basin/Reception); isiklar, spawn ve HotelLayout.cs GUNCELLENMEYECEK.')
     # mevcut manifesti koru (modul modul guncelleme)
     man = {'materials': {}, 'modules': {}, 'lights': [], 'spawns': []}
     if os.path.exists(MANIFEST):
@@ -230,16 +239,18 @@ def export_modules(which='all', export_fbx=True):
             for o, h, hv in saved:
                 o.hide_set(h); o.hide_viewport = hv
         report[mod] = len(objs)
-    # isiklar ve yer isaretcileri (Blender koordinatinda; Unity'de donusturulur)
-    man['lights'] = [{'name': o.name, 'type': o.data.type, 'pos': list(o.matrix_world.translation), 'color': list(o.data.color),
-                      'energy': float(o.data.energy), 'size': [float(getattr(o.data, 'size', 0)), float(getattr(o.data, 'size_y', 0))]}
-                     for o in bpy.data.objects if o.type == 'LIGHT' and o.name != 'Light' and not o.hide_render]
-    for l in man['lights']: l.setdefault('intensity', 0.0); l.setdefault('range', 0.0); l.setdefault('dir', [0, 0, -1]); l.setdefault('angle', 0.0)
-    man['lights'] += lamp_lights()
-    man['spawns'] = [{'name': o.name, 'pos': list(o.matrix_world.translation), 'props': {k: o[k] for k in o.keys() if isinstance(o[k], (str, int, float))}}
-                     for o in bpy.data.objects if o.type == 'EMPTY' and o.name.startswith('Spawn_')]
+    if full:
+        # isiklar ve yer isaretcileri (Blender koordinatinda; Unity'de donusturulur)
+        man['lights'] = [{'name': o.name, 'type': o.data.type, 'pos': list(o.matrix_world.translation), 'color': list(o.data.color),
+                          'energy': float(o.data.energy), 'size': [float(getattr(o.data, 'size', 0)), float(getattr(o.data, 'size_y', 0))]}
+                         for o in bpy.data.objects if o.type == 'LIGHT' and o.name != 'Light' and not o.hide_render]
+        for l in man['lights']: l.setdefault('intensity', 0.0); l.setdefault('range', 0.0); l.setdefault('dir', [0, 0, -1]); l.setdefault('angle', 0.0)
+        man['lights'] += lamp_lights()
+        man['spawns'] = [{'name': o.name, 'pos': list(o.matrix_world.translation), 'props': {k: o[k] for k in o.keys() if isinstance(o[k], (str, int, float))}}
+                         for o in bpy.data.objects if o.type == 'EMPTY' and o.name.startswith('Spawn_')]
     man['material_list'] = [dict(v, name=k, base_color=v.pop('base', None) or v.get('base_color')) if False else {**{kk: vv for kk, vv in v.items() if kk != 'base'}, 'name': k, 'base_color': v.get('base', v.get('base_color'))} for k, v in man['materials'].items()]
     json.dump(man, open(MANIFEST, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
-    write_layout()
+    if full: write_layout()
     report['_gorsel_verisi_olmayan'] = sorted(set(MISSING))
+    if not full: report['_UYARI'] = 'otel sahnesi yok: isik/spawn/HotelLayout guncellenmedi'
     return report

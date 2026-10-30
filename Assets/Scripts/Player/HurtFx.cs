@@ -63,6 +63,14 @@ namespace RockBottom.Player
         }
 
         void Shake(float s) { shake = Mathf.Max(shake, s); }
+
+        void Thud(float k)
+        {
+            var clip = RockBottom.Core.Sfx.Load("Combat/hurt_thud_" + Random.Range(1, 4));
+            if (clip == null) return;
+            src.pitch = Random.Range(0.94f, 1.06f);
+            src.PlayOneShot(clip, RockBottom.Core.CaveAmbience.Profile.hurtThudVolume * Mathf.Lerp(0.6f, 1f, k));
+        }
         void Ring(float s) { ring = Mathf.Max(ring, s); }
 
         PlayerHealth Local()
@@ -84,7 +92,7 @@ namespace RockBottom.Player
                 if (lastHp >= 0 && hp < lastHp)
                 {
                     float k = Mathf.Clamp01((lastHp - hp) / 30f);
-                    Shake(0.5f + 0.7f * k); Ring(0.25f + 0.5f * k);
+                    Shake(0.5f + 0.7f * k); Thud(k);   // a dull thump instead of the old high ringing (the Animatör's BONK still rings)
                 }
                 lastHp = hp;
                 if (hp > 0 && hp < LowHp) BellboyPressure.Set(0.7f * (1f - hp / (float)LowHp)); // dark edges + heartbeat when nearly dead

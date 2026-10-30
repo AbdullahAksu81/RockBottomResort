@@ -10,7 +10,7 @@ namespace RockBottom.Player
     /// </summary>
     public class RemoteHoldDriver : MonoBehaviour
     {
-        static readonly GearKind[] Kinds = { GearKind.Pickaxe, GearKind.Bat, GearKind.Shovel, GearKind.Mop, GearKind.Vacuum, GearKind.Flashlight, GearKind.Walkie };
+        static readonly GearKind[] Kinds = { GearKind.Pickaxe, GearKind.Bat, GearKind.Shovel, GearKind.Mop, GearKind.Vacuum, GearKind.Flashlight, GearKind.Walkie, GearKind.Revolver, GearKind.Sawnoff };
         public static GearKind[] AllKinds => Kinds;
 
         PlayerHotbar hotbar;
@@ -74,6 +74,8 @@ namespace RockBottom.Player
             }
             Holding = items.ContainsKey(kind);
             ik.Holding = Holding;
+            ik.Aiming = Holding && Gear.IsGun(kind);
+            ik.AimPitch = manual ? 0f : lamp != null ? lamp.Pitch.Value : 0f;
             if (items.TryGetValue(GearKind.Flashlight, out var fl) && fl.light != null)
             {
                 bool on = kind == GearKind.Flashlight && (manual || (hotbar.FlashOn.Value && transform.position.x < Hotel.Origin.x - 100f));

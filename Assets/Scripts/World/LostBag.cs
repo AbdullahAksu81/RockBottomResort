@@ -13,6 +13,9 @@ namespace RockBottom.World
         public NetworkVariable<int> Moss = new NetworkVariable<int>();
         public NetworkVariable<int> Crystal = new NetworkVariable<int>();
         public NetworkVariable<ulong> Gear = new NetworkVariable<ulong>(); // 4 bits per GearKind (index = kind, kinds 1-15)
+        /// <summary>Rounds loaded in the guns of this bag, same 4-bits-per-kind layout as <see cref="Gear"/>.</summary>
+        public NetworkVariable<ulong> Loaded = new NetworkVariable<ulong>();
+        public int LoadedOf(GearKind k) => (int)((Loaded.Value >> (4 * (int)k)) & 0xFUL);
         public NetworkVariable<ulong> OriginalOwner = new NetworkVariable<ulong>();
         /// <summary>Money inside (only secret-room stashes carry any).</summary>
         public NetworkVariable<int> Cash = new NetworkVariable<int>();
@@ -43,7 +46,7 @@ namespace RockBottom.World
                 for (int k = 1; k <= 15; k++)
                 {
                     int n = GearCount((GearKind)k);
-                    if (n > 0) n = hotbar.ServerAdd((GearKind)k, n);
+                    if (n > 0) n = RockBottom.Player.Gear.IsGun((GearKind)k) ? hotbar.ServerAddGun((GearKind)k, n, LoadedOf((GearKind)k)) : hotbar.ServerAdd((GearKind)k, n);
                     left += (ulong)n << (4 * k);
                 }
             }

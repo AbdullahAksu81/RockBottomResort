@@ -55,6 +55,9 @@ namespace RockBottom.Player
             {
                 case GearKind.Pickaxe: h.res = "HeldModels/PickaxeHeld"; Axes(k, out h.up, out h.fwd, out _); h.size = 0.67f; h.tilt = 30f; return true;   // about 75 cm from outside (the first-person one is drawn smaller, close to the eye)
                 case GearKind.Flashlight: h.res = "HeldModels/FlashlightHeld"; h.up = Vector3.up; h.fwd = Vector3.forward; h.center = new Vector3(-0.10f, 0f, 0.10f); h.size = PlayerPickaxe.FlashLength; h.tilt = -30f; return true;   // barrel along the fingers, button under the thumb, lens forward
+                case GearKind.Revolver: case GearKind.Sawnoff:
+                    // pivot at the grip, barrel +Z, up +Y: the barrel runs along the forearm, the grip through the fist
+                    h.res = "Weapons/" + (k == GearKind.Revolver ? "Revolver" : "Sawnoff"); h.up = Vector3.up; h.fwd = Vector3.forward; h.center = Vector3.zero; h.size = PlayerPickaxe.GunScale; h.tilt = 0f; return true;
                 case GearKind.Walkie: h.res = "HeldModels/WalkieHeld"; h.up = Vector3.up; h.fwd = Vector3.left; h.center = new Vector3(0.04f, -0.05f, 0.07f); h.size = PlayerPickaxe.WalkieHeight; return true;   // upright, screen facing out of the back of the hand
             }
             return false;
@@ -93,7 +96,7 @@ namespace RockBottom.Player
             return light;
         }
 
-        public static bool HasModel(GearKind k) => MeleeWeapons.Spec(k) != null || k == GearKind.Pickaxe || k == GearKind.Flashlight || k == GearKind.Walkie;
+        public static bool HasModel(GearKind k) => MeleeWeapons.Spec(k) != null || k == GearKind.Pickaxe || k == GearKind.Flashlight || k == GearKind.Walkie || Gear.IsGun(k);
 
         public static Built Build(GearKind kind, Transform source)
         {
@@ -101,6 +104,7 @@ namespace RockBottom.Player
             if (kind == GearKind.Pickaxe) BuildPickaxe(source, ref b);
             else if (kind == GearKind.Flashlight) BuildFlashlight(source, ref b);
             else if (kind == GearKind.Walkie) BuildWalkie(source, ref b);
+            else if (Gear.IsGun(kind)) BuildGun(kind, source, ref b);
             else if (MeleeWeapons.Spec(kind) != null) BuildMelee(kind, source, ref b);
             if (b.box != null) b.box.SetActive(false);
             return b;
@@ -182,6 +186,19 @@ namespace RockBottom.Player
             Vector3 palm = Vector3.Cross(dir, thumb).normalized;
             b.box = box; b.light = light;
             b.gripEuler = Quaternion.LookRotation(Vector3.Cross(-palm, thumb), thumb).eulerAngles;
+        }
+
+        /// <summary>Revolver and sawn-off (Resources/Weapons prefabs: pivot at the grip, barrel +Z, up +Y): one hand round the grip, the barrel pointing where the
+        /// camera looks (a little to the left), the hand frame being the gun's own frame (forearm along the barrel, grip through the fist).</summary>
+        static void BuildGun(GearKind kind, Transform source, ref Built b)
+        {
+            var box = Instance("Weapons/" + (kind == GearKind.Revolver ? "Revolver" : "Sawnoff"), source, "Held_" + kind);
+            if (box == null) return;
+            var rot = Quaternion.LookRotation(PlayerPickaxe.GunDir.normalized, Vector3.up);   // model +Z (muzzle) -> the aim direction, model +Y -> up
+            box.transform.localScale = Vector3.one * PlayerPickaxe.GunScale;
+            box.transform.localRotation = rot;
+            box.transform.localPosition = Vector3.zero;                                      // the prefab pivot is the grip
+            b.box = box; b.gripEuler = rot.eulerAngles;
         }
 
         /// <summary>Walkie-talkie (model: long axis +Y, screen faces +Z, antenna on top): upright in the palm, the fingers wrap round the back, the thumb lies over the keypad.</summary>

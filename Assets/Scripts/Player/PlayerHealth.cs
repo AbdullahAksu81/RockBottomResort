@@ -32,7 +32,7 @@ namespace RockBottom.Player
         /// <summary>Test convenience (developer panel): this window's player takes no damage.</summary>
         public bool GodMode;
 
-        /// <summary>Animatör penalty: dead for the rest of the day, cannot be revived. Cleared by ServerReset (next morning).</summary>
+        /// <summary>Dead for the rest of the day (Stone Shark, Animatör penalty): hands cannot revive them, only a Medkit can. Also cleared by ServerReset (next morning).</summary>
         public NetworkVariable<bool> Doomed = new NetworkVariable<bool>(false);
 
         public bool IsDown => Health.Value <= 0;
@@ -100,10 +100,11 @@ namespace RockBottom.Player
             if (inv == null || RockBottom.World.SampleSpawner.Instance == null) return;
             int moss = inv.Moss.Value, crystal = inv.Crystal.Value;
             var hb = GetComponent<PlayerHotbar>();
-            ulong gear = hb != null ? hb.ServerTakeAllGearPacked() : 0UL; // the whole hotbar (weapons included) goes in the bag
+            ulong gear = 0UL, loaded = 0UL;
+            if (hb != null) gear = hb.ServerTakeAllGearPacked(out loaded); // the whole hotbar (weapons included, with the rounds in them) goes in the bag
             if (moss + crystal <= 0 && gear == 0) return;
             inv.ServerConfiscate();
-            RockBottom.World.SampleSpawner.Instance.ServerDropBag(transform.position, OwnerClientId, moss, crystal, gear);
+            RockBottom.World.SampleSpawner.Instance.ServerDropBag(transform.position, OwnerClientId, moss, crystal, gear, loaded);
         }
 
         public void ServerHeal(int amount)
@@ -112,11 +113,15 @@ namespace RockBottom.Player
             Health.Value = Mathf.Min(MaxHealth, Health.Value + amount);
         }
 
-        /// <summary>Teammate finished the 5 s revive (GDD 3.8): back up with low health and energy.</summary>
-        public void ServerRevive()
+        /// <summary>Dev panel / tests: back up with low health and energy (not for the dead for the day).</summary>
+        public void ServerRevive() => ServerReviveWith(ReviveHealth, false);
+
+        /// <summary>A Pill Bottle (fainted guest) or a Medkit (liftDoom: also a guest who died for the day) finished its revive: back up with this health and at least the minimum energy.</summary>
+        public void ServerReviveWith(int hp, bool liftDoom)
         {
-            if (!IsServer || !IsDown || Doomed.Value) return;
-            Health.Value = ReviveHealth;
+            if (!IsServer || !IsDown || (Doomed.Value && !liftDoom)) return;
+            Doomed.Value = false;
+            Health.Value = Mathf.Max(1, hp);
             ReviveProgress.Value = 0f;
             var en = GetComponent<PlayerEnergy>();
             if (en != null && en.Energy.Value < ReviveMinEnergy) en.ServerRestore(ReviveMinEnergy - en.Energy.Value);

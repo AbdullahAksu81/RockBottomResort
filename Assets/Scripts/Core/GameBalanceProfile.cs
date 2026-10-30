@@ -48,6 +48,9 @@ namespace RockBottom.Core
         [Header("Revive")]
         public float reviveSeconds = 5f;
         public int reviveHealth = 35;
+        [Tooltip("Hold the left click on a fainted guest with a Pill Bottle selected: seconds until they are up (the Pill Bottle is used up).")] public float revivePillSeconds = 3f;
+        [Tooltip("Same with a Medkit on a guest who died for the day (Stone Shark, Animatör penalty).")] public float reviveMedkitSeconds = 8f;
+        [Tooltip("Health a guest has after a Medkit revive.")] public int reviveMedkitHealth = 50;
         public float reviveMinEnergy = 30f;
 
         [Header("Mushrooms (energy, health, hallucination chance)")]
@@ -293,6 +296,50 @@ namespace RockBottom.Core
         public float soulSwapMinSeconds = 20f;
         public float soulSwapMaxSeconds = 30f;
         public int soulHealth = 2;
+
+        [Header("Casino slot machines (GDD 3.31, placeholder numbers)")]
+        public int slotPriceGold = 50;
+        public int slotPricePickaxe = 60;
+        public int slotPriceMedkit = 20;
+        public int slotPriceLuckyShot = 250;
+        public int slotPriceDoubleBarrel = 400;
+        public int slotPriceParts = 150;
+        [Range(0f, 1f)] public float slotChanceGold = 0.25f;
+        [Range(0f, 1f)] public float slotChancePickaxe = 0.15f;
+        [Range(0f, 1f)] public float slotChanceMedkit = 0.30f;
+        [Range(0f, 1f)] public float slotChanceLuckyShot = 0.05f;
+        [Range(0f, 1f)] public float slotChanceDoubleBarrel = 0.03f;
+        [Range(0f, 1f)] public float slotChanceParts = 0.12f;
+        [Tooltip("Gold Rush: share of wins that are a jackpot")] [Range(0f, 1f)] public float slotGoldJackpotShare = 0.10f;
+        [Tooltip("Gold Rush: jackpot payout as a multiple of the price")] public float slotGoldJackpotMult = 7f;
+        [Tooltip("Gold Rush: normal win payout as a multiple of the price (close to the price)")] public float slotGoldSmallMult = 1f;
+        [Tooltip("Parts & Pieces: a part is guaranteed after this many empty pulls (0 = off)")] public int slotPityPulls = 5;
+        [Tooltip("Seconds the reels spin before the result")] public float slotSpinSeconds = 2.2f;
+        [Tooltip("Volume of the slot machine sounds (Resources/Audio/Slots)")] [Range(0f, 2f)] public float slotVolume = 0.7f;
+
+        [Header("Guns (GDD 3.33): revolver 6 rounds, sawn-off 2; guns and ammo only come from the slot machines")]
+        [Tooltip("Monster hit points per revolver bullet (a pickaxe swing does 1)")] public int revolverDamage = 3;
+        [Tooltip("Health a guest loses per revolver bullet; friendly fire is on (100 = full health)")] public int revolverPlayerDamage = 30;
+        public float revolverCooldown = 0.38f;
+        [Tooltip("Automatic reload when the gun is empty (seconds)")] public float revolverReloadSeconds = 2.2f;
+        [Tooltip("Cone half-angle of a revolver shot (degrees)")] public float revolverSpread = 0.6f;
+        public float revolverRange = 60f;
+        [Tooltip("Noise radius of a revolver shot (m): monsters this close come to look")] public float revolverNoise = 34f;
+        [Tooltip("Camera kick in degrees per revolver shot")] public float revolverRecoil = 3.2f;
+        public int sawnoffPellets = 8;
+        [Tooltip("Monster hit points per pellet (8 pellets: up to 8 point-blank)")] public int sawnoffPelletDamage = 1;
+        [Tooltip("Health a guest loses per pellet")] public int sawnoffPelletPlayerDamage = 9;
+        public float sawnoffCooldown = 0.6f;
+        public float sawnoffReloadSeconds = 1.4f;
+        [Tooltip("Cone half-angle of the pellet spread (degrees)")] public float sawnoffSpread = 5f;
+        public float sawnoffRange = 30f;
+        public float sawnoffNoise = 46f;
+        public float sawnoffRecoil = 7f;
+        [Tooltip("Spare revolver rounds one ammo prize gives")] public int ammoPerRevolverPrize = 6;
+        [Tooltip("Spare shells one ammo prize gives")] public int ammoPerSawnoffPrize = 2;
+        [Tooltip("Most spare revolver rounds a guest can carry")] public int reserveMaxRevolver = 24;
+        [Tooltip("Most spare shells a guest can carry")] public int reserveMaxSawnoff = 8;
+        [Tooltip("Volume of shots, reloads and dry clicks (Resources/Audio/Weapons)")] [Range(0f, 2f)] public float gunVolume = 1f;
 
         [Header("Crystal clusters")]
         public int crystalHitsNeeded = 3;
