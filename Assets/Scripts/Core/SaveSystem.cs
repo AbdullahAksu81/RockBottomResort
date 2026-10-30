@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace RockBottom.Core
 {
-    [Serializable] public class PlayerSave { public string id; public int money; public int debt; public bool creditClaimed; public int moss, crystal; public bool unpaid; }
+    [Serializable] public class PlayerSave { public string id; public int money; public int debt; public bool creditClaimed; public int moss, crystal; public bool unpaid; public int lostEarnings, lostItems; }
 
     /// <summary>One campaign slot (host side). Saved every morning in the hotel (GDD 3.22): nothing from inside a cave day.</summary>
     [Serializable]
@@ -146,7 +146,7 @@ namespace RockBottom.Core
             string g = GuidOf(led.OwnerClientId);
             if (g == null) return;
             foreach (var p in Current.players)
-                if (p.id == g) { led.Money.Value = p.money; led.CreditClaimed.Value = p.creditClaimed; led.Unpaid.Value = p.unpaid;
+                if (p.id == g) { led.Money.Value = p.money; led.CreditClaimed.Value = p.creditClaimed; led.Unpaid.Value = p.unpaid; led.LostEarnings.Value = p.lostEarnings; led.LostItemsCount.Value = p.lostItems;
                     var inv = led.GetComponent<PlayerInventory>();
                     if (inv != null) { inv.Moss.Value = p.moss; inv.Crystal.Value = p.crystal; }
                     return; }
@@ -173,7 +173,7 @@ namespace RockBottom.Core
                 PlayerSave ps = null;
                 foreach (var p in Current.players) if (p.id == g) { ps = p; break; }
                 if (ps == null) { ps = new PlayerSave { id = g }; Current.players.Add(ps); }
-                ps.money = led.Money.Value; ps.debt = 0; ps.creditClaimed = led.CreditClaimed.Value; ps.unpaid = led.Unpaid.Value;
+                ps.money = led.Money.Value; ps.debt = 0; ps.creditClaimed = led.CreditClaimed.Value; ps.unpaid = led.Unpaid.Value; ps.lostEarnings = led.LostEarnings.Value; ps.lostItems = led.LostItemsCount.Value;
                 var inv = client.PlayerObject.GetComponent<PlayerInventory>();
                 if (inv != null) { ps.moss = inv.Moss.Value; ps.crystal = inv.Crystal.Value; }
                 var inter = client.PlayerObject.GetComponent<PlayerInteractor>();

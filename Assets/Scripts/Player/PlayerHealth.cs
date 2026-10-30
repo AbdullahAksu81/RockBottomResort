@@ -80,6 +80,7 @@ namespace RockBottom.Player
             Health.Value = Mathf.Max(0, Health.Value - amount);
             var st = GetComponent<PlayerStats>();
             if (st != null) st.ServerAddDamage(before - Health.Value);
+            if (before > Health.Value && GetComponent<DummyPlayer>() == null) RockBottom.World.PartItem.ServerWearFor(OwnerClientId);
             if (Health.Value <= 0) DropBag();
         }
 

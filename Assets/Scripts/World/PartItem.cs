@@ -31,14 +31,24 @@ namespace RockBottom.World
         public NetworkVariable<ulong> CarrierB = new NetworkVariable<ulong>(None);
         public NetworkVariable<Vector3> RestPos = new NetworkVariable<Vector3>();
 
+        /// <summary>Lost item (GDD 3.28): catalog index + 1, 0 = an ordinary mechanical part. Carried like a part, sold at reception instead of delivered.</summary>
+        public NetworkVariable<byte> Collectible = new NetworkVariable<byte>(0);
+        /// <summary>Wear steps (0 fine, 1 chipped, 2 broken): each takes a quarter of the value.</summary>
+        public NetworkVariable<byte> Wear = new NetworkVariable<byte>(0);
+        public bool IsCollectible => Collectible.Value > 0;
+        public CollectibleDef Def => IsCollectible ? CollectibleCatalog.All[Mathf.Clamp(Collectible.Value - 1, 0, CollectibleCatalog.All.Count - 1)] : null;
+        public int SellPrice => IsCollectible ? Mathf.Max(1, Mathf.RoundToInt(Def.Value * (1f - CollectibleCatalog.WearLoss * Wear.Value))) : 0;
+        float lastWearTime = -10f;
+        readonly List<(Material m, Color c)> tintMats = new List<(Material, Color)>();
+
         public PartKind Kind => (PartKind)KindValue.Value;
         /// <summary>Circuit and cable bundle are small, energy crystal and shaft segment medium, the shaft large (two players).</summary>
-        public PartSize Size => Half.Value ? PartSize.Medium : (PartSize)(byte)FloorParts.SizeOf(Kind);
+        public PartSize Size => IsCollectible ? (Def.Longest() >= 0.45f ? PartSize.Medium : PartSize.Small) : Half.Value ? PartSize.Medium : (PartSize)(byte)FloorParts.SizeOf(Kind);
         /// <summary>Carry credit for the Subject Report (not money): small 1, medium 2, large 4.</summary>
         public int Units => Size == PartSize.Small ? 1 : Size == PartSize.Medium ? 2 : 4;
         public int CarriersNeeded => Size == PartSize.Large ? 2 : 1;
-        public float Height => Size == PartSize.Small ? 0.3f : Size == PartSize.Medium ? 0.55f : 0.9f;
-        public string DisplayName => FloorParts.Name(Kind) + (Half.Value ? " (half)" : "");
+        public float Height => IsCollectible ? Mathf.Max(0.15f, Def.Box().y) : Size == PartSize.Small ? 0.3f : Size == PartSize.Medium ? 0.55f : 0.9f;
+        public string DisplayName => IsCollectible ? Def.Name + CollectibleCatalog.WearTag(Wear.Value) : FloorParts.Name(Kind) + (Half.Value ? " (half)" : "");
         public bool HeldBy(ulong id) => CarrierA.Value == id || CarrierB.Value == id;
         public bool AnyoneHolds => CarrierA.Value != None || CarrierB.Value != None;
         public bool Lifted => CarriersNeeded == 1 ? CarrierA.Value != None : (CarrierA.Value != None && CarrierB.Value != None);
@@ -48,12 +58,55 @@ namespace RockBottom.World
             All.Add(this);
             ApplyLook();
             transform.position = RestPos.Value;
+            Wear.OnValueChanged += OnWearChanged;
         }
 
-        public override void OnNetworkDespawn() { All.Remove(this); }
+        public override void OnNetworkDespawn() { All.Remove(this); Wear.OnValueChanged -= OnWearChanged; }
+
+        void OnWearChanged(byte previous, byte current) { ApplyWearTint(); }
+
+        /// <summary>Lost item: the real model on the root's trigger box (the box is the item's real size; the model hangs on it, base at the bottom).</summary>
+        void ApplyCollectibleLook()
+        {
+            var box = Def.Box();
+            Vector3 scale = new Vector3(Mathf.Max(0.2f, box.x), Mathf.Max(0.15f, box.y), Mathf.Max(0.2f, box.z));
+            transform.localScale = scale;
+            var r = GetComponent<Renderer>(); if (r != null) r.enabled = false;
+            if (transform.Find("Visual") != null) return;
+            var prefab = Def.LoadPrefab();
+            if (prefab == null) { if (r != null) r.enabled = true; return; }
+            var vis = new GameObject("Visual");
+            vis.transform.SetParent(transform, false);
+            vis.transform.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
+            vis.transform.localPosition = new Vector3(0f, -0.5f, 0f);
+            var model = Instantiate(prefab, vis.transform);
+            model.transform.localPosition = Vector3.zero;
+            foreach (var col in model.GetComponentsInChildren<Collider>()) Destroy(col);
+            tintMats.Clear();
+            foreach (var rend in model.GetComponentsInChildren<Renderer>())
+                foreach (var m in rend.materials)
+                {
+                    if (m.HasProperty("_BaseColor")) tintMats.Add((m, m.GetColor("_BaseColor")));
+                    else if (m.HasProperty("_Color")) tintMats.Add((m, m.GetColor("_Color")));
+                }
+            ApplyWearTint();
+        }
+
+        /// <summary>Chipped items look a little duller, broken ones clearly grey.</summary>
+        void ApplyWearTint()
+        {
+            float k = Wear.Value == 0 ? 1f : Wear.Value == 1 ? 0.8f : 0.55f;
+            foreach (var (m, c) in tintMats)
+            {
+                if (m == null) continue;
+                var tinted = new Color(c.r * k, c.g * k, c.b * k, c.a);
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", tinted); else m.SetColor("_Color", tinted);
+            }
+        }
 
         void ApplyLook()
         {
+            if (IsCollectible) { ApplyCollectibleLook(); return; }
             float h = Height;
             Vector3 scale = Size == PartSize.Small ? new Vector3(0.35f, h, 0.35f)
                           : Size == PartSize.Medium ? new Vector3(0.6f, h, 0.45f)
@@ -127,6 +180,14 @@ namespace RockBottom.World
 
         void LateUpdate()
         {
+            // The carrier's own interact ray must pass through what they hold (the sell spot behind it).
+            var col = GetComponent<Collider>();
+            var nm = NetworkManager.Singleton;
+            if (col != null && nm != null)
+            {
+                bool localHolds = Lifted && HeldBy(nm.LocalClientId);
+                if (col.enabled == localHolds) col.enabled = !localHolds;
+            }
             if (Lifted)
             {
                 transform.position = HeldPosition();
@@ -167,7 +228,7 @@ namespace RockBottom.World
                 glowNoiseTimer += Time.deltaTime;
                 if (glowNoiseTimer >= 3f) { glowNoiseTimer = 0f; NoiseEvents.Emit(transform.position, 8f); }
             }
-            if (Lifted && Elevator.IsOnPad(transform.position)) Deliver();
+            if (Lifted && !IsCollectible && Elevator.IsOnPad(transform.position)) Deliver();
             // A carrier who wades into deep water loses the part to the current: it floats back to where it started (GDD floor 3).
             if (Lifted && CarrierA.Value != None)
             {
@@ -210,7 +271,8 @@ namespace RockBottom.World
             Vector3 p = Lifted ? HeldPosition() : RestPos.Value;
             CarrierA.Value = None;
             CarrierB.Value = None;
-            if (involuntary && Kind == PartKind.Fuse)
+            if (involuntary && IsCollectible) ServerWear(carriers);   // dropped by accident: it takes a knock
+            if (involuntary && Kind == PartKind.Fuse && !IsCollectible)
             {
                 // Fragile: a fuse dropped by accident (downed or dragged away) returns to where it started.
                 RestPos.Value = new Vector3(ServerOrigin.x, ServerOrigin.y + Height * 0.5f, ServerOrigin.z);
@@ -272,6 +334,27 @@ namespace RockBottom.World
             }
         }
 
+        /// <summary>Host: a lost item takes a knock (a monster hit on the carrier, a hard landing, a drop by accident): a quarter of its value, at most twice.</summary>
+        void ServerWear(List<ulong> carriers)
+        {
+            if (!IsServer || !IsCollectible || Wear.Value >= 2 || Time.time - lastWearTime < 1f) return;
+            lastWearTime = Time.time;
+            Wear.Value++;
+            foreach (var id in carriers)
+            {
+                var po = FindPlayerObject(id);
+                var inter = po != null ? po.GetComponent<PlayerInteractor>() : null;
+                if (inter != null) inter.NoticeRpc($"The {Def.Name} took a knock - now worth ${SellPrice}");
+            }
+        }
+
+        /// <summary>Host: the carrier took damage; whatever lost item they hold takes a knock.</summary>
+        public static void ServerWearFor(ulong clientId)
+        {
+            foreach (var p in All)
+                if (p.IsCollectible && p.HeldBy(clientId) && p.Lifted) p.ServerWear(new List<ulong> { clientId });
+        }
+
         public bool ServerTryGrab(ulong clientId)
         {
             if (!IsServer || !IsSpawned) return false;
@@ -318,7 +401,7 @@ namespace RockBottom.World
         public static float SpeedMultiplierFor(ulong clientId)
         {
             foreach (var p in All)
-                if (p.HeldBy(clientId) && p.Lifted) return p.Kind == PartKind.MotorCoil ? 0.5f : p.Size == PartSize.Medium ? 0.6f : p.Size == PartSize.Large ? 0.5f : 1f;
+                if (p.HeldBy(clientId) && p.Lifted) return p.IsCollectible ? (p.Def.Longest() >= 0.7f ? 0.55f : p.Size == PartSize.Medium ? 0.7f : 1f) : p.Kind == PartKind.MotorCoil ? 0.5f : p.Size == PartSize.Medium ? 0.6f : p.Size == PartSize.Large ? 0.5f : 1f;
             return 1f;
         }
 

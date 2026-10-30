@@ -58,5 +58,8 @@ namespace RockBottom.Player
         public NetworkVariable<bool> CreditClaimed = new NetworkVariable<bool>(); // reception's one-time complimentary resort credit
         public NetworkVariable<bool> Ready = new NetworkVariable<bool>(); // boarding lobby: ready to sail (SessionFlow)
         public NetworkVariable<bool> Asleep = new NetworkVariable<bool>(); // in bed in the hotel; everyone asleep starts the next morning
+        /// <summary>Lost items put in the basket by the cave elevator (GDD 3.28): worth fixed at deposit, paid out at reception; stays until collected.</summary>
+        public NetworkVariable<int> LostEarnings = new NetworkVariable<int>();
+        public NetworkVariable<int> LostItemsCount = new NetworkVariable<int>();
     }
 }

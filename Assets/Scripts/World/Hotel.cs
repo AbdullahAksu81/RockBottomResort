@@ -488,6 +488,13 @@ namespace RockBottom.World
             if (accentMat != null) pay.GetComponent<Renderer>().material = new Material(accentMat) { color = new Color(1f, 0.8f, 0.25f) }; else pay.GetComponent<Renderer>().material.color = new Color(1f, 0.8f, 0.25f);
             pay.AddComponent<PayRentInteractable>();
             Label("PayRentLabel", FromB(5.5f, yFront, zTop + 0.55f) - Origin, yawFront, "FRONT DESK\nPAY RENT", 0.022f, Color.white);
+
+            // lost items (GDD 3.28): carry one here and press [E] to sell it
+            var sellItem = Box("SellLostItems", FromB(6.5f, yFront, zTop + 0.15f) - Origin, new Vector3(0.28f, 0.3f, 0.5f), null);
+            var sellCol = new Color(0.75f, 0.45f, 1f);
+            if (accentMat != null) sellItem.GetComponent<Renderer>().material = new Material(accentMat) { color = sellCol }; else sellItem.GetComponent<Renderer>().material.color = sellCol;
+            sellItem.AddComponent<SellItemInteractable>();
+            Label("SellLostItemsLabel", FromB(6.5f, yFront, zTop + 0.55f) - Origin, yawFront, "LOST ITEMS\nCOLLECT / SELL", 0.022f, Color.white);
         }
 
         // The shop desks keep their old south-wall coordinates (z = -7, front towards +z); these helpers turn them onto the east wall

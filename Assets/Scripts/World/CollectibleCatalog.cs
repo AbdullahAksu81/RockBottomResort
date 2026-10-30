@@ -13,6 +13,20 @@ namespace RockBottom.World
         public readonly int Value;
         public CollectibleDef(string id, string name, Rarity rarity, int value) { Id = id; Name = name; Rarity = rarity; Value = value; }
         public GameObject LoadPrefab() => Resources.Load<GameObject>("Collectibles/" + Id);
+
+        Vector3? box;
+        /// <summary>Real-world size in metres (the prefab's box collider; the prefab pivot is the middle of its base).</summary>
+        public Vector3 Box()
+        {
+            if (box == null)
+            {
+                var p = LoadPrefab(); var bc = p != null ? p.GetComponent<BoxCollider>() : null;
+                box = bc != null ? bc.size : new Vector3(0.3f, 0.3f, 0.3f);
+            }
+            return box.Value;
+        }
+        /// <summary>Longest side in metres.</summary>
+        public float Longest() { var b = Box(); return Mathf.Max(b.x, Mathf.Max(b.y, b.z)); }
     }
 
     /// <summary>
@@ -57,6 +71,32 @@ namespace RockBottom.World
             new CollectibleDef("ancient_pottery_vase", "Ancient Pottery Vase", Rarity.Legendary, 320),
             new CollectibleDef("gold_horseshoe_pendant", "Gold Horseshoe Pendant", Rarity.Legendary, 360)
         };
+
+        // Rarity weights per floor (Common, Rare, Epic, Legendary); secret rooms roll a better table.
+        static readonly int[][] FloorWeights =
+        {
+            new[] { 60, 35, 5, 0 }, new[] { 45, 38, 14, 3 }, new[] { 30, 42, 21, 7 }, new[] { 20, 40, 28, 12 }, new[] { 10, 35, 35, 20 }
+        };
+        static readonly int[] SecretWeights = { 0, 25, 45, 30 };
+
+        /// <summary>Catalog index of a random item for this floor (GDD 3.28). Items already in <paramref name="used"/> are avoided while the tier still has others.</summary>
+        public static int Roll(System.Random rng, int floor, bool secret, HashSet<int> used)
+        {
+            var w = secret ? SecretWeights : FloorWeights[Mathf.Clamp(floor, 1, 5) - 1];
+            int total = 0; foreach (var x in w) total += x;
+            int r = rng.Next(total), tier = 0;
+            while (tier < 3 && r >= w[tier]) { r -= w[tier]; tier++; }
+            var pool = new List<int>();
+            for (int i = 0; i < All.Count; i++) if ((int)All[i].Rarity == tier && (used == null || !used.Contains(i))) pool.Add(i);
+            if (pool.Count == 0) for (int i = 0; i < All.Count; i++) if ((int)All[i].Rarity == tier) pool.Add(i);
+            int pick = pool[rng.Next(pool.Count)];
+            if (used != null) used.Add(pick);
+            return pick;
+        }
+
+        /// <summary>Share of the base value lost per wear step (chipped, then broken).</summary>
+        public const float WearLoss = 0.25f;
+        public static string WearTag(int wear) => wear <= 0 ? "" : wear == 1 ? " (chipped)" : " (broken)";
 
         static Dictionary<string, CollectibleDef> byId;
         public static CollectibleDef Get(string id)

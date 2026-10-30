@@ -30,11 +30,20 @@ namespace RockBottom.World
 
         void Awake()
         {
-            if (inHotel) Hotel = this; else Cave = this;
+            if (inHotel) Hotel = this; else { Cave = this; BuildBasket(); }
             if (RockBottom.World.Hotel.UseImported) BuildImported(); else Build();
         }
 
         void OnDestroy() { if (Hotel == this) Hotel = null; if (Cave == this) Cave = null; }
+
+        /// <summary>The lost-and-found basket stands beside the cave cabin (GDD 3.28).</summary>
+        void BuildBasket()
+        {
+            var go = new GameObject("LostItemBasket");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = LostItemBasket.CabinOffset;
+            go.AddComponent<LostItemBasket>();
+        }
 
         /// <summary>Inside the cabin's footprint. <paramref name="margin"/> pulls the edge in (use ~0.5 to mean "well inside, clear of the doors").</summary>
         public bool Contains(Vector3 world, float margin = 0f)

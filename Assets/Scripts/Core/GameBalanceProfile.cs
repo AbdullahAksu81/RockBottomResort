@@ -175,6 +175,9 @@ namespace RockBottom.Core
         [Header("Lost suitcases (floor 4)")]
         [Tooltip("Cash in each suitcase = this x floor number.")]
         public int suitcaseCashPerFloor = 6;
+        [Header("Lost items (GDD 3.28)")]
+        [Tooltip("Lost items (GDD 3.28) per floor = this + the floor number (6 on floor 1, 10 on floor 5).")]
+        public int lostItemsBase = 5;
 
         [Header("Alarm Lamp")]
         public float alarmHoverHeight = 2.2f;
@@ -335,6 +338,8 @@ namespace RockBottom.Core
         public float sawnoffRange = 30f;
         public float sawnoffNoise = 46f;
         public float sawnoffRecoil = 7f;
+        [Tooltip("Overall strength of gun feel (camera kick, shake, gun model jump)")] public float gunFeel = 1.3f;
+        [Tooltip("Share of the camera kick that permanently lifts the aim (0 = visual only)")] public float recoilAimClimb = 0.7f;
         [Tooltip("Spare revolver rounds one ammo prize gives")] public int ammoPerRevolverPrize = 6;
         [Tooltip("Spare shells one ammo prize gives")] public int ammoPerSawnoffPrize = 2;
         [Tooltip("Most spare revolver rounds a guest can carry")] public int reserveMaxRevolver = 24;

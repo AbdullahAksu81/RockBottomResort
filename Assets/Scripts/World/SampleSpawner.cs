@@ -55,6 +55,50 @@ namespace RockBottom.World
             SpawnMushrooms(2 + Mathf.CeilToInt(totalOrderMoss / 2f));
             SpawnFloorParts();
             SpawnStashes();
+            SpawnCollectibles();
+        }
+
+        /// <summary>
+        /// Lost items (GDD 3.28): 5 + floor of them (6-10) at random floor points, rarity by floor; every secret-room point also gets one from a better table.
+        /// Seeded with the day, so a reload gives the same finds.
+        /// </summary>
+        void SpawnCollectibles()
+        {
+            var cave = CaveGenerator.Instance; var prog = CaveProgress.Instance;
+            if (partPrefab == null || cave == null || prog == null || !cave.IsGenerated || rng == null) return;
+            int floor = prog.Floor.Value;
+            int count = Mathf.Clamp(Balance.P.lostItemsBase + floor, 1, 14);
+            var used = new HashSet<int>(); var taken = new List<Vector3>();
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 p = cave.RandomSamplePoint(rng, 14f);
+                for (int tries = 0; tries < 8; tries++)
+                {
+                    bool free = true;
+                    foreach (var t in taken) if ((t - p).sqrMagnitude < 9f) { free = false; break; }
+                    if (free) break;
+                    p = cave.RandomSamplePoint(rng, 14f);
+                }
+                taken.Add(p);
+                SpawnCollectibleAt(CollectibleCatalog.Roll(rng, floor, false, used), p);
+            }
+            foreach (var pt in cave.StashPoints)
+                SpawnCollectibleAt(CollectibleCatalog.Roll(rng, floor, true, used), new Vector3(pt.x + 0.9f, pt.y, pt.z));
+        }
+
+        /// <summary>Host: one lost item (catalog index) on the floor at pos (also used by the dev panel).</summary>
+        public PartItem SpawnCollectibleAt(int catalogIndex, Vector3 pos)
+        {
+            if (!IsServer || partPrefab == null || catalogIndex < 0 || catalogIndex >= CollectibleCatalog.All.Count) return null;
+            var go = Instantiate(partPrefab, pos, Quaternion.Euler(0f, rng != null ? rng.Next(0, 360) : 0, 0f));
+            var part = go.GetComponent<PartItem>();
+            part.Collectible.Value = (byte)(catalogIndex + 1);
+            part.ServerOrigin = pos;
+            part.RestPos.Value = new Vector3(pos.x, pos.y + part.Height * 0.5f, pos.z);
+            var no = go.GetComponent<NetworkObject>();
+            no.Spawn(true);
+            spawned.Add(no);
+            return part;
         }
 
         /// <summary>
@@ -291,9 +335,17 @@ namespace RockBottom.World
         {
             if (!IsServer) return;
             epoch++;
+            var keep = new List<NetworkObject>();
             foreach (var no in spawned)
-                if (no != null && no.IsSpawned) no.Despawn(true);
+            {
+                if (no == null || !no.IsSpawned) continue;
+                // a lost item still in someone's hands rides along to the hotel (to be sold at reception)
+                var item = no.GetComponent<PartItem>();
+                if (item != null && item.IsCollectible && item.AnyoneHolds) { keep.Add(no); continue; }
+                no.Despawn(true);
+            }
             spawned.Clear();
+            spawned.AddRange(keep);
         }
 
         void SpawnMushrooms(int count)

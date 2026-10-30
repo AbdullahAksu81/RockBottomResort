@@ -298,6 +298,19 @@ namespace RockBottom.UI
             GUILayout.BeginHorizontal();
             if (Btn("Large part")) Spawn(local, clock, true);
             if (Btn("Spider")) Spawn(local, clock, false);
+            if (Btn("Lost item"))
+            {
+                if (local == null || SampleSpawner.Instance == null || !NetworkManager.Singleton.IsServer) status = "Host only";
+                else
+                {
+                    var rnd = new System.Random();
+                    int idx = CollectibleCatalog.Roll(rnd, rnd.Next(1, 6), false, null);
+                    var spot = local.transform.position + local.transform.forward * 2.5f;
+                    if (Physics.Raycast(spot + Vector3.up * 2f, Vector3.down, out var gh, 6f, ~0, QueryTriggerInteraction.Ignore)) spot = gh.point;
+                    SampleSpawner.Instance.SpawnCollectibleAt(idx, spot);
+                    status = "Lost item: " + CollectibleCatalog.All[idx].Name + " ($" + CollectibleCatalog.All[idx].Value + ")";
+                }
+            }
             if (Btn("Animatör"))
             {
                 status = AnimatorEvent.Instance != null && AnimatorEvent.Instance.ServerBegin() ? "Animatör event started" : "Animatör could not start (host only, cave day, not already running)";

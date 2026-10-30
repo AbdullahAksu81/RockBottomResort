@@ -228,6 +228,20 @@ namespace RockBottom.Player
                     if (PromptText.StartsWith("[E]") && Ctl.InteractPressed) PayRentRpc();
                     return;
                 }
+                var basket = hit.collider.GetComponentInParent<LostItemBasket>();
+                if (basket != null)
+                {
+                    PromptText = basket.PromptFor(OwnerClientId);
+                    if (PromptText.StartsWith("[E]") && Ctl.InteractPressed) DepositItemRpc();
+                    return;
+                }
+                var sellItem = hit.collider.GetComponentInParent<SellItemInteractable>();
+                if (sellItem != null)
+                {
+                    PromptText = sellItem.PromptFor(OwnerClientId, GetComponent<PlayerLedger>());
+                    if (PromptText.StartsWith("[E]") && Ctl.InteractPressed) SellItemRpc();
+                    return;
+                }
                 var sell = hit.collider.GetComponentInParent<SellInteractable>();
                 if (sell != null)
                 {
@@ -257,6 +271,7 @@ namespace RockBottom.Player
                         PromptText = $"[E] Help lift the {part.DisplayName} (two players needed)";
                     else if (part.AnyoneHolds) PromptText = $"{part.DisplayName} is being carried";
                     else if (part.CarriersNeeded == 2) PromptText = $"[E] Lift {part.DisplayName} (heavy: needs a second player to help)";
+                    else if (part.IsCollectible) PromptText = $"[E] Pick up {part.DisplayName} - ${part.SellPrice}" + (part.Size == PartSize.Medium ? " (slows you, no tools)" : "");
                     else if (part.Size == PartSize.Medium) PromptText = $"[E] Pick up {part.DisplayName} (slows you, no tools)";
                     else PromptText = $"[E] Pick up {part.DisplayName}";
                     if (!mine && !part.AnyoneHolds || (!mine && part.CarriersNeeded == 2 && !part.Lifted))
@@ -414,6 +429,48 @@ namespace RockBottom.Player
             var type = (ItemType)typeByte;
             if (Market.ServerSell(GetComponent<PlayerInventory>(), led, type, out int price))
                 NoticeRpc($"Sold 1 {Market.ItemName(type)} for ${price}");
+        }
+
+        /// <summary>Reception: sell the carried lost item (GDD 3.28); the host checks everything. Worn items fetch less.</summary>
+        [Rpc(SendTo.Server)]
+        void SellItemRpc()
+        {
+            if (health != null && health.IsDown) return;
+            var clock = DayClock.Instance;
+            if (clock == null || clock.Running) return;
+            var led = GetComponent<PlayerLedger>();
+            if (led == null || led.Asleep.Value) return;
+            if (Vector3.Distance(transform.position, Hotel.HubCenter) > 25f) return;
+            int total = 0, count = led.LostItemsCount.Value; string soldLine = "";
+            if (led.LostEarnings.Value > 0) { total += led.LostEarnings.Value; led.LostEarnings.Value = 0; led.LostItemsCount.Value = 0; }
+            var item = PartItem.HeldPartOf(OwnerClientId);
+            if (item != null && item.IsCollectible && item.Lifted)
+            {
+                int price = item.SellPrice; var def = item.Def; int wear = item.Wear.Value;
+                total += price; count++;
+                item.NetworkObject.Despawn(true);
+                soldLine = wear >= 2 ? $"Sold the {def.Name} - \"it has character\", says Buck. "
+                         : def.Rarity >= Rarity.Epic ? $"Buck studies the {def.Name} for a long time. " : "";
+            }
+            if (total <= 0) return;
+            led.Money.Value += total;
+            NoticeRpc($"{soldLine}Paid ${total} for {count} lost item{(count == 1 ? "" : "s")}" + (count >= 5 ? ". \"A delightful haul,\" says Buck." : ""));
+        }
+
+        /// <summary>Cave elevator basket (GDD 3.28): the carried lost item counts as sold at its current value; the pay waits at reception.</summary>
+        [Rpc(SendTo.Server)]
+        void DepositItemRpc()
+        {
+            if (health != null && health.IsDown) return;
+            var led = GetComponent<PlayerLedger>();
+            var basket = LostItemBasket.Instance;
+            if (led == null || basket == null || Vector3.Distance(transform.position, basket.transform.position) > LostItemBasket.UseRange) return;
+            var item = PartItem.HeldPartOf(OwnerClientId);
+            if (item == null || !item.IsCollectible || !item.Lifted) return;
+            int price = item.SellPrice; string name = item.Def.Name;
+            led.LostEarnings.Value += price; led.LostItemsCount.Value++;
+            item.NetworkObject.Despawn(true);
+            NoticeRpc($"{name} in the basket (${price}). Collect your pay at reception.");
         }
 
         /// <summary>Front desk bell (rent paid / resort credit claimed), heard by everyone nearby.</summary>

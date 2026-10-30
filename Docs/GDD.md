@@ -1,6 +1,6 @@
 # Rock Bottom Resort: Paradise, Below — Game Design Document
 
-**Sürüm:** 0.54 (ateşli silahlar oyunda: 3.33; önceki v0.53: slot makineleri oyunda çalışıyor, dengeler `GameBalanceProfile`'da: 3.31; önceki v0.52: otel mekânları: koridor, havuz, odalar, banyolar, asansör, lobi süsleri: 3.32; önceki v0.51: casino salon dekoru, masalar, bar ve kasa, video slot sistemi: 3.31; önceki v0.50: casino ve slot makineleri: 3.31; önceki v0.49: otel zemin planı ve oda ölçüleri: 3.30; önceki v0.48: silah sistemi, fener, telsiz, elde tutma sistemi: 3.4, 3.29; önceki v0.47: kayıp eşya kataloğu, değer ve nadirlik: 3.28; kira günlük 100, 3 günde bir +20; önceki v0.46: düşman kadrosu: personel/misafir/mutasyon, Bellboy ve Animatör: 6.1; önceki v0.45: eğlence odaklı yön kararları: co-op ana mod, kayıp eşyalar, kat başına ana parça, muhasebe katmanları donduruldu: 3.25; önceki v0.44: mağara yüzey ve dekor üretim hattı kararları: 9.1; önceki: v0.17 kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 26 Ekim 2026
+**Sürüm:** 0.56 (kayıp eşyalar mağarada: 3.28; önceki v0.55: hapis kaldırıldı, lansman kapsamı yalnız 1. mağara: 3.9, 3.21, 10; önceki v0.54: ateşli silahlar oyunda: 3.33; önceki v0.53: slot makineleri oyunda çalışıyor, dengeler `GameBalanceProfile`'da: 3.31; önceki v0.52: otel mekânları: koridor, havuz, odalar, banyolar, asansör, lobi süsleri: 3.32; önceki v0.51: casino salon dekoru, masalar, bar ve kasa, video slot sistemi: 3.31; önceki v0.50: casino ve slot makineleri: 3.31; önceki v0.49: otel zemin planı ve oda ölçüleri: 3.30; önceki v0.48: silah sistemi, fener, telsiz, elde tutma sistemi: 3.4, 3.29; önceki v0.47: kayıp eşya kataloğu, değer ve nadirlik: 3.28; kira günlük 100, 3 günde bir +20; önceki v0.46: düşman kadrosu: personel/misafir/mutasyon, Bellboy ve Animatör: 6.1; önceki v0.45: eğlence odaklı yön kararları: co-op ana mod, kayıp eşyalar, kat başına ana parça, muhasebe katmanları donduruldu: 3.25; önceki v0.44: mağara yüzey ve dekor üretim hattı kararları: 9.1; önceki: v0.17 kat yapısı koda girdi: çubuk, kat seçimi, mağara sonu, kata bağlı liste: 3.7, 3.16; v0.16: kira sistemi sipariş listesiyle birleştirildi: "liste = kira", 3.5; v0.15: tam tutarlılık güncellemesi: eski maden/altın/kılıç/katman metinleri ve eski hikâye temizlendi, tüm bölümler v0.14 hikâye ve kampanya kararlarına göre yeniden yazıldı, Prototip 0 durumu işlendi) · **Tarih:** 26 Ekim 2026
 **Durum etiketleri:** **\[Karar\]** kesinleşti · **\[Öneri\]** önerildi, onay bekliyor · **\[Açık\]** henüz karar verilmedi · **\[Tahmin\]** hesap veya öngörü · **\[Uygulandı\]** Prototip 0'da kodlandı ve test edildi
 
 ---
@@ -13,7 +13,7 @@
 
 | Terim | Anlamı |
 | --- | --- |
-| **Mağara** | Kendi teması, paleti, canavar seti ve gemi bölümü olan büyük bölüm. Toplam 5 (lansmanda 3). |
+| **Mağara** | Kendi teması, paleti, canavar seti ve gemi bölümü olan büyük bölüm. Toplam 5 (lansmanda yalnız 1. mağara, gerisi güncelleme). |
 | **Kat** | Mağara içindeki seviye; her mağarada 5 kat. Yeni kat asansör uzatma çubuğu dolunca açılır. |
 | **Gün** | 08:00-18:00 arası oyun günü, yaklaşık 16 gerçek dakika. |
 | **Ada molası** | Bir mağaranın 5. katı bitince tekneyle adadan ayrılış ve sonraki mağara için dönüş. |
@@ -65,6 +65,9 @@
 | v0.46 | **Düşman kadrosu (6, 6.1):** düşmanlar eski otel çalışanları, eski ziyaretçiler ve mutasyona uğramış canlılardan esinlenir; insansı olanlar tek "ölü otel personeli" iskelet/animasyon rigini paylaşır. İlk katın düşmanları: örümcek (mutasyon, uygulandı) + **Bellboy**. İkinci özgün canavar **Animatör** (oyuncuya mini oyun oynatır: Deve–Cüce, Kırmızı Işık–Yeşil Işık). Kristal böceği ve Welcome Crab kadrodan çıkarıldı (yengeç kodu prototipte duruyor). |
 | v0.48 | **Silah sistemi, fener, telsiz ve elde tutma (3.3, 3.4, 3.29):** yumruk, kazma, sopa, kürek, paspas ve elektrikli süpürge sol tıkla vurur (sayılar kazma değerinin katları, ağır silahlar tık basılı tutularak yüklenir); el feneri (sol tık aç/kapa, diğer oyuncular ışığı görür) ve telsiz (şimdilik yalnız elde tutulur) eklendi. Tutulan eşyalar diğer oyuncuların avatarında sağ el kemiğine bağlı bir sokete takılır, animasyonu izler, vuruş animasyonu ağdan herkese gider. F1 paneline Dummies sekmesi eklendi (eşya ver, animasyon oynat, elde duruşu sürgüyle ayarla). |
 | v0.49 | **Otel zemin planı ve oda ölçüleri (3.30):** oda önce tek başına gerçek ölçekte yerleştirildi (yatak, sürgülü dolap, TV ünitesi, dışarıda banyo), ölçü ondan çıktı: **iç 4,5 × 5,2 m**; banyo odanın dışında, kuzey duvarının arkasında (2 × 1,6 m, kapısında "OUT OF ORDER" kâğıdı); ardından ölçekli otel planı onaylandı: ana salon 20 × 16 m, 30 m koridor, bar, havuz salonu, 6 oda (5-6 kilitli), Hall of Fame koridorun sonunda. |
+| v0.56 | **Kayıp eşyalar oyunda (3.28):** 33 eşya mağarada çıkar, elde taşınır, resepsiyonda satılır; kat başına 6-10, nadirlik katla artar, gizli odada daha iyi tablo; düşünce/vurulunca değer düşer (en çok iki kez %25). |
+| v0.57 | **Kayıp eşya sepeti (3.28):** asansörün yanındaki sepete atılan eşya satılmış sayılır (değer atılırken sabitlenir, para atan oyuncuya yazılır); para gün sonu resepsiyonda [E] ile alınır, alınmazsa ertesi güne kalır (kayıtta saklanır). Sepetin tabelası takımın toplamını gösterir. Resepsiyonda doğrudan satış da sürer. |
+| v0.55 | **Hapis kaldırıldı, lansman kapsamı daraldı (30 Ekim 2026):** Hapis (Quiet Wing, 3.9, 3.21) ve borçtan hapse düşme **tamamen kalktı**; borç eşiği yok, açık borç yalnızca sonraki satışlardan kapatılır. Lansmanda yalnız **1. mağara ve 5 katı** var; 2-5. mağaralar, reveal, Buck ara sahneleri, tekne sahnesi, otelin kapalı mekânları (güvenlik odası, müdür ofisi, personel odası, WC, Hall of Fame içi) ve Hall of Fame **oyun çıktıktan sonra güncellemeyle** gelir. Gizli dinamik zorluk kalır. |
 | v0.54 | **Ateşli silahlar (3.33):** Revolver 6, Sawn-off 2 mermi; silahlar ve mermiler yalnız slot makinelerinden; sol tıkla ateş, boşalınca otomatik dolum, dost ateşi tam hasar (vurulan bayılır), her atış canavarları çeker; namlu alevi, ses, HUD sayacı. |
 | v0.53 | **Slot makineleri Unity'de çalışıyor (3.31):** 6 makine, çekim host'ta; fiyat/şans F1 panelinde (Balance); para ödülü çeken oyuncuya, eşya ödülü hotbar'a (doluysa makinenin önüne düşer), kat parçası makinenin önüne düşer; silah/medkit ödülleri henüz yok, yer tutucu (bedel iade). |
 | v0.50 | **Casino ve slot makineleri (3.31):** otelin "bar" salonu **Casino** oldu; ana para harcama yeri slot makineleri: her makinenin ödül havuzu ve çekim bedeli farklı (silah, para, kazma/kürek, kat parçası, medkit); oyuncular parayı kaybetmeyi göze alarak oynar. 6 makine (3 klasik kollu, 3 video) Blender'da parçalı (makara, kol, ekran, tabela) hazırlandı. Casino halısı ve duvarı onaylandı. Minibar ve spa tezgâhı lobiden şimdilik çıkarıldı. |
@@ -87,7 +90,7 @@
 | **Görsel stil** | PEAK ve RV There Yet? çizgisinde stilize low poly: parlak, sade, kalın hatlı, fizik komedisi; derinleştikçe renk ve ışıkla çözülen "broşür dünyası" (8.4) |
 | **Modlar** | Co-op (davet/lobi tabanlı) ve single player (ikincil mod, tek başına host) |
 | **Oyuncu sayısı** | En fazla **4** \[Karar\]; kod oyuncu sayısını değişkenle tutar |
-| **Kampanya** | 5 mağara × 5 kat; lansmanda 3 mağara, 4. ve 5. mağara sezon güncellemesi (3.22) \[Karar\] |
+| **Kampanya** | 5 mağara × 5 kat; lansmanda yalnız 1. mağara; 2-5. mağaralar güncellemeyle (3.22) \[Karar\] |
 | **Oyun dili** | İngilizce \[Karar\]; yerelleştirme lansman sonrası değerlendirilir \[Açık\] |
 | **Platform** | PC (Steam) |
 | **Geliştirme** | Tek kişi; Unity 6.3 LTS, Blender, Claude (MCP) · Windows · haftada 15-20 saat |
@@ -184,7 +187,7 @@
 - **Para neye yarar?** Liste dışı fazlalık gün sonunda piyasa fiyatıyla satılır; kazanılan para önce açık borcu kapatır, kalanı cebe girer \[Uygulandı\]. Para; takviye, ekipman, yemek, kurtarma ücreti ve geç check-out ücreti için harcanır. Prototip fiyatları: yosun 8, kristal 35.
 - Oyuncular birbirine **para, eşya ve borç** verebilir; takas tekliflerine para eklenebilir (3.12).
 - Parası yetmeyen oyuncu borç isteyebilir; single player'da borç tefeciden yüksek faizle alınır.
-- Borcunu karşılayamayan oyuncu hapse (Quiet Wing) düşer (3.9, 3.21). Borç eşiği ve süresi prototipte belirlenir \[Açık\].
+- Borç **hapse ya da başka bir cezaya yol açmaz** (hapis kaldırıldı, v0.55); borç eşiği yoktur. Açık borç yalnızca sonraki satışlardan önce kapatılır \[Karar\].
 - Borç ve para ada molasında korunur (3.22).
 - **Prototip durumu \[Uygulandı\]:** Borç eksik liste değerine eşit. Liste değeri seviyeyle büyür: seviye = (kat-1) + (mağara-1); değer = 100 + 25 × seviye (kristal sayısı 1 + seviye/2, kalan değer yosunla tamamlanır) ve her 3 günde bir +1 yosun ("yenilik ücreti"). Örümcek sayısı da seviyeyle artar.
 
@@ -225,26 +228,22 @@
 - Ölen oyuncu taşıdığı numune ve eşyaları düşürür; bunlar cesedin yanındaki **kayıp çantada** kalır. Aynı gün başka oyuncu çantayı alabilir ya da ölüyü canlandırabilir \[Karar\].
 - Ertesi gün aynı kata inilirse çanta yerinde durur, sonrasında kaybolur \[Karar\]. Çantayı ertesi gün kim alır \[Açık\]: öneri, yalnızca sahibi.
 - Canlandırılmayan oyuncu günü kazançsız tamamlar; asansör kalkınca lobide uyanır. Günün kirası listeye göre hesaplanır, eksik borca eklenir \[Karar\].
-- Ölü oyuncu gün sonuna kadar Quiet Wing ekranını (telsiz görevi) kullanabilir (3.21) \[Karar\].
+- Ölü oyuncu gün sonuna kadar izleyici olur; Quiet Wing ve telsiz görevi kalktı (v0.55). Ölünün gün içinde yapacağı bir iş olup olmayacağı \[Açık\].
 - Her sabah ücretsiz temel kazma verilir \[Karar\].
 - **Denge kuralı \[Karar\]:** Ölmek asla geride kalmaktan avantajlı olmamalıdır; aksi hâlde oyuncular 17:55'te bilerek ölür. Asansörde olmayan herkesten geç check-out ücreti alınır (3.10).
 - **Prototip 0 durumu:** Canlandırma eşyayla var (yukarıya bak; Pill Bottle ve Medkit). Kayıp çanta var: ölen oyuncunun taşıdığı yosun ve kristal cesedin yanında çantaya düşer, aynı gün herhangi bir oyuncu E ile alır; gün sonunda çanta kaybolur (ertesi güne kalma henüz yok). Para çantaya girmez.
 
-### 3.9 Hapis
+### 3.9 Hapis \[Kaldırıldı, v0.55\]
 
-- Hapse düşen oyuncu **1 gün oyun dışı** kalır \[Karar\].
-- Diğer oyuncular ertesi gün ücret ödeyerek kurtarabilir; yoksa hapis sürer \[Karar\].
-- Hapisteki oyuncunun yükü kalanlara biner; bu bilinçli bir teşviktir \[Karar\].
-- Hapisteki ve ölü oyuncunun yapacakları **3.21 Quiet Wing**'dedir \[Karar\].
-- Kurtarma ücreti, hapistekinin beklenen günlük kazancından ve ek kira yükünden düşük olmalı \[Öneri\].
+Hapis oyundan çıkarıldı. Borçtan hapse düşme, kurtarma ücreti ve hapistekinin yükünün kalanlara binmesi yoktur. Açık borç yalnızca sonraki satışlardan önce kapatılır (3.5). Eski tasarım için bkz. F.3 (arşiv).
 
 ### 3.10 Denge Kuralları
 
 **Gizli dinamik zorluk \[Karar\]**
 
-- Kira kaybetme sarmalını önlemek için zorluk hissettirilmeden ayarlanır: borçlu, hapisten çıkmış ya da kazancı düşük oyuncunun nadir numune bulma ve kaynak noktasından fazla düşürme olasılığı yükselir.
+- Kira kaybetme sarmalını önlemek için zorluk hissettirilmeden ayarlanır: borçlu ya da kazancı düşük oyuncunun nadir numune bulma ve kaynak noktasından fazla düşürme olasılığı yükselir.
 - Kaynak noktasının içeriği, kırıldığı anda **host'ta kıran oyuncunun durumuna göre** belirlenir; kat düzeni herkes için aynıdır \[Öneri\].
-- Ayar kısa vadeli kazanca değil **kira karşılama durumuna** (borç, hapis, birkaç günlük trend) bağlanır ve kademelidir; bilerek düşük kazanarak sömürülemez \[Öneri\].
+- Ayar kısa vadeli kazanca değil **kira karşılama durumuna** (borç, birkaç günlük trend) bağlanır ve kademelidir; bilerek düşük kazanarak sömürülemez \[Öneri\].
 - Ayarın **tavanı** vardır: oyuncuyu batmaktan kurtarır, zenginleştirmez \[Öneri\].
 - Hiciv bağı: Buck bunu "Guest Loyalty Program" olarak anons eder, kimin ne aldığını hiç söylemez \[Öneri\]. Reveal sonrası "deney grubun zayıf yönüne göre ayarlanıyor" çerçevesine bağlanır (3.19).
 
@@ -438,7 +437,7 @@ Para bireysel olduğu için başarılı oyuncunun hem kendini hem takımı ödü
 
 - Pahalı, kademeli üst düzey geliştirmeler (sınırsız ölçeklenmez).
 - **Borç verip faiz almak:** zengin oyuncu "banka" olur.
-- Hapisteki ya da borçlu takım arkadaşını kurtarmak.
+- Borçlu takım arkadaşının borcunu ödemek.
 
 **4. Mağara sonu ve final:** Her mağara sonunda ve finalde bireysel **"Employee Evaluation"** (kazanç, yardım, sadakat, borç) gösterilir; final sonunun rengini belirler (3.22) \[Karar\]. Steam başarımlarıyla bağlanabilir. (Topluluk kliplerinin sergilendiği Hall of Fame ayrı bir özelliktir, 3.23.)
 
@@ -578,31 +577,13 @@ HUD'da zorluk değeri gösterilmez.
 
 **Prototip 0 \[Uygulandı\]:** Kazma (vur-sersemlet-öldür) + Glow Stick (Q, günde 2 adet, 30 sn, 5,5 m itme) + taş atma (sağ tık, bedava, 22 m gürültü).
 
-### 3.21 Hapis: Quiet Wing \[Karar: yön; ayrıntılar Öneri\]
+### 3.21 Hapis: Quiet Wing \[Kaldırıldı, v0.55\]
 
-**Amaç:** Hapse düşen (ya da ölen) oyuncu boş ekrana bakmasın, takımın parçası kalsın; ama hapiste olmak asla cazip olmasın. Sunum olarak hapis otelin **"dinlenme kanadı"dır** ("One of our guests has chosen to extend their rest").
-
-**Kim girer \[Karar\]:** Borcunu kapatamayan oyuncu (3.5, 3.9). Ölü oyuncu da gün sonuna kadar aynı sistemi kullanır.
-
-**Hapistekinin yapabileceği iki iş (ikisi de isteğe bağlı)**
-
-1. **Kanat işleri \[Öneri\]:** Çamaşır sıralama, form damgalama, anahtar eşleştirme gibi 2-3 dakikalık mini oyunlar. Kazanç küçüktür, **günlük tavanı vardır;** borcu azaltır ama mağarada çalışmaktan her zaman kötüdür.
-2. **Telsiz görevi \[Karar\]:** Mağaranın birkaç noktasının (giriş, asansör, ana geçitler) bozuk kamera görüntüsü verilir.
-   - Gördüğü tehlikeyi **Hotel Notice** simgeleriyle takıma işaretler; takım ona sesle ya da simgeyle soru sorabilir.
-   - Görüntüler **gecikmeli, kısmi ve bazen yanlıştır;** duvar hilesi olmaz.
-   - Telsizle yardım Günün Çalışanı'nda sayılır (3.17).
-
-**Kurtarma \[Karar: kural 3.9; sayılar Öneri\]:** Takım arkadaşı resepsiyonda "rest fee" öder ya da hapistekinin Kanat işlerinden biriktirdiği miktar ücreti tamamlar.
-
-**Tek oyunculu mod \[Karar\]:** Yalnızca Kanat işleri; hapis ertesi sabah otomatik biter.
-
-**Kaçış denemesi \[Açık\]:** Şimdilik yok.
-
-**Reveal sonrası:** Kanat **Observation Ward** olur; işler test turlarına, telsiz görevi gözlemci rolüne dönüşür ("your data is very valuable").
-
-**Kapsam:** Dikey dilimde gelir.
+Quiet Wing (Kanat işleri, telsiz görevi, kurtarma ücreti) oyundan çıkarıldı; tasarım kodlanmamıştı. Ölü oyuncunun gün içinde ne yapacağı \[Açık\]. Eski notlar F.3'te arşivde.
 
 ### 3.22 Hikâye ve Kampanya Yapısı: Mağaralar, Katlar ve Sezonlar \[Karar: yapı; sayılar ve ayrıntılar Öneri\]
+
+> **Güncelleme (v0.55):** Lansmanda yalnız 1. mağara vardır. 2-5. mağaralar, reveal, Buck ara sahneleri ve tekne sahnesi oyun çıktıktan sonra güncellemeyle gelir; aşağıdaki "Lansman" etiketleri bu yüzden "güncelleme" diye okunmalıdır.
 
 **Hikâye \[Karar\]**
 
@@ -669,6 +650,8 @@ HUD'da zorluk değeri gösterilmez.
 
 ### 3.23 Hall of Fame: "Peak Amusement Wing" \[Öneri; pazarlama ve topluluk özelliği, prototip kapsamı dışı\]
 
+> **Güncelleme (v0.55):** Hall of Fame oyun çıktıktan sonra güncellemeyle gelir.
+
 **Amaç:** Co-op korku komedi oyununun en güçlü pazarlama aracı, oyuncuların komik anları paylaşmasıdır. Hall of Fame bu paylaşımı oyunun içinde ödüllendirir: topluluğun en çok beğenilen anları otelde sergilenir.
 
 **Hikâye bağı \[Öneri\]:** Buck insan davranışını inceler; mizah da "veri"dir. Salon Buck'ın "Most Statistically Amusing Guest Moments" arşivi gibi sunulur ("Our guests laugh the most when something goes wrong. We find this fascinating. Enjoy your stay. Indefinitely.").
@@ -723,7 +706,7 @@ HUD'da zorluk değeri gösterilmez.
 
 - Her oyuncunun **kendi oteli odası** vardır (lobide ayrı kapı, yatak, kişisel eşya). Bedelini ödeyemeyen oyuncunun odasından **yatağı kaldırılır;** o gece yerde uyur (komik bir an).
 - Ceza **hafiftir ve tek geceliktir \[Karar\]:** ertesi gün yaklaşık **%30 düşük enerjiyle** başlar, borç oluşmaz/birikmez; ertesi akşam kira ödenirse yatak geri gelir. Böylece sarmal oluşmaz.
-- **Hapis (Quiet Wing) artık borç sonucu değildir;** 3.9 ve 3.21'deki borçtan hapse düşme maddeleri geçersizdir. Quiet Wing'in ölü oyuncu bölümü ayrıca değerlendirilir \[Açık\].
+- **Hapis (Quiet Wing) tamamen kaldırıldı (v0.55);** 3.9 ve 3.21 geçersizdir.
 
 **Cave 1 kat planları (Kat 2–5) \[Karar: v0.39 onayı; Kat 2–3 Uygulandı, 4–5 sırada\]**
 
@@ -861,7 +844,9 @@ Kayıp eşyalar (3.25 madde 5) mağaralardan toplanır ve lobide satılır. Bu b
 
 Toplam katalog değeri $3324. Tek bir eşya kirayı çözmez; kiranın çoğunu birkaç eşya ve diğer kaynaklar (yosun, kristal) birlikte karşılar.
 
-**Açık konular \[Açık\].** Ağırlık ve kırılganlık değerleri (3.25 madde 5) henüz yok; hangi eşyanın iki kişi taşıması gerektiği (radyatör, su sebili, lastik, can simidi adayları); çarpınca değer kaybı oranı; hangi eşyanın uzaylı teknolojisi ipucu olduğu (3.25); kademe bulunma ağırlıkları ve kata göre dağılım; bazı eşyaların mağara temasına göre filtrelenmesi; antik vazonun çok parçalı alternatif modeli (şimdilik kullanılmıyor).
+**Oyun içi uygulama \[Uygulandı, v0.56\].** Eşyalar `PartItem` taşıma sistemini kullanır (`Collectible` ve `Wear` ağ değişkenleri); parçalarla birlikte **elde tek şey** taşınır (E tut, F bırak). Boyut: en uzun kenar 45 cm'den büyükse orta (yavaşlatır, alet kullandırmaz, halat tırmandırmaz), 70 cm'den büyükse daha da yavaş (radiator, can simidi, su sebili). Asansör platformuna teslim edilmezler; **resepsiyondaki mor "SELL LOST ITEMS" noktasında** [E] ile satılır, para anında cebe girer, Buck kısa bir tepki verir. **Doğma \[Karar\]:** kat başına 5 + kat numarası eşya (6-10, `GameBalanceProfile.lostItemsBase`), rastgele zemin noktalarında, günün tohumuyla; aynı gün aynı eşya tekrarlanmaz (kademe tükenmedikçe). Nadirlik ağırlıkları (Yaygın/Nadir/Epik/Efsane): Kat 1 60/35/5/0, Kat 2 45/38/14/3, Kat 3 30/42/21/7, Kat 4 20/40/28/12, Kat 5 10/35/35/20; her gizli oda noktasında ayrıca bir eşya, daha iyi tablodan (0/25/45/30). **Kırılma \[Karar\]:** taşıyan hasar alırsa (canavar, düşme) ya da eşya kazayla düşerse (yere yığılma, sürüklenme) değeri **%25** düşer, en çok iki kez (çatlak, sonra kırık; kırık eşya yarı fiyatına satılır); renk de solar. Gün değişince taşınan eşya elde kalır (otele çıkar), yerde kalanlar silinir. **Sepet \[Uygulandı, v0.57\].** Mağara asansörünün yanında (kabinin sağında, kapıların önünde) kayıp eşya sepeti durur; elde eşya varken [E] ile içine atılır. Değer o anki (aşınmış) fiyattır. Para `PlayerLedger.LostEarnings` olarak birikir, resepsiyondaki mor noktada [E] ile tahsil edilir (elde eşya varsa o da birlikte satılır); bu gün alınmazsa ertesi güne kalır. Şimdilik kutu modeli; gerçek model: pivot taban ortası, yaklaşık 1,0×0,8×0,8 m, üstü açık. F1 > Spawn > "Lost item" rastgele bir eşya koyar.
+
+**Açık konular \[Açık\].** Eşyaya özel ağırlık ve kırılganlık (şimdilik hepsi aynı kuralla, boyuta göre yavaşlama); hangi eşyanın iki kişi taşıması gerektiği (şimdilik hiçbiri); atılan eşya ve yüksekten düşme hasarı; hangi eşyanın uzaylı teknolojisi ipucu olduğu (3.25); kademe bulunma ağırlıkları ve kata göre dağılım; bazı eşyaların mağara temasına göre filtrelenmesi; antik vazonun çok parçalı alternatif modeli (şimdilik kullanılmıyor).
 
 ---
 
@@ -932,7 +917,7 @@ Toplam katalog değeri $3324. Tek bir eşya kirayı çözmez; kiranın çoğunu 
 
 **Slot makine görünümü \[Uygulandı: Blender\].** Her makine kendi temasına göre boyandı: A (klasik) makinelerde gövde boyası ayrıntılı, üstte **kemer biçimli, ışıklı isim levhası** (Gold Rush, Lucky Pickaxe, Med-Kit Mania, yazılar makinenin kendi yüzeyinde); B (video) makinelerde tema boyası ve etiketler. Lucky Pickaxe ön yüz detayları ve Med-Kit beyaz yüzey yumuşatması kaldı.
 
-**Oyun içi uygulama \[Uygulandı: Unity, v0.53\].** `World/SlotMachines.cs`: [E] ile çekim (casino yalnız sabah/akşam açık); host parayı düşer, sonucu belirler (`SlotSpinRpc`), herkes animasyonu oynar (`SlotResultRpc`); ödül makaralar durunca verilir. Fiyat, şans, Gold Rush ödeme çarpanları, pity ve dönüş süresi `GameBalanceProfile` içinde (F1 > Balance > "Casino slot machines"). Yer tutucu değerler: Med-Kit 20, Gold Rush 50, Lucky Pickaxe 60, Parts & Pieces 150, Lucky Shot 250, Double Barrel 400; şanslar yukarıdaki tablodaki gibi. **Kurallar \[Karar\]:** para ödülü doğrudan çeken oyuncuya; Pickaxe/Shovel/Flashlight doğrudan hotbar'a (doluysa makinenin önüne çantayla düşer); kat parçası fiziksel olarak makinenin önüne düşer ve lobi asansör platformuna taşınır; Parts & Pieces'te 5 boş çekimden sonra parça garantidir. **Med-Kit Mania \[Uygulandı\]:** ödül Pill Bottle (%60: yere düşmüş, ölmemiş yani örümcek saldırısıyla bayılmış misafiri diriltir) veya Medkit (%40: köpek balığı saldırısında ölmüş misafiri diriltir). İkisi şimdilik yalnız hotbar eşyası (`GearKind.Medkit`, `PillBottle`); elde tutulmaz, kullanım ve diriltme sistemi henüz yok; hotbar doluysa makinenin önüne çantayla düşer. Bandaj ve enerji içeceği ödülü kaldırıldı. **Eksik \[Açık\]:** tabanca ve pompalı ödülleri (Lucky Shot, Double Barrel): Revolver ve Sawnoff eşya olarak var ama ateş sistemi yok, bu yüzden bu iki makine hâlâ bedeli iade eder; mermi yok. **Video makineler \[Uygulandı\]:** alt ekranda 5 × 3 sembol ızgarası sütun sütun kayarak durur ve host'un sonucuna uyar (kazanınca bir satırda 3-5 eşleşen sembol, WILD sayılır, yanıp söner; kaybedince hiçbir satırda 3'lü yok); boşta rastgele bir ızgara durur. Çizim `World/SlotScreen.cs`: ekranın boyalı dokusu zemin, semboller `Resources/Hotel/SlotSymbols/<makine>_symbols.png` (saydam 3 × 3 sayfa, 0-6 normal, 7 WILD, 8 SCATTER), RenderTexture ile; üst ekran boyalı kalır. Klasik makinelerde makaralar yumuşakça yavaşlayıp tam bir sembolde durur ve durduktan sonra yerinden oynamaz; kazançta üç makara aynı sembolü gösterir, kayıpta farklı semboller (makara şeritleri bilerek farklı sembolden başlar, bu yüzden dinlenme pozu kazanç gibi görünmez). **Dikkat çekme ışığı \[Uygulandı\]:** silindirli üç makinenin önünde makineye özel renkli bir spot ışık (Gold altın, Lucky Pickaxe turuncu, Med-Kit nane yeşili, kısa menzil, gölgesiz) ve tabelanın kendi görselinden parlaması; boşta yavaş nefes alır, çekim sırasında parlak ve titrek, kazançta flaş yapar. Şiddet F1 otel ışık ayarına (`Hotel.LightScale`) bağlıdır; ışıklar çalışırken kodla kurulur (`SlotMachineView.SetupGlow`), Blender dışa aktarımına bağlı değildir. Video makinelerde bu yok (ekranları zaten parlak). **Sesler \[Uygulandı\]:** Pixabay'dan gerçek kayıtlar (`Tools/process_pixabay_sounds.py` işler → `Resources/Audio/Slots`): silindir dönüş döngüsü (uzun kayıttan kesilmiş), silindir durma vuruşu, küçük kazanç (2 çeşit), büyük kazanç/jackpot (3 çeşit) ve Gold Rush kazançlarında bozuk para katmanı. Kol çekme, kayıp ve video makine sesleri Python ile sentezlenmiş yer tutucu (`Tools/make_slot_sounds.py`, aynı adlı kayıtlarla değiştirilebilir). Seviye `GameBalanceProfile.slotVolume` (F1 > Balance). Büyük kazanç: Gold Rush jackpot'u ve nadir ödüller (şans ≤ %15, para dışı). Yok: parası yetmeyince çıkan ses. Gold Rush'ın beklenen getirisi şu an bedelin yaklaşık %38'i (negatif; ayar: `slotGoldSmallMult`, `slotGoldJackpotMult`, `slotGoldJackpotShare`).
+**Oyun içi uygulama \[Uygulandı: Unity, v0.53\].** `World/SlotMachines.cs`: [E] ile çekim (casino yalnız sabah/akşam açık); host parayı düşer, sonucu belirler (`SlotSpinRpc`), herkes animasyonu oynar (`SlotResultRpc`); ödül makaralar durunca verilir. Fiyat, şans, Gold Rush ödeme çarpanları, pity ve dönüş süresi `GameBalanceProfile` içinde (F1 > Balance > "Casino slot machines"). Yer tutucu değerler: Med-Kit 20, Gold Rush 50, Lucky Pickaxe 60, Parts & Pieces 150, Lucky Shot 250, Double Barrel 400; şanslar yukarıdaki tablodaki gibi. **Kurallar \[Karar\]:** para ödülü doğrudan çeken oyuncuya; Pickaxe/Shovel/Flashlight doğrudan hotbar'a (doluysa makinenin önüne çantayla düşer); kat parçası fiziksel olarak makinenin önüne düşer ve lobi asansör platformuna taşınır; Parts & Pieces'te 5 boş çekimden sonra parça garantidir. **Med-Kit Mania \[Uygulandı\]:** ödül Pill Bottle (%60: yere düşmüş, ölmemiş yani örümcek saldırısıyla bayılmış misafiri diriltir) veya Medkit (%40: köpek balığı saldırısında ölmüş misafiri diriltir). İkisi şimdilik yalnız hotbar eşyası (`GearKind.Medkit`, `PillBottle`); elde tutulmaz; diriltme sistemi 3.8'de; hotbar doluysa makinenin önüne çantayla düşer. Bandaj ve enerji içeceği ödülü kaldırıldı. **Silah ödülleri \[Uygulandı, v0.54\]:** Lucky Shot ve Double Barrel artık gerçek silah ve mermi verir (3.33). **Video makineler \[Uygulandı\]:** alt ekranda 5 × 3 sembol ızgarası sütun sütun kayarak durur ve host'un sonucuna uyar (kazanınca bir satırda 3-5 eşleşen sembol, WILD sayılır, yanıp söner; kaybedince hiçbir satırda 3'lü yok); boşta rastgele bir ızgara durur. Çizim `World/SlotScreen.cs`: ekranın boyalı dokusu zemin, semboller `Resources/Hotel/SlotSymbols/<makine>_symbols.png` (saydam 3 × 3 sayfa, 0-6 normal, 7 WILD, 8 SCATTER), RenderTexture ile; üst ekran boyalı kalır. Klasik makinelerde makaralar yumuşakça yavaşlayıp tam bir sembolde durur ve durduktan sonra yerinden oynamaz; kazançta üç makara aynı sembolü gösterir, kayıpta farklı semboller (makara şeritleri bilerek farklı sembolden başlar, bu yüzden dinlenme pozu kazanç gibi görünmez). **Dikkat çekme ışığı \[Uygulandı\]:** silindirli üç makinenin önünde makineye özel renkli bir spot ışık (Gold altın, Lucky Pickaxe turuncu, Med-Kit nane yeşili, kısa menzil, gölgesiz) ve tabelanın kendi görselinden parlaması; boşta yavaş nefes alır, çekim sırasında parlak ve titrek, kazançta flaş yapar. Şiddet F1 otel ışık ayarına (`Hotel.LightScale`) bağlıdır; ışıklar çalışırken kodla kurulur (`SlotMachineView.SetupGlow`), Blender dışa aktarımına bağlı değildir. Video makinelerde bu yok (ekranları zaten parlak). **Sesler \[Uygulandı\]:** Pixabay'dan gerçek kayıtlar (`Tools/process_pixabay_sounds.py` işler → `Resources/Audio/Slots`): silindir dönüş döngüsü (uzun kayıttan kesilmiş), silindir durma vuruşu, küçük kazanç (2 çeşit), büyük kazanç/jackpot (3 çeşit) ve Gold Rush kazançlarında bozuk para katmanı. Kol çekme, kayıp ve video makine sesleri Python ile sentezlenmiş yer tutucu (`Tools/make_slot_sounds.py`, aynı adlı kayıtlarla değiştirilebilir). Seviye `GameBalanceProfile.slotVolume` (F1 > Balance). Büyük kazanç: Gold Rush jackpot'u ve nadir ödüller (şans ≤ %15, para dışı). Yok: parası yetmeyince çıkan ses. Gold Rush'ın beklenen getirisi şu an bedelin yaklaşık %38'i (negatif; ayar: `slotGoldSmallMult`, `slotGoldJackpotMult`, `slotGoldJackpotShare`).
 
 **Video slot sistemi \[Öneri\].** Üç video makinenin oyun ekranı bir **Render Texture**'dır; gizli bir Canvas 5 × 3 sembol ızgarasını gösterir, sütunlar kayarak döner. Host sonucu belirler, istemciler animasyonu oynatır; ~5 boş çekimden sonra "pity" garantisi. Semboller: 1-7 normal, 8 Wild, 9 Scatter. Her makine için 9 sembol, yapay zekâ ile üretilmiş sayfadan kesilmiş sprite'lardır (`luggage/_symbols/<luckyshot|parts|barrel>/sym_01..09.png`); boş ekran dokuları `_slotB/screen_*_empty.png` dosyalarındadır ve yalnızca Unity'de uygulanır.
 
@@ -983,7 +968,7 @@ Bu bölümün tamamı Blender'da hazırlandı \[Uygulandı: Blender\]; Unity'ye 
 ## 4. Dünya ve İlerleme
 
 - **Ada:** Otel (lobi, resepsiyon, casino, odalar, Hall of Fame salonu; minibar ve spa tezgâhı şimdilik çıkarıldı, 3.31) ve iskele; altında mağaralar.
-- Tam oyunda **5 mağara, her mağarada 5 kat** (toplam 25 kat); lansmanda 3 mağara \[Karar\].
+- Tam oyunda **5 mağara, her mağarada 5 kat** (toplam 25 kat); lansmanda yalnız 1. mağara; 2-5. mağaralar güncellemeyle \[Karar, v0.55\].
 - Yeni kat, asansör uzatma çubuğu dolunca **ertesi gün** açılır (3.16) \[Karar\].
 - Yeni mağara, önceki mağaranın **5. katı tamamlanınca** açılır; arada ada molası ve ara sahneler vardır (3.22) \[Karar\].
 - Katların kaynakları sınırlıdır; bir süre sonra daha derine inmek gerekir \[Karar\]. Kaynak yenilenmesi \[Açık\] (3.7).
@@ -1068,7 +1053,7 @@ Canavarların ayrıntılı tasarımı her mağaranın üretiminde yapılır.
 | Karakter | Tatile nasıl geldi? | Güçlü yanlar | Zayıflıklar |
 | --- | --- | --- | --- |
 | **Tamirci usta** | Yıllardır tatil yapmamış, atölyesi zor durumda; kuponu bir müşteri hediye etti. | Yüksek can, çok taşır, büyük parçayı kısa süre tek başına taşıyabilir, ekipman onarımı ucuz | Yavaş, 18:00'de asansöre yetişmekte zorlanır |
-| **Hırsız** | Kuponu bir başkasının cebinden çaldı. | Hızlı, sessiz (az gürültü), tehlikeyi erken sezer | Düşük can; Quiet Wing'de paniğe kapılır |
+| **Hırsız** | Kuponu bir başkasının cebinden çaldı. | Hızlı, sessiz (az gürültü), tehlikeyi erken sezer | Düşük can |
 | **Emekli asker** | Ailesi "artık dinlen" dedi, kuponu ona aldılar. | Savunmada güçlü (kazma vuruşu daha uzun sersemletir), sakin | Gürültü ve patlama sesleri onu sarsar (Air Horn kullanınca kısa yavaşlama) |
 | **Hemşire** | Uzun vardiyalardan tükenmiş, kuponu iş yerindeki çekilişten kazandı. | Hızlı canlandırma, mantar ve yiyecekten fazla fayda | Enerjisi hızlı düşer, savunmada zayıf |
 | **Gezi yazarı** | Tatil broşürü yazarı; vaatlerin "fazla iyi" olduğunu ilk gün sezdi. | Yönünü kaybetmez, nadir numune ve kısayol sezgisi, reveal ipuçlarını fark eder | Zayıf bünye, az taşır |
@@ -1112,7 +1097,7 @@ Canavarların ayrıntılı tasarımı her mağaranın üretiminde yapılır.
   - **Oda = gün sonu dinlenme** (kira ekranı, Subject Report, ertesi güne hazırlık).
   - **Asansör girişi** ("Cave Tour Experience" tabelası); sabah buradan inilir.
   - **Peak Amusement Wing** (Hall of Fame salonu, 3.23) \[Öneri\].
-- **Tatil bilekliği \[Öneri\]:** Herkes çıkarılamayan "all-inclusive" bileklik takar; para, borç ve hapis durumu bileklikte görünür. Reveal'da bilekliğin bir izleme cihazı olduğu anlaşılır.
+- **Tatil bilekliği \[Öneri\]:** Herkes çıkarılamayan "all-inclusive" bileklik takar; para ve borç durumu bileklikte görünür. Reveal'da bilekliğin bir izleme cihazı olduğu anlaşılır.
 
 ### 8.2 Kira, Yenilikler ve Patron Üslubu \[Karar\]
 
@@ -1124,7 +1109,6 @@ Canavarların ayrıntılı tasarımı her mağaranın üretiminde yapılır.
 | Gerçek | Buck'ın dili |
 | --- | --- |
 | Mağarada zorla çalışma | "Cave Tour Experience" |
-| Hapis | "Quiet Wing" / "extended rest" |
 | Ölüm | "early check-out" |
 | Borç | "Flexible Payment Plan" |
 | Değişmiş eski misafirler | "our long-term guests" |
@@ -1155,7 +1139,6 @@ Canavarların ayrıntılı tasarımı her mağaranın üretiminde yapılır.
 | **Sabah, asansöre biniş** | "Rise and shine! The caves are open and the day is yours. Not literally, but we appreciate your enthusiasm. Enjoy your stay. Indefinitely." / "Today's forecast: sunshine up top, opportunity below. Please dress for opportunity. Enjoy your stay. Indefinitely." |
 | **Alarmlar (16:00, 16:30, 17:00, 17:30) \[Uygulandı\]** | "Dinner approaches, dear guests. Late arrivals may find the buffet closed, and the staff... hungry. Enjoy your stay. Indefinitely." / "Half past four! The buffet is filling up. So is the cave. Enjoy your stay. Indefinitely." / "Five o'clock. Management reminds you that punctuality is a form of loyalty. Enjoy your stay. Indefinitely." / "A friendly reminder: the elevator departs at six sharp. Guests who prefer to stay on the premises should know we love having them. Enjoy your stay. Indefinitely." |
 | **18:00: asansör / "bekle" oyu** | "The elevator is now departing. Departures are final, as are arrivals. Enjoy your stay. Indefinitely." / "I see the vote was not unanimous. Democracy is wonderful. The creatures downstairs are very democratic too. Enjoy your stay. Indefinitely." |
-| **Hapis (Quiet Wing)** | "One of our guests has chosen to extend their rest. Their rest fee will be shared fairly among their friends. Enjoy your stay. Indefinitely." / "Our Quiet Wing is now at capacity... plus one. We appreciate your understanding and your payment. Enjoy your stay. Indefinitely." |
 | **Ölüm (early check-out)** | "A guest has checked out early. We're sorry to see them go, and their personal belongings have been transferred to our Lost and Found. Enjoy your stay. Indefinitely." / "Tragedy strikes the best resorts. Fortunately, we can offer the rest of you a 0% discount on grief. Enjoy your stay. Indefinitely." |
 | **Yeni kat açılması** | "Congratulations! You've been upgraded to a deeper, richer, more expensive experience. Enjoy your stay. Indefinitely." |
 | **Mağara sonu / tekne kalkışı** | "Your tour package has concluded! The boat is waiting, your balance is not. We look forward to welcoming you back. We always do. Enjoy your stay. Indefinitely." |
@@ -1241,7 +1224,7 @@ Asıl etki iki dünya birbirine karıştığında doğar: mağaranın içinde so
 
 **Reveal anı (3. mağara) \[Öneri\]:** Flooded Galleries'in bir katında su çekildiğinde geminin seyrüsefer bölümü açıkça görülür; oyuncuların haftalardır teslim ettiği parçalar oraya takılmıştır. Buck aynı gün gayet sakin bir anons yapar (8.3). Önceki ipuçları geriye dönük anlam kazanır.
 
-**Reveal sonrası:** Aynı raporlar ve anketler ürkütücüleşir; Buck hâlâ nazik ama açıkça "veri" konuşur. Takviyeler "Experimental Series", Quiet Wing "Observation Ward" olur; Buck's Market etiketleri gemideki gerçek kullanımla değişir (3.11). Oyuncuların gemiye karşı tavrı sonları belirler (3.22).
+**Reveal sonrası:** Aynı raporlar ve anketler ürkütücüleşir; Buck hâlâ nazik ama açıkça "veri" konuşur. Takviyeler "Experimental Series" olur; Buck's Market etiketleri gemideki gerçek kullanımla değişir (3.11). Oyuncuların gemiye karşı tavrı sonları belirler (3.22).
 
 **Dikkat:** Deney ve komik patron figürü Portal'daki Aperture/Cave Johnson'a yaklaşmamalı. Test odası bulmacası, yapay zekâ ve portal yok; çerçeve her zaman "turizm ve konaklama" (aktivite, wellness programı, memnuniyet anketi) kalır. Uzaylı çizgisi de klişe "kötü uzaylı istilası" olmamalı: Buck bürokratik, kibar ve kendi açısından makul, mahsur kalmış bir araştırmacıdır.
 
@@ -1301,12 +1284,18 @@ Bu bölüm 1. mağara (Lagoon Caves) üzerinde denenip oturtulan yöntemdir; son
 
 ## 10. Kararlar ve Açık Konular
 
+**Lansman kapsamı (v0.55) \[Karar\]**
+
+- Lansmanda yalnız **1. mağara ve 5 katı** vardır; lobi, otel, casino, borç/kira, parçalar, silahlar ve gizli dinamik zorluk bu kapsamdadır.
+- **Oyun çıktıktan sonra güncellemeyle:** 2-5. mağaralar, reveal (3. mağara), Buck ara sahneleri, tekne sahnesi, otelin kapalı mekânları (güvenlik odası, müdür ofisi, personel odası, WC, Hall of Fame içi) ve Hall of Fame (etiket, barındırma, moderasyon).
+- **Kaldırıldı:** Hapis (Quiet Wing) ve borçtan hapse düşme.
+
 **Kesinleşen başlıca kararlar**
 
 | Konu | Karar |
 | --- | --- |
 | Çekirdek döngü | Kişisel sipariş listesi + takas + günlük protokol (v0.7) |
-| Kampanya | 5 mağara × 5 kat; lansmanda 3 mağara, 4-5 sezonla (v0.14) |
+| Kampanya | 5 mağara × 5 kat; lansmanda yalnız 1. mağara, 2-5. mağaralar güncellemeyle (v0.55) |
 | Hikâye | Buck uzaylı, gemi onarımı, köle iş gücü + deney; reveal 3. mağarada (v0.14) |
 | Sonlar | Gemiyle kaç / gemiyi Buck'a ver; 5 mağara sonrası gerçek sonlar; Employee Evaluation rengi belirler (v0.14) |
 | Bölümler arası akış | Tekne sahnesi → Buck sahnesi → ana ekranda yeni mağara ve karakter seçimi (v0.14) |
@@ -1318,7 +1307,8 @@ Bu bölüm 1. mağara (Lagoon Caves) üzerinde denenip oturtulan yöntemdir; son
 | Canavar öldürme | Zor ama mümkün; yeniden doğarlar; ödül düşmez (v0.13) |
 | Takas | Oyuncu fiyatı belirler; teklife para eklenebilir; host'ta atomik |
 | Takviyeler | Ayrı spa tezgâhı |
-| Hapis | Quiet Wing (Kanat işleri + telsiz görevi) |
+| Hapis | **Kaldırıldı** (v0.55) |
+| Lansman kapsamı | Yalnız 1. mağara ve 5 katı; 2-5. mağaralar, reveal, Buck ara sahneleri, tekne sahnesi, kapalı otel mekânları ve Hall of Fame güncellemeyle (v0.55) |
 | Oyun dili | İngilizce |
 | Buck'ın görünürlüğü | Oyun içinde görünmez (yalnızca ses); bölümler arası sahnelerde görünür |
 
@@ -1343,7 +1333,7 @@ Bu bölüm 1. mağara (Lagoon Caves) üzerinde denenip oturtulan yöntemdir; son
 | Ödül seti (Günün Çalışanı, terfi, yatırım) | Öneri; ilk dilimde yalnızca Günün Çalışanı |
 | Değiştirici sayıları, Premium Experience Waiver | Prototipte test edilecek |
 | Plasebo, birikimli doz, mutasyonlar | İleride |
-| Hall of Fame etiketi, barındırma, moderasyon | Lansman öncesi (3.23) |
+| Hall of Fame etiketi, barındırma, moderasyon | Lansman sonrası güncelleme (3.23) |
 | Görsel referans panosu | Toplanacak |
 | Yerelleştirme | Lansman sonrası |
 | Oyunun ticari adı | Seçildi; Steam ve marka kontrolü yapılacak |
@@ -1387,7 +1377,7 @@ Bu bölüm 1. mağara (Lagoon Caves) üzerinde denenip oturtulan yöntemdir; son
 | Günlük modifier (activity): beş modifier, host seçimi, duyuru (Buck anonsu, pano, HUD), F1 "Activities" sekmesi, `ModifierProfile` | Bitti (editörde doğrulandı; iki pencerede test edilmeli) |
 | Otel Dilim 1: otel lobisi, iki asansör kabini (kol, düğme, kat paneli, kapı), sabah/iniş/gün/akşam akışı, yatakla gün bitirme | Bitti (tek oyuncuyla ve iki pencereyle 12 Ekim'de kullanıcı denedi) |
 
-**Kapsam dışı (dikey dilim ve sonrası):** Takas paneli, istek çarkı, kiosk, takviyeler, değiştirici kataloğu, Subject Report, reveal, hapis (Quiet Wing), mekanik parçalar ve taşıma, gardiyan, Günün Çalışanı, karakterler, tekne/lobi sahneleri, ada molası ve ara sahneler, ana ekran ve mağara seçimi, Steam lobi/davet ve yakınlık sesi, sanat ve ses cilası, Hall of Fame.
+**Kapsam dışı (dikey dilim ve sonrası):** Takas paneli, istek çarkı, kiosk, takviyeler, değiştirici kataloğu, Subject Report, reveal, mekanik parçalar ve taşıma, gardiyan, Günün Çalışanı, karakterler, tekne/lobi sahneleri, ada molası ve ara sahneler, ana ekran ve mağara seçimi, Steam lobi/davet ve yakınlık sesi, sanat ve ses cilası, Hall of Fame.
 
 **Bitti ölçütü:** 15-20 dakikalık bir günü baştan sona oynamak mümkün; 18:00'e doğru gerçek bir gerginlik hissediliyor; aynı bilgisayarda iki kopyayla bağlanıp temel döngü çalışıyor; arkadaşlarla yapılacak ilk testte tekrar oynama isteği oluşuyor.
 
@@ -1399,13 +1389,13 @@ Bu bölüm 1. mağara (Lagoon Caves) üzerinde denenip oturtulan yöntemdir; son
 | --- | --- |
 | Prototip 0 (kalan: takas, canlandırma, kat yapısı, arkadaş testi) | 2-4 hafta |
 | Çevrimiçi co-op (Steam lobi, davet, yakınlık sesi) | 2-4 ay |
-| Dikey dilim (1. mağaranın 5 katı, lobi, borç/hapis, parçalar, 2-3 karakter, görsel kimlik) | 3-5 ay |
-| Lansman içeriği (2. ve 3. mağara, reveal, ara sahneler, ana ekran, karakterler, sonlar, denge) | 6-9 ay |
+| Dikey dilim (1. mağaranın 5 katı, lobi, borç, parçalar, 2-3 karakter, görsel kimlik) | 3-5 ay |
+| Lansman içeriği (ana ekran, karakterler, denge; 2-3. mağara, reveal, ara sahneler ve sonlar güncellemeye kaldı, süre yeniden hesaplanmalı) | 6-9 ay (eski tahmin) |
 | Test, hata ayıklama, Steam sayfası, lansman hazırlığı | 2-4 ay |
 | **Lansmana toplam** | **~14-22 ay (üzerine tampon eklenmeli)** |
 | Sezon 1 ve Sezon 2 (her biri bir mağara + son içerikleri) | Her biri 3-4 ay |
 
-Not: Lansman artık 3 mağara içerdiği için eski "2 maden" planından daha büyüktür; en büyük belirsizlikler çok oyunculu, sanat/ses ve ara sahne üretimidir.
+Not (v0.55): Lansman artık yalnız 1. mağarayı içerir; yukarıdaki süreler 3 mağaralık eski kapsama göre yazılmıştı ve kısalacaktır. en büyük belirsizlikler çok oyunculu, sanat/ses ve ara sahne üretimidir.
 
 ---
 
@@ -1429,7 +1419,7 @@ Burası yeni oyun/pazarlama fikirlerinin ilk durağıdır. Bir fikir onaylanıp 
 - **Oynanış fikirleri \[Fikir\]:** Dolu havuza düşen top "topu kurtar" cesaret görevi olur (ısırığı göze alıp alırsın); piranhalar takımın otel içi tek tehlikesidir ve oyunun "otel de güvenli değil" mesajını verir; havuz kenarına yerleştirilen bir şamandıra duyuru panosu olabilir. Piranha adı ve davranışı, ana canavar tasarımından bağımsız bir şaka olarak kalır.
 - **Mizah bağı:** Havuz, "Enjoy your stay. Indefinitely." sözünün otel içindeki en küçük örneğidir: otel her zaman bir şey vaat eder, vaat edilen şey çalışmaz ya da ısırır.
 
-### F.3 Hapis (Quiet Wing) yeniden tasarım notları \[Fikir; ertelendi, kullanıcı henüz istediği etkiyi bulamadı\]
+### F.3 Hapis (Quiet Wing) yeniden tasarım notları \[Geçersiz: hapis kaldırıldı, v0.55; yalnız arşiv\]
 
 Ham hâli (3.9, 3.21) kodlanmadı: "bir odada bekle" hissi ceza değil boş zaman gibi, ayrıca gecikmeli. Kullanıcının istediği etki: hapisteki oyuncu boş durmasın, takıma yardım etsin ya da hapisten kurtulmak için bir şeyler yapsın; yokluğu takımda hissedilsin. Konuşulan yönler:
 

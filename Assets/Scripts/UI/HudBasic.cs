@@ -132,7 +132,7 @@ namespace RockBottom.UI
                           $"Moss sample   {inv.Moss.Value}\n" +
                           $"Crystal       {inv.Crystal.Value}" +
                           (inv.Moss.Value + inv.Crystal.Value > 0 ? $"   (worth ~${Market.Worth(inv)})" : "") +
-                          $"\n\nHealth {(health != null ? health.Health.Value : 0)}{(health != null && health.Invulnerable.Value ? " (test: invulnerable)" : "")}   Money ${led.Money.Value}" +
+                          $"\n\nHealth {(health != null ? health.Health.Value : 0)}{(health != null && health.Invulnerable.Value ? " (test: invulnerable)" : "")}   Money ${led.Money.Value}{(led.LostEarnings.Value > 0 ? $" (+${led.LostEarnings.Value} at reception)" : "")}" +
                           $"\nRent tonight ${Market.RentTonight()}" +
                           $"\nEnergy {(energy != null ? energy.Energy.Value : 0)}   Lamp {(energy != null ? energy.Lamp.Value : 0)}%" +
                           (sup != null && sup.Current != Supplement.None ? $"\nSupplement: {PlayerSupplement.Name(sup.Current)}" : "") +
@@ -179,7 +179,8 @@ namespace RockBottom.UI
             var carried = RockBottom.World.PartItem.HeldPartOf(player.OwnerClientId);
             if (carried != null)
             {
-                string how = carried.CarriersNeeded == 2 && !carried.Lifted ? "waiting for a second player" : "carry it into the elevator";
+                string how = carried.IsCollectible ? $"worth ${carried.SellPrice}, sell it at reception"
+                           : carried.CarriersNeeded == 2 && !carried.Lifted ? "waiting for a second player" : "carry it into the elevator";
                 Lbl(new Rect(0, Screen.height / 2f + 92, Screen.width, 30), $"Carrying {carried.DisplayName} - {how}   [F] drop", centered);
             }
         }

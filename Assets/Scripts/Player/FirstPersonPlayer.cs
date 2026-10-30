@@ -41,6 +41,8 @@ namespace RockBottom.Player
         float pitch, frozenRoll;
         /// <summary>Look pitch in degrees (positive = down). The first-person body leans its spine with it.</summary>
         public float Pitch => pitch;
+        /// <summary>Gun recoil (GDD 3.33): the aim itself climbs by this many degrees; the player has to pull it back down.</summary>
+        public void AddRecoilPitch(float degrees) { pitch = Mathf.Clamp(pitch - degrees, -maxPitch, maxPitch); }
 
         /// <summary>Degrees added to the field of view while running (a little speed feel).</summary>
         public static float SprintFovBoost = 3f;

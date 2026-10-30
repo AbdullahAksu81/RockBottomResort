@@ -360,9 +360,12 @@ namespace RockBottom.Player
         /// <summary>A shot was fired from this player's gun (owner screen): the gun jumps back and the camera kicks up.</summary>
         public void GunRecoil(float cameraDegrees, float modelKick)
         {
-            gunKick = Mathf.Max(gunKick, modelKick);
-            if (Mathf.Abs(camKick) < cameraDegrees) camKick = -cameraDegrees;                 // negative = the view jumps UP
-            camShake = Mathf.Max(camShake, 0.6f * modelKick);
+            float feel = Balance.P.gunFeel;
+            gunKick = Mathf.Max(gunKick, modelKick * feel);
+            if (Mathf.Abs(camKick) < cameraDegrees * feel) camKick = -cameraDegrees * feel;   // negative = the view jumps UP (springs back by itself)
+            camShake = Mathf.Max(camShake, 0.9f * modelKick * feel);
+            var fp = GetComponent<FirstPersonPlayer>();
+            if (fp != null) fp.AddRecoilPitch(cameraDegrees * Balance.P.recoilAimClimb);       // and the aim really climbs: pull it back down
         }
 
         void ApplyCameraKick()
